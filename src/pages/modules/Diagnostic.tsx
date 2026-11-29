@@ -299,7 +299,7 @@ const Diagnostic = () => {
             </div>
             <h1 className="text-3xl font-extrabold text-foreground">Financial Intake & Placement</h1>
             <p className="text-muted-foreground mt-3 text-base">
-              17 real-world Zambian questions. Shapes your curriculum and builds your character in the Yungsta Simulator.
+              17 real-world Zambian questions. Shapes your curriculum and builds your character in the Protégé Simulator.
             </p>
             <div className="rounded-2xl border border-border bg-card p-6 mt-8 space-y-4 text-left text-sm">
               <div className="flex items-start gap-3">
@@ -388,7 +388,7 @@ const Diagnostic = () => {
               Which sounds most like your life right now?
             </h2>
             <p className="text-sm text-muted-foreground mb-6">
-              This sets your starting cash, monthly income, and living obligations in the Yungsta simulator.
+              This sets your starting cash, monthly income, and living obligations in the Protégé simulator.
             </p>
 
             <div className="space-y-3.5">
@@ -711,7 +711,7 @@ const Diagnostic = () => {
             <div className="rounded-2xl border border-border/80 bg-card p-6">
               <div className="flex items-center gap-2 mb-3">
                 <Gamepad2 className="w-5 h-5 text-primary" />
-                <h3 className="font-bold text-foreground text-base">Yungsta Simulator Starting Setup</h3>
+                <h3 className="font-bold text-foreground text-base">Protégé Simulator Starting Setup</h3>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mb-4">
@@ -737,7 +737,7 @@ const Diagnostic = () => {
 
               <Link to="/sim">
                 <Button variant="secondary" className="w-full rounded-full font-semibold">
-                  Open Yungsta Simulator With This Profile <ArrowRight className="w-4 h-4 ml-1.5" />
+                  Open Protégé Simulator With This Profile <ArrowRight className="w-4 h-4 ml-1.5" />
                 </Button>
               </Link>
             </div>
