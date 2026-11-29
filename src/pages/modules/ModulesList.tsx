@@ -265,7 +265,7 @@ export default function ModulesList() {
 
               <p className="text-muted-foreground text-sm md:text-base max-w-lg leading-relaxed">
                 {done === 0
-                  ? 'Practical financial literacy built for you. Learn real money principles, then guide Yungsta with what you discover.'
+                  ? 'Practical financial literacy built for you. Learn real money principles, then guide your Protégé with what you discover.'
                   : `You’ve completed ${done} of ${total} lessons. Pick up right here to keep your streak and sharpen your money decisions.`}
               </p>
 
@@ -308,7 +308,7 @@ export default function ModulesList() {
                     {nextMod.title}
                   </h2>
                   <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-                    {nextMod.description || 'Master this module to unlock practical insights and guide Yungsta in the simulator.'}
+                    {nextMod.description || 'Master this module to unlock practical insights and guide your Protégé in the simulator.'}
                   </p>
 
                   <div className="mt-6 flex items-center justify-end pt-4 border-t border-border/60">
@@ -324,7 +324,7 @@ export default function ModulesList() {
                   <Trophy className="w-12 h-12 text-primary mx-auto" />
                   <h3 className="text-lg font-bold text-foreground">You finished all available lessons!</h3>
                   <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                    Review completed modules or jump into the simulator to test your financial instincts with Yungsta.
+                    Review completed modules or jump into the simulator to test your financial instincts with your Protégé.
                   </p>
                 </div>
               )}
