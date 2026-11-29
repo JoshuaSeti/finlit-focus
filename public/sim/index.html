@@ -139,7 +139,7 @@
   <div id="mirrorCard" hidden></div>
 
   <div class="save-card ios-list" id="saveCard" hidden>
-    <button type="button" class="ios-row" id="saveToggle" aria-expanded="false"><span class="ic b">💾</span><span class="t">Save your progress<small>Add an email so you never lose your yungsta</small></span><i class="chev"></i></button>
+    <button type="button" class="ios-row" id="saveToggle" aria-expanded="false"><span class="ic b">💾</span><span class="t">Save your progress<small>Add an email so you never lose your Protégé</small></span><i class="chev"></i></button>
     <div class="save-form">
       <div class="msg" id="saveMsg"></div>
       <div class="field"><label for="saveEmail">Email</label><input type="email" id="saveEmail" autocomplete="email" placeholder="you@example.com"></div>
@@ -204,7 +204,7 @@
 
   <div class="ios-title">Explore</div>
   <div class="ios-list">
-    <a class="ios-row" href="profile.html"><span class="ic p">🧭</span><span class="t">My yungsta<small>Who they are becoming</small></span><i class="chev"></i></a>
+    <a class="ios-row" href="profile.html"><span class="ic p">🧭</span><span class="t">My Protégé<small>Who they are becoming</small></span><i class="chev"></i></a>
     <a class="ios-row" href="leaderboard.html"><span class="ic o">🏆</span><span class="t">Calmest players<small>Ranked by calm, not cash</small></span><i class="chev"></i></a>
     <a class="ios-row" href="history.html"><span class="ic b">🧾</span><span class="t">History<small>Full transaction log</small></span><i class="chev"></i></a>
   </div>
@@ -239,7 +239,7 @@
       try {
         const { error } = await supabase.auth.updateUser({ email, password }, { emailRedirectTo: location.origin + '/sim/index.html' });
         if (error) throw error;
-        say('Almost done. Open the email we just sent and tap the link to confirm. Your yungsta stays exactly as it is.', 'ok');
+        say('Almost done. Open the email we just sent and tap the link to confirm. Your Protégé stays exactly as it is.', 'ok');
       } catch (e) { say(e.message || 'Something went wrong. Try again.', 'error'); }
       b.disabled = false;
     };
@@ -257,7 +257,7 @@
 
   if (profile && (!profile.backstory || !profile.relationship || !profile.character_name)) { window.location.replace('character.html' + window.location.search); return; }
   document.getElementById('displayName').textContent =
-    (profile?.avatar || '') + ' ' + (profile?.character_name || 'Your yungsta');
+    (profile?.avatar || '') + ' ' + (profile?.character_name || 'Your Protégé');
   const mentorLine = document.getElementById('mentorLine');
   if (mentorLine) mentorLine.textContent = 'Guided by ' + (profile?.display_name || 'you');
   document.getElementById('cashValue').textContent = fmtKwacha(profile?.cash_balance);
