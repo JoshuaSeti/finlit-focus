@@ -15,6 +15,58 @@ import { ProtegeDialogueStage } from '@/lib/ProtegeDialogueStage';
 import { PersonalMirrorHotSeat } from '@/lib/PersonalMirrorHotSeat';
 import { AlignmentScorecard } from '@/lib/AlignmentScorecard';
 import { Button } from '@/components/ui/button';
+import rawScenarios from '@/data/module-scenarios.json';
+
+// Helper to resolve scenario for the active module & user's placement situation
+function resolveModuleScenario(slug: string, situation: string = 'employee', defaultName: string = 'Protégé') {
+  const match = (rawScenarios as any[]).find((m) => m.moduleSlug === slug);
+  if (!match) {
+    // Graceful fallback to default dilemma if module is not in this batch yet
+    return getLesson1Dilemma(situation as any, 'spender', defaultName);
+  }
+
+  const validSituation = match.hotSeatStage?.bySituation?.[situation]
+    ? situation
+    : (match.hotSeatStage?.bySituation?.employee ? 'employee' : Object.keys(match.hotSeatStage?.bySituation || {})[0]);
+
+  const sitData = match.hotSeatStage?.bySituation?.[validSituation];
+
+  return {
+    protegeName: match.protegeStage?.protegeName || defaultName,
+    beats: (match.protegeStage?.beats || []).map((b: any) => ({
+      beatNumber: b.beatIndex,
+      prompt: b.prompt,
+      choices: (b.choices || []).map((c: any) => ({
+        id: c.id,
+        tag: 'Mentorship Decision',
+        tone: 'disciplined' as const,
+        text: c.label,
+        reaction: c.reflection,
+        score: c.mentorScore ?? 80,
+        telemetry: {
+          stressDelta: -15,
+          trustDelta: 20,
+        },
+      })),
+    })),
+    hotSeat: {
+      situationId: validSituation,
+      situationTitle: validSituation ? validSituation.charAt(0).toUpperCase() + validSituation.slice(1) : 'Personal',
+      windfallAmount: 0,
+      incomingAlert: sitData?.scenario || '',
+      socialPressure: '',
+      choices: (sitData?.options || []).map((opt: any) => ({
+        id: opt.id,
+        label: opt.label,
+        actionSummary: opt.label,
+        alignmentScore: opt.alignmentScore ?? 75,
+        hypocrisyScore: 100 - (opt.alignmentScore ?? 75),
+        feedback: opt.reflection,
+        verdict: opt.behaviorVerdict || 'Decision Made',
+      })),
+    },
+  };
+}
 
 const ModulePlayer = () => {
   const { slug = '' } = useParams();
@@ -32,25 +84,34 @@ const ModulePlayer = () => {
 
   // Simulation flow: 'reading' | 'protege' | 'hotseat' | 'debrief'
   const [simulationStep, setSimulationStep] = useState<'reading' | 'protege' | 'hotseat' | 'debrief'>('reading');
-  const [dilemmaData, setDilemmaData] = useState(() => getLesson1Dilemma('employee', 'spender', 'Protégé'));
+  const [userSituation, setUserSituation] = useState<string>('employee');
+  const [protegeCharacterName, setProtegeCharacterName] = useState<string>('Protégé');
+  const [dilemmaData, setDilemmaData] = useState(() => resolveModuleScenario(slug, 'employee', 'Protégé'));
   const [mentorshipResult, setMentorshipResult] = useState<{ totalScore: number; protectedKwacha: number; habitName?: string } | null>(null);
   const [personalResult, setPersonalResult] = useState<{ alignmentScore: number; verdict: string } | null>(null);
 
-  // Sync situation from user's sim profile if logged in
+  // Sync situation & Protégé character name from simulator profile
   useEffect(() => {
-    if (!user) return;
-    (async () => {
-      const { data: prof } = await supabase
+    let situation = 'employee';
+    let charName = 'Protégé';
+
+    if (user) {
+      supabase
         .from('sim_profiles')
         .select('initial_situation, character_name')
         .eq('id', user.id)
-        .maybeSingle();
-
-      const situation = (prof?.initial_situation as any) || 'employee';
-      const name = prof?.character_name || 'Protégé';
-      setDilemmaData(getLesson1Dilemma(situation, 'spender', name));
-    })();
-  }, [user]);
+        .maybeSingle()
+        .then(({ data: prof }) => {
+          if (prof?.initial_situation) situation = prof.initial_situation;
+          if (prof?.character_name) charName = prof.character_name;
+          setUserSituation(situation);
+          setProtegeCharacterName(charName);
+          setDilemmaData(resolveModuleScenario(slug, situation, charName));
+        });
+    } else {
+      setDilemmaData(resolveModuleScenario(slug, 'employee', 'Protégé'));
+    }
+  }, [slug, user]);
 
   // Load module, restore saved progress, build the page
   useEffect(() => {
@@ -264,13 +325,43 @@ const ModulePlayer = () => {
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="flex-1 overflow-y-auto px-4 py-6 sm:p-8 flex justify-center stage-backdrop-hotseat"
             >
+
+
               <PersonalMirrorHotSeat
                 hotSeat={dilemmaData.hotSeat}
-                onDecision={(result) => {
+                onDecision={async (result) => {
                   setPersonalResult(result);
                   setSimulationStep('debrief');
+
+                  // Log decision to simulator history and fire lesson unlock in simulator
+                  if (userRef.current?.id) {
+                    const uId = userRef.current.id;
+                    const choice = dilemmaData.hotSeat.choices.find((c) => c.id === result.choiceId);
+
+                    await supabase.from('sim_personal_decisions').insert({
+                      profile_id: uId,
+                      module_slug: slug,
+                      scenario: dilemmaData.hotSeat.incomingAlert,
+                      chosen_label: choice?.label || '',
+                      was_wise: result.alignmentScore >= 70,
+                      reflection: choice?.feedback || '',
+                      alignment_score: result.alignmentScore,
+                      verdict: result.verdict,
+                    }).catch(() => {});
+
+                    // Fire lesson event in character simulator to unlock new events
+                    const cleanLessonId = slug.replace(/^module-/, '');
+                    await supabase.rpc('story_fire_lesson' as never, {
+                      p_lesson_id: cleanLessonId,
+                    } as never).catch(() => {});
+                  }
                 }}
               />
+
+
+
+
+              
             </motion.div>
           )}
 
