@@ -149,7 +149,7 @@ export const ProtegeDialogueStage: React.FC<Props> = ({ protegeName, beats, onCo
                   {isSound ? 'Sound Mentorship' : 'Costly Detour'}
                 </span>
                 <p className="text-sm text-foreground/90 leading-relaxed">
-                  {selectedChoice.feedback}
+                  {selectedChoice.reaction}
                 </p>
               </div>
               <Button
