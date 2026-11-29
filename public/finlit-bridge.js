@@ -14,7 +14,8 @@
     post: post,
   };
 
-   // ── 1. Minimalist Editorial Cover with Smooth Fade-Out (No Scroll) ──
+
+  // ── 1. Minimalist Editorial Cover with Smooth Dissolve into Module ──
   (function initCoverStyles() {
     var meta = CFG.meta || {};
     var hasCoverImage = meta.cover_image_url && typeof meta.cover_image_url === 'string';
@@ -24,22 +25,29 @@
       // Hide legacy decorative noise, orbs, and generic pills entirely
       '.cover .orb, .cover .grain, .cover .vignette, .cover-tag, .cover-pills, .pills { display: none !important; }',
 
-      // Clean editorial hero cover
+      // Fixed editorial hero overlay (renders directly above Section 0 with zero flow displacement)
       '.cover {',
-      '  box-sizing: border-box !important;',
-      '  width: 100% !important;',
-      '  max-width: 100% !important;',
+      '  position: fixed !important;',
+      '  top: 0 !important;',
+      '  left: 0 !important;',
+      '  right: 0 !important;',
+      '  bottom: 0 !important;',
+      '  width: 100vw !important;',
+      '  height: 100vh !important;',
       '  min-height: 100vh !important;',
       '  margin: 0 !important;',
+      '  z-index: 9999 !important;',
+      '  overflow-y: auto !important;',
+      '  box-sizing: border-box !important;',
       '  border-radius: 0 !important;',
-      '  padding: clamp(48px, 12vh, 96px) 24px 48px !important;',
+      '  padding: clamp(32px, 8vh, 64px) 24px 48px !important;',
       '  display: flex !important;',
       '  flex-direction: column !important;',
       '  justify-content: center !important;',
       '  align-items: center !important;',
       '  text-align: center !important;',
-      '  opacity: 1;',
-      '  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;',
+      '  opacity: 1 !important;',
+      '  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;',
       hasCoverImage
         ? '  background: linear-gradient(180deg, rgba(6,16,10,0.78) 0%, rgba(6,16,10,0.92) 60%, rgba(6,16,10,0.98) 100%), url("' +
           meta.cover_image_url +
@@ -51,6 +59,7 @@
       '  opacity: 0 !important;',
       '  transform: scale(0.98) !important;',
       '  pointer-events: none !important;',
+      '  visibility: hidden !important;',
       '}',
 
       '.cover-content {',
@@ -107,7 +116,12 @@
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
 
-    // Fade cover out cleanly and reset scroll to top (no scrolling down to section)
+    // Mount Section 0 underneath so it is already in place at scroll position 0
+    if (!location.hash || location.hash === '#' || location.hash === '#s-cover') {
+      location.hash = '#s0';
+    }
+
+    // Pure cross-fade: cover dissolves directly into Section 0
     function attachFadeHandler() {
       var cover = document.querySelector('.cover');
       var cta = document.querySelector('.cta-btn');
@@ -117,10 +131,8 @@
         e.preventDefault();
         cover.classList.add('faded-out');
         setTimeout(function () {
-          cover.style.display = 'none';
-          location.hash = '#s0';
-          window.scrollTo(0, 0);
-        }, 350);
+          cover.style.setProperty('display', 'none', 'important');
+        }, 400);
       });
     }
 
@@ -130,6 +142,7 @@
       attachFadeHandler();
     }
   })();
+
 
 
   // ── 2. Hide Redundant Buttons & Handle Smooth Handoff ──
