@@ -72,7 +72,7 @@ const Paywall = ({ signedIn, onUnlocked, title = 'Unlock every lesson', note }: 
             K20 <span className="text-xs font-normal text-muted-foreground">/ month</span>
           </p>
           <p className="text-xs text-muted-foreground">
-            Monthly learning subscription. Opens all lessons, your Yungsta character practice, and certificates.
+            Monthly learning subscription. Opens all lessons, your Protégé character practice, and certificates.
           </p>
         </div>
 
@@ -157,7 +157,7 @@ const Paywall = ({ signedIn, onUnlocked, title = 'Unlock every lesson', note }: 
         active={showCelebrate}
         onComplete={() => setShowCelebrate(false)}
         title="Yoooooo!!! Payment Confirmed! 🪙"
-        subtitle="All lessons, Yungsta practice, and certificates are now unlocked."
+        subtitle="All lessons, Protégé practice, and certificates are now unlocked."
       />
     </div>
   );
