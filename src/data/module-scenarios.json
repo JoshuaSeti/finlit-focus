@@ -1,0 +1,1937 @@
+[
+ {
+  "moduleSlug": "module-0a",
+  "protegeStage": {
+   "protegeName": "Kunda",
+   "protegeBackstory": "21-year-old shop assistant in Kitwe, paid straight into his MTN MoMo wallet for the first time. No bank account and no savings habit yet.",
+   "beats": [
+    {
+     "beatIndex": 1,
+     "prompt": "My first pay of K2,400 just landed on my phone. By Friday I had bought bundles, sent K100 to two friends, and I honestly can't say where K700 went. Where do I even start?",
+     "choices": [
+      {
+       "id": "p1_a",
+       "label": "Leave it all in the wallet for now and review at month-end, so you can see where it naturally goes before setting any rules.",
+       "reflection": "Watching money leak is not a plan. Without a payday decision, saving becomes whatever survives the week, which is usually nothing.",
+       "mentorScore": 25
+      },
+      {
+       "id": "p1_b",
+       "label": "Give each kwacha a job on payday: move K300 into a separate savings pot first, cover rent and transport, then spend the rest on purpose.",
+       "reflection": "Good mentoring: Earn, Save, Protect, Grow only works when each kwacha is assigned before the week starts pulling at it.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p1_c",
+       "label": "Cash out all K2,400 at the agent on payday so you cannot overspend on the phone, and keep it hidden at home.",
+       "reflection": "That costs K40 in MTN withdrawal fees and puts the whole salary in a pocket where it is easier to lend or lose.",
+       "mentorScore": 60
+      }
+     ]
+    },
+    {
+     "beatIndex": 2,
+     "prompt": "My cousin says forget banks and join his chilimba. A workmate says open a proper bank account. Both sound sensible. Which one is right?",
+     "choices": [
+      {
+       "id": "p2_a",
+       "label": "Give each tool a job: wallet for daily spending, a formal account for savings you want protected, chilimba only where group discipline helps.",
+       "reflection": "You taught the real lesson: formal and informal finance are not rivals. They do different jobs once you understand them.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p2_b",
+       "label": "Avoid anything informal and keep only formal accounts, even if that means skipping a group that helps him save, because informal groups cannot be trusted.",
+       "reflection": "Formal tools matter, but dismissing every informal group ignores a discipline that works for millions of Zambians.",
+       "mentorScore": 55
+      },
+      {
+       "id": "p2_c",
+       "label": "Go with whichever promises the best return, even if the organiser is someone Kunda has only just met, because a good return is a good return.",
+       "reflection": "Chasing the headline return skips the question that matters: who holds the money, and what happens if they disappear?",
+       "mentorScore": 15
+      }
+     ]
+    },
+    {
+     "beatIndex": 3,
+     "prompt": "I know I should save. Everyone says it. I just never do, and by the 20th I am broke.",
+     "choices": [
+      {
+       "id": "p3_a",
+       "label": "Wait until the salary goes up and then start properly, because K300 a month will not change anything at this level anyway.",
+       "reflection": "Small amounts build the habit, and the habit is what survives a bigger salary.",
+       "mentorScore": 20
+      },
+      {
+       "id": "p3_b",
+       "label": "Start with K1,200 a month, half his pay, so it counts, and restart whenever he slips.",
+       "reflection": "Half of K2,400 leaves too little for transport and food, so it breaks by week two and the habit dies with it.",
+       "mentorScore": 50
+      },
+      {
+       "id": "p3_c",
+       "label": "Automate it: a payday transfer into a separate pot, so saving does not depend on willpower.",
+       "reflection": "That is the module's point. Literacy tells you what to do; capability is having the tool that actually does it.",
+       "mentorScore": 100
+      }
+     ]
+    }
+   ]
+  },
+  "hotSeatStage": {
+   "bySituation": {
+    "student": {
+     "scenario": "Your K900 allowance lands in your MoMo wallet. A classmate says a WhatsApp 'doubling' group pays 50% in a week, and friends are splitting a K300 weekend trip (K150 each).",
+     "options": [
+      {
+       "id": "h_stu_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 20,
+       "label": "Put K500 into the doubling group for the 50% promise, then pay your K150 trip share from what is left.",
+       "reflection": "Fifty percent in a week is the pattern scams rely on, and you would have K250 left to last the month."
+      },
+      {
+       "id": "h_stu_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Lock all K900 away, skip the trip, and spend only on bread and bundles.",
+       "reflection": "Zero fun is as hard to keep as zero savings. A plan with no room for friends usually breaks."
+      },
+      {
+       "id": "h_stu_3",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Skip the group, move K200 into a separate savings pot, and join the trip with your K150 share from your fun money.",
+       "reflection": "You treated your wallet as a front door, not a bottomless pocket, and asked who holds the money before asking what it pays."
+      }
+     ]
+    },
+    "employee": {
+     "scenario": "Your first K2,400 lands on MoMo. Your cousin asks for K600 'just till month-end', and workmates are booking a K150 lunch.",
+     "options": [
+      {
+       "id": "h_emp_1",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Move K300 to savings first, send your cousin K200 as a one-off gift, and join the lunch.",
+       "reflection": "You paid yourself first and answered the family request with a limit instead of a yes or no."
+      },
+      {
+       "id": "h_emp_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Lock K1,500 away, skip the lunch, and ignore your cousin's message.",
+       "reflection": "A cold shoulder costs goodwill, and K1,500 is more than half your pay."
+      },
+      {
+       "id": "h_emp_3",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 25,
+       "label": "Send your cousin the K600, join the lunch, and save whatever is left at month-end.",
+       "reflection": "That is K750 gone before you paid yourself, and 'till month-end' is rarely repaid."
+      }
+     ]
+    },
+    "trader": {
+     "scenario": "Saturday at Chisokone: K1,800 arrived on MoMo and K700 in cash, K2,500 in all. Your restock money, savings and airtime all sit in one wallet.",
+     "options": [
+      {
+       "id": "h_tra_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Cash out everything every evening 'to be safe' and pay the withdrawal fee each time.",
+       "reflection": "Every cash-out carries a fee, and a bag of cash is less safe than a wallet protected by a PIN."
+      },
+      {
+       "id": "h_tra_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Split it: K1,200 for restock, K200 to savings, K300 for yourself, and keep the K800 as float.",
+       "reflection": "You separated working capital from personal money, which is exactly where a trader's savings usually disappear."
+      },
+      {
+       "id": "h_tra_3",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 20,
+       "label": "Treat it as one pot and put K1,500 on a new phone after the good Saturday.",
+       "reflection": "One good day became a new phone, and Monday's restock now has to come out of what remains."
+      }
+     ]
+    },
+    "family": {
+     "scenario": "Your brother sends K1,200 to your MoMo for the household. A K500 school-fee instalment is due, an aunt asks for K300, and a neighbour offers a 'guaranteed' return scheme.",
+     "options": [
+      {
+       "id": "h_fam_1",
+       "behaviorVerdict": "Balanced Generosity",
+       "alignmentScore": 90,
+       "label": "Pay the K500 school instalment, send your aunt K150, set K200 aside as a safety pot, and keep K350 for food.",
+       "reflection": "School fees came first, you answered your aunt with an amount you can afford, and you protected the household."
+      },
+      {
+       "id": "h_fam_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Tell everyone the money has not arrived, leave it untouched in the wallet, and quietly pay the school instalment next week.",
+       "reflection": "Hiding income protects cash for a week but costs trust and the support you may need later."
+      },
+      {
+       "id": "h_fam_3",
+       "behaviorVerdict": "Boundary Vulnerability",
+       "alignmentScore": 35,
+       "label": "Put K600 into the neighbour's 'guaranteed return' scheme, pay the K500 instalment, and send your aunt what is left.",
+       "reflection": "A guaranteed return is a warning, not a promise, and K600 leaves almost nothing for food or your aunt."
+      }
+     ]
+    },
+    "piecework": {
+     "scenario": "You finish a K900 painting job paid straight to MoMo. The next job is not confirmed for two weeks.",
+     "options": [
+      {
+       "id": "h_pie_1",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Keep K300 as a slow-weeks pot, K400 for your rent share and food, and K200 for paint and transport.",
+       "reflection": "You treated lumpy income like a wage you have to stretch, which is how piecework survives the gaps."
+      },
+      {
+       "id": "h_pie_2",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 25,
+       "label": "Spend K500 on the speaker you have wanted and assume another job will come soon.",
+       "reflection": "Irregular income spent as if it were regular leaves you borrowing in the empty weeks."
+      },
+      {
+       "id": "h_pie_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Lock everything, eat only what is at home, and stop spending on transport until a job appears.",
+       "reflection": "Going without is not a plan. You may need transport money to reach the next client."
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "moduleSlug": "module-0b",
+  "protegeStage": {
+   "protegeName": "Mercy",
+   "protegeBackstory": "26-year-old seamstress in Kitwe who sends K800 to her mother every month, always from her MTN wallet to her mother's Airtel line.",
+   "beats": [
+    {
+     "beatIndex": 1,
+     "prompt": "I send K800 to Mama every month from my MTN to her Airtel and it costs K17.00. The shop attendant says that is 'just the price of sending money'.",
+     "choices": [
+      {
+       "id": "p1_a",
+       "label": "Keep sending the same way, since K17 is small, the attendant is always there, and changing Mama's line sounds like a hassle.",
+       "reflection": "Small fees repeated every month are not small. K14 extra, twelve times a year, is money for Mama's airtime and salt.",
+       "mentorScore": 30
+      },
+      {
+       "id": "p1_b",
+       "label": "Check the tariff: same-network is K3.00 against K17.00 cross-network, so getting Mama onto MTN saves K14 a month, K336 over two years.",
+       "reflection": "Good mentoring: the same K800 arrives either way. The only thing that changed was a fee nobody had checked.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p1_c",
+       "label": "Stop sending digitally and carry the K800 to Mama by bus every month, so no fee is ever charged and nobody can interfere.",
+       "reflection": "The fare and the risk of carrying K800 cost far more than K14, and you lose the record that a wallet transfer gives you.",
+       "mentorScore": 60
+      }
+     ]
+    },
+    {
+     "beatIndex": 2,
+     "prompt": "I always ask the shop attendant to do my transactions, and I tip him K10 or K20. Should I learn the *115# menu myself?",
+     "choices": [
+      {
+       "id": "p2_a",
+       "label": "Learn it yourself with a small practice send of K10, so you do it privately and for free.",
+       "reflection": "Right call: nobody else should ever type your PIN, and the tips were a fee you did not need to pay.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p2_b",
+       "label": "Keep using the attendant. He is quick and honest, and your PIN is just four numbers.",
+       "reflection": "A PIN you share is no longer yours. Honest attendants still make mistakes, and the next one may not be honest.",
+       "mentorScore": 25
+      },
+      {
+       "id": "p2_c",
+       "label": "Refuse to use mobile money at all until you have a smartphone with the app.",
+       "reflection": "USSD works on any phone, so waiting for a smartphone is an excuse that costs you every month you wait.",
+       "mentorScore": 50
+      }
+     ]
+    },
+    {
+     "beatIndex": 3,
+     "prompt": "I need to pay a supplier K10,500 and my wallet blocks anything above K10,000. A friend says just split it into three smaller sends.",
+     "choices": [
+      {
+       "id": "p3_a",
+       "label": "Refuse to pay the supplier until you can take all K10,500 in cash to his shop, whatever the delay.",
+       "reflection": "Carrying that much cash is riskier than any limit, and the supplier may simply stop selling to you.",
+       "mentorScore": 50
+      },
+      {
+       "id": "p3_b",
+       "label": "Do not split to dodge the limit: ask about a higher verification tier with your NRC, or use a bank transfer for the large payment.",
+       "reflection": "Limits come from tiered KYC and fraud control. Working around them can look like exactly what a fraudster would do.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p3_c",
+       "label": "Split it into three K3,500 sends through different agents so the block never triggers and the supplier is paid today.",
+       "reflection": "Structuring a payment to evade a limit can get accounts frozen, and it costs three sets of fees.",
+       "mentorScore": 25
+      }
+     ]
+    }
+   ]
+  },
+  "hotSeatStage": {
+   "bySituation": {
+    "student": {
+     "scenario": "Your K300 allowance arrives. A shop agent offers to key in your PIN for a K10 'service fee' and says withdrawing K60 at a time is safer.",
+     "options": [
+      {
+       "id": "h_stu_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 25,
+       "label": "Let the agent do five K60 withdrawals through the week, paying the K10 each time he types your PIN.",
+       "reflection": "Five withdrawals cost about K12.50 in fees on top of the tips, and your PIN is now known by someone else."
+      },
+      {
+       "id": "h_stu_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Stop using mobile money and ask your parents to send cash through a bus driver.",
+       "reflection": "Cash on a bus can be lost or skimmed, and you give up the cheapest, fastest tool you have."
+      },
+      {
+       "id": "h_stu_3",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Withdraw K150 once yourself (K2.50 fee), enter your own PIN, and leave K150 in your wallet.",
+       "reflection": "One withdrawal, your own PIN, no tips. You also kept some money in the wallet for same-network sends."
+      }
+     ]
+    },
+    "employee": {
+     "scenario": "Every month you send K1,500 to your parents. Across networks it costs K24.00 on MTN, versus K6.20 same-network. A colleague says 'just pay the fee, it's small'.",
+     "options": [
+      {
+       "id": "h_emp_1",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Help your parents register an MTN line and send same-network for K6.20, saving K17.80 a month.",
+       "reflection": "You compared the tariff and fixed the cause, not just the symptom. K17.80 a month is K213.60 a year."
+      },
+      {
+       "id": "h_emp_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Stop sending monthly and travel home every quarter with K4,500 in cash.",
+       "reflection": "The bus fare and the risk of carrying cash cost more than the fees you were trying to avoid."
+      },
+      {
+       "id": "h_emp_3",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 30,
+       "label": "Keep sending cross-network at K24.00 each month because it is convenient.",
+       "reflection": "K213.60 a year quietly disappears into fees that one SIM change would avoid."
+      }
+     ]
+    },
+    "trader": {
+     "scenario": "Your best customer, on a different network, pays K1,800 every week. Cross-network costs him K24.00 each time, and he is asking you to make it cheaper.",
+     "options": [
+      {
+       "id": "h_tra_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 30,
+       "label": "Ask him to send cash with a driver each week: no fee and no one needs to know the amount.",
+       "reflection": "Cash with no record is how income, tax and stock get muddled, and a driver can lose or take it."
+      },
+      {
+       "id": "h_tra_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Add a second SIM on his network so he pays K6.20 same-network, and keep a record of every payment.",
+       "reflection": "You lowered his cost, kept the customer, and kept a digital record of the income."
+      },
+      {
+       "id": "h_tra_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Refuse mobile money for any order above K1,000 and insist on cash only.",
+       "reflection": "You would lose customers who prefer to pay digitally, and gain the risks of holding cash."
+      }
+     ]
+    },
+    "family": {
+     "scenario": "Neighbours in your compound keep asking you to run their mobile money for them, and two have given you their PINs 'so it is faster'.",
+     "options": [
+      {
+       "id": "h_fam_1",
+       "behaviorVerdict": "Boundary Vulnerability",
+       "alignmentScore": 25,
+       "label": "Carry on doing it for everyone and keep their PINs saved in your phone, because it saves everyone time and hassle.",
+       "reflection": "One mistaken send and you are blamed for someone's money, with no way to prove it was not you."
+      },
+      {
+       "id": "h_fam_2",
+       "behaviorVerdict": "Balanced Generosity",
+       "alignmentScore": 90,
+       "label": "Teach each neighbour one USSD send with a K10 practice transfer, and never keep anyone's PIN.",
+       "reflection": "You gave them the skill instead of the dependence, and kept yourself out of any dispute."
+      },
+      {
+       "id": "h_fam_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Tell everyone you are done helping with phones, since any mistake would land on you, and refuse to show anyone how it works.",
+       "reflection": "You protect yourself, but leave neighbours dependent on the next person who offers to type their PIN."
+      }
+     ]
+    },
+    "piecework": {
+     "scenario": "A client pays you K700 for a day's work. You need K300 cash this week. Cash-out costs K5.00 for K300 and K20.00 for K700.",
+     "options": [
+      {
+       "id": "h_pie_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Never cash out. Walk to work and eat at home until the K700 is gone in the wallet.",
+       "reflection": "Refusing to spend on transport can cost you the next job, which is worth far more than the fee you saved."
+      },
+      {
+       "id": "h_pie_2",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 35,
+       "label": "Cash out all K700 for K20 and spend freely while it lasts.",
+       "reflection": "Cash in a pocket gets spent. You also paid K15 more in fees for money you did not need today."
+      },
+      {
+       "id": "h_pie_3",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Cash out K300 now for K5.00 and leave K400 in the wallet for same-network sends.",
+       "reflection": "You paid the smallest fee for what you actually needed and kept the rest safe and trackable."
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "moduleSlug": "module-0c",
+  "protegeStage": {
+   "protegeName": "Mercy",
+   "protegeBackstory": "26-year-old seamstress in Kitwe who almost lost her savings to an SMS that looked exactly like her mobile money provider.",
+   "beats": [
+    {
+     "beatIndex": 1,
+     "prompt": "A text says my account will be suspended unless I 'verify' through a link in the next hour. It has the right colours and the logo.",
+     "choices": [
+      {
+       "id": "p1_a",
+       "label": "Delete the mobile money account straight away and go back to using cash only, which cannot be phished.",
+       "reflection": "The fear is understandable, but cash has no protection or record, and the account was never the problem.",
+       "mentorScore": 50
+      },
+      {
+       "id": "p1_b",
+       "label": "Click the link quickly and verify, because if the account really is suspended her savings will be locked.",
+       "reflection": "Urgency is the scammer's tool. Clicking is how the real lock happens.",
+       "mentorScore": 30
+      },
+      {
+       "id": "p1_c",
+       "label": "Do not click. Contact the provider on its official line (MTN 100 or Airtel 111) and ask whether anything is wrong.",
+       "reflection": "This is the pattern the module teaches: urgency plus a link plus a logo. Verify through a channel you started.",
+       "mentorScore": 100
+      }
+     ]
+    },
+    {
+     "beatIndex": 2,
+     "prompt": "A caller says he is from the provider. A wrong K500 transfer landed on my account and he needs my OTP to reverse it.",
+     "choices": [
+      {
+       "id": "p2_a",
+       "label": "Never share the OTP with anyone, even provider staff. End the call and report through the official line.",
+       "reflection": "OTPs exist to prove it is you. Genuine staff never need it, and the module's rule has no exceptions.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p2_b",
+       "label": "Give him the code, because he already knows her name and the exact amount, so he must be genuine.",
+       "reflection": "Scammers often know names and amounts from earlier leaks. The details prove nothing.",
+       "mentorScore": 25
+      },
+      {
+       "id": "p2_c",
+       "label": "Block every unknown number permanently, including clients and the landlord, so that no scammer can reach her.",
+       "reflection": "Protection that cuts you off from clients and family is costly. Verify the caller instead of silencing everyone.",
+       "mentorScore": 55
+      }
+     ]
+    },
+    {
+     "beatIndex": 3,
+     "prompt": "I sent K600 to a wrong number two days ago and reported it, but the provider keeps saying 'we are working on it'. Who do I turn to?",
+     "choices": [
+      {
+       "id": "p3_a",
+       "label": "Let it go, because K600 is not worth weeks of stress, phone calls and chasing a provider that keeps saying wait.",
+       "reflection": "Reversals are time-sensitive, and giving up teaches providers that unresolved complaints do not matter.",
+       "mentorScore": 25
+      },
+      {
+       "id": "p3_b",
+       "label": "Go to the SEC, the PIA and the police the same afternoon and threaten legal action so someone has to respond.",
+       "reflection": "Wrong regulators waste weeks. SEC covers investments and PIA covers insurance and pensions, not mobile money.",
+       "mentorScore": 60
+      },
+      {
+       "id": "p3_c",
+       "label": "Keep the reference number, give them a fair window, then escalate to the Bank of Zambia, the mobile money regulator.",
+       "reflection": "Knowing the regulator turns a complaint into a process. BoZ is the first stop for mobile money problems.",
+       "mentorScore": 100
+      }
+     ]
+    }
+   ]
+  },
+  "hotSeatStage": {
+   "bySituation": {
+    "student": {
+     "scenario": "A WhatsApp message from 'MTN Promo' says you won K2,000 in data. To claim it, send a K50 'processing fee' to a number. A friend already did.",
+     "options": [
+      {
+       "id": "h_stu_1",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Ignore it, report and block the sender, and tell your friend to call the provider's official line.",
+       "reflection": "A prize that asks you to pay first is the oldest trick there is, and you protected your friend too."
+      },
+      {
+       "id": "h_stu_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Tell everyone on campus never to use mobile money again, since this proves it is not safe for students.",
+       "reflection": "The message was the problem, not the tool. Blanket fear leaves people without a safe way to pay."
+      },
+      {
+       "id": "h_stu_3",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 20,
+       "label": "Send the K50 processing fee, because it is small compared with the K2,000 in data you would win.",
+       "reflection": "The K50 is gone and the sender now knows your number is active, so expect more attempts."
+      }
+     ]
+    },
+    "employee": {
+     "scenario": "At 2 p.m. your phone loses signal. A text says 'SIM replaced'. Colleagues say wait until tomorrow and ask the shop then.",
+     "options": [
+      {
+       "id": "h_emp_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 20,
+       "label": "Wait until tomorrow and ask at the shop then, because signal problems usually fix themselves overnight.",
+       "reflection": "A fraudster with your number can drain your wallet overnight, and OTPs go to them."
+      },
+      {
+       "id": "h_emp_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Close every mobile money and bank account tonight and withdraw everything in cash, to be completely safe.",
+       "reflection": "It stops the fraud but exposes you to carrying everything in cash and rebuilding your records later."
+      },
+      {
+       "id": "h_emp_3",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Borrow a colleague's phone now, call the official line, block the SIM, and check your wallet and bank.",
+       "reflection": "SIM swap fraud works fastest in the first hours. Acting today is what stops the money moving."
+      }
+     ]
+    },
+    "trader": {
+     "scenario": "A customer 'accidentally' sends K1,500 to your wallet and calls, asking you to send it back to a different number right now.",
+     "options": [
+      {
+       "id": "h_tra_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 20,
+       "label": "Send the K1,500 back to the new number immediately, to be polite and avoid an argument with a customer.",
+       "reflection": "If the incoming K1,500 was fake or reversed, you have now paid K1,500 of your own money to a stranger."
+      },
+      {
+       "id": "h_tra_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Stop accepting mobile money from customers and go back to cash only, so nothing like this can happen again.",
+       "reflection": "You lose customers who pay digitally, and gain the risks of holding cash."
+      },
+      {
+       "id": "h_tra_3",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Send nothing. Check your balance, report the transaction to the provider, and let them reverse it properly.",
+       "reflection": "The real owner of a wrong transfer gets it back through the provider, not through a rushed send to a new number."
+      }
+     ]
+    },
+    "family": {
+     "scenario": "Your mother gets a call from a 'bank officer' who says her pension is blocked unless she reads out the code just sent to her phone. She asks you what to do.",
+     "options": [
+      {
+       "id": "h_fam_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Take her phone away for a few weeks so that nobody can call her and trick her again.",
+       "reflection": "It stops the calls but also her independence and her access to family and services."
+      },
+      {
+       "id": "h_fam_2",
+       "behaviorVerdict": "Boundary Vulnerability",
+       "alignmentScore": 30,
+       "label": "Tell her to read out the code quickly so the pension is not blocked, and call the bank later.",
+       "reflection": "The code unlocks her account, not her pension. Reading it out hands the scammer the keys."
+      },
+      {
+       "id": "h_fam_3",
+       "behaviorVerdict": "Balanced Generosity",
+       "alignmentScore": 90,
+       "label": "Tell her to hang up, never share the code, and call the official number together to check.",
+       "reflection": "You protected her and kept her independence by checking together."
+      }
+     ]
+    },
+    "piecework": {
+     "scenario": "A contractor says you must pay a K150 'registration fee' through MoMo before he can give you a K3,000 job. A friend says he is legit because he has a company name.",
+     "options": [
+      {
+       "id": "h_pie_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 30,
+       "label": "Pay the K150 registration fee, because K3,000 is worth the risk and your friend says he is legitimate.",
+       "reflection": "K150 could be a day's earnings, and there is no job behind it."
+      },
+      {
+       "id": "h_pie_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Refuse all new contractors and only accept work from people you have known for years.",
+       "reflection": "You cut off real opportunities. Verification beats suspicion."
+      },
+      {
+       "id": "h_pie_3",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Decline to pay, check the company through someone you trust, and take only work with no upfront fee.",
+       "reflection": "Real jobs pay you. An upfront fee that a friend vouches for is still an upfront fee."
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "moduleSlug": "module-0d",
+  "protegeStage": {
+   "protegeName": "Chilufya",
+   "protegeBackstory": "22-year-old graduate in Lusaka who grew up hearing 'money is for spending today, tomorrow will provide' and is starting to notice it in himself.",
+   "beats": [
+    {
+     "beatIndex": 1,
+     "prompt": "My dad always said 'money is for spending today, tomorrow will provide'. I catch myself doing exactly that. Is that just who I am?",
+     "choices": [
+      {
+       "id": "p1_a",
+       "label": "Name the script, then set one counter-rule, like paying yourself K200 on payday before the first purchase.",
+       "reflection": "Money scripts are learned, not fixed. Naming the habit is what makes a counter-rule possible.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p1_b",
+       "label": "Swing the other way: ban every treat and track every ngwee until you feel completely in control of money.",
+       "reflection": "Overcorrecting usually collapses within weeks and swaps one script for another.",
+       "mentorScore": 50
+      },
+      {
+       "id": "p1_c",
+       "label": "Yes, it is personality. You cannot change how you grew up around money, so work around it.",
+       "reflection": "Scripts feel like identity, but they are habits formed early and habits can be reshaped.",
+       "mentorScore": 20
+      }
+     ]
+    },
+    {
+     "beatIndex": 2,
+     "prompt": "My WhatsApp group says 80% of Zambians now have accounts, so we are all financially fine. Is that true?",
+     "choices": [
+      {
+       "id": "p2_a",
+       "label": "Say the statistics prove nothing, since surveys are never accurate, and that nobody has really improved.",
+       "reflection": "Inclusion rose from 69.4% in 2020 to 80.1% in 2025. The progress is real. It is the health score that lags.",
+       "mentorScore": 60
+      },
+      {
+       "id": "p2_b",
+       "label": "Agree: if 80% of people have accounts, the problem is solved and everyone can stop worrying about money.",
+       "reflection": "Access is only the first step. Most people with accounts are still not financially healthy.",
+       "mentorScore": 15
+      },
+      {
+       "id": "p2_c",
+       "label": "Access is the door, not the destination: inclusion is 80.1% but financial health scores only 39.1% (51% is healthy).",
+       "reflection": "Being included does not mean being healthy. What you do after you walk through the door is what counts.",
+       "mentorScore": 100
+      }
+     ]
+    },
+    {
+     "beatIndex": 3,
+     "prompt": "Younger friends say banks do not want people our age, so why bother. The data shows the youth gap is bigger than the gender gap.",
+     "choices": [
+      {
+       "id": "p3_a",
+       "label": "Wait until you are older and 'serious' before touching any financial tool, because tools are for adults.",
+       "reflection": "Waiting loses the compound years, and the habit of using tools safely takes time to build.",
+       "mentorScore": 20
+      },
+      {
+       "id": "p3_b",
+       "label": "Acknowledge the 4.9-point youth gap, then take one step: register mobile money in your own name and add a formal account later.",
+       "reflection": "You respected the structural barrier and still gave a practical next step.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p3_c",
+       "label": "Open every account on offer in one afternoon and spread small amounts across all of them to see which works.",
+       "reflection": "Many accounts means many PINs, many fees and many places to lose track.",
+       "mentorScore": 55
+      }
+     ]
+    }
+   ]
+  },
+  "hotSeatStage": {
+   "bySituation": {
+    "student": {
+     "scenario": "Exams are in two weeks and you have K400 left of your allowance. A friend posts new sneakers at K350, and a sale ends tonight.",
+     "options": [
+      {
+       "id": "h_stu_1",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Wait 48 hours before deciding, then spend no more than K120 if you still want them, and keep K280 for the month.",
+       "reflection": "You noticed the status pull and gave it a cooling-off period instead of obeying it."
+      },
+      {
+       "id": "h_stu_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Block the friend, delete shopping apps, and refuse to spend anything on yourself for the semester.",
+       "reflection": "A ban on all spending is a script of its own, and it tends to snap back as a binge."
+      },
+      {
+       "id": "h_stu_3",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 35,
+       "label": "Buy the sneakers tonight at K350 before the sale ends.",
+       "reflection": "K50 left for two weeks of exams. The sale pressure is exactly the trick the module warns about."
+      }
+     ]
+    },
+    "employee": {
+     "scenario": "You get a K3,200 bonus. Your family expects a share, a colleague says investing is for rich people, and a new phone costs K2,800.",
+     "options": [
+      {
+       "id": "h_emp_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Lock the whole K3,200 away and tell the family the bonus was only a rumour, so nobody asks for a share.",
+       "reflection": "Hiding income protects cash short-term but damages trust and the support you may need later."
+      },
+      {
+       "id": "h_emp_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Put K1,000 in savings, give family K400, spend K500 on something chosen in advance, and keep K1,300 for goals.",
+       "reflection": "You spent on purpose, shared within a limit, and paid yourself first."
+      },
+      {
+       "id": "h_emp_3",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 25,
+       "label": "Buy the K2,800 phone you have been wanting, and give your family the K400 that is left over.",
+       "reflection": "The phone is a status purchase and your savings gets nothing from the bonus."
+      }
+     ]
+    },
+    "trader": {
+     "scenario": "A very good month leaves you K6,000 above your usual float. Other traders are buying new vehicles and posting about it.",
+     "options": [
+      {
+       "id": "h_tra_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Hoard all K6,000 in cash and refuse to buy new stock in case sales fall.",
+       "reflection": "Idle cash stunts growth, and holding that much cash is its own risk."
+      },
+      {
+       "id": "h_tra_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Keep K2,500 as extra stock and reserve, save K2,000, and spend K1,500 on something that helps the business.",
+       "reflection": "You let the good month strengthen the business instead of your image."
+      },
+      {
+       "id": "h_tra_3",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 30,
+       "label": "Join them: put K5,000 down on a vehicle you do not need yet and keep K1,000 as working cash.",
+       "reflection": "A vehicle bought to match others leaves the stall thin when sales dip."
+      }
+     ]
+    },
+    "family": {
+     "scenario": "A relative says your family's village is ' blessed' and money will come, so there is no need to save. A school-fee bill of K1,500 is due in two months.",
+     "options": [
+      {
+       "id": "h_fam_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Stop all family giving and gatherings until the fee is fully saved.",
+       "reflection": "Cutting yourself off damages relationships that are also part of your safety net."
+      },
+      {
+       "id": "h_fam_2",
+       "behaviorVerdict": "Balanced Generosity",
+       "alignmentScore": 90,
+       "label": "Start K200 a week into a separate school-fees pot and share the plan with the relative.",
+       "reflection": "You respected the belief without letting it make the decision, and you built toward a specific date."
+      },
+      {
+       "id": "h_fam_3",
+       "behaviorVerdict": "Boundary Vulnerability",
+       "alignmentScore": 25,
+       "label": "Trust that money will come and leave the fee until it is due.",
+       "reflection": "Hope is not a plan. A deadline in two months needs weekly steps."
+      }
+     ]
+    },
+    "piecework": {
+     "scenario": "A client pays K1,200 for a month's work. You grew up thinking saving means you do not trust God to provide, but rent is due in ten days.",
+     "options": [
+      {
+       "id": "h_pie_1",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Set K500 aside for rent now, K200 as a reserve, and spend the rest on needs, with a prayer and a plan.",
+       "reflection": "You kept your belief and your budget. Planning is not a lack of faith."
+      },
+      {
+       "id": "h_pie_2",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 30,
+       "label": "Spend it as it comes and trust that the money for rent will come when needed, as it always has.",
+       "reflection": "Rent has a date. Hope without a plan is a risk you carry alone."
+      },
+      {
+       "id": "h_pie_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Lock everything away and pray that no one asks you for anything until the rent is paid.",
+       "reflection": "Isolation protects cash but treats your community as a threat."
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "moduleSlug": "module-1-0",
+  "protegeStage": {
+   "protegeName": "Natasha",
+   "protegeBackstory": "22-year-old administrative assistant in Lusaka, receiving her first payslip.",
+   "beats": [
+    {
+     "beatIndex": 1,
+     "prompt": "My offer letter says K3,500 a month, but my payslip only has K3,290 after NAPSA and NHIMA. A colleague wants me to put K1,200 into a fast-turnaround scheme.",
+     "choices": [
+      {
+       "id": "p1_a",
+       "label": "Lock the whole K3,290 away and ask relatives to cover rent and transport.",
+       "reflection": "Discipline without a plan to live on is not a budget. Natasha still has to pay for the month.",
+       "mentorScore": 50
+      },
+      {
+       "id": "p1_b",
+       "label": "Put in the K1,200 so she can win back the K210 quickly.",
+       "reflection": "High risk: chasing deductions through an unverified scheme puts more than a third of her pay at risk to recover K210 of contributions she is actually building a future from.",
+       "mentorScore": 30
+      },
+      {
+       "id": "p1_c",
+       "label": "Ignore the scheme. Budget from the K3,290 you actually receive and build a small buffer first.",
+       "reflection": "Sound mentorship: you taught Natasha to plan from net income and to avoid speculative traps.",
+       "mentorScore": 100
+      }
+     ]
+    },
+    {
+     "beatIndex": 2,
+     "prompt": "My rent is K1,400 and transport K450. That is already K1,850 and the 50/30/20 rule says needs should be K1,645. Should I just drop the budget?",
+     "choices": [
+      {
+       "id": "p2_a",
+       "label": "Force the exact split by cutting wants to K340 and pushing savings to K1,100.",
+       "reflection": "A budget with no room for life usually collapses by week three.",
+       "mentorScore": 60
+      },
+      {
+       "id": "p2_b",
+       "label": "Drop the budget. It was written for someone with cheaper rent.",
+       "reflection": "Without a budget, the K205 overspend on needs eats her savings, then her wants, then her patience.",
+       "mentorScore": 20
+      },
+      {
+       "id": "p2_c",
+       "label": "Use 50/30/20 as a guide, not a law: keep savings at 20% (K658) and trim wants to about K780.",
+       "reflection": "You taught her the rule bends to Lusaka's rents without losing the habit of paying herself first.",
+       "mentorScore": 100
+      }
+     ]
+    },
+    {
+     "beatIndex": 3,
+     "prompt": "I keep saying I will 'save more this year'. What should I do differently?",
+     "choices": [
+      {
+       "id": "p3_a",
+       "label": "Make it SMART: save K500 a month for 9 months to buy a K4,500 laptop, by automatic payday transfer.",
+       "reflection": "Specific, measurable, achievable, relevant and time-bound: the plan now has a number, a date and a mechanism.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p3_b",
+       "label": "Just save as much as you can each month and see how it goes, without the pressure of a number or a date.",
+       "reflection": "'As much as I can' is the vague wish that SMART goals exist to replace.",
+       "mentorScore": 30
+      },
+      {
+       "id": "p3_c",
+       "label": "Aim for the K4,500 laptop in just 3 months by saving K1,500 a month, so the goal feels serious.",
+       "reflection": "K1,500 is nearly half of K3,290 net. It is not realistic and failure will feel like proof she cannot save.",
+       "mentorScore": 60
+      }
+     ]
+    }
+   ]
+  },
+  "hotSeatStage": {
+   "bySituation": {
+    "student": {
+     "scenario": "Your uncle sends an unexpected K250 mobile money gift. Friends are ordering takeaway at K80 each, and a classmate asks to borrow K60 until Friday.",
+     "options": [
+      {
+       "id": "h_stu_1",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Save K100 in your locked wallet, join friends with a K80 cap, and keep K70 liquid.",
+       "reflection": "You applied the lesson to yourself: starting small is about the habit, not the amount."
+      },
+      {
+       "id": "h_stu_2",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 30,
+       "label": "Spend the full K250 treating friends tonight, because a gift is meant to be enjoyed.",
+       "reflection": "Notice the gap: you told Natasha to pay herself first, but treated your own K250 as too small to matter."
+      },
+      {
+       "id": "h_stu_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Lock away all K250 and avoid your friends this week so nothing tempts you to spend any of it.",
+       "reflection": "Saving 100% is disciplined, but unrealistic social deprivation often triggers future budget burnout."
+      }
+     ]
+    },
+    "employee": {
+     "scenario": "Your first payslip arrives: K3,290 net. Coworkers invite you to celebrate at K400 each, and a cousin asks for a K500 loan.",
+     "options": [
+      {
+       "id": "h_emp_1",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Move K650 to savings first, spend K250 on the dinner, and give your cousin K100 as help.",
+       "reflection": "You paid yourself first and kept realistic social boundaries."
+      },
+      {
+       "id": "h_emp_2",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 20,
+       "label": "Join the dinner in full at K400, lend the K500, and save whatever is left at month-end.",
+       "reflection": "Savings became the leftover instead of the first priority, and K900 left your payslip in one night."
+      },
+      {
+       "id": "h_emp_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Lock everything away, skip the dinner, and refuse your cousin without talking to him.",
+       "reflection": "A budget with no room for relationships or small rewards tends to collapse."
+      }
+     ]
+    },
+    "trader": {
+     "scenario": "A bumper Saturday brings K2,800 cash in hand at your shop. A supplier calls offering a flash inventory deal if paid in 30 minutes.",
+     "options": [
+      {
+       "id": "h_tra_1",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Pay K1,900 for restock, bank K500 as business reserve, and pay yourself K400.",
+       "reflection": "Separating working capital from personal cash is the foundation of business longevity."
+      },
+      {
+       "id": "h_tra_2",
+       "behaviorVerdict": "High Risk",
+       "alignmentScore": 30,
+       "label": "Hand over the full K2,800 immediately to capture the speculative deal.",
+       "reflection": "Putting 100% of cash on the table leaves no buffer for daily overhead."
+      },
+      {
+       "id": "h_tra_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Keep all the cash in the till and refuse every restocking discount.",
+       "reflection": "Idle cash without restocking fast-moving items slows your growth."
+      }
+     ]
+    },
+    "family": {
+     "scenario": "You receive a K1,200 piecework payment. A relative messages that a K800 clinic bill is due immediately for a sick child.",
+     "options": [
+      {
+       "id": "h_fam_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Deny all help and keep the income a secret.",
+       "reflection": "It protects your cash, but fails to build any emergency communication with those who depend on you."
+      },
+      {
+       "id": "h_fam_2",
+       "behaviorVerdict": "Balanced Generosity",
+       "alignmentScore": 90,
+       "label": "Ask the clinic for the exact bill and pay K400 directly, keep K500 for rent and food, and save K300.",
+       "reflection": "You helped directly, with a receipt, without leaving your own household short."
+      },
+      {
+       "id": "h_fam_3",
+       "behaviorVerdict": "Boundary Vulnerability",
+       "alignmentScore": 20,
+       "label": "Send all K800 instantly without checking the bill, leaving nothing for next week's mealie meal.",
+       "reflection": "Unchecked generosity at the expense of survival often leads to high-interest emergency borrowing."
+      }
+     ]
+    },
+    "piecework": {
+     "scenario": "You finish two days of subcontracting and receive K600 cash. You owe K300 in grocery credit and need K300 for transport.",
+     "options": [
+      {
+       "id": "h_pie_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 30,
+       "label": "Spend K400 on personal items today, since you earned it, and hope another job comes tomorrow.",
+       "reflection": "Irregular income spent as regular income creates chronic debt traps."
+      },
+      {
+       "id": "h_pie_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Clear K200 of the credit, keep K250 for next week's transport, and bank K150 in lock savings.",
+       "reflection": "You protected your credit name and your ability to earn again next week."
+      },
+      {
+       "id": "h_pie_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Pay all K600 into the old debts today to feel free, leaving nothing for next week's transport.",
+       "reflection": "Paying off debt without enough transport halts your ability to earn tomorrow."
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "moduleSlug": "module-1-1",
+  "protegeStage": {
+   "protegeName": "Mwansa",
+   "protegeBackstory": "34-year-old market stallholder who kept K4,000 in a tin under her bed for two years because she did not trust banks.",
+   "beats": [
+    {
+     "beatIndex": 1,
+     "prompt": "Mwansa says banks hide fees and cost her. K4,000 under her bed is safe because she can see it. Is she right?",
+     "choices": [
+      {
+       "id": "p1_a",
+       "label": "Agree and keep the tin under the bed, because at least she can see her money and nobody else can touch it.",
+       "reflection": "The tin earns nothing and carries risks of its own. Two years cost her K665.60 of interest.",
+       "mentorScore": 25
+      },
+      {
+       "id": "p1_b",
+       "label": "Compare the numbers: K4,000 at 8% would have become K4,665.60 in two years. Ask for the fee schedule and weigh it against that.",
+       "reflection": "Good mentoring: safe from fees is not safe from theft, fire or being lent out. Compare facts, not stories.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p1_c",
+       "label": "Put all K4,000 into a 5-year locked deposit so that she cannot touch it and the interest builds up.",
+       "reflection": "A stallholder needs working capital. Locking everything away swaps one problem for another.",
+       "mentorScore": 60
+      }
+     ]
+    },
+    {
+     "beatIndex": 2,
+     "prompt": "Mwansa's younger sister says she will start saving at 30 when she earns more. She is 20.",
+     "choices": [
+      {
+       "id": "p2_a",
+       "label": "Start small now: ten extra years of compounding beats a bigger deposit at 30.",
+       "reflection": "This is the module's core insight: time matters more than the rate or the amount for young savers.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p2_b",
+       "label": "Agree. K100 here and there is not worth the effort, so wait until there is a salary worth saving from.",
+       "reflection": "The first years look slow, then the curve steepens. Skipping them costs the most valuable years.",
+       "mentorScore": 25
+      },
+      {
+       "id": "p2_c",
+       "label": "Tell her to put every kwacha she has into savings, including her rent money, so the habit starts hard.",
+       "reflection": "Saving the rent money creates a different crisis. A habit has to be sustainable.",
+       "mentorScore": 60
+      }
+     ]
+    },
+    {
+     "beatIndex": 3,
+     "prompt": "Mwansa wants K6,000 for a second stall and can put away K400 a month. How long will it take?",
+     "choices": [
+      {
+       "id": "p3_a",
+       "label": "About 15 months. Start this month, because interest only shaves a little and waiting costs more.",
+       "reflection": "Good: you turned a wish into a number and a start date.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p3_b",
+       "label": "Wait for a good season and deposit it all at once.",
+       "reflection": "Waiting for a lump sum means every month without a deposit is a month without interest or a habit.",
+       "mentorScore": 30
+      },
+      {
+       "id": "p3_c",
+       "label": "Aim for 6 months by depositing K1,000 a month and stop restocking the stall.",
+       "reflection": "Stopping restocking kills the income that pays the deposits.",
+       "mentorScore": 60
+      }
+     ]
+    }
+   ]
+  },
+  "hotSeatStage": {
+   "bySituation": {
+    "student": {
+     "scenario": "You have K600 left from your bursary. A roommate says banks 'eat your money with fees', and a classmate is raising K500 for a quick trading pool.",
+     "options": [
+      {
+       "id": "h_stu_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 30,
+       "label": "Put K500 into the classmate's trading pool for the quick return and keep K100 for the month.",
+       "reflection": "A quick return with no record or regulator is a gamble, and you would have K100 for the month."
+      },
+      {
+       "id": "h_stu_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Ask for the fee schedule, open a basic savings account, deposit K400, and keep K200 for the month.",
+       "reflection": "You checked the facts before deciding. At about 8%, even a modest deposit starts working for you."
+      },
+      {
+       "id": "h_stu_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Keep all K600 in an envelope in your room so that no bank fee can ever touch a single ngwee of it.",
+       "reflection": "At about 8% K600 would earn roughly K48 in a year. The envelope earns nothing and can be lost or lent out."
+      }
+     ]
+    },
+    "employee": {
+     "scenario": "You have K2,000 saved. A savings account pays about 8% a year, your wallet pays nothing, and a colleague offers to turn K2,000 into K3,000 in three months.",
+     "options": [
+      {
+       "id": "h_emp_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 20,
+       "label": "Give the K2,000 to the colleague for the K3,000 promise.",
+       "reflection": "A 50% return in three months is not savings, it is a scheme. The usual outcome is losing the K2,000."
+      },
+      {
+       "id": "h_emp_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Put K1,500 in the savings account and keep K500 in your wallet for flexibility.",
+       "reflection": "You earned interest on most of it while keeping some money within easy reach."
+      },
+      {
+       "id": "h_emp_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Lock all K2,000 in a 5-year deposit so you can never touch it.",
+       "reflection": "A real emergency would force you to borrow while your own money sits locked."
+      }
+     ]
+    },
+    "trader": {
+     "scenario": "Month-end at your stall: K5,000 profit in cash. Guards report thefts at the market, and the bank queue is long.",
+     "options": [
+      {
+       "id": "h_tra_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 20,
+       "label": "Leave all K5,000 at the stall 'for stock' because it has always been fine.",
+       "reflection": "It is fine until the day it is not. Cash at the stall earns nothing and tempts theft."
+      },
+      {
+       "id": "h_tra_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Deposit K3,500 into a savings account, keep K1,500 as float, and ask for the fee schedule first.",
+       "reflection": "You protected most of your profit while keeping enough cash to run the stall."
+      },
+      {
+       "id": "h_tra_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Deposit the full K5,000 and leave no float, then borrow when stock runs low.",
+       "reflection": "A trader without float ends up borrowing for stock, which costs more than any fee."
+      }
+     ]
+    },
+    "family": {
+     "scenario": "Your mother has K4,000 under her bed from selling maize. A cousin says banks seize money, and a neighbour's chilimba pays out in six months.",
+     "options": [
+      {
+       "id": "h_fam_1",
+       "behaviorVerdict": "Boundary Vulnerability",
+       "alignmentScore": 30,
+       "label": "Give all K4,000 to a neighbour's new scheme promising 20% a month, since the neighbour pays her early members.",
+       "reflection": "Twenty percent a month is a warning sign. K4,000 is a year of her effort."
+      },
+      {
+       "id": "h_fam_2",
+       "behaviorVerdict": "Balanced Generosity",
+       "alignmentScore": 90,
+       "label": "Put K2,500 in a savings account, K1,000 in the chilimba she trusts, and keep K500 at home for small needs.",
+       "reflection": "You gave each tool its job and respected what she trusts."
+      },
+      {
+       "id": "h_fam_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Keep all K4,000 in the tin under the bed, because the tin has never charged a single fee or made her queue.",
+       "reflection": "The tin charges in a different way: no interest, and theft or fire has no recourse."
+      }
+     ]
+    },
+    "piecework": {
+     "scenario": "You earn K1,500 from a two-week contract. You need about K500 for transport and food before the next job, and rent is due in a week.",
+     "options": [
+      {
+       "id": "h_pie_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Lock all K1,500 in a 12-month fixed deposit so that the money is out of reach and earning.",
+       "reflection": "Rent and transport are due soon. You would be forced to borrow while your own money is locked."
+      },
+      {
+       "id": "h_pie_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Deposit K400 into savings, keep K500 for transport and food, and K600 for rent.",
+       "reflection": "You paid yourself something, covered the gap before the next job, and set aside rent."
+      },
+      {
+       "id": "h_pie_3",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 20,
+       "label": "Spend K1,000 celebrating a good contract, then deposit the K500 that is left over.",
+       "reflection": "Rent and transport come first. A celebration this size leaves a hole by next week."
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "moduleSlug": "module-1-2",
+  "protegeStage": {
+   "protegeName": "Bwalya",
+   "protegeBackstory": "27-year-old shop worker in Lusaka who took a K2,000 payday loan at 35% for her mother's emergency treatment. Two years on she has paid back over K4,500 and still owes.",
+   "beats": [
+    {
+     "beatIndex": 1,
+     "prompt": "Mama needs treatment today. A payday lender is offering K2,000 'same day, no questions asked'. There is no time to compare.",
+     "choices": [
+      {
+       "id": "p1_a",
+       "label": "Take the K2,000 now, because emergencies do not wait and Mama's treatment cannot be delayed by comparisons.",
+       "reflection": "The speed is the product. Signing without the rate is how K2,000 became K4,500 and counting.",
+       "mentorScore": 25
+      },
+      {
+       "id": "p1_b",
+       "label": "Refuse any loan and tell Mama to wait until the K2,000 has been saved from Bwalya's own pay.",
+       "reflection": "Some emergencies cannot wait. The goal is a smart loan, not no loan.",
+       "mentorScore": 60
+      },
+      {
+       "id": "p1_c",
+       "label": "Ask for the rate and total repayment in writing, get two quick quotes, and ask the clinic about a payment plan.",
+       "reflection": "On K2,000 for a year, 20% costs K400 and 35% costs K700. Emergencies are exactly when people skip the comparison, and the comparison is what protects them.",
+       "mentorScore": 100
+      }
+     ]
+    },
+    {
+     "beatIndex": 2,
+     "prompt": "I owe K2,000 at 35%, K800 at 20% from a bank, and K300 to a shop at no interest. I have K500 extra this month.",
+     "choices": [
+      {
+       "id": "p2_a",
+       "label": "Pay the minimums on all three, and put the extra K500 on the 35% loan. The highest rate costs the most every month.",
+       "reflection": "That is the avalanche: it minimises total interest, which is the real cost of debt.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p2_b",
+       "label": "Cut all other spending, including food, and throw everything at the debts for two months.",
+       "reflection": "An unsustainable squeeze usually ends in a new loan to cover the gap.",
+       "mentorScore": 55
+      },
+      {
+       "id": "p2_c",
+       "label": "Pay off the K300 shop debt first because it is small and feels good.",
+       "reflection": "It feels good, but the shop debt costs nothing while the 35% loan keeps growing.",
+       "mentorScore": 20
+      }
+     ]
+    },
+    {
+     "beatIndex": 3,
+     "prompt": "My friend asked me to co-sign her K3,000 loan. She is often late with payments, but she is my friend.",
+     "choices": [
+      {
+       "id": "p3_a",
+       "label": "Decline to co-sign, and offer a gift within what you can afford if you want to help.",
+       "reflection": "If she misses payments, you owe it and it lands on your record. Every decision leaves a trace.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p3_b",
+       "label": "Co-sign, because she is a friend, she has promised to pay on time, and the lender wants a guarantor.",
+       "reflection": "If she is already often late, you are co-signing a late payment on your own record.",
+       "mentorScore": 15
+      },
+      {
+       "id": "p3_c",
+       "label": "Refuse to discuss money with friends ever again, and tell her you never lend or guarantee anything.",
+       "reflection": "Boundaries are healthy. Cutting everyone off is not.",
+       "mentorScore": 50
+      }
+     ]
+    }
+   ]
+  },
+  "hotSeatStage": {
+   "bySituation": {
+    "student": {
+     "scenario": "You need K500 for lab fees by Friday. A classmate offers to lend it if you repay K650 in two weeks.",
+     "options": [
+      {
+       "id": "h_stu_1",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Ask your sponsor or parents for K300, cut spending to cover the other K200, and borrow nothing at interest.",
+       "reflection": "K150 on K500 in two weeks is 30% in a fortnight. You found the cheaper path."
+      },
+      {
+       "id": "h_stu_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Skip lab registration this term so you do not have to borrow anything from anybody at all.",
+       "reflection": "Avoiding the debt cost you a semester. A cheaper way to cover K500 existed."
+      },
+      {
+       "id": "h_stu_3",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 35,
+       "label": "Borrow the K500 from the classmate and repay K650 in two weeks, since it only costs K150.",
+       "reflection": "The K150 is 30% for a fortnight. Repeat that a few times and the cost passes the original loan."
+      }
+     ]
+    },
+    "employee": {
+     "scenario": "A storm damages your roof. You need K10,000. The bank offers 20% but takes three days, microfinance offers 28%, and a payday lender approves in an hour at 35%.",
+     "options": [
+      {
+       "id": "h_emp_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 30,
+       "label": "Take the payday loan today at 35%, because it is approved in an hour and the roof will be fixed by evening.",
+       "reflection": "That is about K1,500 more than the bank for the same K10,000."
+      },
+      {
+       "id": "h_emp_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Refuse all credit and live with the leak until you have saved the K10,000 yourself, however long that takes.",
+       "reflection": "Water damage can cost more than a bank loan's interest."
+      },
+      {
+       "id": "h_emp_3",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Patch the leak, wait three days for the bank loan at 20%, and ask for the total repayment in writing.",
+       "reflection": "On K10,000 for a year, the bank costs K2,000 and the payday lender K3,500. Three days of patience saved K1,500."
+      }
+     ]
+    },
+    "trader": {
+     "scenario": "The festive season is two weeks away and you need K5,000 of stock. Microfinance offers 28% a year. A kaloba lender says K1,000 a month for the K5,000, no paperwork.",
+     "options": [
+      {
+       "id": "h_tra_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 35,
+       "label": "Take the kaloba loan because it is fast and requires no paperwork.",
+       "reflection": "K1,000 a month on K5,000 is 20% a month. Three months costs K3,000 in interest."
+      },
+      {
+       "id": "h_tra_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Skip the festive stock and lose the season's sales.",
+       "reflection": "Avoiding all credit can be as costly as bad credit if the loan pays for itself."
+      },
+      {
+       "id": "h_tra_3",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Take the microfinance loan and plan to repay within three months.",
+       "reflection": "K5,000 for three months at 28% a year costs about K350. Kaloba at K1,000 a month would cost K3,000."
+      }
+     ]
+    },
+    "family": {
+     "scenario": "Your brother wants a K3,000 loan for his business but has no payslip. He asks you to take it in your name and promises to pay monthly.",
+     "options": [
+      {
+       "id": "h_fam_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Cut him off completely and stop discussing money with him, so that he can never put you in this position again.",
+       "reflection": "Protecting your credit does not require ending the relationship."
+      },
+      {
+       "id": "h_fam_2",
+       "behaviorVerdict": "Boundary Vulnerability",
+       "alignmentScore": 30,
+       "label": "Take the K3,000 loan in your name because he is your brother, and he has promised to pay monthly.",
+       "reflection": "If he misses a payment, the debt and the damage are yours."
+      },
+      {
+       "id": "h_fam_3",
+       "behaviorVerdict": "Balanced Generosity",
+       "alignmentScore": 90,
+       "label": "Decline to borrow in your name, offer a K300 gift, and help him start a small savings group to build a record.",
+       "reflection": "You helped within your means without putting your own record at risk."
+      }
+     ]
+    },
+    "piecework": {
+     "scenario": "You get K900 for a job. You owe K600 at 35% to a payday lender, K400 in shop credit at no interest, and K250 to a chilimba.",
+     "options": [
+      {
+       "id": "h_pie_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 30,
+       "label": "Pay K400 to the shop first because the shopkeeper keeps asking, then split what is left between the others.",
+       "reflection": "The shop debt costs nothing. The 35% loan keeps growing while you pay the loudest voice."
+      },
+      {
+       "id": "h_pie_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Pay K500 to the payday loan, K100 to the shop, K100 to the chilimba, and keep K200 for transport and food.",
+       "reflection": "The 35% loan got the most because it costs the most. Nobody else was ignored."
+      },
+      {
+       "id": "h_pie_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Send all K900 to the payday lender today to stop the 35%, and walk to your next job if you must.",
+       "reflection": "You may be unable to reach your next job, which is how you earn the next payment."
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "moduleSlug": "module-1-3",
+  "protegeStage": {
+   "protegeName": "Chanda",
+   "protegeBackstory": "26-year-old retail assistant in Lusaka who lost her job when her store closed without warning. She had no emergency savings and ended up borrowing from a kaloba lender within a week.",
+   "beats": [
+    {
+     "beatIndex": 1,
+     "prompt": "My store closed on Friday. I have K300 in my wallet, rent of K1,200 is due next week, and a kaloba lender is offering K2,000 tonight.",
+     "choices": [
+      {
+       "id": "p1_a",
+       "label": "Take the kaloba loan tonight so rent is covered, then repay it from the first pay of the next job, which is bound to come.",
+       "reflection": "Kaloba rates compound the problem. The loan has to be repaid whether or not the job comes.",
+       "mentorScore": 30
+      },
+      {
+       "id": "p1_b",
+       "label": "Cut every expense including food and transport and wait at home for a job to appear, to make the K300 last.",
+       "reflection": "Job hunting costs transport and data. Starving the search prolongs the emergency.",
+       "mentorScore": 60
+      },
+      {
+       "id": "p1_c",
+       "label": "Triage: ask the landlord for a short extension, use any final pay, ask family for interest-free help, and start job hunting this week.",
+       "reflection": "Good mentoring: the emergency is the missing income. A kaloba loan adds a second emergency on top of it.",
+       "mentorScore": 100
+      }
+     ]
+    },
+    {
+     "beatIndex": 2,
+     "prompt": "My starter fund has K1,100 of K2,200. A cousin's wedding contribution is K600 and a TV is on sale at K1,500. Are those emergencies?",
+     "choices": [
+      {
+       "id": "p2_a",
+       "label": "Neither. Cap the wedding gift from fun money and skip the TV; the fund is for genuine shocks.",
+       "reflection": "Urgent is not the same as an emergency. The fund only works if it stays untouched for genuine shocks.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p2_b",
+       "label": "Skip the wedding entirely so that you spend nothing, and tell the family it was a work clash.",
+       "reflection": "Pulling out of every social obligation is a budget problem, not a savings solution.",
+       "mentorScore": 50
+      },
+      {
+       "id": "p2_c",
+       "label": "Use K600 from the fund for the wedding, because a wedding only happens once and family matters.",
+       "reflection": "The wedding is a planned social cost. Spending the fund on it leaves her exposed again.",
+       "mentorScore": 20
+      }
+     ]
+    },
+    {
+     "beatIndex": 3,
+     "prompt": "My salary is K3,000 and my essentials are K2,200. A full fund of K6,600 feels impossible. Where do I start?",
+     "choices": [
+      {
+       "id": "p3_a",
+       "label": "Transfer K1,500 a month so the full K6,600 fund is finished in under five months, then relax.",
+       "reflection": "Half your pay leaves K1,500 for everything else. It will not last past the second month.",
+       "mentorScore": 50
+      },
+      {
+       "id": "p3_b",
+       "label": "Set an automatic K300 payday transfer into a separate account. Aim for the K2,200 starter fund first.",
+       "reflection": "A small automatic transfer works without willpower. A starter fund is already useful.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p3_c",
+       "label": "Wait for a bonus or a raise and then put it all into the fund in one go, which hurts less.",
+       "reflection": "A bonus may never come, and the habit of saving never starts.",
+       "mentorScore": 15
+      }
+     ]
+    }
+   ]
+  },
+  "hotSeatStage": {
+   "bySituation": {
+    "student": {
+     "scenario": "You have K500 set aside as a buffer. Your phone cracks (K200 to fix, still usable), and friends want K300 from you for a birthday trip tonight.",
+     "options": [
+      {
+       "id": "h_stu_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 25,
+       "label": "Use K300 from the buffer for the trip and K200 to fix the phone, since both feel urgent right now.",
+       "reflection": "The buffer is gone in one night, and a real emergency would find you with nothing."
+      },
+      {
+       "id": "h_stu_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Refuse to spend anything on friends or the phone and keep the full K500 for a rainy day.",
+       "reflection": "A buffer that costs you every friendship and a usable phone is a poor trade."
+      },
+      {
+       "id": "h_stu_3",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Leave the buffer alone, fix the phone from next month's fun money, and give K80 towards a smaller gift.",
+       "reflection": "You separated urgent from emergency and protected the buffer."
+      }
+     ]
+    },
+    "employee": {
+     "scenario": "Your salary is K3,000 and essentials are K2,200 a month. You have K300 saved. Your boss hints at redundancies.",
+     "options": [
+      {
+       "id": "h_emp_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Put K1,800 a month into savings and try to live on K1,200 until the full fund is done.",
+       "reflection": "A plan you cannot sustain will break by month two and you will be back at zero."
+      },
+      {
+       "id": "h_emp_2",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 25,
+       "label": "Spend your K300 on a new pair of shoes. If you lose the job you will sort it out.",
+       "reflection": "Without a fund, redundancy means kaloba within a week."
+      },
+      {
+       "id": "h_emp_3",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Set a K300 automatic payday transfer, aim first for K2,200 (one month), and cut one want to get there sooner.",
+       "reflection": "You turned worry into a plan. A starter fund buys time."
+      }
+     ]
+    },
+    "trader": {
+     "scenario": "You have K2,000 in stock money and K1,000 you could set aside. Rainy season is coming and sales always slump in January.",
+     "options": [
+      {
+       "id": "h_tra_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 20,
+       "label": "Spend the K1,000 on extra stock for January because it always sells in the end.",
+       "reflection": "If January is slow, the extra stock sits and you have no cash for rent."
+      },
+      {
+       "id": "h_tra_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Keep all K3,000 in reserve and stop restocking until January, so cash is never short.",
+       "reflection": "A shop with empty shelves loses customers, and the reserve is useless without sales."
+      },
+      {
+       "id": "h_tra_3",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Set aside K1,000 as a slow-season reserve in a separate wallet and keep K2,000 for stock.",
+       "reflection": "You treated slow months as a certainty, not a surprise."
+      }
+     ]
+    },
+    "family": {
+     "scenario": "Your father's funeral cost K4,000 last year and the family still owes some. A cousin asks you to contribute K500 monthly to a 'family emergency pot' with no records.",
+     "options": [
+      {
+       "id": "h_fam_1",
+       "behaviorVerdict": "Boundary Vulnerability",
+       "alignmentScore": 25,
+       "label": "Pay the K500 every month with no questions asked, because it is family and family is trust.",
+       "reflection": "A pot without records is where money disappears and relationships break."
+      },
+      {
+       "id": "h_fam_2",
+       "behaviorVerdict": "Balanced Generosity",
+       "alignmentScore": 90,
+       "label": "Pay K200 a month only if the pot has a written record, a named keeper and agreed rules.",
+       "reflection": "You supported the family while insisting on the trust that makes a pot work."
+      },
+      {
+       "id": "h_fam_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 55,
+       "label": "Refuse to contribute anything. You will handle your own emergencies.",
+       "reflection": "A family pot done well is one of the best emergency funds. Opting out forfeits it."
+      }
+     ]
+    },
+    "piecework": {
+     "scenario": "Your income varies between K800 and K2,500 a month. This month you earned K1,800.",
+     "options": [
+      {
+       "id": "h_pie_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Put K1,500 into savings and try to live on K300 until the next payment, to build the fund fast.",
+       "reflection": "You may be unable to cover essentials, which creates the debt the fund is meant to prevent."
+      },
+      {
+       "id": "h_pie_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Put K400 into the emergency fund, cover K1,200 of essentials, and keep K200 for yourself.",
+       "reflection": "In a month like this you build the reserve that carries you through the K800 months."
+      },
+      {
+       "id": "h_pie_3",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 30,
+       "label": "Spend K1,000 on yourself since it was a good month, and rely on the next payment for essentials.",
+       "reflection": "The K800 months come back, and you have nothing to carry you through."
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "moduleSlug": "module-1-4",
+  "protegeStage": {
+   "protegeName": "Mwaba",
+   "protegeBackstory": "34-year-old secretary of an 18-member village banking group (chilimba). The notebook says K14,000, and nobody agrees on the real number.",
+   "beats": [
+    {
+     "beatIndex": 1,
+     "prompt": "Our notebook says K14,000 but the treasurer's cash and members' memories disagree by K1,300. People are accusing each other.",
+     "choices": [
+      {
+       "id": "p1_a",
+       "label": "Disband the group and hand everyone back whatever they say they put in, then start again fresh.",
+       "reflection": "Without records, 'what they say' becomes a new dispute and the group loses its main strength.",
+       "mentorScore": 55
+      },
+      {
+       "id": "p1_b",
+       "label": "Let the treasurer decide who is right and close the matter, to keep the peace and avoid a split.",
+       "reflection": "The treasurer is part of the dispute. Without shared records, the same fight returns.",
+       "mentorScore": 20
+      },
+      {
+       "id": "p1_c",
+       "label": "Reconcile line by line with every member confirming their own contributions, then move to timestamped digital records.",
+       "reflection": "You solved the cause (no shared, trusted record) rather than finding someone to blame.",
+       "mentorScore": 100
+      }
+     ]
+    },
+    {
+     "beatIndex": 2,
+     "prompt": "A member has saved K800 and asks for a K3,000 loan. Our constitution sets loans at 3 times savings.",
+     "choices": [
+      {
+       "id": "p2_a",
+       "label": "Refuse any loan until she has saved the full K3,000 herself, so nobody can say the rules were bent.",
+       "reflection": "The 3 times rule is meant to let members borrow. Refusing defeats the purpose.",
+       "mentorScore": 55
+      },
+      {
+       "id": "p2_b",
+       "label": "Keep to the constitution: her limit is K2,400 now, and she can borrow more as her savings grow.",
+       "reflection": "The rule is the same for everyone. That is what makes the group trustworthy.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p2_c",
+       "label": "Approve the K3,000 she asked for, because she is a reliable member and has never missed a payment.",
+       "reflection": "Bending the rule for one person opens the door for others to ask, and the next dispute starts here.",
+       "mentorScore": 25
+      }
+     ]
+    },
+    {
+     "beatIndex": 3,
+     "prompt": "A member wants to leave. She has K500 in savings and still owes K300 on a loan.",
+     "choices": [
+      {
+       "id": "p3_a",
+       "label": "She repays the K300 and withdraws the K500, which brings her balance to K0, and then she may leave.",
+       "reflection": "This is the exit rule: no one leaves owing or being owed. It protects the whole group.",
+       "mentorScore": 100
+      },
+      {
+       "id": "p3_b",
+       "label": "Let her leave with her K500 and write off the K300 to avoid conflict with a long-standing member.",
+       "reflection": "Writing off one loan sets the precedent that leaving cancels debt.",
+       "mentorScore": 25
+      },
+      {
+       "id": "p3_c",
+       "label": "Hold her K500 in the group until every other loan has been fully repaid, for safety.",
+       "reflection": "Her savings belong to her. Holding them hostage turns a group into a trap.",
+       "mentorScore": 50
+      }
+     ]
+    }
+   ]
+  },
+  "hotSeatStage": {
+   "bySituation": {
+    "student": {
+     "scenario": "Your 10-member campus savings group collects K50 each a week. The treasurer, your friend, borrowed K200 two months ago and has not repaid.",
+     "options": [
+      {
+       "id": "h_stu_1",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 20,
+       "label": "Say nothing for now, because he is your friend and you do not want a scene before the next meeting.",
+       "reflection": "The unpaid K200 grows into a K500 problem and the group's trust fades quietly."
+      },
+      {
+       "id": "h_stu_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Ask for the records at the next meeting and propose a written repayment schedule with a date.",
+       "reflection": "You raised it through the rules, not through accusation, and you protected the friendship."
+      },
+      {
+       "id": "h_stu_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Accuse him in front of the group and demand that he repays the K200 and leaves the group today.",
+       "reflection": "You may be right, but public shaming ends the conversation and splits the group."
+      }
+     ]
+    },
+    "employee": {
+     "scenario": "Your workmates run a monthly savings group with a 3 times loan rule. You have saved K1,500 and want K4,000 for a laptop.",
+     "options": [
+      {
+       "id": "h_emp_1",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Borrow K4,000, which is within the K4,500 limit (3 x K1,500), and repay on the agreed schedule.",
+       "reflection": "You borrowed within the rule your group agreed to, and with a repayment plan."
+      },
+      {
+       "id": "h_emp_2",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 25,
+       "label": "Ask the group to bend the rule and lend K6,000 because you earn a salary.",
+       "reflection": "Rules that bend for salaried members are the first rules to break."
+      },
+      {
+       "id": "h_emp_3",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Skip the group and keep the K1,500 in your wallet, then pay for the laptop in cash in a year.",
+       "reflection": "You would give up a cheap loan and the discipline of a monthly contribution."
+      }
+     ]
+    },
+    "trader": {
+     "scenario": "You chair a market group with K9,000 in the pool. A member with K700 saved asks for K3,000 for stock. She is your friend and her stall is strong.",
+     "options": [
+      {
+       "id": "h_tra_1",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Offer K2,100 under the 3 times rule and let her top up after next week's contributions.",
+       "reflection": "You applied the same rule you would apply to a stranger, which is what makes you a fair chair."
+      },
+      {
+       "id": "h_tra_2",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Cancel loans for the whole group to keep the pool safe.",
+       "reflection": "A group that never lends has no reason to exist. Members will leave."
+      },
+      {
+       "id": "h_tra_3",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 25,
+       "label": "Approve K3,000 because she is your friend and the stall is doing well.",
+       "reflection": "Your friend's loan sets a precedent. A year later, someone else asks for a favour."
+      }
+     ]
+    },
+    "family": {
+     "scenario": "You have K1,800 saved in your village group. Your husband wants K1,200 for a goat. If you withdraw it, your borrowing limit drops.",
+     "options": [
+      {
+       "id": "h_fam_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 60,
+       "label": "Refuse to withdraw anything for the goat and tell him savings are not for spending.",
+       "reflection": "A saving plan with no room for real needs often gets dropped."
+      },
+      {
+       "id": "h_fam_2",
+       "behaviorVerdict": "Boundary Vulnerability",
+       "alignmentScore": 30,
+       "label": "Withdraw all K1,800 and leave the group so no one can ask you for anything.",
+       "reflection": "Leaving to avoid pressure costs you savings discipline and borrowing power."
+      },
+      {
+       "id": "h_fam_3",
+       "behaviorVerdict": "Balanced Generosity",
+       "alignmentScore": 90,
+       "label": "Withdraw K1,200 for the goat and keep K600 in the group, so your 3 times limit is still K1,800.",
+       "reflection": "You met a real need without giving up your access to credit."
+      }
+     ]
+    },
+    "piecework": {
+     "scenario": "You belong to two groups and each expects K100 a week. This week you earned only K450.",
+     "options": [
+      {
+       "id": "h_pie_1",
+       "behaviorVerdict": "Over-Restriction",
+       "alignmentScore": 65,
+       "label": "Leave both groups this month so you never owe anyone again while your income is so unstable.",
+       "reflection": "You would lose the savings habit and your access to loans."
+      },
+      {
+       "id": "h_pie_2",
+       "behaviorVerdict": "Balanced Discipline",
+       "alignmentScore": 90,
+       "label": "Pay both K100, keep K250 for essentials, and tell both groups early if you will miss a week.",
+       "reflection": "You kept your name good and told them before there was a problem."
+      },
+      {
+       "id": "h_pie_3",
+       "behaviorVerdict": "Instant Gratification",
+       "alignmentScore": 25,
+       "label": "Skip both this week quietly and make up the K200 next month, hoping nobody notices in the meantime.",
+       "reflection": "Missed payments are noticed, and the group stops trusting you."
+      }
+     ]
+    }
+   }
+  }
+ }
+]
