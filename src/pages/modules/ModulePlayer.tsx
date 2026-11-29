@@ -329,25 +329,37 @@ const ModulePlayer = () => {
 
               <PersonalMirrorHotSeat
                 hotSeat={dilemmaData.hotSeat}
-                onDecision={async (result) => {
-                  setPersonalResult(result);
-                  setSimulationStep('debrief');
+             onDecision={async (result) => {
+  setPersonalResult(result);
+  setSimulationStep('debrief');
 
-                  // Log decision to simulator history and fire lesson unlock in simulator
-                  if (userRef.current?.id) {
-                    const uId = userRef.current.id;
-                    const choice = dilemmaData.hotSeat.choices.find((c) => c.id === result.choiceId);
+  if (userRef.current?.id) {
+    const uId = userRef.current.id;
+    const choice = dilemmaData.hotSeat.choices.find((c) => c.id === result.choiceId);
+    const chosenIdx = dilemmaData.hotSeat.choices.findIndex((c) => c.id === result.choiceId);
 
-                    await supabase.from('sim_personal_decisions').insert({
-                      profile_id: uId,
-                      module_slug: slug,
-                      scenario: dilemmaData.hotSeat.incomingAlert,
-                      chosen_label: choice?.label || '',
-                      was_wise: result.alignmentScore >= 70,
-                      reflection: choice?.feedback || '',
-                      alignment_score: result.alignmentScore,
-                      verdict: result.verdict,
-                    }).catch(() => {});
+    try {
+      await supabase.from('sim_personal_decisions').insert({
+        profile_id: uId,
+        event_title: slug,
+        scenario: dilemmaData.hotSeat.incomingAlert,
+        options: dilemmaData.hotSeat.choices.map((c) => c.label),
+        chosen_index: Math.max(0, chosenIdx),
+        wise_index: 0,
+        was_wise: result.alignmentScore >= 70,
+        reflection: choice?.feedback || '',
+      });
+
+      const cleanLessonId = slug.replace(/^module-/, '');
+      await supabase.rpc('story_fire_lesson' as never, {
+        p_lesson_id: cleanLessonId,
+      } as never);
+    } catch {
+      // Silently continue if telemetry fails
+    }
+  }
+}}
+
 
                     // Fire lesson event in character simulator to unlock new events
                     const cleanLessonId = slug.replace(/^module-/, '');
