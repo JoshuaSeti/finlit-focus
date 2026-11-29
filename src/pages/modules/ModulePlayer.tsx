@@ -361,13 +361,6 @@ const ModulePlayer = () => {
 }}
 
 
-                    // Fire lesson event in character simulator to unlock new events
-                    const cleanLessonId = slug.replace(/^module-/, '');
-                    await supabase.rpc('story_fire_lesson' as never, {
-                      p_lesson_id: cleanLessonId,
-                    } as never).catch(() => {});
-                  }
-                }}
               />
 
 
