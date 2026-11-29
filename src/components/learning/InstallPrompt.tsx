@@ -46,7 +46,7 @@ export function InstallPrompt() {
       {notif === 'default' && (
         <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3">
           <Bell className="w-5 h-5 text-primary shrink-0" />
-          <p className="text-sm text-muted-foreground flex-1">Turn on reminders so your yungsta never loses its coin streak 🪙</p>
+          <p className="text-sm text-muted-foreground flex-1">Turn on reminders so your Protégé never loses its coin streak 🪙</p>
           <Button size="sm" variant="outline" onClick={askNotif}>Remind me</Button>
         </div>
       )}
