@@ -43,6 +43,14 @@ live('selected security protections with a disposable learner', () => {
   it('rejects reading another learners saved advice', async () => {
     expect((await api('rpc/mirror_advice', { p: '11111111-1111-4111-8111-111111111111', p_lesson: '1-0' })).status).toBe(403);
   });
+  it('rejects direct anonymous and signed-in checks of another learners stress threshold', async () => {
+    const guest = await api('rpc/stress_calm_enough', { p: '11111111-1111-4111-8111-111111111111' }, 'POST', true);
+    expect([401, 403]).toContain(guest.status);
+    expect(guest.data.code).toBe('42501');
+    const signedIn = await api('rpc/stress_calm_enough', { p: '11111111-1111-4111-8111-111111111111' });
+    expect(signedIn.status).toBe(403);
+    expect(signedIn.data.code).toBe('42501');
+  });
   it('keeps own advice accessible', async () => {
     expect((await api('rpc/mirror_advice', { p: user, p_lesson: '1-0' })).status).toBe(200);
   });

@@ -225,6 +225,13 @@
       "when": 1795673585561,
       "tag": "0031_harden_selected_security_findings",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795933281109,
+      "tag": "0032_restrict_stress_calm_enough_helper",
+      "breakpoints": true
     }
   ]
 }
