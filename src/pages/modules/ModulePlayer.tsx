@@ -26,8 +26,6 @@ function resolveModuleScenario(slug: string, situation: string = 'employee', def
     // Graceful fallback to default dilemma if module is not in this batch yet
     return getLesson1Dilemma(situation as any, 'spender', defaultName);
   }
-const [certOpen, setCertOpen] = useState(false);
-const [certName, setCertName] = useState('');
   const validSituation = match.hotSeatStage?.bySituation?.[situation]
     ? situation
     : (match.hotSeatStage?.bySituation?.employee ? 'employee' : Object.keys(match.hotSeatStage?.bySituation || {})[0]);
@@ -92,6 +90,8 @@ const ModulePlayer = () => {
   const [dilemmaData, setDilemmaData] = useState(() => resolveModuleScenario(slug, 'employee', 'Protégé'));
   const [mentorshipResult, setMentorshipResult] = useState<{ totalScore: number; protectedKwacha: number; habitName?: string } | null>(null);
   const [personalResult, setPersonalResult] = useState<{ alignmentScore: number; verdict: string } | null>(null);
+  const [certOpen, setCertOpen] = useState(false);
+  const [certName, setCertName] = useState('');
 
   // Sync situation & Protégé character name from simulator profile
   useEffect(() => {
@@ -391,17 +391,21 @@ const ModulePlayer = () => {
                 onEnterSimulator={() => {
                   window.location.href = '/sim/index.html';
                 }}
-onClaimCertificate={async () => {
-  if (user) {
-    const displayName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'FinLit Scholar';
-    setCertName(displayName);
-    await supabase.rpc('claim_module_certificate' as never, {
-      p_slug: slug,
-      p_name: displayName,
-    } as never);
-    setCertOpen(true);
-  }
-}}                            
+                onClaimCertificate={async () => {
+                  if (user) {
+                    const displayName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'FinLit Scholar';
+                    setCertName(displayName);
+                    await supabase.rpc('claim_module_certificate' as never, {
+                      p_slug: slug,
+                      p_name: displayName,
+                    } as never);
+                    setCertOpen(true);
+                  }
+                }}
+                onReturnToLessons={() => navigate('/modules')}
+              />
+            </motion.div>
+          )}
         </AnimatePresence>
       )}
 

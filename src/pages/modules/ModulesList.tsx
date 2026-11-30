@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Award, Download, CheckCircle2, ArrowRight } from 'lucide-react';
 import { getLearnerGreeting, Gender, GreetingTone } from '@/lib/greetings';
 import { 
   Compass, 
