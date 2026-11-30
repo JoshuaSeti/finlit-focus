@@ -52,24 +52,6 @@ const Account = () => {
       });
   }, [user?.id]);
 
-
-const loadCertificates = async () => {
-  if (!user) return;
-  const { data } = await supabase
-    .from('module_progress')
-    .select('module_slug, completed_at')
-    .eq('user_id', user.id)
-    .not('completed_at', 'is', null)
-    .order('completed_at', { ascending: false });
-  if (data) setCertificates(data);
-};
-loadCertificates();
-
-
-
-  
-}, [user?.id]);
-
   useEffect(() => {
     if (!user) return;
      supabase.from('profiles').select('id,full_name,display_name,avatar,avatar_url,town,age,bio,show_publicly,gender,greeting_tone').eq('user_id', user.id).maybeSingle()
