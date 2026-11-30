@@ -189,13 +189,22 @@
 
   // ── 2. Hide Redundant Buttons & Handle Smooth Handoff ──
   (function () {
+
+
     var st = document.createElement('style');
     st.textContent = [
-      '#fin-next,#fin-back,#fin-finish{display:none!important}',
-      'body.fin-hide-bar #fin-bar{display:none!important}',
-      'body.fin-hide-bar{padding-bottom:0!important}',
-      '#fin-bar{display:none!important}'
-    ].join('');
+      '#fin-next, #fin-back, #fin-finish { display: none !important; }',
+      'body.fin-hide-bar #fin-bar { display: none !important; }',
+      'body.fin-hide-bar { padding-bottom: 0 !important; }',
+      '#fin-bar { display: none !important; }',
+      // Suppress redundant legacy quiz cards and old Yungsta question boxes
+      '#quiz, .quiz, .fin-quiz, #fin-quiz, .question-card, .practice-card, #fin-practice, .mcq-card, .quiz-container { display: none !important; }'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+
+
+
+    
     (document.head || document.documentElement).appendChild(st);
 
     function getSections() {
