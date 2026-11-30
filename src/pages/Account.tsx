@@ -33,6 +33,9 @@ const Account = () => {
   });
  const [pw, setPw] = useState({ a: '', b: '' });
   const [busy, setBusy] = useState(false);
+  const [certificates, setCertificates] = useState<Array<{ module_slug: string; completed_at: string }>>([]);
+const [activeCert, setActiveCert] = useState<string | null>(null);
+
 const [certificates, setCertificates] = useState<{ module_slug: string; certificate_claimed_at: string; certificate_name: string | null }[]>([]);
 
 useEffect(() => {
@@ -45,6 +48,23 @@ useEffect(() => {
     .then(({ data }) => {
       if (data) setCertificates(data);
     });
+
+
+const loadCertificates = async () => {
+  if (!user) return;
+  const { data } = await supabase
+    .from('module_progress')
+    .select('module_slug, completed_at')
+    .eq('user_id', user.id)
+    .not('completed_at', 'is', null)
+    .order('completed_at', { ascending: false });
+  if (data) setCertificates(data);
+};
+loadCertificates();
+
+
+
+  
 }, [user?.id]);
 
   useEffect(() => {
@@ -262,6 +282,67 @@ useEffect(() => {
               <Link to={`/u/${f.id}`}><Button variant="outline" className="rounded-full">View my card</Button></Link>
             </div>
           </div>
+        )}
+        {/* Earned Certificates Shelf */}
+        <div className="bg-card rounded-2xl p-6 shadow-soft space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-semibold text-foreground flex items-center gap-2">
+                <Award className="w-5 h-5 text-primary" />
+                <span>Earned Certificates</span>
+              </h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Official verified certificates for completed FinLit lessons.
+              </p>
+            </div>
+            <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-primary/10 text-primary font-semibold">
+              {certificates.length} Earned
+            </span>
+          </div>
+
+          {certificates.length === 0 ? (
+            <div className="text-center py-6 border border-dashed border-border rounded-xl">
+              <p className="text-sm text-muted-foreground">Complete lessons and hot-seats to earn certificates.</p>
+              <Button variant="link" onClick={() => navigate('/modules')} className="text-xs mt-1">
+                Go to Lessons →
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {certificates.map((cert) => (
+                <div
+                  key={cert.module_slug}
+                  className="flex items-center justify-between p-3.5 rounded-xl border border-border/70 bg-background/50 hover:border-primary/50 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm truncate">
+                      {cert.module_slug.replace(/^module-/, 'Module ').toUpperCase()}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Awarded {new Date(cert.completed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setActiveCert(cert.module_slug)}
+                    className="rounded-full text-xs shrink-0"
+                  >
+                    View
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {activeCert && (
+          <CertificateDialog
+            open={!!activeCert}
+            onOpenChange={(open) => !open && setActiveCert(null)}
+            slug={activeCert}
+            learnerName={f.full_name || f.display_name || 'FinLit Scholar'}
+          />
         )}
 
         <div className="bg-card rounded-2xl p-6 shadow-soft space-y-4">
