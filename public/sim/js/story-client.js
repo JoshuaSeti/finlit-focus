@@ -19,7 +19,7 @@ const StoryClient = (function () {
     debts: 'Finish Credit & Debt on the lessons site, or keep playing, to unlock Debts.'
   };
   let features = null;
-  let yungsta = 'your yungsta';
+  let yungsta = 'your protégé';
   let avatarEmoji = '';
   let lastNeglect = null;
   let queue = [];
