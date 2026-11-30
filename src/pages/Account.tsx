@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Navigate, Link } from 'react-router-dom';
+import { Navigate, Link, useNavigate } from 'react-router-dom';
 import { Award } from 'lucide-react';
+import { CertificateDialog } from '@/components/certificates/CertificateDialog';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,7 +19,9 @@ export const AVATARS = ['🦁', '🐘', '🦒', '🦓', '🐆', '🦅', '🐊', 
 const Account = () => {
   const { user, isLoading, signOut } = useAuth();
   const { toast } = useToast();
-   const [f, setF] = useState({ 
+  const navigate = useNavigate();
+
+  const [f, setF] = useState({ 
     full_name: '', 
     display_name: '', 
     avatar: '🦁', 
@@ -31,20 +34,23 @@ const Account = () => {
     gender: '' as 'female' | 'male' | '',
     greeting_tone: 'friendly' as 'friendly' | 'professional'
   });
- const [pw, setPw] = useState({ a: '', b: '' });
+  const [pw, setPw] = useState({ a: '', b: '' });
   const [busy, setBusy] = useState(false);
   const [certificates, setCertificates] = useState<Array<{ module_slug: string; completed_at: string }>>([]);
-const [activeCert, setActiveCert] = useState<string | null>(null);
+  const [activeCert, setActiveCert] = useState<string | null>(null);
 
-useEffect(() => {
-  if (!user) return;
-  supabase
-    .from('module_progress')
-    .select('module_slug, certificate_claimed_at, certificate_name')
-    .eq('user_id', user.id)
-    .then(({ data }) => {
-      if (data) setCertificates(data);
-    });
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from('module_progress')
+      .select('module_slug, completed_at')
+      .eq('user_id', user.id)
+      .not('completed_at', 'is', null)
+      .order('completed_at', { ascending: false })
+      .then(({ data }) => {
+        if (data) setCertificates(data);
+      });
+  }, [user?.id]);
 
 
 const loadCertificates = async () => {
@@ -139,41 +145,7 @@ loadCertificates();
             <p className="text-sm text-muted-foreground break-all">{user.email}</p>
           </div>
         </div>
-{/* Earned Certificates Gallery */}
-<div className="mt-8 pt-8 border-t border-border">
-  <div className="flex items-center gap-2 mb-4">
-    <Award className="w-5 h-5 text-primary" />
-    <h3 className="text-lg font-bold">Earned Certificates ({certificates.length})</h3>
-  </div>
 
-  {certificates.length === 0 ? (
-    <p className="text-sm text-muted-foreground">
-      No certificates claimed yet. Complete lesson Hot-Seats and debriefs to earn verified certificates.
-    </p>
-  ) : (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-      {certificates.map((c) => (
-        <div key={c.module_slug} className="p-4 rounded-2xl border border-border bg-card space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-primary">
-            {c.module_slug.replace(/^module-/, 'Module ').toUpperCase()}
-          </span>
-          <p className="text-sm font-semibold text-foreground truncate">
-            {c.certificate_name || 'FinLit Scholar'}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Claimed {new Date(c.certificate_claimed_at).toLocaleDateString('en-GB')}
-          </p>
-          <Link
-            to={`/modules/${c.module_slug}`}
-            className="inline-block text-xs text-primary font-medium hover:underline pt-1"
-          >
-            Review Module &rarr;
-          </Link>
-        </div>
-      ))}
-    </div>
-  )}
-</div>
 
         <div className="bg-card rounded-2xl p-6 shadow-soft space-y-5">
           <h2 className="font-semibold text-foreground">Profile</h2>
