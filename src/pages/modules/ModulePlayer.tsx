@@ -388,24 +388,71 @@ const ModulePlayer = () => {
                 onEnterSimulator={() => {
                   window.location.href = '/sim/index.html';
                 }}
-                onClaimCertificate={async () => {
-                  if (user) {
-                    await supabase.rpc('claim_module_certificate' as never, {
-                      p_slug: slug,
-                      p_name: user.email || null,
-                    } as never);
-                  }
-                  navigate('/account');
-                }}
-                onReturnToLessons={() => {
-                  navigate('/modules');
-                }}
-              />
-
-            </motion.div>
-          )}
+onClaimCertificate={async () => {
+  if (user) {
+    const displayName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'FinLit Scholar';
+    setCertName(displayName);
+    await supabase.rpc('claim_module_certificate' as never, {
+      p_slug: slug,
+      p_name: displayName,
+    } as never);
+    setCertOpen(true);
+  }
+}}                            
         </AnimatePresence>
       )}
+
+        {/* In-Place Certificate Modal */}
+<Dialog open={certOpen} onOpenChange={setCertOpen}>
+  <DialogContent className="max-w-md bg-card border-border rounded-3xl p-6 text-center space-y-4">
+    <div className="w-16 h-16 rounded-full bg-primary/10 text-primary mx-auto flex items-center justify-center">
+      <Award className="w-8 h-8" />
+    </div>
+
+    <div>
+      <DialogTitle className="text-xl font-bold">Certificate of Completion</DialogTitle>
+      <DialogDescription className="text-xs text-muted-foreground mt-1">
+        Verified financial competency for {slug.replace(/^module-/, 'Module ').toUpperCase()}
+      </DialogDescription>
+    </div>
+
+    {/* Certificate Card Preview */}
+    <div className="border border-border/80 bg-background/50 rounded-2xl p-5 text-center space-y-2">
+      <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Awarded To</p>
+      <p className="text-lg font-bold text-foreground">{certName}</p>
+      <div className="flex items-center justify-center gap-1.5 text-xs text-primary font-medium pt-1">
+        <CheckCircle2 className="w-4 h-4" />
+        <span>Mentorship &amp; Hot-Seat Completed</span>
+      </div>
+      <p className="text-[11px] text-muted-foreground">
+        Date: {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+      </p>
+    </div>
+
+    <div className="space-y-2 pt-2">
+      <Button
+        onClick={() => window.print()}
+        className="w-full rounded-full gap-2 font-medium"
+      >
+        <Download className="w-4 h-4" />
+        <span>Download / Print Certificate</span>
+      </Button>
+
+      <Button
+        variant="outline"
+        onClick={() => {
+          setCertOpen(false);
+          navigate('/modules');
+        }}
+        className="w-full rounded-full gap-2"
+      >
+        <span>Continue to Lessons</span>
+        <ArrowRight className="w-4 h-4" />
+      </Button>
+    </div>
+  </DialogContent>
+</Dialog>
+  
     </div>
   );
 
