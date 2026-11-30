@@ -32,6 +32,19 @@ const Account = () => {
   });
  const [pw, setPw] = useState({ a: '', b: '' });
   const [busy, setBusy] = useState(false);
+const [certificates, setCertificates] = useState<{ module_slug: string; certificate_claimed_at: string; certificate_name: string | null }[]>([]);
+
+useEffect(() => {
+  if (!user) return;
+  supabase
+    .from('module_progress')
+    .select('module_slug, certificate_claimed_at, certificate_name')
+    .eq('user_id', user.id)
+    .not('certificate_claimed_at', 'is', null)
+    .then(({ data }) => {
+      if (data) setCertificates(data);
+    });
+}, [user?.id]);
 
   useEffect(() => {
     if (!user) return;
@@ -108,6 +121,41 @@ const Account = () => {
             <p className="text-sm text-muted-foreground break-all">{user.email}</p>
           </div>
         </div>
+{/* Earned Certificates Gallery */}
+<div className="mt-8 pt-8 border-t border-border">
+  <div className="flex items-center gap-2 mb-4">
+    <Award className="w-5 h-5 text-primary" />
+    <h3 className="text-lg font-bold">Earned Certificates ({certificates.length})</h3>
+  </div>
+
+  {certificates.length === 0 ? (
+    <p className="text-sm text-muted-foreground">
+      No certificates claimed yet. Complete lesson Hot-Seats and debriefs to earn verified certificates.
+    </p>
+  ) : (
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      {certificates.map((c) => (
+        <div key={c.module_slug} className="p-4 rounded-2xl border border-border bg-card space-y-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            {c.module_slug.replace(/^module-/, 'Module ').toUpperCase()}
+          </span>
+          <p className="text-sm font-semibold text-foreground truncate">
+            {c.certificate_name || 'FinLit Scholar'}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Claimed {new Date(c.certificate_claimed_at).toLocaleDateString('en-GB')}
+          </p>
+          <Link
+            to={`/modules/${c.module_slug}`}
+            className="inline-block text-xs text-primary font-medium hover:underline pt-1"
+          >
+            Review Module &rarr;
+          </Link>
+        </div>
+      ))}
+    </div>
+  )}
+</div>
 
         <div className="bg-card rounded-2xl p-6 shadow-soft space-y-5">
           <h2 className="font-semibold text-foreground">Profile</h2>
