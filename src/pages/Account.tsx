@@ -42,7 +42,6 @@ useEffect(() => {
     .from('module_progress')
     .select('module_slug, certificate_claimed_at, certificate_name')
     .eq('user_id', user.id)
-    .not('certificate_claimed_at', 'is', null)
     .then(({ data }) => {
       if (data) setCertificates(data);
     });
