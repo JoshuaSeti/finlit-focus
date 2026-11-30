@@ -8,6 +8,8 @@ import { touchStreak } from '@/lib/streak';
 import Paywall from '@/components/learning/Paywall';
 import { getAccess } from '@/lib/access';
 import { freeSlug } from '@/lib/placement';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Award, Download, CheckCircle2, ArrowRight } from 'lucide-react';
 import { syncOrQueueProgress, useNetworkStatus } from '@/lib/offline-sync';
 import { LearningModule, loadModuleHtml, prepareModuleHtml, progressKey, shareSessionWithSimulator, summarize } from '@/lib/modules';
 import { getLesson1Dilemma } from '@/lib/simulator-dilemmas';
@@ -24,7 +26,8 @@ function resolveModuleScenario(slug: string, situation: string = 'employee', def
     // Graceful fallback to default dilemma if module is not in this batch yet
     return getLesson1Dilemma(situation as any, 'spender', defaultName);
   }
-
+const [certOpen, setCertOpen] = useState(false);
+const [certName, setCertName] = useState('');
   const validSituation = match.hotSeatStage?.bySituation?.[situation]
     ? situation
     : (match.hotSeatStage?.bySituation?.employee ? 'employee' : Object.keys(match.hotSeatStage?.bySituation || {})[0]);
