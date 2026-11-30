@@ -36,8 +36,6 @@ const Account = () => {
   const [certificates, setCertificates] = useState<Array<{ module_slug: string; completed_at: string }>>([]);
 const [activeCert, setActiveCert] = useState<string | null>(null);
 
-const [certificates, setCertificates] = useState<{ module_slug: string; certificate_claimed_at: string; certificate_name: string | null }[]>([]);
-
 useEffect(() => {
   if (!user) return;
   supabase
