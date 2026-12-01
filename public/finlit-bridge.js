@@ -18,9 +18,6 @@
   // 1. APPLE EDITORIAL DESIGN SYSTEM (Overrides All Legacy Module Elements)
   // ══════════════════════════════════════════════════════════════════════════════
   (function initGlobalAppleStyles() {
-    var meta = CFG.meta || {};
-    var hasCoverImage = meta.cover_image_url && typeof meta.cover_image_url === 'string';
-
     var st = document.createElement('style');
     st.id = 'finlit-apple-design-system';
     st.textContent = [
@@ -38,41 +35,29 @@
       '  margin: 0 auto !important;',
       '  padding: clamp(24px, 5vw, 44px) 24px 64px !important;',
       '}',
-      '.kicker {',
-      '  font-size: 11px !important;',
+      '.section:target {',
+      '  display: block !important;',
+      '  animation: appleSectionIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both !important;',
+      '}',
+      '@keyframes appleSectionIn {',
+      '  from { opacity: 0; transform: translateY(14px) scale(0.99); filter: blur(4px); }',
+      '  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }',
+      '}',
+      'h1, h2, h3, .sh1, .sh2, .sec-h {',
+      '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif !important;',
       '  font-weight: 700 !important;',
-      '  letter-spacing: 0.12em !important;',
-      '  text-transform: uppercase !important;',
-      '  color: #16A34A !important;',
-      '  margin-bottom: 8px !important;',
-      '  display: inline-block !important;',
-      '}',
-      '.sh2, h2.sh2 {',
-      '  font-size: clamp(24px, 3.8vw, 34px) !important;',
-      '  font-weight: 800 !important;',
-      '  letter-spacing: -0.03em !important;',
-      '  line-height: 1.2 !important;',
+      '  letter-spacing: -0.025em !important;',
       '  color: #0F172A !important;',
-      '  margin: 0 0 16px 0 !important;',
+      '  line-height: 1.25 !important;',
       '}',
-      '.slead {',
-      '  font-size: 16.5px !important;',
-      '  line-height: 1.65 !important;',
-      '  color: #475569 !important;',
-      '  margin-bottom: 24px !important;',
-      '}',
-      'p {',
-      '  font-size: 15px !important;',
-      '  line-height: 1.72 !important;',
-      '  color: #334155 !important;',
-      '  margin-bottom: 16px !important;',
-      '}',
+      'h1 { font-size: clamp(26px, 4vw, 34px) !important; margin-bottom: 12px !important; }',
+      'h2 { font-size: clamp(20px, 3vw, 24px) !important; margin: 32px 0 14px !important; }',
+      'p { margin-bottom: 16px !important; font-size: 15.5px !important; color: #334155 !important; }',
 
-      '/* ── Information Callout Boxes (.box) ── */',
-      '/* Strips harsh 4px colored stripes; introduces Apple-style soft rounded cards */',
+      '/* ── Modern Apple Editorial Callouts & Boxes ── */',
       '.box {',
       '  border-radius: 16px !important;',
-      '  padding: 16px 20px !important;',
+      '  padding: 20px 22px !important;',
       '  margin: 20px 0 !important;',
       '  font-size: 14.5px !important;',
       '  line-height: 1.68 !important;',
@@ -84,310 +69,206 @@
       '  display: block !important;',
       '  font-size: 10.5px !important;',
       '  font-weight: 700 !important;',
-      '  letter-spacing: 0.1em !important;',
+      '  letter-spacing: 0.08em !important;',
       '  text-transform: uppercase !important;',
       '  margin-bottom: 6px !important;',
-      '  opacity: 0.9 !important;',
       '}',
-      '/* Key Principles / Good Habits (Emerald) */',
-      '.box.green {',
-      '  background: rgba(34, 197, 94, 0.08) !important;',
-      '  border: 1px solid rgba(34, 197, 94, 0.22) !important;',
+      '.box.bg, .box-g {',
+      '  background: #F0FDF4 !important;',
+      '  border: 1px solid #BBF7D0 !important;',
       '  color: #14532D !important;',
       '}',
-      '.box.green b { color: #15803D !important; }',
-      '/* Important Notes & Advice (Champagne Gold) */',
-      '.box.gold, .box.amber {',
-      '  background: rgba(217, 119, 6, 0.08) !important;',
-      '  border: 1px solid rgba(217, 119, 6, 0.22) !important;',
+      '.box.bg b, .box-g b { color: #166534 !important; }',
+      '.box.by, .box-y, .box.bgol, .box-gold {',
+      '  background: #FFFBEB !important;',
+      '  border: 1px solid #FDE68A !important;',
       '  color: #78350F !important;',
       '}',
-      '.box.gold b, .box.amber b { color: #9A3412 !important; }',
-      '/* Cautions & Pitfalls (Rose) */',
-      '.box.red {',
-      '  background: rgba(239, 68, 68, 0.07) !important;',
-      '  border: 1px solid rgba(239, 68, 68, 0.20) !important;',
-      '  color: #991B1B !important;',
+      '.box.by b, .box-y b, .box.bgol b, .box-gold b { color: #92400E !important; }',
+      '.box.bb, .box-b, .box.br, .box-r {',
+      '  background: #F8FAFC !important;',
+      '  border: 1px solid #E2E8F0 !important;',
+      '  color: #334155 !important;',
       '}',
-      '.box.red b { color: #B91C1C !important; }',
-      '/* Educational Neutral / Reflections (Slate) */',
-      '.box.blue, .box.pur, .box.ink {',
-      '  background: rgba(15, 23, 42, 0.04) !important;',
-      '  border: 1px solid rgba(15, 23, 42, 0.10) !important;',
-      '  color: #1E293B !important;',
-      '}',
-      '.box.blue b, .box.pur b, .box.ink b { color: #475569 !important; }',
+      '.box.bb b, .box-b b, .box.br b, .box-r b { color: #475569 !important; }',
 
-      '/* ── Concept Cards (.cc) ── */',
+      '/* ── Cards & Stories ── */',
       '.cc {',
       '  background: #FFFFFF !important;',
       '  border: 1px solid #E2E8F0 !important;',
       '  border-radius: 16px !important;',
       '  padding: 18px 20px !important;',
       '  margin-bottom: 14px !important;',
-      '  position: relative !important;',
-      '  overflow: hidden !important;',
       '  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03) !important;',
-      '  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;',
       '}',
-      '.cc:hover {',
-      '  transform: translateY(-2px) !important;',
-      '  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06) !important;',
-      '  border-color: rgba(34, 197, 94, 0.3) !important;',
-      '}',
-      '.cc::before { display: none !important; }',
-      '.cc-ic {',
-      '  font-size: 22px !important;',
-      '  margin-bottom: 8px !important;',
-      '  display: inline-block !important;',
-      '}',
-      '.cc-t {',
-      '  font-size: 15px !important;',
+      '.cc-num {',
+      '  width: 28px !important;',
+      '  height: 28px !important;',
+      '  border-radius: 8px !important;',
+      '  background: #DCFCE7 !important;',
+      '  color: #15803D !important;',
       '  font-weight: 700 !important;',
-      '  color: #0F172A !important;',
-      '  margin-bottom: 4px !important;',
       '}',
-      '.cc-b {',
-      '  font-size: 13.5px !important;',
-      '  color: #475569 !important;',
-      '  line-height: 1.65 !important;',
-      '}',
-
-      '/* ── Story & Dialogue Cards (.story) ── */',
       '.story {',
       '  background: #FFFFFF !important;',
       '  border: 1px solid #E2E8F0 !important;',
-      '  border-radius: 18px !important;',
-      '  overflow: hidden !important;',
-      '  margin: 24px 0 !important;',
+      '  border-left: 4px solid #22C55E !important;',
+      '  border-radius: 16px !important;',
+      '  padding: 24px !important;',
+      '  margin: 28px 0 !important;',
       '  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04) !important;',
       '}',
-      '.story-hdr {',
-      '  background: #F8FAFC !important;',
-      '  border-bottom: 1px solid #E2E8F0 !important;',
-      '  padding: 14px 18px !important;',
-      '  display: flex !important;',
-      '  align-items: center !important;',
-      '  gap: 12px !important;',
-      '}',
-      '.story-av {',
-      '  width: 44px !important;',
-      '  height: 44px !important;',
-      '  border-radius: 50% !important;',
-      '  background: rgba(34, 197, 94, 0.12) !important;',
-      '  border: 1.5px solid rgba(34, 197, 94, 0.35) !important;',
-      '  display: flex !important;',
-      '  align-items: center !important;',
-      '  justify-content: center !important;',
-      '  font-size: 20px !important;',
-      '  flex-shrink: 0 !important;',
-      '}',
-      '.story-nm {',
-      '  font-size: 15px !important;',
-      '  font-weight: 700 !important;',
-      '  color: #0F172A !important;',
-      '}',
-      '.story-tg {',
-      '  font-size: 12px !important;',
-      '  color: #64748B !important;',
-      '  font-style: normal !important;',
-      '}',
-      '.story-body {',
-      '  padding: 18px 20px !important;',
-      '  font-size: 14.5px !important;',
-      '  color: #334155 !important;',
-      '  line-height: 1.75 !important;',
-      '}',
 
-      '/* ── Key Terms & Glossary Cards (.term-card) ── */',
-      '.term-card {',
+      '/* ── Key Terms & Glossary Cards ── */',
+      '.terms, .gloss-grid {',
+      '  display: grid !important;',
+      '  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;',
+      '  gap: 16px !important;',
+      '  margin: 24px 0 !important;',
+      '}',
+      '.term, .term-card {',
       '  background: #FFFFFF !important;',
       '  border: 1px solid #E2E8F0 !important;',
-      '  border-radius: 18px !important;',
-      '  overflow: hidden !important;',
-      '  margin: 24px 0 !important;',
-      '  box-shadow: 0 4px 16px rgba(0,0,0,0.03) !important;',
+      '  border-radius: 16px !important;',
+      '  padding: 18px 20px !important;',
+      '  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;',
       '}',
-      '.term-hdr {',
-      '  background: #0B1910 !important;',
-      '  padding: 16px 20px !important;',
-      '  display: flex !important;',
-      '  align-items: center !important;',
-      '  justify-content: space-between !important;',
-      '  gap: 12px !important;',
-      '}',
-      '.term-word {',
-      '  font-size: 19px !important;',
-      '  font-weight: 700 !important;',
-      '  color: #FFFFFF !important;',
-      '  letter-spacing: -0.02em !important;',
-      '  margin: 0 !important;',
-      '}',
-      '.term-phonetic {',
-      '  font-size: 11px !important;',
-      '  color: rgba(255,255,255,0.6) !important;',
-      '  padding: 3px 8px !important;',
-      '  background: rgba(255,255,255,0.08) !important;',
-      '  border-radius: 6px !important;',
-      '}',
-      '.term-body { padding: 18px 20px !important; }',
-      '.term-def {',
+      '.term b, .term-card dt, .term-name {',
       '  font-size: 15px !important;',
-      '  font-weight: 600 !important;',
-      '  color: #0F172A !important;',
-      '  line-height: 1.65 !important;',
-      '  margin-bottom: 12px !important;',
-      '  padding-bottom: 12px !important;',
-      '  border-bottom: 1px solid #F1F5F9 !important;',
-      '}',
-      '.term-zambia {',
-      '  font-size: 13.5px !important;',
-      '  color: #475569 !important;',
-      '  line-height: 1.7 !important;',
-      '  margin-bottom: 12px !important;',
-      '}',
-      '.term-zambia strong { color: #15803D !important; }',
-      '.term-formula {',
-      '  background: #F8FAFC !important;',
-      '  border: 1px solid #E2E8F0 !important;',
-      '  border-radius: 10px !important;',
-      '  padding: 10px 14px !important;',
-      '  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;',
-      '  font-size: 12.5px !important;',
-      '  color: #0F172A !important;',
-      '  margin-bottom: 12px !important;',
-      '}',
-
-      '/* ── Progress Indicators & Visual Bars ── */',
-      '.vis-bar-wrap { margin: 16px 0 !important; }',
-      '.vis-bar-label { font-size: 12px !important; font-weight: 600 !important; color: #475569 !important; margin-bottom: 6px !important; }',
-      '.vis-bar-track {',
-      '  height: 10px !important;',
-      '  background: #E2E8F0 !important;',
-      '  border-radius: 9999px !important;',
-      '  overflow: hidden !important;',
-      '}',
-      '.vis-bar-fill {',
-      '  height: 100% !important;',
-      '  background: #22C55E !important;',
-      '  border-radius: 9999px !important;',
-      '  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1) !important;',
-      '}',
-
-      '/* ── Apple Studio YouTube Cinema Player ── */',
-      '.finlit-cinema-stage {',
-      '  position: relative !important;',
-      '  margin: 36px auto 40px auto !important;',
-      '  max-width: 760px !important;',
-      '  width: 100% !important;',
-      '  border-radius: 20px !important;',
-      '  background: #08110B !important;',
-      '  box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 24px 50px -12px rgba(0,0,0,0.32), 0 0 60px rgba(34,197,94,0.12) !important;',
-      '  overflow: hidden !important;',
-      '  transition: transform 0.25s ease, box-shadow 0.25s ease !important;',
-      '}',
-      '.finlit-cinema-stage:hover {',
-      '  box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 28px 60px -10px rgba(0,0,0,0.4), 0 0 80px rgba(34,197,94,0.18) !important;',
-      '}',
-      '.finlit-cinema-header {',
-      '  display: flex !important;',
-      '  align-items: center !important;',
-      '  justify-content: space-between !important;',
-      '  padding: 10px 16px !important;',
-      '  background: rgba(255,255,255,0.03) !important;',
-      '  border-bottom: 1px solid rgba(255,255,255,0.06) !important;',
-      '}',
-      '.finlit-pips { display: flex !important; gap: 6px !important; align-items: center !important; }',
-      '.finlit-pip { width: 9px !important; height: 9px !important; border-radius: 50% !important; background: rgba(255,255,255,0.2) !important; }',
-      '.finlit-pip-live { background: #22C55E !important; box-shadow: 0 0 8px #22C55E !important; }',
-      '.finlit-cinema-title {',
-      '  font-size: 11px !important;',
-      '  font-weight: 600 !important;',
-      '  letter-spacing: 0.04em !important;',
-      '  text-transform: uppercase !important;',
-      '  color: rgba(255,255,255,0.7) !important;',
-      '}',
-      '.finlit-cinema-badge {',
-      '  font-size: 9.5px !important;',
       '  font-weight: 700 !important;',
-      '  padding: 2px 7px !important;',
-      '  border-radius: 4px !important;',
-      '  background: rgba(34,197,94,0.15) !important;',
-      '  color: #4ADE80 !important;',
-      '  letter-spacing: 0.5px !important;',
-      '}',
-      '.finlit-video-viewport {',
-      '  position: relative !important;',
-      '  width: 100% !important;',
-      '  padding-bottom: 56.25% !important;',
-      '  height: 0 !important;',
-      '  background: #000 !important;',
-      '}',
-      '.finlit-video-viewport iframe {',
-      '  position: absolute !important;',
-      '  top: 0 !important;',
-      '  left: 0 !important;',
-      '  width: 100% !important;',
-      '  height: 100% !important;',
-      '  border: none !important;',
-      '}',
-      '.finlit-cinema-dock {',
-      '  display: flex !important;',
-      '  align-items: center !important;',
-      '  justify-content: space-between !important;',
-      '  gap: 12px !important;',
-      '  padding: 13px 18px !important;',
-      '  background: #0D1912 !important;',
-      '  border-top: 1px solid rgba(255,255,255,0.06) !important;',
-      '}',
-      '.finlit-dock-icon {',
-      '  width: 34px !important;',
-      '  height: 34px !important;',
-      '  border-radius: 10px !important;',
-      '  background: rgba(34,197,94,0.12) !important;',
-      '  border: 1px solid rgba(34,197,94,0.25) !important;',
-      '  display: flex !important;',
-      '  align-items: center !important;',
-      '  justify-content: center !important;',
-      '  font-size: 15px !important;',
-      '  flex-shrink: 0 !important;',
-      '}',
-      '.finlit-dock-meta { flex: 1 !important; min-width: 0 !important; }',
-      '.finlit-dock-h { font-size: 13px !important; font-weight: 600 !important; color: #FFFFFF !important; margin-bottom: 2px !important; }',
-      '.finlit-dock-sub { font-size: 11.5px !important; color: rgba(255,255,255,0.55) !important; line-height: 1.4 !important; }',
-      '.finlit-dock-chip {',
-      '  font-size: 11px !important;',
-      '  color: rgba(255,255,255,0.7) !important;',
-      '  background: rgba(255,255,255,0.05) !important;',
-      '  padding: 4px 10px !important;',
-      '  border-radius: 9999px !important;',
-      '  border: 1px solid rgba(255,255,255,0.08) !important;',
-      '  white-space: nowrap !important;',
+      '  color: #0F172A !important;',
+      '  display: block !important;',
+      '  margin-bottom: 6px !important;',
       '}',
 
-      '/* ── Fullscreen Editorial Hero Cover ── */',
-      '.cover .orb, .cover .grain, .cover .vignette, .cover-tag, .cover-pills, .pills { display: none !important; }',
+      '/* ── Minimalist Apple Opening Cover ── */',
+      '.cover .orb, .cover .grain, .cover .vignette, .cover-pills, .pills { display: none !important; }',
       '.cover {',
       '  position: fixed !important;',
       '  top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;',
       '  width: 100vw !important; max-width: none !important;',
       '  height: 100vh !important; min-height: 100vh !important;',
-      '  margin: 0 !important; z-index: 9999 !important; overflow-y: auto !important;',
-      '  box-sizing: border-box !important; border-radius: 0 !important;',
-      '  padding: clamp(32px, 8vh, 64px) 24px 48px !important;',
+      '  margin: 0 !important; z-index: 9999 !important;',
+      '  overflow-y: auto !important;',
+      '  box-sizing: border-box !important;',
+      '  background: #F8FAFC radial-gradient(ellipse 900px 500px at 50% -60px, rgba(34,197,94,0.06), transparent 70%) !important;',
       '  display: flex !important; flex-direction: column !important;',
-      '  justify-content: center !important; align-items: center !important; text-align: center !important;',
-      '  opacity: 1 !important;',
-      '  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;',
-      hasCoverImage
-        ? '  background: linear-gradient(180deg, rgba(6,16,10,0.80) 0%, rgba(6,16,10,0.92) 60%, rgba(6,16,10,0.98) 100%), url("' + meta.cover_image_url + '") center/cover no-repeat !important;'
-        : '  background: radial-gradient(ellipse 1200px 800px at 50% -10%, rgba(34,197,94,0.15) 0%, transparent 60%), linear-gradient(180deg, #09170e 0%, #061009 100%) !important;',
+      '  align-items: center !important; justify-content: center !important;',
+      '  padding: clamp(24px, 4vh, 48px) 20px !important;',
+      '  opacity: 1 !important; transform: scale(1) translateY(0) !important; filter: blur(0) !important;',
+      '  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;',
       '}',
-      '.cover.faded-out { opacity: 0 !important; transform: scale(0.98) !important; pointer-events: none !important; visibility: hidden !important; }',
-      '.cover-content { max-width: 760px !important; width: 100% !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 12px !important; padding: 0 !important; }',
-      '.cover-headline, .cover-headline-accent { font-size: clamp(32px, 5.5vw, 56px) !important; line-height: 1.1 !important; font-weight: 800 !important; letter-spacing: -0.03em !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; margin: 0 !important; }',
-      '.cover-subline { font-size: 16px !important; line-height: 1.55 !important; color: rgba(255, 255, 255, 0.72) !important; max-width: 520px !important; margin: 8px 0 0 0 !important; }',
-      '.cover-bottom-bar { margin-top: 36px !important; padding: 0 !important; border: none !important; display: flex !important; justify-content: center !important; }',
+      '.cover.faded-out {',
+      '  opacity: 0 !important;',
+      '  transform: scale(0.96) translateY(-8px) !important;',
+      '  filter: blur(8px) !important;',
+      '  pointer-events: none !important;',
+      '}',
+      '.finlit-cover-shell {',
+      '  max-width: 740px !important;',
+      '  width: 100% !important;',
+      '  display: flex !important;',
+      '  flex-direction: column !important;',
+      '  align-items: stretch !important;',
+      '  margin: auto 0 !important;',
+      '}',
+      '.finlit-cover-header {',
+      '  display: flex !important;',
+      '  align-items: flex-start !important;',
+      '  justify-content: space-between !important;',
+      '  gap: 20px !important;',
+      '  margin-bottom: 20px !important;',
+      '  width: 100% !important;',
+      '  text-align: left !important;',
+      '}',
+      '.finlit-cover-titles {',
+      '  flex: 1 !important;',
+      '  min-width: 0 !important;',
+      '}',
+      '.finlit-cover-tag {',
+      '  display: inline-block !important;',
+      '  font-size: 11px !important;',
+      '  font-weight: 700 !important;',
+      '  letter-spacing: 0.08em !important;',
+      '  text-transform: uppercase !important;',
+      '  color: #16A34A !important;',
+      '  margin-bottom: 6px !important;',
+      '}',
+      '.finlit-cover-h1 {',
+      '  font-size: clamp(24px, 4.5vw, 36px) !important;',
+      '  line-height: 1.18 !important;',
+      '  font-weight: 800 !important;',
+      '  letter-spacing: -0.03em !important;',
+      '  color: #0F172A !important;',
+      '  margin: 0 !important;',
+      '}',
+      '.finlit-cover-sub {',
+      '  font-size: 14.5px !important;',
+      '  line-height: 1.5 !important;',
+      '  color: #64748B !important;',
+      '  font-weight: 500 !important;',
+      '  margin-top: 6px !important;',
+      '}',
+      '.finlit-cover-thumb-card {',
+      '  width: 72px !important;',
+      '  height: 72px !important;',
+      '  border-radius: 16px !important;',
+      '  overflow: hidden !important;',
+      '  flex-shrink: 0 !important;',
+      '  box-shadow: 0 4px 16px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.08) !important;',
+      '  background: #FFFFFF !important;',
+      '}',
+      '.finlit-cover-thumb-img {',
+      '  width: 100% !important;',
+      '  height: 100% !important;',
+      '  object-fit: cover !important;',
+      '  display: block !important;',
+      '}',
+      '.finlit-cover-video-frame {',
+      '  width: 100% !important;',
+      '  position: relative !important;',
+      '  padding-bottom: 56.25% !important;',
+      '  height: 0 !important;',
+      '  border-radius: 18px !important;',
+      '  overflow: hidden !important;',
+      '  background: #000000 !important;',
+      '  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.06) !important;',
+      '  margin: 0 0 14px 0 !important;',
+      '}',
+      '.finlit-cover-video-frame iframe {',
+      '  position: absolute !important;',
+      '  top: 0 !important; left: 0 !important;',
+      '  width: 100% !important; height: 100% !important;',
+      '  border: none !important;',
+      '}',
+      '.finlit-cover-note {',
+      '  display: flex !important;',
+      '  align-items: flex-start !important;',
+      '  gap: 10px !important;',
+      '  background: #F1F5F9 !important;',
+      '  border: 1px solid #E2E8F0 !important;',
+      '  border-radius: 12px !important;',
+      '  padding: 11px 16px !important;',
+      '  font-size: 12.5px !important;',
+      '  line-height: 1.5 !important;',
+      '  color: #475569 !important;',
+      '  margin-bottom: 24px !important;',
+      '  text-align: left !important;',
+      '}',
+      '.finlit-cover-note-icon {',
+      '  font-size: 14px !important;',
+      '  flex-shrink: 0 !important;',
+      '  margin-top: 1px !important;',
+      '}',
+      '.finlit-cover-note-text strong {',
+      '  color: #1E293B !important;',
+      '  font-weight: 600 !important;',
+      '}',
+      '.finlit-cover-cta {',
+      '  display: flex !important;',
+      '  justify-content: center !important;',
+      '  width: 100% !important;',
+      '}',
 
       '/* ── FinLit Signature Buttons & Navigation ── */',
       '.cta-btn::before, .cta-btn::after, .btn::before, .btn::after { display: none !important; content: none !important; }',
@@ -401,12 +282,12 @@
       '  font-weight: 600 !important;',
       '  font-size: 15px !important;',
       '  border-radius: 9999px !important;',
-      '  padding: 13px 36px !important;',
+      '  padding: 13px 38px !important;',
       '  border: none !important;',
       '  cursor: pointer !important;',
       '  text-decoration: none !important;',
       '  box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35) !important;',
-      '  transition: transform 0.15s ease, background-color 0.15s ease !important;',
+      '  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease !important;',
       '}',
       '.cta-btn:hover, .btn-p:hover, a.cta-btn:hover {',
       '  background: #16A34A !important;',
@@ -431,7 +312,6 @@
       '.btn-s:hover { background: #F8FAFC !important; color: #0F172A !important; border-color: #CBD5E1 !important; }',
 
       '/* ── Suppress Legacy MCQ Quizzes & Obsolete Panels ── */',
-      '#fin-next,#fin-back{display:none!important}',
       '#fin-next, #fin-back, #fin-finish, #fin-bar { display: none !important; }',
       'body.fin-bar-on #fin-bar, body.fin-hide-bar #fin-bar { display: none !important; }',
       'body.fin-bar-on, body.fin-hide-bar, body { padding-bottom: 0 !important; }',
@@ -475,86 +355,144 @@
       if (st.parentNode) st.parentNode.appendChild(st);
     });
 
-    // Mount Section 0 underneath cover
-    if (!location.hash || location.hash === '#' || location.hash === '#s-cover') {
-      location.hash = '#s0';
-    }
-
-    // Cover dissolve handler
-    function attachFadeHandler() {
-      var cover = document.querySelector('.cover');
-      var cta = document.querySelector('.cta-btn');
-      if (!cover || !cta) return;
-      cta.addEventListener('click', function (e) {
-        e.preventDefault();
-        cover.classList.add('faded-out');
-        setTimeout(function () { cover.style.setProperty('display', 'none', 'important'); }, 400);
-      });
-    }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', attachFadeHandler);
-    } else {
-      attachFadeHandler();
+    if (location.hash && location.hash !== '#' && location.hash !== '#s-cover' && location.hash !== '#s0') {
+      var c = document.querySelector('.cover');
+      if (c) c.style.setProperty('display', 'none', 'important');
     }
   })();
 
   // ══════════════════════════════════════════════════════════════════════════════
-  // 2. YOUTUBE CINEMA FRAME CONVERTER
+  // 2. MINIMALIST APPLE COVER & OPENING VIDEO BRIEFING
   // ══════════════════════════════════════════════════════════════════════════════
-  (function initYouTubeCinema() {
-    function enhanceVideoContainers() {
-      var iframes = document.querySelectorAll('iframe[src*="youtube.com"], iframe[src*="youtu.be"]');
-      iframes.forEach(function (iframe) {
-        if (iframe.closest('.finlit-cinema-stage')) return;
+  (function initMinimalistCoverAndVideo() {
+    function setupCover() {
+      var cover = document.querySelector('.cover');
+      if (!cover || cover.dataset.finlitConfigured) return;
+      cover.dataset.finlitConfigured = 'true';
 
-        var oldBox = iframe.closest('div[style*="border-radius"], div[style*="box-shadow"]') || iframe.parentElement;
+      var meta = CFG.meta || {};
+      var tagEl = cover.querySelector('.cover-tag');
+      var tagText = tagEl ? tagEl.textContent.trim() : (meta.category || '');
 
-        var stage = document.createElement('div');
-        stage.className = 'finlit-cinema-stage';
+      var headlineEl = cover.querySelector('.cover-headline');
+      var headlineAccentEl = cover.querySelector('.cover-headline-accent');
+      var sublineEl = cover.querySelector('.cover-subline');
 
-        var header = document.createElement('div');
-        header.className = 'finlit-cinema-header';
-        header.innerHTML = [
-          '<div class="finlit-pips">',
-          '  <span class="finlit-pip finlit-pip-live"></span>',
-          '  <span class="finlit-pip"></span>',
-          '  <span class="finlit-pip"></span>',
-          '</div>',
-          '<div class="finlit-cinema-title">FinLit Studio · Visual Briefing</div>',
-          '<div class="finlit-cinema-badge">HD 1080p</div>'
-        ].join('');
+      var titleText = meta.title || '';
+      if (!titleText && headlineEl) {
+        titleText = headlineEl.textContent.trim() + (headlineAccentEl ? ' ' + headlineAccentEl.textContent.trim() : '');
+      }
+      var subText = meta.description || (sublineEl ? sublineEl.textContent.trim() : '');
+      var coverImageUrl = meta.cover_image_url || '';
 
-        var viewport = document.createElement('div');
-        viewport.className = 'finlit-video-viewport';
+      // Locate YouTube opening video (originally inside #s0 or module body)
+      var iframe = document.querySelector('iframe[src*="youtube.com"], iframe[src*="youtu.be"]');
+      var oldVideoSlot = null;
+      if (iframe) {
+        oldVideoSlot = iframe.closest('div[style*="margin:0 0 24px"], div[style*="margin: 0 0 24px"]') ||
+                       iframe.closest('div[style*="border-radius"]') ||
+                       iframe.parentElement;
+      }
 
-        var dock = document.createElement('div');
-        dock.className = 'finlit-cinema-dock';
-        dock.innerHTML = [
-          '<div class="finlit-dock-icon">⚡</div>',
-          '<div class="finlit-dock-meta">',
-          '  <div class="finlit-dock-h">Concept Breakdown</div>',
-          '  <div class="finlit-dock-sub">2–3 min overview • Key principles brought to life</div>',
-          '</div>',
-          '<div class="finlit-dock-chip">Visual Companion</div>'
-        ].join('');
+      cover.innerHTML = '';
 
-        stage.appendChild(header);
-        stage.appendChild(viewport);
-        stage.appendChild(dock);
+      var shell = document.createElement('div');
+      shell.className = 'finlit-cover-shell';
 
-        if (oldBox && oldBox.parentNode) {
-          oldBox.parentNode.insertBefore(stage, oldBox);
-          viewport.appendChild(iframe);
-          oldBox.remove();
+      // 1. Header with title & corner artwork thumbnail
+      var header = document.createElement('div');
+      header.className = 'finlit-cover-header';
+
+      var titles = document.createElement('div');
+      titles.className = 'finlit-cover-titles';
+
+      if (tagText) {
+        var tagSpan = document.createElement('div');
+        tagSpan.className = 'finlit-cover-tag';
+        tagSpan.textContent = tagText;
+        titles.appendChild(tagSpan);
+      }
+
+      var h1 = document.createElement('h1');
+      h1.className = 'finlit-cover-h1';
+      h1.textContent = titleText || 'Module Overview';
+      titles.appendChild(h1);
+
+      if (subText) {
+        var sub = document.createElement('div');
+        sub.className = 'finlit-cover-sub';
+        sub.textContent = subText;
+        titles.appendChild(sub);
+      }
+      header.appendChild(titles);
+
+      // Artwork thumbnail in corner (no stretching, crisp aspect ratio)
+      if (coverImageUrl) {
+        var thumbCard = document.createElement('div');
+        thumbCard.className = 'finlit-cover-thumb-card';
+        var img = document.createElement('img');
+        img.className = 'finlit-cover-thumb-img';
+        img.src = coverImageUrl;
+        img.alt = titleText || 'Module artwork';
+        thumbCard.appendChild(img);
+        header.appendChild(thumbCard);
+      }
+      shell.appendChild(header);
+
+      // 2. Centerpiece — The Video Player
+      if (iframe) {
+        var videoFrame = document.createElement('div');
+        videoFrame.className = 'finlit-cover-video-frame';
+        videoFrame.appendChild(iframe);
+        shell.appendChild(videoFrame);
+
+        // Remove old video slot from #s0 so Section 0 is clean
+        if (oldVideoSlot && oldVideoSlot.parentNode) {
+          oldVideoSlot.remove();
         }
+
+        // Overview Note (No estimated time)
+        var note = document.createElement('div');
+        note.className = 'finlit-cover-note';
+        note.innerHTML = [
+          '<span class="finlit-cover-note-icon">📌</span>',
+          '<div class="finlit-cover-note-text">',
+          '  <strong>Overview only:</strong> This video provides an introductory briefing. The interactive module reading is your primary learning guide.',
+          '</div>'
+        ].join('');
+        shell.appendChild(note);
+      }
+
+      // 3. CTA Action Button
+      var ctaWrap = document.createElement('div');
+      ctaWrap.className = 'finlit-cover-cta';
+      var ctaBtn = document.createElement('a');
+      ctaBtn.href = '#s0';
+      ctaBtn.className = 'cta-btn';
+      ctaBtn.innerHTML = '<span>Begin Module</span><span class="btn-arrow">→</span>';
+      ctaWrap.appendChild(ctaBtn);
+      shell.appendChild(ctaWrap);
+
+      cover.appendChild(shell);
+
+      // 4. Apple-inspired fade transition
+      ctaBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        cover.classList.add('faded-out');
+        location.hash = '#s0';
+        setTimeout(function () {
+          cover.style.setProperty('display', 'none', 'important');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 450);
       });
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', enhanceVideoContainers);
+      document.addEventListener('DOMContentLoaded', setupCover);
     } else {
-      enhanceVideoContainers();
+      setupCover();
     }
+    window.addEventListener('load', setupCover);
   })();
 
   // ══════════════════════════════════════════════════════════════════════════════
