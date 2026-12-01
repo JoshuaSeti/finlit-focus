@@ -421,11 +421,11 @@ const StoryClient = (function () {
     if (window.__EMBED) renderWarning(null);                 // no reminders inside a lesson
     else if (warn) renderWarning(warn); else renderBanner(lastNeglect);
     if ((data.blunders || []).length && !document.body.classList.contains('story-on')) { showBlunders(data.blunders); return data; }
-    queue = data.events || [];
+       queue = data.events || [];
     if (queue.length && !document.body.classList.contains('story-on')) showEvent(queue[0]);
-    else if (!queue.length && data.question && !document.body.classList.contains('story-on')) showQuestion(data.question);
+    // Legacy retrieval question disabled — practice and understanding are now driven by the Protégé Hot-Seat & Debrief loop
     return data;
-  }
+
 
   async function init() {
     if (started) return; started = true;
