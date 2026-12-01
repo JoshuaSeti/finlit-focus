@@ -336,14 +336,14 @@
        "id": "h_emp_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Stop sending monthly and travel home every quarter with K4,500 in cash.",
+       "label": "Stop sending monthly and travel home every quarter with K4,500 in cash, so no network fee is ever charged.",
        "reflection": "The bus fare and the risk of carrying cash cost more than the fees you were trying to avoid."
       },
       {
        "id": "h_emp_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Keep sending cross-network at K24.00 each month because it is convenient.",
+       "label": "Keep sending cross-network at K24.00 each month because it is convenient and your parents already know that line.",
        "reflection": "K213.60 a year quietly disappears into fees that one SIM change would avoid."
       }
      ]
@@ -811,7 +811,7 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Stop all family giving and gatherings until the fee is fully saved.",
+       "label": "Stop all family giving and gatherings until the fee is fully saved, so no one can ask you for anything.",
        "reflection": "Cutting yourself off damages relationships that are also part of your safety net."
       },
       {
@@ -825,7 +825,7 @@
        "id": "h_fam_3",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 25,
-       "label": "Trust that money will come and leave the fee until it is due.",
+       "label": "Trust that money will come and leave the fee until it is due, since the family has always found a way before.",
        "reflection": "Hope is not a plan. A deadline in two months needs weekly steps."
       }
      ]
@@ -871,13 +871,13 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Lock the whole K3,290 away and ask relatives to cover rent and transport.",
+       "label": "Lock the whole K3,290 away and ask relatives to cover rent and transport until the buffer is built.",
        "reflection": "Discipline without a plan to live on is not a budget. Natasha still has to pay for the month.",
        "mentorScore": 50
       },
       {
        "id": "p1_b",
-       "label": "Put in the K1,200 so she can win back the K210 quickly.",
+       "label": "Put in the K1,200 so she can win back the K210 quickly, since her colleague says the scheme pays out within a week.",
        "reflection": "High risk: chasing deductions through an unverified scheme puts more than a third of her pay at risk to recover K210 of contributions she is actually building a future from.",
        "mentorScore": 30
       },
@@ -1140,13 +1140,13 @@
       },
       {
        "id": "p3_b",
-       "label": "Wait for a good season and deposit it all at once.",
+       "label": "Wait for a good season and deposit it all at once, because a lump sum earns interest from day one.",
        "reflection": "Waiting for a lump sum means every month without a deposit is a month without interest or a habit.",
        "mentorScore": 30
       },
       {
        "id": "p3_c",
-       "label": "Aim for 6 months by depositing K1,000 a month and stop restocking the stall.",
+       "label": "Aim for 6 months by depositing K1,000 a month and stop restocking the stall until the K6,000 is done.",
        "reflection": "Stopping restocking kills the income that pays the deposits.",
        "mentorScore": 60
       }
@@ -1189,7 +1189,7 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Give the K2,000 to the colleague for the K3,000 promise.",
+       "label": "Give the K2,000 to the colleague for the K3,000 promise, since three months is not long to wait.",
        "reflection": "A 50% return in three months is not savings, it is a scheme. The usual outcome is losing the K2,000."
       },
       {
@@ -1203,7 +1203,7 @@
        "id": "h_emp_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Lock all K2,000 in a 5-year deposit so you can never touch it.",
+       "label": "Lock all K2,000 in a 5-year deposit so you can never touch it and the interest keeps building.",
        "reflection": "A real emergency would force you to borrow while your own money sits locked."
       }
      ]
@@ -1215,7 +1215,7 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Leave all K5,000 at the stall 'for stock' because it has always been fine.",
+       "label": "Leave all K5,000 at the stall 'for stock' because it has always been fine, and the bank queue wastes a morning.",
        "reflection": "It is fine until the day it is not. Cash at the stall earns nothing and tempts theft."
       },
       {
@@ -1229,7 +1229,7 @@
        "id": "h_tra_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Deposit the full K5,000 and leave no float, then borrow when stock runs low.",
+       "label": "Deposit the full K5,000 and leave no float at the stall, then borrow later when stock runs low.",
        "reflection": "A trader without float ends up borrowing for stock, which costs more than any fee."
       }
      ]
@@ -1325,7 +1325,7 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Pay the minimums on all three, and put the extra K500 on the 35% loan.",
+       "label": "Pay the minimums on all three and put the extra K500 on the 35% loan, since the highest rate costs the most.",
        "reflection": "That is the avalanche: it minimises total interest, which is the real cost of debt.",
        "mentorScore": 100
       },
@@ -1337,7 +1337,7 @@
       },
       {
        "id": "p2_c",
-       "label": "Pay off the K300 shop debt first because it is small and feels good.",
+       "label": "Pay off the K300 shop debt first because it is small and feels good, then move on to the larger ones.",
        "reflection": "It feels good, but the shop debt costs nothing while the 35% loan keeps growing.",
        "mentorScore": 20
       }
@@ -1619,14 +1619,14 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Put K1,800 a month into savings and try to live on K1,200 until the full fund is done.",
+       "label": "Put K1,800 a month into savings and try to live on K1,200 until the full fund is done, however tight it gets.",
        "reflection": "A plan you cannot sustain will break by month two and you will be back at zero."
       },
       {
        "id": "h_emp_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 25,
-       "label": "Spend your K300 on a new pair of shoes. If you lose the job you will sort it out.",
+       "label": "Spend your K300 on a new pair of shoes this month. If you lose the job you will sort it out then.",
        "reflection": "Without a fund, redundancy means kaloba within a week."
       },
       {
@@ -1743,7 +1743,7 @@
       },
       {
        "id": "p1_c",
-       "label": "Reconcile line by line with every member confirming their own contributions, then move to timestamped digital records.",
+       "label": "Reconcile line by line with each member confirming their contributions, then move to timestamped digital records.",
        "reflection": "You solved the cause (no shared, trusted record) rather than finding someone to blame.",
        "mentorScore": 100
       }
@@ -1867,14 +1867,14 @@
        "id": "h_tra_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Cancel loans for the whole group to keep the pool safe.",
+       "label": "Cancel loans for the whole group to keep the pool safe until everyone has saved more.",
        "reflection": "A group that never lends has no reason to exist. Members will leave."
       },
       {
        "id": "h_tra_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 25,
-       "label": "Approve K3,000 because she is your friend and the stall is doing well.",
+       "label": "Approve the full K3,000 because she is your friend and the stall is doing well, and fix the rules later.",
        "reflection": "Your friend's loan sets a precedent. A year later, someone else asks for a favour."
       }
      ]
@@ -1946,13 +1946,13 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Take third-party and save K1,500 this year. Accidents happen to other people.",
+       "label": "Take third-party and save K1,500 this year, because accidents happen to other people and money is tight.",
        "reflection": "Third-party covers damage you cause, not damage to your own car. An at-fault stranger with no insurance leaves you paying K9,000.",
        "mentorScore": 25
       },
       {
        "id": "p1_b",
-       "label": "Take comprehensive: with a 15% chance of loss, expected loss is K5,250 against a K2,400 premium, and third-party never pays for his own car.",
+       "label": "Take comprehensive: expected loss is K5,250 against a K2,400 premium, and third-party never pays for his own car.",
        "reflection": "You taught the core idea: insurance turns a rare K9,000 hit into a small, predictable cost.",
        "mentorScore": 100
       },
@@ -1970,13 +1970,13 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Skip both and promise to save K2,400 into a tin each year instead.",
+       "label": "Skip both and promise yourself to save K2,400 into a tin each year instead, since a careful driver rarely claims.",
        "reflection": "Self-insuring a K35,000 car with a tin that starts at zero leaves the first accident uncovered.",
        "mentorScore": 55
       },
       {
        "id": "p2_b",
-       "label": "Take the cheaper K1,900 policy. He is a careful driver.",
+       "label": "Take the cheaper K1,900 policy with the K3,000 excess, because he is a careful driver and the saving is certain.",
        "reflection": "The excess is paid when someone else crashes into you, too. Careful driving does not remove K3,000 of cash he does not have.",
        "mentorScore": 25
       },
@@ -2000,13 +2000,13 @@
       },
       {
        "id": "p3_b",
-       "label": "Agree. Cancel everything and put the premiums in a tin instead.",
+       "label": "Agree. Cancel everything and put the premiums in a tin instead, where he can see and control the money.",
        "reflection": "The tin works until the first big loss, which is exactly when the tin is too small.",
        "mentorScore": 30
       },
       {
        "id": "p3_c",
-       "label": "No. No claim means the cover worked: you paid for protection, not for a refund. Judge a policy by the loss you could not absorb.",
+       "label": "No. No claim means the cover worked: you paid for protection, not a refund. Judge it by the loss you could not absorb.",
        "reflection": "Insurance is not a savings account. The product is the protection, and the best year is the one you never use it.",
        "mentorScore": 100
       }
@@ -2161,19 +2161,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Move everything into LuSE shares to catch up in one go.",
+       "label": "Move everything into LuSE shares to catch up in one go, since shares beat inflation over time.",
        "reflection": "Putting all K14,400 into one volatile asset class trades one risk for a bigger one.",
        "mentorScore": 60
       },
       {
        "id": "p1_b",
-       "label": "Keep all of it in the savings account. At least the number never drops.",
+       "label": "Keep all of it in the savings account, because at least the number never drops and nothing can go wrong.",
        "reflection": "The number never drops, but what it buys does. That is the loss in Chama's story.",
        "mentorScore": 15
       },
       {
        "id": "p1_c",
-       "label": "Cash is safe from losing kwacha, not from losing buying power.",
+       "label": "Cash is safe from losing kwacha, not from losing buying power. Keep 3 to 6 months accessible and put the rest in T-Bills.",
        "reflection": "Right: inflation is a slow loss. The fix is not panic but matching each pot of money to when you will need it.",
        "mentorScore": 100
       }
@@ -2185,19 +2185,19 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "About K218 after the 20% withholding tax. The gross interest is about K273, and the rate resets at every auction, so check boz.zm first.",
+       "label": "About K218 after the 20% withholding tax, from K273 gross. Rates reset at each auction, so check boz.zm.",
        "reflection": "You taught her the step most people miss: net return after tax, adjusted for the 182 days.",
        "mentorScore": 100
       },
       {
        "id": "p2_b",
-       "label": "About K547, which is 10.95% of K5,000.",
+       "label": "About K547, which is 10.95% of K5,000, since that is the rate the T-Bill advertises on the notice.",
        "reflection": "That is a full year's interest, and before tax. The 182 days and the withholding tax both reduce it.",
        "mentorScore": 20
       },
       {
        "id": "p2_c",
-       "label": "Nothing worth having after tax. Skip T-Bills and keep the K5,000 in savings.",
+       "label": "Nothing worth having after tax, so skip T-Bills and keep the K5,000 in savings where it is easy to reach.",
        "reflection": "After tax a T-Bill still earns more than a basic savings account, and about 2 points above inflation.",
        "mentorScore": 55
       }
@@ -2209,19 +2209,19 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Put it all on the stock your friend likes. Returns are higher.",
+       "label": "Put it all on the stock your friend likes, because the returns are higher and he has already made money on it.",
        "reflection": "One stock can fall sharply with nothing else to offset it.",
        "mentorScore": 15
       },
       {
        "id": "p3_b",
-       "label": "Spread it: an emergency pot, T-Bills for near-term goals, and a smaller LuSE share matched to a long horizon and her comfort with swings.",
+       "label": "Spread it: an emergency pot, T-Bills for near-term goals, and a smaller LuSE share for the long term.",
        "reflection": "Diversification is the module's whole point: the right mix depends on time horizon and risk tolerance, not on a friend's tip.",
        "mentorScore": 100
       },
       {
        "id": "p3_c",
-       "label": "Put everything in T-Bills forever. No risk, no worry.",
+       "label": "Put everything in T-Bills forever, because there is no risk and nothing to worry about.",
        "reflection": "T-Bills are low risk, but with no growth assets a 30-year goal may lag behind prices.",
        "mentorScore": 60
       }
@@ -2271,14 +2271,14 @@
        "id": "h_emp_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Put all K20,000 into the savings account and never touch LuSE or T-Bills.",
+       "label": "Put all K20,000 into the savings account and never touch LuSE or T-Bills, so the bonus is completely safe.",
        "reflection": "The money is safe but loses ground to prices, and you never learn to invest."
       },
       {
        "id": "h_emp_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Put all K20,000 into the colleague's stock tip.",
+       "label": "Put all K20,000 into the colleague's stock tip, since he has shown you the chart and says it cannot fall.",
        "reflection": "One tip, one stock and no buffer is how a bonus becomes a loss."
       }
      ]
@@ -2290,14 +2290,14 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Lend the whole K8,000 to the other trader at 20% a month.",
+       "label": "Lend the whole K8,000 to the other trader at 20% a month, since he has always repaid on time.",
        "reflection": "A promise of 20% a month is a warning sign, and all of it rests on one borrower."
       },
       {
        "id": "h_tra_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Keep all K8,000 in the till and avoid any investment or extra stock.",
+       "label": "Keep all K8,000 in the till and avoid any investment or extra stock, to stay completely safe.",
        "reflection": "Idle cash earns nothing and the festive season does not wait."
       },
       {
@@ -2316,7 +2316,7 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Keep all K12,000 in cash at home and refuse both the cousin and the fridge.",
+       "label": "Keep all K12,000 in cash at home and refuse both the cousin and the fridge, so that none of it can be lost.",
        "reflection": "Cash at home earns nothing and is easy to lend or lose, and the household still needs a fridge."
       },
       {
@@ -2330,7 +2330,7 @@
        "id": "h_fam_3",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 35,
-       "label": "Put all K12,000 into the cousin's transport business.",
+       "label": "Put all K12,000 into the cousin's transport business, because family should help family and he promises to repay in a year.",
        "reflection": "A single unsecured business holds all of your family's money."
       }
      ]
@@ -2376,19 +2376,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Check the lender's actual quote, then add the K130,000 deposit and about K65,000 in transfer tax and legal fees due on day one.",
+       "label": "Check the lender's actual quote, then add the K130,000 deposit and about K65,000 in fees due on day one.",
        "reflection": "Good mentoring. At 22% over 20 years, K520,000 costs about K9,657 a month, not K3,200, and the upfront costs total about K195,000.",
        "mentorScore": 100
       },
       {
        "id": "p1_b",
-       "label": "Yes. Rent is money thrown away, and the monthly figures match.",
+       "label": "Yes. Rent is money thrown away, the monthly figures match, so buying is obviously the better choice.",
        "reflection": "The monthly figure is only part of the cost. The deposit, fees and rate are where the surprise sits.",
        "mentorScore": 30
       },
       {
        "id": "p1_c",
-       "label": "No. Property is always a trap in Zambia, so keep renting forever.",
+       "label": "No. Property is always a trap in Zambia, so she should keep renting for ever and never take on a mortgage.",
        "reflection": "Buying does win eventually. The calculator shows a real break-even year, and the mistake is ignoring the cost of getting there.",
        "mentorScore": 50
       }
@@ -2400,19 +2400,19 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Buy now anyway. Prices only go up.",
+       "label": "Buy now anyway. Prices only go up, and a move in three years can always be handled by renting the house out.",
        "reflection": "Prices can stall and a forced sale costs another round of fees.",
        "mentorScore": 20
       },
       {
        "id": "p2_b",
-       "label": "Keep renting while mobility matters. Buying only pays after the upfront costs are absorbed, and rent ends on a month's notice.",
+       "label": "Keep renting while mobility matters: buying only pays after the upfront costs are absorbed.",
        "reflection": "Break-even is the point, not the monthly figure. A move before it means the upfront cost is gone.",
        "mentorScore": 100
       },
       {
        "id": "p2_c",
-       "label": "Never buy anything. Renting is always cheaper.",
+       "label": "Never buy anything. Renting is always cheaper, and you can walk away whenever your employer moves you.",
        "reflection": "Over a long enough horizon, buying does overtake renting. The answer depends on how long you will stay.",
        "mentorScore": 50
       }
@@ -2424,19 +2424,19 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Add depreciation (about K22,500 a year at 15%), insurance, fuel, servicing and tyres to the instalment before deciding.",
+       "label": "Add depreciation (about K22,500 a year at 15%), insurance, fuel and servicing to the instalment first.",
        "reflection": "The instalment is a fraction of the true annual cost. Depreciation is a real loss even though no cash moves.",
        "mentorScore": 100
       },
       {
        "id": "p3_b",
-       "label": "The instalment is all that matters. If she can pay it, she can afford it.",
+       "label": "The instalment is all that matters. If she can pay it each month, she can afford the car, and the rest is small.",
        "reflection": "Depreciation, insurance and fuel are costs that do not appear on the loan statement.",
        "mentorScore": 15
       },
       {
        "id": "p3_c",
-       "label": "Never buy a car. Take minibuses even though the commute is three hours a day.",
+       "label": "Never buy a car. Take minibuses even though the commute is three hours a day, because a car loses value.",
        "reflection": "A car can earn its keep when time and income are at stake. The mistake is ignoring the full cost, not owning one.",
        "mentorScore": 55
       }
@@ -2453,14 +2453,14 @@
        "id": "h_stu_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Go without a laptop for the whole degree and use the lab.",
+       "label": "Go without a laptop for the whole degree and use the computer lab, so no money is spent at all.",
        "reflection": "A tool you need for work is a reasonable purchase when you pick the right one."
       },
       {
        "id": "h_stu_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 35,
-       "label": "Take the instalment plan and pay K20,400 for the K15,000 laptop.",
+       "label": "Take the instalment plan and pay K20,400 for the K15,000 laptop, because it gets you the one you want now.",
        "reflection": "K5,400 extra is the cost of wanting it today."
       },
       {
@@ -2479,14 +2479,14 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Pay the K80,000 deposit now and sort out the fees later.",
+       "label": "Pay the K80,000 deposit now to secure the house, and sort out the PTT and legal fees from your next salaries.",
        "reflection": "The fees are due upfront. You would be short by about K40,000 on day one."
       },
       {
        "id": "h_emp_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Decide that property is a trap and never consider buying.",
+       "label": "Decide that property is a trap, and put the K80,000 into savings so you never have to think about it again.",
        "reflection": "Buying can make sense at the right time and price. It is the preparation that was missing."
       },
       {
@@ -2505,14 +2505,14 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 25,
-       "label": "Buy the bike on a 35% loan so you keep the K18,000 for stock.",
+       "label": "Buy the bike on a 35% loan so you can keep the K18,000 for stock, since sales are strong at the moment.",
        "reflection": "The loan interest alone could erase the delivery savings."
       },
       {
        "id": "h_tra_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Never buy it. Vehicles lose value, so keep paying delivery fees.",
+       "label": "Never buy it, because vehicles lose value, and keep paying delivery fees so that you own no assets that decline.",
        "reflection": "K9,600 a year in fees is a real cost too. The decision should come from the numbers."
       },
       {
@@ -2557,7 +2557,7 @@
        "id": "h_pie_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Buy nothing and keep all K15,000 in cash.",
+       "label": "Buy nothing, keep all K15,000 in cash, and wait for a better moment to decide on any purchase.",
        "reflection": "Cash at home earns nothing, and the machine could have paid for itself."
       },
       {
@@ -2571,7 +2571,7 @@
        "id": "h_pie_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Buy the K15,000 phone and call it a work tool.",
+       "label": "Buy the K15,000 phone and call it a work tool, because clients judge you by how professional you look.",
        "reflection": "A want dressed up as a need. It earns nothing, and your buffer is gone."
       }
      ]
@@ -2597,13 +2597,13 @@
       },
       {
        "id": "p1_b",
-       "label": "Use the FISP package for the main inputs (her share is about K400), keep most of the K8,000 as a reserve, and add weather-index insurance.",
+       "label": "Use FISP for the main inputs (her share is about K400), keep most of the K8,000 in reserve, and add index insurance.",
        "reflection": "Good mentoring: you spread the risk. The FISP voucher does the heavy lifting and the reserve protects the household.",
        "mentorScore": 100
       },
       {
        "id": "p1_c",
-       "label": "Put all K8,000 into inputs. More fertiliser means a bigger harvest.",
+       "label": "Put all K8,000 into inputs, because more fertiliser means a bigger harvest and the rains have always come before.",
        "reflection": "More inputs do not help when the rains fail. All K8,000 is exposed to one weather event.",
        "mentorScore": 15
       }
@@ -2615,19 +2615,19 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Skip it. Premium money is better spent on more fertiliser.",
+       "label": "Skip it, since premium money is better spent on more fertiliser and a bigger harvest than on paper cover.",
        "reflection": "The premium is small next to K8,000 of inputs, and it is the only thing that pays in a total drought.",
        "mentorScore": 30
       },
       {
        "id": "p2_b",
-       "label": "It is different by design: it pays when rainfall crosses a drought level, quickly, with no farm visit.",
+       "label": "It is different by design: it pays quickly when rainfall crosses a drought level, with no farm visit, and premiums can be subsidised.",
        "reflection": "Right: the trade-off is speed and low cost against matching each farm's exact loss. Her K100 share buys that protection.",
        "mentorScore": 100
       },
       {
        "id": "p2_c",
-       "label": "Buy it and borrow more to plant extra land, since she is now fully protected.",
+       "label": "Buy it and borrow more to plant extra land, since she is now fully protected against any bad season.",
        "reflection": "Insurance covers a drought payout, not unlimited new risk. Extra borrowing still has to be repaid.",
        "mentorScore": 60
       }
@@ -2639,13 +2639,13 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Refuse all credit and plant only one hectare with what she has.",
+       "label": "Refuse all credit and plant only one hectare with what she has, so that no lender can ever claim her harvest.",
        "reflection": "Cutting the planted area halves the income. The better move is to build access to cheaper credit.",
        "mentorScore": 55
       },
       {
        "id": "p3_b",
-       "label": "Take the kaloba tomorrow. Planting cannot wait.",
+       "label": "Take the kaloba tomorrow so that the seed is in the ground this week, because planting cannot wait for forms.",
        "reflection": "Informal loans are far more expensive, and a failed harvest still has to repay them.",
        "mentorScore": 30
       },
@@ -2668,7 +2668,7 @@
        "id": "h_stu_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Lend the friend K500 and send K400 home, living on K300 for the term.",
+       "label": "Lend the friend K500 and send K400 home, living on K300 for the term, so that everyone is helped.",
        "reflection": "Helping two people at once leaves you short of food and books."
       },
       {
@@ -2682,7 +2682,7 @@
        "id": "h_stu_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Refuse any contribution to the farm and keep the whole bursary.",
+       "label": "Refuse any contribution to the farm and keep the whole bursary for yourself this term.",
        "reflection": "The farm's input support is a K400 step that unlocks about K8,400 of inputs."
       }
      ]
@@ -2701,14 +2701,14 @@
        "id": "h_emp_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Refuse any involvement and tell him to sort it out himself.",
+       "label": "Refuse any involvement and tell him to sort out the loan himself, since you already send K1,500 home each month.",
        "reflection": "You protect yourself, but leave him to the most expensive option."
       },
       {
        "id": "h_emp_3",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 25,
-       "label": "Guarantee the local lender's loan so he can plant this week.",
+       "label": "Guarantee the local lender's loan so that he can plant this week, because the rains will not wait for paperwork.",
        "reflection": "At K1,000 a month, three months cost K3,000, and you are on the hook."
       }
      ]
@@ -2720,7 +2720,7 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Refuse all advances and only buy at harvest at the going price.",
+       "label": "Refuse all advances and only buy at harvest at the going price, so that you never carry a farmer's risk.",
        "reflection": "You miss early supply, and farmers keep turning to more expensive lenders."
       },
       {
@@ -2734,7 +2734,7 @@
        "id": "h_tra_3",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 25,
-       "label": "Advance the full K3,000 on a handshake at a low fixed price.",
+       "label": "Advance the full K3,000 on a handshake at a low fixed price, because you have known these farmers for years.",
        "reflection": "If the harvest fails, you have no recourse, and the farmer has no option but to resent the deal."
       }
      ]
@@ -2746,7 +2746,7 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Plant nothing this season until the rains are certain.",
+       "label": "Plant nothing this season until the rains are certain, and use the seed money to buy maize for the household.",
        "reflection": "A season without planting is a year without income or food."
       },
       {
@@ -2760,7 +2760,7 @@
        "id": "h_fam_3",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 30,
-       "label": "Plant everything on credit and hope the rains come.",
+       "label": "Plant everything on credit as the neighbour suggests and hope the rains come before the loan falls due.",
        "reflection": "A failed season leaves the loan and no maize."
       }
      ]
@@ -2772,7 +2772,7 @@
        "id": "h_pie_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Put all K1,500 into inputs and plant as much as you can.",
+       "label": "Put all K1,500 into inputs and plant as much land as you can, hoping a big harvest covers the lean months.",
        "reflection": "If the rains fail, you have no food money and no harvest."
       },
       {
@@ -2786,7 +2786,7 @@
        "id": "h_pie_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Spend K1,000 on yourself and hope the next job comes soon.",
+       "label": "Spend K1,000 on yourself after the hard weeks, and hope the next job comes before the rest runs out.",
        "reflection": "Lean months are predictable here. K500 left will not carry you."
       }
      ]
@@ -2806,13 +2806,13 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Carry on as she is. A busy stall means she is making money.",
+       "label": "Carry on as she is, because a busy stall every day means she must be making money, even without records.",
        "reflection": "Busy is not profitable. Without records, a good day and a losing day look the same.",
        "mentorScore": 30
       },
       {
        "id": "p1_b",
-       "label": "Pay herself nothing until the business is 'big enough'.",
+       "label": "Pay herself nothing until the business is 'big enough', and take only what the household urgently needs.",
        "reflection": "A business that never pays its owner is hard to sustain, and the pay is part of the cost you need to see.",
        "mentorScore": 60
       },
@@ -2854,13 +2854,13 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Wait until she owns land, then apply to CEEC.",
+       "label": "Wait until she owns land, then apply to CEEC, because that is the only proper way to fund a second stall.",
        "reflection": "Waiting years for collateral loses the chance. Other routes exist for a small start.",
        "mentorScore": 60
       },
       {
        "id": "p3_b",
-       "label": "Borrow from a kaloba lender to open the stall this month.",
+       "label": "Borrow from a kaloba lender to open the second stall this month, before another seller takes the spot.",
        "reflection": "The expensive loan lands on a stall that does not yet know if it breaks even.",
        "mentorScore": 20
       },
@@ -2897,7 +2897,7 @@
        "id": "h_stu_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Keep mixing the money and trust that a busy week means a profit.",
+       "label": "Keep mixing the money and trust that a busy week means a profit, since you can always feel the difference.",
        "reflection": "Without a split, a good week and a loss look the same."
       }
      ]
@@ -2909,7 +2909,7 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Skip the numbers. Your salary covers any loss.",
+       "label": "Skip the numbers, since your salary covers any loss and the side business is only for extra pocket money.",
        "reflection": "A side business that loses money quietly drains your salary."
       },
       {
@@ -2923,7 +2923,7 @@
        "id": "h_emp_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Shut the side business because it is too much to track.",
+       "label": "Shut the side business because it is too much to track after a full day at work, and focus on the job.",
        "reflection": "One simple calculation would have shown whether it works."
       }
      ]
@@ -2961,14 +2961,14 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Wait until you can afford the perfect shop and all the machines.",
+       "label": "Wait until you can afford the perfect shop and all the machines, so that the family starts properly or not at all.",
        "reflection": "Starting small lets you learn the numbers before you scale."
       },
       {
        "id": "h_fam_2",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 35,
-       "label": "Borrow K20,000 from a lender and rent a big shop before checking sales.",
+       "label": "Borrow K20,000 from a lender and rent a big shop before checking sales, so customers see a serious business.",
        "reflection": "Big fixed costs with unproven sales are how small shops fail."
       },
       {
@@ -2994,14 +2994,14 @@
        "id": "h_pie_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Take only jobs above K300 and turn the rest away.",
+       "label": "Take only jobs above K300 and turn the rest away, so that your time is spent on the best-paying clients.",
        "reflection": "You would leave break-even jobs on the table while waiting for the big ones."
       },
       {
        "id": "h_pie_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 35,
-       "label": "Say yes to every job and never write anything down.",
+       "label": "Say yes to every job and never write anything down, because keeping a log takes time you could spend sewing.",
        "reflection": "Without a log, you cannot tell which jobs pay and which cost you."
       }
      ]
@@ -3021,13 +3021,13 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Turn the promotion down so he stays in a lower tax band and keeps more of what he earns.",
+       "label": "Turn the promotion down so he stays in a lower tax band and keeps more of what he earns each month.",
        "reflection": "K2,364 more in the pocket every month is still a gain. Tax on a slice never makes you worse off overall.",
        "mentorScore": 55
       },
       {
        "id": "p1_b",
-       "label": "Plan on the full K4,000. The offer letter says K4,000, so that is what arrives.",
+       "label": "Plan on the full K4,000, because the offer letter says K4,000 and that is what the promotion means.",
        "reflection": "The offer letter quotes gross pay. Deductions rise with it, and his plans would run K1,636 short every month.",
        "mentorScore": 20
       },
@@ -3045,7 +3045,7 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Agree, and ask to be paid only K9,200 so that nothing is ever taxed at 37%.",
+       "label": "Agree, and ask to be paid only K9,200 so that nothing is ever taxed at 37%, since less pay means less tax.",
        "reflection": "Taking K2,800 less gross to avoid a slice of tax costs more than the tax itself would.",
        "mentorScore": 50
       },
@@ -3057,7 +3057,7 @@
       },
       {
        "id": "p2_c",
-       "label": "Agree with him. A high bracket means a high tax on the whole salary.",
+       "label": "Agree with him: a high bracket means the taxman takes a high percentage of the whole salary, not only the top slice.",
        "reflection": "That is the bracket myth. K2,066 on K12,000 is 17.2%, not 37%.",
        "mentorScore": 20
       }
@@ -3069,7 +3069,7 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Leave it to HR. Payroll is not his job.",
+       "label": "Leave it to HR, since payroll is not his job and raising it might look like a complaint.",
        "reflection": "Deducted but unremitted contributions would only come to light at retirement, when it is too late to fix.",
        "mentorScore": 25
       },
@@ -3081,7 +3081,7 @@
       },
       {
        "id": "p3_c",
-       "label": "Report the employer to the police straight away without checking the records.",
+       "label": "Report the employer to the police straight away without checking the records, so the matter is on record.",
        "reflection": "A check on *677# takes minutes and may settle it. Accusations without evidence harm him too.",
        "mentorScore": 50
       }
@@ -3150,7 +3150,7 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Put half the sales under your cousin's name and carry on as before.",
+       "label": "Put half the sales under your cousin's name and carry on as before, so you stay under K800,000.",
        "reflection": "Splitting sales to dodge a threshold is evasion, and ZRA can back-date VAT plus penalties."
       },
       {
@@ -3164,7 +3164,7 @@
        "id": "h_tra_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Stop selling in December every year so the yearly total stays under K800,000.",
+       "label": "Stop selling in December every year so the yearly total stays under K800,000, even if it costs you the peak season.",
        "reflection": "You give away real income to avoid a registration that you could handle with proper records."
       }
      ]
@@ -3202,14 +3202,14 @@
        "id": "h_pie_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Take the K5,600 cash because it is more money in your hand this month.",
+       "label": "Take the K5,600 cash because it is more money in your hand this month and nobody needs to know your income.",
        "reflection": "Your employer's NAPSA and NHIMA contributions on K6,000 never get made, and you have no payslip."
       },
       {
        "id": "h_pie_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Refuse both and wait for a K10,000 job to turn up.",
+       "label": "Refuse both and wait for a K10,000 job to turn up, since anything lower is not worth your skills.",
        "reflection": "A bird in the hand: a steady formal month beats an uncertain wait."
       },
       {
@@ -3242,13 +3242,13 @@
       },
       {
        "id": "p1_b",
-       "label": "Each bet is independent, so nothing is 'due'. Set a loss limit, take the app off your phone, and walk away tonight.",
+       "label": "Each bet is independent, so nothing is 'due'. Set a loss limit, delete the app, and walk away tonight.",
        "reflection": "Gambler's fallacy and loss aversion work together: each loss makes a win feel owed. A system beats a feeling.",
        "mentorScore": 100
       },
       {
        "id": "p1_c",
-       "label": "Double the stake on the next bet to win back what was lost in one go.",
+       "label": "Double the stake on the next bet to win back what was lost in one go, since the win must be due.",
        "reflection": "Chasing losses is how a K300 loss becomes a K1,000 loss. The odds do not change with your mood.",
        "mentorScore": 25
       }
@@ -3284,7 +3284,7 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Rely on willpower. Just try harder next time.",
+       "label": "Rely on willpower, and simply try harder next time so that every purchase is a conscious choice.",
        "reflection": "Willpower fades in the moment of purchase, which is why it keeps failing.",
        "mentorScore": 15
       },
@@ -3296,7 +3296,7 @@
       },
       {
        "id": "p3_c",
-       "label": "Ban all spending on anything fun, starting this month.",
+       "label": "Ban all spending on anything fun, starting this month, until the impulse to buy things has completely gone.",
        "reflection": "A total ban tends to snap back as a binge. Systems with room to spend last longer.",
        "mentorScore": 55
       }
@@ -3313,7 +3313,7 @@
        "id": "h_stu_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Cut off the friends and spend the evening alone to avoid temptation.",
+       "label": "Cut off the friends and spend the evening alone to avoid temptation, so nothing tempts you at all.",
        "reflection": "Isolation is a heavy price for one match. A cap lets you keep the friends."
       },
       {
@@ -3327,7 +3327,7 @@
        "id": "h_stu_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 25,
-       "label": "Bet K150 on the 'sure' team to win back your fees.",
+       "label": "Bet K150 on the 'sure' team to win back your fees, since the app gives you a free K100 anyway.",
        "reflection": "A 'sure' bet is not sure, and the app's promotion exists to get you to deposit."
       }
      ]
@@ -3346,14 +3346,14 @@
        "id": "h_emp_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Spend the whole K1,500 on shoes and the trip because it is a bonus.",
+       "label": "Spend the whole K1,500 on shoes and the trip because it is a bonus and you earned it.",
        "reflection": "Mental accounting: the bonus was easier to spend only because you labelled it differently."
       },
       {
        "id": "h_emp_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Lock the whole bonus away and allow yourself no treat at all.",
+       "label": "Lock the whole bonus away and allow yourself no treat at all, to prove you can be disciplined.",
        "reflection": "A rule with no reward in it is hard to keep, and the bonus was earned."
       }
      ]
@@ -3424,14 +3424,14 @@
        "id": "h_pie_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Put K500 on the casino because today feels lucky.",
+       "label": "Put K500 on the casino because today feels lucky, and keep the rest of the K1,800 for rent.",
        "reflection": "A lucky feeling is not a probability, and the casino always takes its cut."
       },
       {
        "id": "h_pie_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Hand the whole K1,800 to a relative to keep so you can never spend it.",
+       "label": "Hand the whole K1,800 to a relative to keep so you can never spend it, even on food and rent.",
        "reflection": "You lose access to money for the rent and food you really need."
       }
      ]
@@ -3451,19 +3451,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Use someone else's phone to call 100 or 111 now, get the SIM blocked, and check your wallet and bank before anything else.",
+       "label": "Use someone else's phone to call 100 or 111 now, get the SIM blocked, and check your wallet and bank.",
        "reflection": "Speed matters: the module's case lost K8,200 in two hours. Acting in the first minutes is what stops the money moving.",
        "mentorScore": 100
       },
       {
        "id": "p1_b",
-       "label": "Throw the phone away and open a new number tomorrow.",
+       "label": "Throw the phone away and open a new number tomorrow, so that the fraudster can no longer reach anything.",
        "reflection": "The old number is the one that carries your accounts. The fix is to block and recover it, not to abandon it.",
        "mentorScore": 60
       },
       {
        "id": "p1_c",
-       "label": "Wait an hour to see whether the signal comes back by itself.",
+       "label": "Wait an hour to see whether the signal comes back by itself, because networks often drop for a few minutes.",
        "reflection": "Signal loss with a replacement text is the warning. An hour is enough time for a full wallet to empty.",
        "mentorScore": 15
       }
@@ -3475,13 +3475,13 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Send the K800 back straight away. It is only polite.",
+       "label": "Send the K800 back straight away, because it is only polite and the sender sounds genuinely worried.",
        "reflection": "If the K800 was fake or reversed, you have paid K800 of your own money to a stranger.",
        "mentorScore": 15
       },
       {
        "id": "p2_b",
-       "label": "Switch off the phone for a week so no one can reach you.",
+       "label": "Switch off the phone for a week so no one can reach you, and ignore every call and message until then.",
        "reflection": "You can be reached again the day you switch on. The fix is to verify, not to hide.",
        "mentorScore": 50
       },
@@ -3499,13 +3499,13 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Move all your savings out of mobile money and keep them as cash at home.",
+       "label": "Move all your savings out of mobile money and keep them as cash at home, where no SIM can touch them.",
        "reflection": "Cash at home is its own risk, and the SIM PIN would have fixed the real one.",
        "mentorScore": 60
       },
       {
        "id": "p3_b",
-       "label": "Not worth it. Fraud only happens to careless people.",
+       "label": "Not worth it, because fraud only happens to careless people and you are careful with your phone.",
        "reflection": "The module's case shows it happens to careful savers too. The fake NRC fooled a shop.",
        "mentorScore": 15
       },
@@ -3587,14 +3587,14 @@
        "id": "h_tra_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Stop accepting mobile money at the stall from now on.",
+       "label": "Stop accepting mobile money at the stall from now on, so that no such message can ever reach you.",
        "reflection": "You would turn away customers, and the scam was the problem, not the tool."
       },
       {
        "id": "h_tra_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Send it back right away so you can get on with the customer.",
+       "label": "Send it back right away so you can get on with the customer waiting at the stall.",
        "reflection": "If the K800 was fake or reversed, your own K800 is gone to a stranger."
       }
      ]
@@ -3606,14 +3606,14 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 35,
-       "label": "Tell her it is probably fine if he is a real friend.",
+       "label": "Tell her it is probably fine if he is a real friend, and ask her to let you know if anything feels odd.",
        "reflection": "A PIN gives full control of the wallet, and friends are the most common route in."
       },
       {
        "id": "h_fam_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Take her phone and ban mobile money in the household.",
+       "label": "Take her phone and ban mobile money in the household until she is old enough to be trusted with a PIN.",
        "reflection": "You protect her for now, but she learns nothing about spotting the next one."
       },
       {
@@ -3666,19 +3666,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Pay it and move on. K75 is not worth the effort.",
+       "label": "Pay it and move on, because K75 is not worth the effort of arguing with a lender over a small fee.",
        "reflection": "Small fees repeated across thousands of borrowers are how the practice survives.",
        "mentorScore": 30
       },
       {
        "id": "p1_b",
-       "label": "Screenshot the loan terms, ask the lender in writing to justify the fee, and escalate to the Bank of Zambia if the answer is weak.",
+       "label": "Screenshot the loan terms, ask the lender in writing to justify the fee, and go to the Bank of Zambia if it is weak.",
        "reflection": "A paper trail turns an argument into a complaint. Under the 2026 Act, new charges need approval before they are introduced.",
        "mentorScore": 100
       },
       {
        "id": "p1_c",
-       "label": "Refuse to repay the K500 until the K75 is refunded.",
+       "label": "Refuse to repay the K500 until the K75 is refunded, to force the lender to take the complaint seriously.",
        "reflection": "Withholding the principal puts him in the wrong and may harm his credit record. Dispute the fee, not the loan.",
        "mentorScore": 55
       }
@@ -3690,13 +3690,13 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "If the app is in the phone store, it must be legal.",
+       "label": "If the app is in the phone store with thousands of downloads, it must be legal and the fees must be fair.",
        "reflection": "App stores do not check Zambian licensing. Being listed proves nothing.",
        "mentorScore": 15
       },
       {
        "id": "p2_b",
-       "label": "Avoid every digital lender for life.",
+       "label": "Avoid every digital lender for life, and borrow only from relatives so that no app can ever charge a hidden fee.",
        "reflection": "Licensed lenders exist. The fix is to check, not to abstain from all of them.",
        "mentorScore": 50
       },
@@ -3750,14 +3750,14 @@
        "id": "h_stu_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Say nothing and let the fee run, since it is only a few kwacha a month.",
+       "label": "Say nothing and let the fee run, since it is only a few kwacha a month and everyone else pays the same.",
        "reflection": "Small monthly fees add up over a year, and silence tells the bank nothing."
       },
       {
        "id": "h_stu_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Close the account and keep all your money in cash.",
+       "label": "Close the account and keep all your money in cash, so that no bank can ever charge you anything again.",
        "reflection": "You lose the safety and records of an account over a charge you could have challenged."
       }
      ]
@@ -3769,14 +3769,14 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Refuse any loan from any app and ask your landlord to evict you if need be.",
+       "label": "Refuse any loan from any app and ask your landlord to wait, whatever the notice says.",
        "reflection": "Some borrowing is sensible. The point is to choose a licensed lender with clear terms."
       },
       {
        "id": "h_emp_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Accept it. The rent is due and the fee is probably small.",
+       "label": "Accept it, because the rent is due tomorrow and the fee is probably small compared with eviction.",
        "reflection": "A fee that appears at the end is the sort of surprise the 2026 Act is meant to stop."
       },
       {
@@ -3802,14 +3802,14 @@
        "id": "h_tra_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 35,
-       "label": "Pay what the agent asks to avoid a delay.",
+       "label": "Pay what the agent asks to avoid a delay, since customers are watching and a quarrel would cost the stall time.",
        "reflection": "You lose a few kwacha and teach the agent it works on others too."
       },
       {
        "id": "h_tra_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Never use agents again and only withdraw at bank branches.",
+       "label": "Never use agents again and only withdraw at bank branches, even though queues cost you hours of trading each week.",
        "reflection": "You lose the convenience and the cost of queues, and the overcharge goes unreported."
       }
      ]
@@ -3821,21 +3821,21 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Balanced Generosity",
        "alignmentScore": 90,
-       "label": "Ask for a copy of the full terms, go through them together, and escalate to the provider and then BoZ if fees were not disclosed.",
+       "label": "Ask for a copy of the full terms, read them together, and escalate to the provider and then BoZ if fees were hidden.",
        "reflection": "You protected her right to understand what she signed."
       },
       {
        "id": "h_fam_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Forbid her from ever borrowing again from any lender.",
+       "label": "Forbid her from ever borrowing again from any lender, so that she is never exposed to hidden charges again.",
        "reflection": "Banning credit leaves her at the mercy of unlicensed lenders in an emergency."
       },
       {
        "id": "h_fam_3",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 30,
-       "label": "Pay the extra fees quietly so she is not upset.",
+       "label": "Pay the extra fees quietly so that she is not upset or embarrassed, and say nothing to the lender at all.",
        "reflection": "The pattern continues, and nobody finds out whether the charges were allowed."
       }
      ]
@@ -3847,7 +3847,7 @@
        "id": "h_pie_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Refuse to deal with any lender and ask relatives for every loan.",
+       "label": "Refuse to deal with any lender and ask relatives for every loan, even if they have to borrow it themselves.",
        "reflection": "Relatives are not an unlimited source, and licensed lenders can be fair."
       },
       {
@@ -3861,7 +3861,7 @@
        "id": "h_pie_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Hand it over to get the K600 today and sort the rest out later.",
+       "label": "Hand it over to get the K600 today, because the lender says it is standard and you need the money now.",
        "reflection": "Once your data is in their hands, you lose the leverage to ask questions."
       }
      ]
@@ -3881,19 +3881,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "No. The amount she sends is what counts, and the bank is trusted.",
+       "label": "No. The amount she sends is what counts, the bank is trusted, and every provider charges something anyway.",
        "reflection": "The bank's fee plus margin removed R480.73 of R1,370. What arrives is what counts.",
        "mentorScore": 20
       },
       {
        "id": "p1_b",
-       "label": "Yes. Compare total cost, fee plus exchange margin: a digital provider at 4.87% delivers R1,303.28, against R889.27 from a bank at 35.09%.",
+       "label": "Yes. Compare total cost: a digital provider at 4.87% delivers R1,303.28, against R889.27 from a bank at 35.09%.",
        "reflection": "A R414 difference on one transfer is more than many people's monthly transport. Provider choice is a high-leverage decision.",
        "mentorScore": 100
       },
       {
        "id": "p1_c",
-       "label": "Tell her to stop sending money and find work in Zambia instead.",
+       "label": "Tell her to stop sending money and come home to find work in Zambia instead, so that no fees are ever paid.",
        "reflection": "Remittances are essential household income. The aim is to get more of them to arrive, not fewer.",
        "mentorScore": 55
       }
@@ -3911,13 +3911,13 @@
       },
       {
        "id": "p2_b",
-       "label": "Yes. Zero fees means zero cost.",
+       "label": "Yes. Zero fees means zero cost, so it is obviously the cheapest option on offer for her transfers.",
        "reflection": "The margin between the market rate and the rate you receive is a cost, and it is often the largest part.",
        "mentorScore": 25
       },
       {
        "id": "p2_c",
-       "label": "Distrust every digital provider and use only the biggest bank.",
+       "label": "Distrust every digital provider and use only the biggest bank, since a famous name is the safest choice.",
        "reflection": "Banks average around 15% cost against about 3.5% for digital operators, so the trusted choice can be the dearest.",
        "mentorScore": 55
       }
@@ -3935,13 +3935,13 @@
       },
       {
        "id": "p3_b",
-       "label": "Use him. Free is cheapest and he is a friend.",
+       "label": "Use him, because free is cheapest, he is a friend, and cash arrives the same week as a transfer would.",
        "reflection": "If the cash is lost or delayed, there is no record or recourse, and friendships suffer.",
        "mentorScore": 30
       },
       {
        "id": "p3_c",
-       "label": "Use only banks because they are regulated, whatever the cost.",
+       "label": "Use only banks because they are regulated, whatever the cost, and ignore every cheaper regulated option.",
        "reflection": "Regulated digital providers exist, and the bank's 35.09% cost is a very high price for the safety.",
        "mentorScore": 60
       }
@@ -3965,14 +3965,14 @@
        "id": "h_stu_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Tell her the bank is fine and let her send it the way she always has.",
+       "label": "Tell her the bank is fine and let her send it the way she always has, because the bank is trusted and familiar.",
        "reflection": "You would lose R414 of tuition money to fees and margin."
       },
       {
        "id": "h_stu_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Tell her not to send money abroad at all and take a student loan instead.",
+       "label": "Tell her not to send money abroad at all and take a student loan instead, so that fees never come into it.",
        "reflection": "A loan carries interest, while the remittance only needed a better route."
       }
      ]
@@ -4010,7 +4010,7 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Use the bank so the supplier does not worry, and absorb the cost in your prices.",
+       "label": "Use the bank so the supplier does not worry, and absorb the cost in your prices without telling anyone.",
        "reflection": "The extra cost is paid by your customers or by your margin, every time you buy."
       },
       {
@@ -4024,7 +4024,7 @@
        "id": "h_tra_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Pay the supplier in cash through a traveller you know and keep no record.",
+       "label": "Pay the supplier in cash through a traveller you know and keep no record, which avoids all the fees.",
        "reflection": "If the cash is lost or disputed, there is no proof and no recourse."
       }
      ]
@@ -4036,14 +4036,14 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 30,
-       "label": "Tell him to use whoever is quickest, whatever the cost, since it is a funeral.",
+       "label": "Tell him to use whoever is quickest, whatever the cost, since it is a funeral and nobody should haggle.",
        "reflection": "Even in a hurry, a few minutes of comparing can save thousands."
       },
       {
        "id": "h_fam_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Ask him to send nothing and have the family find the money locally.",
+       "label": "Ask him to send nothing and have the family find the money locally, so that no fees are paid abroad.",
        "reflection": "The family loses the support it needs when it matters most."
       },
       {
@@ -4069,14 +4069,14 @@
        "id": "h_pie_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 25,
-       "label": "Let the shop collect it so you do not have to queue.",
+       "label": "Let the shop collect it for the K150 handling fee so that you do not have to queue or travel.",
        "reflection": "K150 on K1,000 is 15%, and the shop now holds your money for a time."
       },
       {
        "id": "h_pie_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Refuse to take money from abroad since it always carries a cost.",
+       "label": "Refuse to take money from abroad, since every route carries a cost, and ask your cousin to stop sending.",
        "reflection": "You give up real support to avoid a cost you can reduce."
       }
      ]
@@ -4096,19 +4096,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Accept it. The sign says no, so the law must agree.",
+       "label": "Accept it, because the sign says no returns, so the law must agree and arguing with the shop would be rude.",
        "reflection": "The sign has no legal force. Most people believe it, which is why it is still on the wall.",
        "mentorScore": 15
       },
       {
        "id": "p1_b",
-       "label": "Politely cite Sections 48 and 49, show the receipt, ask for a repair, replacement or refund, and escalate to the CCPC on 5678 if refused.",
+       "label": "Politely cite Sections 48 and 49, show the receipt, ask for a repair or refund, and call the CCPC on 5678 if refused.",
        "reflection": "Such a sign is a disclaimer that Section 48 prohibits, and a phone that fails in three weeks is not fit for purpose under Section 49.",
        "mentorScore": 100
       },
       {
        "id": "p1_c",
-       "label": "Shout at the staff and post the shop's name online straight away.",
+       "label": "Shout at the staff and post the shop's name online straight away, so that other buyers are warned immediately.",
        "reflection": "Anger gives the shop a reason to stop listening. A calm, specific request that cites the Act changes the conversation.",
        "mentorScore": 50
       }
@@ -4120,19 +4120,19 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Yes. Keep the mobile money confirmation and photograph the shelf tag, since the displayed price is binding under Section 51.",
+       "label": "Yes. Keep the mobile money confirmation and photograph the shelf tag; the displayed price is binding (Section 51).",
        "reflection": "Evidence comes in many forms. The displayed price and the payment record together make a case.",
        "mentorScore": 100
       },
       {
        "id": "p2_b",
-       "label": "No. Without a printed receipt there is no complaint.",
+       "label": "No. Without a printed receipt there is no complaint, so she should just accept the loss and move on.",
        "reflection": "The receipt is only one kind of proof. Payment records and price tags help too.",
        "mentorScore": 15
       },
       {
        "id": "p2_c",
-       "label": "From now on, only shop where a printed receipt is guaranteed.",
+       "label": "From now on, only shop where a printed receipt is guaranteed, and refuse to pay by mobile money anywhere.",
        "reflection": "Safer habits help, but a guaranteed receipt is not required to keep your rights.",
        "mentorScore": 50
       }
@@ -4144,19 +4144,19 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "No. The shop can deal with it.",
+       "label": "No. The shop can deal with any problem, so there is no need to worry about what is printed on the box.",
        "reflection": "Without manufacturer details, you cannot pursue a claim beyond the shop.",
        "mentorScore": 30
       },
       {
        "id": "p3_b",
-       "label": "Boycott every shop that stocks products with weak labels.",
+       "label": "Boycott every shop that stocks products with weak labels, and tell all your friends to do the same.",
        "reflection": "Reporting missing labels does more than avoiding shops, and many products would be hard to avoid.",
        "mentorScore": 60
       },
       {
        "id": "p3_c",
-       "label": "Yes. Section 50 requires labels to show the manufacturer's name and contact details in English. Note it and tell the CCPC.",
+       "label": "Yes. Section 50 requires labels to show the manufacturer's name and contact details in English; tell the CCPC.",
        "reflection": "Missing details make a warranty claim harder, and the Act expects them to be there.",
        "mentorScore": 100
       }
@@ -4199,14 +4199,14 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Return it, demand double the price, and threaten court on the spot.",
+       "label": "Return it, demand double the price in compensation, and threaten court on the spot if they hesitate.",
        "reflection": "Overreaching weakens a good case. Ask for what the Act supports."
       },
       {
        "id": "h_emp_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 25,
-       "label": "Accept the six weeks and buy ice for the family in the meantime.",
+       "label": "Accept the six weeks and buy ice for the family in the meantime, since the shop is only following its policy.",
        "reflection": "You carry the cost of their defective product and lose time and food."
       },
       {
@@ -4225,14 +4225,14 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 25,
-       "label": "Resell them quickly at a discount before customers find out.",
+       "label": "Resell them quickly at a discount before customers find out, so that you recover at least part of the K3,000.",
        "reflection": "Selling known defective goods exposes you to complaints and liability."
       },
       {
        "id": "h_tra_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Stop buying from wholesalers and only stock items you personally make.",
+       "label": "Stop buying from wholesalers and only stock items you personally make, so that no supplier can cheat you again.",
        "reflection": "A defect is a reason to claim, not to stop trading with every supplier."
       },
       {
@@ -4258,14 +4258,14 @@
        "id": "h_fam_2",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 35,
-       "label": "Pay the K4,000 to avoid a scene in front of the family.",
+       "label": "Pay the K4,000 to avoid a scene in front of the family, since the K500 difference is not worth the embarrassment.",
        "reflection": "K500 matters, and nobody learns that the tag was wrong."
       },
       {
        "id": "h_fam_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Leave the shop and never buy a television again.",
+       "label": "Leave the shop, never buy from it again, and buy no television until the family can find a better shop.",
        "reflection": "You still need the item, and the price tag already gave you the case."
       }
      ]
@@ -4277,7 +4277,7 @@
        "id": "h_pie_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Work barefoot and save the money until you can afford a premium brand.",
+       "label": "Work in your old boots and save the money until you can afford a premium brand that will never split in a week.",
        "reflection": "Going without protection costs more than the boots ever would."
       },
       {
@@ -4291,7 +4291,7 @@
        "id": "h_pie_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Buy another pair elsewhere and forget it, since you need boots tomorrow.",
+       "label": "Buy another pair elsewhere and forget it, since you need boots tomorrow and arguing would waste a working day.",
        "reflection": "You pay twice and the seller keeps the sale."
       }
      ]
@@ -4311,7 +4311,7 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "No. NAPSA will cover me, and my children will help if it does not.",
+       "label": "No. NAPSA will cover me in retirement, and my children will help out if it does not turn out to be enough.",
        "reflection": "NAPSA is a floor, not a ceiling. Bana Chanda's K1,400 gap fell on her son.",
        "mentorScore": 30
       },
@@ -4359,19 +4359,19 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Leave it all in shares. They have done well and he can wait out any crash.",
+       "label": "Leave it all in shares, because they have done well so far and he can wait out any crash that comes along.",
        "reflection": "He may not have time to wait. A fall near retirement can force him to sell at the bottom.",
        "mentorScore": 15
       },
       {
        "id": "p3_b",
-       "label": "Sell everything tomorrow and put all of it into cash under the mattress.",
+       "label": "Sell everything tomorrow and put all of it into cash under the mattress, so that no crash can touch it.",
        "reflection": "Selling all at once locks in the timing risk and leaves money earning nothing against prices.",
        "mentorScore": 60
       },
       {
        "id": "p3_c",
-       "label": "Shift gradually toward safer assets such as T-Bills and bonds as retirement nears, since a crash at 58 does more damage than one at 28.",
+       "label": "Shift gradually toward T-Bills and bonds as retirement nears, since a crash at 58 does more damage than one at 28.",
        "reflection": "Preservation phase: protect what 30-plus years have built.",
        "mentorScore": 100
       }
@@ -4388,14 +4388,14 @@
        "id": "h_stu_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 25,
-       "label": "Spend the K300 on a night out and plan to start properly when you have a job.",
+       "label": "Spend the K300 on a night out and plan to start saving properly once you have a steady job and salary.",
        "reflection": "Compounding rewards the earliest years the most. K100 now is worth more than K100 later."
       },
       {
        "id": "h_stu_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Put the whole K300 in the fund and live on nothing until the next gift.",
+       "label": "Put the whole K300 in the fund and live on nothing until the next gift, so the habit starts strongly.",
        "reflection": "You cannot sustain it, and you may have to withdraw it within the month."
       },
       {
@@ -4447,14 +4447,14 @@
        "id": "h_tra_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Put K300 a week into the pot and stop restocking so that nothing is wasted.",
+       "label": "Put K300 a week into the pot and stop restocking, so that no money is wasted on stock that may not sell.",
        "reflection": "A stall without stock has no income, and no income means no savings."
       },
       {
        "id": "h_tra_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Put everything into the plot because land always goes up, and skip the pot.",
+       "label": "Put everything into the plot because land always goes up, and skip the pot, as your cousin suggests.",
        "reflection": "One plot is a single bet, and you cannot sell part of it if you need cash."
       }
      ]
@@ -4526,7 +4526,7 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Skip the plan. She already knows what to do and will remember.",
+       "label": "Skip the plan, because she already knows what to do, and writing it down only adds pressure for no reason.",
        "reflection": "Without a written plan and a partner to check in with, intentions tend to fade.",
        "mentorScore": 55
       },
@@ -4538,7 +4538,7 @@
       },
       {
        "id": "p1_c",
-       "label": "Write a plan that covers every module in detail, with fifteen goals for next month.",
+       "label": "Write a plan that covers every module in detail, with fifteen goals for next month, so nothing is missed.",
        "reflection": "A plan with fifteen goals is rarely followed past week two.",
        "mentorScore": 25
       }
@@ -4574,7 +4574,7 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Just ask each other how it is going and whether we feel more confident.",
+       "label": "Just ask each other how it is going and whether we feel more confident, without any fixed targets.",
        "reflection": "A general chat gives no clear picture of whether anything changed.",
        "mentorScore": 25
       },
@@ -4586,7 +4586,7 @@
       },
       {
        "id": "p3_c",
-       "label": "Agree to review every transaction of the month together in a single long session.",
+       "label": "Agree to review every transaction of the month together in a single long session at month-end.",
        "reflection": "A full audit is exhausting, and the check-in will not survive past the first month.",
        "mentorScore": 50
       }
@@ -4629,7 +4629,7 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Start the T-Bill ladder because the rates look good and skip the rest.",
+       "label": "Start the T-Bill ladder because the rates look good, and skip the beneficiary and the emergency transfer.",
        "reflection": "Without a buffer, a surprise bill forces you to cash out early."
       },
       {
@@ -4643,7 +4643,7 @@
        "id": "h_emp_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Do all three immediately, using K4,500 of your K7,000 a month.",
+       "label": "Do all three immediately, using K4,500 of your K7,000 a month, so that nothing is left undone this year.",
        "reflection": "Too much at once leaves too little for living, and the plan fails by month two."
       }
      ]
@@ -4655,21 +4655,21 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 25,
-       "label": "Keep everything in one wallet and sort out tax when ZRA asks.",
+       "label": "Keep everything in one wallet and sort out the tax when ZRA asks, since the shop is still small.",
        "reflection": "Without records you cannot know if you have crossed K800,000, and ZRA can back-date VAT."
       },
       {
        "id": "h_tra_2",
        "behaviorVerdict": "Balanced Discipline",
        "alignmentScore": 90,
-       "label": "Open a business wallet now, track sales monthly, and check with ZRA if your yearly turnover is heading toward K800,000.",
+       "label": "Open a business wallet now, track sales monthly, and check with ZRA as yearly turnover nears K800,000.",
        "reflection": "You separated money, watched the threshold, and planned for registration before it was forced on you."
       },
       {
        "id": "h_tra_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Cap sales at K66,000 a month so you never cross the VAT line.",
+       "label": "Cap sales at K66,000 a month so you never cross the VAT line, and turn away customers after that.",
        "reflection": "Limiting sales to avoid a threshold costs more than registering would."
       }
      ]
@@ -4681,21 +4681,21 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 25,
-       "label": "Give the full K3,000 for the event and postpone the will and the policy until next year.",
+       "label": "Give the full K3,000 for the event, since family comes first, and postpone the will and the policy until next year.",
        "reflection": "The risk you leave uncovered is the one that costs most when it arrives."
       },
       {
        "id": "h_fam_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Refuse the event contribution and use all K10,000 on insurance and legal costs.",
+       "label": "Refuse the event contribution entirely and use all K10,000 on insurance and legal costs, to be fully protected.",
        "reflection": "Over-spending on protection and cutting off family leaves you with neither support nor savings."
       },
       {
        "id": "h_fam_3",
        "behaviorVerdict": "Balanced Generosity",
        "alignmentScore": 90,
-       "label": "Give K1,000 to the event, put K3,000 into the emergency fund, spend K1,000 on a funeral policy and a simple will, and keep K5,000 invested.",
+       "label": "Give K1,000 to the event, K3,000 to the emergency fund, K1,000 to a funeral policy and will, and keep K5,000 invested.",
        "reflection": "You supported the family within a limit and covered your own risks."
       }
      ]
@@ -4741,19 +4741,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Read what NHIMA actually covers: consultations at government facilities for 65 and over, but not full diagnostics or ongoing treatment.",
+       "label": "Read what NHIMA actually covers: consultations at government facilities for 65 and over, not full diagnostics or treatment.",
        "reflection": "Knowing the real boundaries is the first step. The gap is exactly what the family met.",
        "mentorScore": 100
       },
       {
        "id": "p1_b",
-       "label": "Stop treatment because the cost is too much, since NHIMA will not pay.",
+       "label": "Stop treatment because the cost is too much, since NHIMA will not pay and the family cannot find the rest.",
        "reflection": "Delaying treatment can make everything more costly later. A cost plan is better than no plan.",
        "mentorScore": 50
       },
       {
        "id": "p1_c",
-       "label": "Nothing. NHIMA must cover it all and the hospital is making a mistake.",
+       "label": "Nothing. NHIMA must cover it all, so the hospital is making a mistake and the family should refuse to pay.",
        "reflection": "The benefit is real but narrower than the assumption. Waiting on a different answer wastes time.",
        "mentorScore": 30
       }
@@ -4765,19 +4765,19 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Plan for family-based home care instead: be financially ready to support parents or relatives directly, and look at private home-care options.",
+       "label": "Plan for family-based home care: be ready to fund support for relatives directly, and look at private home-care options.",
        "reflection": "Long-term care in Zambia is mostly home-based. Planning means being ready to fund it.",
        "mentorScore": 100
       },
       {
        "id": "p2_b",
-       "label": "He is right. Family will manage somehow when the time comes.",
+       "label": "He is right. There is nothing to plan for, and the family will manage somehow when the time comes.",
        "reflection": "Without a plan, the burden falls on whoever earns most, and often at the worst time.",
        "mentorScore": 25
       },
       {
        "id": "p2_c",
-       "label": "Move the parents in with you and give up work to care for them full time.",
+       "label": "Move the parents in with you and give up work to care for them full time, as families have always done.",
        "reflection": "Giving up income can make the situation worse. A mix of family and paid help is more durable.",
        "mentorScore": 50
       }
@@ -4789,13 +4789,13 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Yes. Why pay for something you do not need now?",
+       "label": "Yes. Why pay for something you do not need now, when the money could go toward other things instead?",
        "reflection": "Insurers price and accept by health and age. Waiting is when it is hardest to get.",
        "mentorScore": 15
       },
       {
        "id": "p3_b",
-       "label": "Buy every health product available now, in case something appears later.",
+       "label": "Buy every health product available now, in case something appears later that cover might have helped with.",
        "reflection": "Overlapping products cost more than the risks they cover.",
        "mentorScore": 50
       },
@@ -4844,7 +4844,7 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Skip it. You are healthy and NHIMA is already deducted.",
+       "label": "Skip it, because you are healthy, NHIMA is already deducted, and K250 a month is money you could save.",
        "reflection": "Cover is cheapest and easiest to get while you are well, and NHIMA does not cover everything."
       },
       {
@@ -4870,7 +4870,7 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Refuse treatment beyond the basics so that you never use your stock money.",
+       "label": "Refuse treatment beyond the basics so that you never touch your stock money, and get back to the stall.",
        "reflection": "Under-treating a health problem can cost you more weeks of income later."
       },
       {
@@ -4884,7 +4884,7 @@
        "id": "h_tra_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 35,
-       "label": "Pay with a loan at 35% and say you will sort it out next season.",
+       "label": "Pay with a loan at 35% and say you will sort it out next season, once the stall is trading again.",
        "reflection": "The loan interest adds to a bill that you could have planned for."
       }
      ]
@@ -4896,14 +4896,14 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 30,
-       "label": "Pay it all yourself and tell no one, so that nobody feels pressured.",
+       "label": "Pay it all yourself and tell no one, so that nobody feels pressured or has to contribute anything.",
        "reflection": "You may carry it alone until you burn out, and the siblings never learn about the cost."
       },
       {
        "id": "h_fam_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Stop all other family spending so that nothing is ever short for her medicine.",
+       "label": "Stop all other family spending so that nothing is ever short for her medicine, for as long as needed.",
        "reflection": "You hurt other needs, and the plan is not sustainable."
       },
       {
@@ -4922,7 +4922,7 @@
        "id": "h_pie_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Ignore it and buy painkillers until it gets bad.",
+       "label": "Ignore it and buy painkillers until it gets bad, since a clinic visit costs a day's work and money.",
        "reflection": "Delaying turns a small bill into a large one."
       },
       {
@@ -4936,7 +4936,7 @@
        "id": "h_pie_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Put all K2,200 into a health pot and eat only cheap meals.",
+       "label": "Put all K2,200 into a health pot and eat only cheap meals, so that you are never caught short again.",
        "reflection": "Going hungry creates new health problems, and the pot is far more than you need."
       }
      ]
@@ -4962,13 +4962,13 @@
       },
       {
        "id": "p1_b",
-       "label": "No. The Intestate Succession Act gives a surviving spouse 20% of the estate and a life interest in the matrimonial home, so she has a legal right to stay.",
+       "label": "No. The Intestate Succession Act gives a surviving spouse 20% and a life interest in the matrimonial home, so she can stay.",
        "reflection": "The gap between what people believe and what the law says is exactly what property grabbing exploits.",
        "mentorScore": 100
       },
       {
        "id": "p1_c",
-       "label": "Yes. The family decides when there is no will, so she should leave quietly.",
+       "label": "Yes. The family decides when there is no will, so she should leave quietly and avoid a fight with her in-laws.",
        "reflection": "The Act sets the shares, and the family's wishes do not override them.",
        "mentorScore": 15
       }
@@ -4980,13 +4980,13 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Only someone with Letters of Administration granted by the court has formal authority.",
+       "label": "Only someone with Letters of Administration from the court has formal authority over the estate.",
        "reflection": "Informal authority does not exist, and applying properly protects the estate and the family.",
        "mentorScore": 100
       },
       {
        "id": "p2_b",
-       "label": "His brother is the eldest male relative, so he manages it by custom.",
+       "label": "His brother is the eldest male relative, so he manages the estate by custom and nobody needs a court.",
        "reflection": "Custom does not replace the court grant, and customary practice is where property grabbing often starts.",
        "mentorScore": 25
       },
@@ -5004,13 +5004,13 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "No. The Act covers everything, so a will is only for the rich.",
+       "label": "No. The Act covers everything, so a will is only for the rich and for people with complicated property.",
        "reflection": "The Act's shares are fixed. A will is how you decide who manages and who gets which item.",
        "mentorScore": 25
       },
       {
        "id": "p3_b",
-       "label": "Yes. The Act is a fair default, but a will lets you choose your executor, direct specific items, and avoid the court-appointed process.",
+       "label": "Yes. The Act is a fair default, but a will lets you choose your executor and direct specific items.",
        "reflection": "A will turns a default into your own decision.",
        "mentorScore": 100
       },
@@ -5033,21 +5033,21 @@
        "id": "h_stu_1",
        "behaviorVerdict": "Balanced Discipline",
        "alignmentScore": 90,
-       "label": "Tell her the Act gives her mother 20% and a life interest in the home, and suggest her family get legal advice and a court-appointed administrator.",
+       "label": "Tell her the Act gives her mother 20% and a life interest in the home, and that her family should get legal advice.",
        "reflection": "You shared knowledge, not a verdict, and pointed to the proper route."
       },
       {
        "id": "h_stu_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 25,
-       "label": "Tell her to avoid conflict and let the relatives have the house for now.",
+       "label": "Tell her to avoid conflict and let the relatives have the house for now, because a quarrel in grief helps nobody.",
        "reflection": "You steer her toward giving away a right her mother already has."
       },
       {
        "id": "h_stu_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Tell her mother to change the locks tonight and let nobody in.",
+       "label": "Tell her mother to change the locks tonight and let nobody in, so that nothing can be taken before the law is applied.",
        "reflection": "A confrontation may end up harming her case, and the law gives a proper route."
       }
      ]
@@ -5085,14 +5085,14 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Skip the will. It is a small estate and it will be simple.",
+       "label": "Skip the will, because it is a small estate and the family will find it simple to sort out.",
        "reflection": "Simple does not mean the split matches your wishes."
       },
       {
        "id": "h_tra_2",
        "behaviorVerdict": "Balanced Discipline",
        "alignmentScore": 90,
-       "label": "Write a simple will anyway, naming who gets the stall and the savings, since the small-estate rule only simplifies the process.",
+       "label": "Write a simple will anyway, naming who gets the stall and savings, since the small-estate rule only simplifies the process.",
        "reflection": "The simplified route decides how it moves, not who gets what."
       },
       {
@@ -5111,21 +5111,21 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 20,
-       "label": "Agree with the elders to keep the peace, and say nothing about the Act.",
+       "label": "Agree with the elders to keep the peace, say nothing about the Act, and help to arrange the handover of the house.",
        "reflection": "Peace that depends on a widow and children losing their legal rights is not peace."
       },
       {
        "id": "h_fam_2",
        "behaviorVerdict": "Balanced Generosity",
        "alignmentScore": 90,
-       "label": "Politely explain the Act's shares, suggest the family seek legal advice and apply for Letters of Administration, and keep the elders involved.",
+       "label": "Politely explain the Act's shares, suggest legal advice and Letters of Administration, and keep the elders involved.",
        "reflection": "You protected the widow and children, and respected the elders."
       },
       {
        "id": "h_fam_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Refuse to speak to the elders again until the matter is settled in court.",
+       "label": "Refuse to speak to the elders again until the matter is settled in court, and stop attending family gatherings.",
        "reflection": "You close the door on the family process that may still help, and the relationships with it."
       }
      ]
@@ -5137,21 +5137,21 @@
        "id": "h_pie_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Give all your savings to your mother now to avoid any disagreement later.",
+       "label": "Give all your savings to your mother now to avoid any disagreement later, and rely on her to share it fairly.",
        "reflection": "You lose your own safety net, and the partner may feel left out."
       },
       {
        "id": "h_pie_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 25,
-       "label": "Say nothing. There is not enough to worry about yet.",
+       "label": "Say nothing for now, because there is not enough money or property to worry about at this stage of life.",
        "reflection": "Even small estates cause disputes when no one knows what you wanted."
       },
       {
        "id": "h_pie_3",
        "behaviorVerdict": "Balanced Discipline",
        "alignmentScore": 90,
-       "label": "Name a NAPSA beneficiary on *677# and write down your wishes about who gets your savings, then keep a copy somewhere safe.",
+       "label": "Name a NAPSA beneficiary on *677# and write down your wishes about who gets your savings, keeping a copy safe.",
        "reflection": "The NAPSA beneficiary step is fast, and your written wishes guide your family."
       }
      ]
@@ -5177,7 +5177,7 @@
       },
       {
        "id": "p1_b",
-       "label": "Get a free TPIN from ZRA, register with PACRA (about K253 for a sole proprietorship), then open the account and sign the contract.",
+       "label": "Get a free TPIN from ZRA, register with PACRA (about K253), then open the account and sign the contract.",
        "reflection": "Since January 2025 the TPIN is the key to a business account. The whole set-up costs a few hundred kwacha.",
        "mentorScore": 100
       },
@@ -5201,13 +5201,13 @@
       },
       {
        "id": "p2_b",
-       "label": "Never hire anyone. Do every job alone to avoid paperwork.",
+       "label": "Never hire anyone, and do every job alone to avoid the paperwork, even if that means turning work away.",
        "reflection": "Doing everything yourself caps what you can earn and the jobs you can take.",
        "mentorScore": 50
       },
       {
        "id": "p2_c",
-       "label": "Hire him informally now and register everything at the end of the year.",
+       "label": "Hire him informally now and register everything at the end of the year, when the business has grown.",
        "reflection": "The clock starts on the first day he works. Late registration can bring penalties.",
        "mentorScore": 25
       }
@@ -5219,19 +5219,19 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Close the workshop until you can afford the full permit.",
+       "label": "Close the workshop until you can afford the full permit fee, even if it takes months.",
        "reflection": "Closing costs weeks of income, and the permit is a one-time cost.",
        "mentorScore": 50
       },
       {
        "id": "p3_b",
-       "label": "Pay the official permit fee, take a receipt, and keep a copy.",
+       "label": "Pay the official permit fee, take a receipt, and keep a copy, because the permit makes the trading legal.",
        "reflection": "A cash payment with no receipt gives you no permit, and a fine can still follow.",
        "mentorScore": 100
       },
       {
        "id": "p3_c",
-       "label": "Pay the K300 and carry on. It is cheaper and quicker.",
+       "label": "Pay the K300 and carry on, because it is cheaper and quicker and the officer says it settles things.",
        "reflection": "You pay without getting a permit, and you are exposed the next time an inspector visits.",
        "mentorScore": 15
       }
@@ -5262,7 +5262,7 @@
        "id": "h_stu_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Turn it down. You are too small to be a registered business.",
+       "label": "Turn it down, because you are too small to be a registered business and the fees are not worth it.",
        "reflection": "Small is exactly when registration is cheapest, and this is K6,000 of income."
       }
      ]
@@ -5274,21 +5274,21 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Hire the helper informally and register everything once the business is bigger.",
+       "label": "Hire the helper informally now and register everything once the business is bigger, since customers come first.",
        "reflection": "The 30-day and 14-day clocks run from the first hire, and you would already be late."
       },
       {
        "id": "h_emp_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Hire nobody and decline any order that you cannot cook alone.",
+       "label": "Hire nobody and decline any order that you cannot cook alone, so that there is never any payroll paperwork.",
        "reflection": "You cap the business at your own hours and lose growth."
       },
       {
        "id": "h_emp_3",
        "behaviorVerdict": "Balanced Discipline",
        "alignmentScore": 90,
-       "label": "Register the business first (TPIN and about K253), then hire the helper and register him with NAPSA and NHIMA within 30 days.",
+       "label": "Register the business first (TPIN and about K253), then hire the helper and register him with NAPSA and NHIMA.",
        "reflection": "You set the foundation before adding a payroll obligation."
       }
      ]
@@ -5333,14 +5333,14 @@
        "id": "h_fam_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Let him go so that you do not need to do any paperwork.",
+       "label": "Let him go so that you do not need to do any paperwork, and hire someone through an agency later instead.",
        "reflection": "You lose a helper and his income, and the family feels it."
       },
       {
        "id": "h_fam_3",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 20,
-       "label": "Skip the registrations because he is family and nobody will check.",
+       "label": "Skip the registrations because he is family and nobody will check, and pay him a little extra each week.",
        "reflection": "If he is hurt at work, there is no cover, and the family has to pay."
       }
      ]
@@ -5359,14 +5359,14 @@
        "id": "h_pie_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Refuse the contract because registration feels like too much hassle.",
+       "label": "Refuse the contract because registration feels like too much hassle, and keep doing smaller jobs for cash.",
        "reflection": "K8,000 against a few hundred kwacha and a few days of paperwork."
       },
       {
        "id": "h_pie_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Use the cousin's TPIN so you can start tomorrow.",
+       "label": "Use the cousin's TPIN so you can start tomorrow and sort out your own registration after the first payment.",
        "reflection": "His record carries your income, and a tax problem becomes his."
       }
      ]
@@ -5386,19 +5386,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Stop charging VAT altogether and raise your prices by 16% instead.",
+       "label": "Stop charging VAT altogether and raise your prices by 16% instead, so that customers see one simple price.",
        "reflection": "If you are registered you must charge VAT on invoices. Raising prices instead leaves you owing it from your own pocket.",
        "mentorScore": 55
       },
       {
        "id": "p1_b",
-       "label": "No. It belongs to ZRA. Hold it in a separate wallet, deduct the VAT you paid on purchases, and remit the difference by the 18th.",
+       "label": "No. It belongs to ZRA: hold it in a separate wallet, deduct VAT paid on purchases, and remit the difference by the 18th.",
        "reflection": "The core principle: VAT is collected on ZRA's behalf, not earned.",
        "mentorScore": 100
       },
       {
        "id": "p1_c",
-       "label": "Yes. Customers chose to pay it, and it is a bonus for a growing business.",
+       "label": "Yes. Customers chose to pay it, so it is a bonus for a growing business and you can spend it on equipment.",
        "reflection": "This is Zindikila's mistake: K112,000 of VAT spent as income became over K134,000 of liability.",
        "mentorScore": 30
       }
@@ -5434,13 +5434,13 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Wait until the end of the year and register then, with the next tax return.",
+       "label": "Wait until the end of the year and register then, with the next tax return, to avoid extra paperwork now.",
        "reflection": "The clock started when you crossed K800,000, and every month of delay adds back-dated VAT.",
        "mentorScore": 25
       },
       {
        "id": "p3_b",
-       "label": "Cut sales until the year-end so that you finish below K800,000.",
+       "label": "Cut sales until the year-end so that you finish below K800,000, then restart in January.",
        "reflection": "Turning away revenue costs far more than registering and keeping records would.",
        "mentorScore": 55
       },
@@ -5463,14 +5463,14 @@
        "id": "h_stu_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Stop selling so that you never have to think about VAT.",
+       "label": "Stop selling so that you never have to think about VAT, and focus on your studies full time instead.",
        "reflection": "K30,000 a year is well below the threshold. There is nothing to fear."
       },
       {
        "id": "h_stu_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 25,
-       "label": "Add 16% to your prices and keep the extra as profit, since nobody checks.",
+       "label": "Add 16% to your prices to look professional and keep the extra as profit, since nobody checks.",
        "reflection": "Charging VAT when you are not registered is a problem, and it is not yours to keep."
       },
       {
@@ -5496,14 +5496,14 @@
        "id": "h_emp_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Remit the full K1,600 and do not bother claiming the K640 on ingredients.",
+       "label": "Remit the full K1,600 and do not bother claiming the K640 on ingredients, to avoid any questions.",
        "reflection": "You overpay K640 a month, K7,680 a year, for no reason."
       },
       {
        "id": "h_emp_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 35,
-       "label": "Keep the K1,600 as extra income and spend it on equipment this month.",
+       "label": "Keep the K1,600 as extra income and spend it on equipment this month, and sort the return out later.",
        "reflection": "That is the same mistake that cost Zindikila over K134,000."
       }
      ]
@@ -5515,21 +5515,21 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Keep the K1,440 and wait until ZRA asks about it.",
+       "label": "Keep the K1,440 as extra profit and wait until ZRA asks about it, since small wholesalers are rarely checked.",
        "reflection": "A missed return carries a penalty and interest, and the K1,440 was never yours."
       },
       {
        "id": "h_tra_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Remit the whole K1,440 so no one can question the return.",
+       "label": "Remit the whole K1,440 so no one can question the return, and forget about claiming the K1,120 input VAT.",
        "reflection": "You overpay K1,120 that you were entitled to deduct."
       },
       {
        "id": "h_tra_3",
        "behaviorVerdict": "Balanced Discipline",
        "alignmentScore": 90,
-       "label": "Remit K320 (K1,440 less K1,120) by the 18th, and keep the Smart Invoice records.",
+       "label": "Remit K320 (K1,440 less K1,120) by the 18th, and keep Smart Invoice records for every sale and purchase.",
        "reflection": "Each business in the chain pays only on the value it adds."
       }
      ]
@@ -5541,14 +5541,14 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Cap sales at K66,000 a month so the bakery never reaches K800,000.",
+       "label": "Cap sales at K66,000 a month so the bakery never reaches K800,000, and turn customers away after that.",
        "reflection": "You limit growth to avoid a manageable obligation."
       },
       {
        "id": "h_fam_2",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 30,
-       "label": "Wait until ZRA visits. A small family bakery will not be noticed.",
+       "label": "Wait until ZRA visits, since a small family bakery will not be noticed and registration costs time.",
        "reflection": "ZRA can back-date registration and assess VAT plus penalties."
       },
       {
@@ -5567,21 +5567,21 @@
        "id": "h_pie_1",
        "behaviorVerdict": "Balanced Discipline",
        "alignmentScore": 90,
-       "label": "Compare voluntary registration against its costs. It can help if you have input VAT to recover or customers who need VAT invoices.",
+       "label": "Weigh voluntary registration: it helps if you have input VAT to recover or buyers who need VAT invoices.",
        "reflection": "The module notes that voluntary registration below K800,000 can be worthwhile in specific cases."
       },
       {
        "id": "h_pie_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Print invoices with 16% VAT added although you are not registered.",
+       "label": "Print invoices with 16% VAT added although you are not registered, so the buyer is satisfied and you earn more.",
        "reflection": "Charging VAT without registration is not allowed."
       },
       {
        "id": "h_pie_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Refuse all VAT-registered buyers so that nobody asks for an invoice.",
+       "label": "Refuse all VAT-registered buyers so that nobody asks for an invoice, and sell only to small shops.",
        "reflection": "You turn away the better-paying customers."
       }
      ]
@@ -5601,19 +5601,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Stop saving until prices stop rising, since savings lose value anyway.",
+       "label": "Stop saving until prices stop rising, since savings lose value anyway and spending now is smarter.",
        "reflection": "Saving in an account that pays above inflation still protects you. Stopping saving guarantees you stay behind.",
        "mentorScore": 50
       },
       {
        "id": "p1_b",
-       "label": "Yes. The salary went up, so she must be better off.",
+       "label": "Yes. The salary went up, so she must be better off, and the feeling is just her imagination.",
        "reflection": "A bigger number is not a bigger life if prices rise faster.",
        "mentorScore": 25
       },
       {
        "id": "p1_c",
-       "label": "No. Compare the raise to the price rise: her pay rose about 10% in kwacha, but mealie meal went from K90 to K160, so her real buying power fell about 37%.",
+       "label": "No. Compare the raise to the price rise: mealie meal went from K90 to K160, so her real buying power fell about 37%.",
        "reflection": "Nominal pay is the number on the payslip. Real pay is what it buys.",
        "mentorScore": 100
       }
@@ -5625,13 +5625,13 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Savings cannot beat inflation, so spend now before prices rise further.",
+       "label": "Savings cannot beat inflation, so spend now before prices rise further and the money buys less.",
        "reflection": "At 8% against 6.4% inflation, saving beats waiting, and spending now only brings forward the loss.",
        "mentorScore": 55
       },
       {
        "id": "p2_b",
-       "label": "Yes. 8% is 8% richer, and inflation does not change that.",
+       "label": "Yes. 8% is 8% richer, and inflation does not change that, so the money is growing well.",
        "reflection": "Inflation shrinks what the money buys. The real gain here is about 1.6 points.",
        "mentorScore": 25
       },
@@ -5649,19 +5649,19 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Look at the actual rate your lender quotes and the total cost.",
+       "label": "Look at the lender's actual quoted rate and the total cost, and borrow only for something that pays back.",
        "reflection": "The policy rate is a tool, not your loan's price. The cost of K10,000 at 28% is K2,800 a year.",
        "mentorScore": 100
       },
       {
        "id": "p3_b",
-       "label": "Never borrow again, whatever the rate.",
+       "label": "Never borrow again, whatever the rate, because debt is always dangerous and rates can rise.",
        "reflection": "Borrowing for something that earns more than it costs, such as stock or training, can be sensible.",
        "mentorScore": 50
       },
       {
        "id": "p3_c",
-       "label": "Borrow the maximum while the rate is low and sort out the repayments later.",
+       "label": "Borrow the maximum while the rate is low and sort out the repayments later, since cheap money will not last.",
        "reflection": "A cheaper rate is still a debt, and a bigger loan is a bigger repayment.",
        "mentorScore": 30
       }
@@ -5678,7 +5678,7 @@
        "id": "h_stu_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Keep your savings as cash at home, so that no bank can lose them.",
+       "label": "Keep your savings as cash at home, so that no bank can ever lose them or charge you any fee.",
        "reflection": "Cash earns nothing, and inflation of 6.4% erodes it every year."
       },
       {
@@ -5692,7 +5692,7 @@
        "id": "h_stu_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Spend your savings now before prices rise again.",
+       "label": "Spend your savings now before prices rise again, because the money will buy less next year.",
        "reflection": "Spending brings the loss forward. Saving at 8% still gains about 1.6% over prices."
       }
      ]
@@ -5704,14 +5704,14 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Resign tomorrow without another job lined up.",
+       "label": "Resign tomorrow without another job lined up, to show the manager that a real-terms cut is unacceptable.",
        "reflection": "A real-terms cut is a reason to negotiate or look, not to leave with nothing."
       },
       {
        "id": "h_emp_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Accept it with thanks and move on. At least it is a raise.",
+       "label": "Accept it with thanks and move on, because a raise is a raise and asking questions may look ungrateful.",
        "reflection": "In real terms it is a pay cut of about 2.4%."
       },
       {
@@ -5730,14 +5730,14 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Raise your own price by 30% to make sure you never lose out.",
+       "label": "Raise your own price by 30% to make sure you never lose out again, whatever customers think.",
        "reflection": "Customers will find cheaper stalls, and your sales will drop."
       },
       {
        "id": "h_tra_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 35,
-       "label": "Absorb the whole K16 and hope the price falls back next month.",
+       "label": "Absorb the whole K16 and hope the price falls back next month, so that regular customers stay happy.",
        "reflection": "Margins shrink every bag, and the price rarely falls back."
       },
       {
@@ -5756,7 +5756,7 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Refuse to speak to him about money ever again.",
+       "label": "Refuse to speak to him about money ever again, since he has shown he cannot be trusted with borrowing.",
        "reflection": "You could have helped him compare options without taking on the loan."
       },
       {
@@ -5770,7 +5770,7 @@
        "id": "h_fam_3",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 20,
-       "label": "Agree to co-borrow because rates are low and he is family.",
+       "label": "Agree to co-borrow because rates are low and he is family, and sort out the repayments later together.",
        "reflection": "You become liable for K12,800 if he cannot pay."
       }
      ]
@@ -5816,19 +5816,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Borrow K50,000 and put a deposit on a plot, to catch up with everyone else.",
+       "label": "Borrow K50,000 and put a deposit on a plot, to catch up with everyone else who owns land already.",
        "reflection": "Borrowing to catch up adds interest and fees to a purchase that earns nothing until it is sold.",
        "mentorScore": 15
       },
       {
        "id": "p1_b",
-       "label": "Wait until you can afford a plot, however many years that takes.",
+       "label": "Wait until you can afford a plot, however many years that takes, and do not touch any other investment before.",
        "reflection": "Waiting gives up years of compounding and income that a small REIT stake could start now.",
        "mentorScore": 60
       },
       {
        "id": "p1_c",
-       "label": "Look at a REIT: Real Estate Investments Zambia on the LuSE owns commercial property, pays out at least 75% of distributable income, and K4,000 is enough to buy in.",
+       "label": "Look at a REIT: the LuSE-listed REIZ pays out at least 75% of income, and K4,000 is enough to buy in.",
        "reflection": "Right: a share gives a proportional stake in income-producing property without buying a plot.",
        "mentorScore": 100
       }
@@ -5840,7 +5840,7 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Never buy land. Property is overpriced and too risky.",
+       "label": "Never buy land, because property is overpriced and too risky, and prices could fall at any time.",
        "reflection": "Land can be a good investment when the full cost is known and affordable.",
        "mentorScore": 60
       },
@@ -5852,7 +5852,7 @@
       },
       {
        "id": "p2_c",
-       "label": "Yes. K190,000 is more than K185,000, and the fees can be found later.",
+       "label": "Yes. K190,000 is more than K185,000, so there is enough, and the fees can be found later from savings.",
        "reflection": "The fees fall due at transfer, and a shortfall can stall or sink the deal.",
        "mentorScore": 20
       }
@@ -5864,19 +5864,19 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Not exactly. Almost all land in Zambia is state land held on 99-year leasehold, so check what title you are actually buying.",
+       "label": "Not exactly. Almost all land is 99-year state leasehold, so check what title you are actually buying.",
        "reflection": "Leasehold versus freehold changes what you can sell, borrow against and pass on.",
        "mentorScore": 100
       },
       {
        "id": "p3_b",
-       "label": "Yes. Once the title is in your name, it is yours for ever.",
+       "label": "Yes. Once the title is in your name, it is yours for ever and your children will inherit it unchanged.",
        "reflection": "A leasehold has a term, and the paperwork must be checked.",
        "mentorScore": 25
       },
       {
        "id": "p3_c",
-       "label": "Then do not buy, since you would never really own the land.",
+       "label": "Then do not buy, since you would never really own the land, and a lease can always be taken away.",
        "reflection": "A 99-year lease is long and perfectly usable. Ownership of the lease is what you are buying.",
        "mentorScore": 60
       }
@@ -5893,7 +5893,7 @@
        "id": "h_stu_1",
        "behaviorVerdict": "Balanced Discipline",
        "alignmentScore": 90,
-       "label": "Keep K1,000 as emergency money and put K3,000 into the property REIT through a licensed broker, adding when you can.",
+       "label": "Keep K1,000 as emergency money, put K3,000 into the REIT through a licensed broker, and add when you can.",
        "reflection": "You started with the amount you have, in a regulated product, and kept a buffer."
       },
       {
@@ -5907,7 +5907,7 @@
        "id": "h_stu_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Keep K4,000 in cash until you can afford a whole plot.",
+       "label": "Keep K4,000 in cash until you can afford a whole plot, because starting small is not worth it.",
        "reflection": "Idle cash loses ground to prices, and you start nothing."
       }
      ]
@@ -5919,21 +5919,21 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Pay the K80,000 deposit now and find the fees from your next salaries.",
+       "label": "Pay the K80,000 deposit now and find the fees from your next salaries, because good houses sell fast.",
        "reflection": "Fees fall due at transfer, so you could be short on day one."
       },
       {
        "id": "h_emp_2",
        "behaviorVerdict": "Balanced Discipline",
        "alignmentScore": 90,
-       "label": "Compute the full cost including K32,000 PTT, compare the yield to a REIT, and keep renting until your deposit and fees are covered.",
+       "label": "Compute the full cost including K32,000 PTT, compare the yield with a REIT, and keep renting until the fees are covered.",
        "reflection": "You priced the whole purchase, not just the sticker."
       },
       {
        "id": "h_emp_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Decide property is not for you and put all K80,000 into savings.",
+       "label": "Decide property is not for you and put all K80,000 into savings, where it feels safe and untouched.",
        "reflection": "A balanced mix of income-producing assets can still include property."
       }
      ]
@@ -5959,7 +5959,7 @@
        "id": "h_tra_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Leave all K120,000 in the till so you can restock at any time.",
+       "label": "Leave all K120,000 in the till so you can restock at any time and avoid every property risk.",
        "reflection": "You hold far more cash than the stall can use, and it earns nothing."
       }
      ]
@@ -5971,21 +5971,21 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Balanced Generosity",
        "alignmentScore": 90,
-       "label": "Work out the yield first (K66,000 a year on K650,000 is about 10.2% before tax), add K52,000 PTT and fees, and compare it with the REIT.",
+       "label": "Work out the yield first (K66,000 a year on K650,000 is about 10.2% before tax), add K52,000 PTT and fees, and compare.",
        "reflection": "You tested the claim with numbers and costs."
       },
       {
        "id": "h_fam_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Say no to all property talk with the family from now on.",
+       "label": "Say no to all property talk with the family from now on, and tell them you will decide alone.",
        "reflection": "The conversation could end in a better plan if the numbers come first."
       },
       {
        "id": "h_fam_3",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 30,
-       "label": "Agree and take a loan for the K650,000 because the rent looks high.",
+       "label": "Agree and take a loan for the K650,000 because the rent looks high and will cover the repayments easily.",
        "reflection": "A 22% mortgage would cost more than the rent brings in."
       }
      ]
@@ -5997,21 +5997,21 @@
        "id": "h_pie_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 35,
-       "label": "Pay the K5,000 now before the offer closes, because land only goes up.",
+       "label": "Pay the K5,000 now before the offer closes, because land only goes up and places are limited.",
        "reflection": "Pooling money for 'guaranteed income' with no regulator is how savings disappear."
       },
       {
        "id": "h_pie_2",
        "behaviorVerdict": "Balanced Discipline",
        "alignmentScore": 90,
-       "label": "Check the scheme with the SEC, decline unless it is registered, and consider a small REIT holding with a broker instead.",
+       "label": "Check the scheme with the SEC, decline unless it is registered, and consider a small REIT holding instead.",
        "reflection": "Guaranteed returns are a warning sign, and a regulated REIT has real disclosures."
       },
       {
        "id": "h_pie_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Keep the K6,000 in cash, as irregular earners cannot afford any risk.",
+       "label": "Keep the K6,000 in cash, as irregular earners cannot afford any risk, and wait for a steady income.",
        "reflection": "Cash at home is safe from schemes but not from prices."
       }
      ]
@@ -6031,19 +6031,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Research first: P/E, EPS, dividend yield, revenue growth and profit margin come from the company's own published numbers, and a tip is not an analysis.",
+       "label": "Research first: check P/E, EPS, dividend yield, growth and margin from published results. A tip is not analysis.",
        "reflection": "The module's point: LuSE companies publish what you need. Chanda skipped it, and his K3,000 fell 7% in three weeks, about K210.",
        "mentorScore": 100
       },
       {
        "id": "p1_b",
-       "label": "Buy now with everything. News means the price will rise.",
+       "label": "Buy now with everything, because news means the price will rise and the roommate has seen it first.",
        "reflection": "News is already in the price by the time you read it. The 7% fall came three weeks later.",
        "mentorScore": 30
       },
       {
        "id": "p1_c",
-       "label": "Never buy a share. The market is just gambling and not worth the risk.",
+       "label": "Never buy a share, because the market is just gambling and a student cannot afford to lose K3,000.",
        "reflection": "The LASI index grew 139% over six years against 87% inflation. The skill is research, not avoidance.",
        "mentorScore": 60
       }
@@ -6055,19 +6055,19 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Buy it. A 12% yield beats almost everything else on offer.",
+       "label": "Buy it, because a 12% yield beats almost everything else on offer and the price may recover.",
        "reflection": "If profits fell with the price, the next dividend may be cut or cancelled.",
        "mentorScore": 20
       },
       {
        "id": "p2_b",
-       "label": "Check why the price fell and whether profits still cover the payout.",
+       "label": "Check why the price fell and whether profits still cover the payout. A 12% yield after a crash can be a yield trap.",
        "reflection": "The yield is real arithmetic on an old dividend. The company is not twice as generous, its price halved.",
        "mentorScore": 100
       },
       {
        "id": "p2_c",
-       "label": "Avoid anything with a yield above 8% and only buy shares that pay nothing.",
+       "label": "Avoid anything with a yield above 8% and only buy shares that pay no dividend at all, to be safe.",
        "reflection": "A high yield is a reason to investigate, not to avoid every dividend payer.",
        "mentorScore": 60
       }
@@ -6079,19 +6079,19 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Not necessarily. A high P/E can mean priced for growth. Ask whether the government contracts behind the 147% will recur.",
+       "label": "Not necessarily: a high P/E can mean priced for growth. Ask whether the contracts behind 147% will recur.",
        "reflection": "The ratio alone cannot tell you whether it is overpriced or priced for rapid growth.",
        "mentorScore": 100
       },
       {
        "id": "p3_b",
-       "label": "Yes, 35.3 is far above the 8 to 15 normal on the LuSE, so avoid it.",
+       "label": "Yes, 35.3 is far above the 8 to 15 normal on the LuSE, so avoid it, whatever the growth rate looks like.",
        "reflection": "A single ratio is a start. Growth companies often trade well above stable ones.",
        "mentorScore": 25
       },
       {
        "id": "p3_c",
-       "label": "Buy it. Growth of 147% means it will keep growing.",
+       "label": "Buy it, because growth of 147% means it will keep growing at that pace and the price will follow.",
        "reflection": "One year's growth tied to public-sector contracts may not repeat, and the 0.66% margin is thin.",
        "mentorScore": 60
       }
@@ -6115,14 +6115,14 @@
        "id": "h_stu_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Put the whole K3,000 into the tipped stock before the jump.",
+       "label": "Put the whole K3,000 into the tipped stock before the jump, and pay exam fees from the profit next month.",
        "reflection": "A tip is not research, and exam fees are due whatever the price does."
       },
       {
        "id": "h_stu_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Never touch shares and keep all K3,000 in a drawer.",
+       "label": "Never touch shares and keep all K3,000 in a drawer, so that your exam money is completely safe.",
        "reflection": "Cash earns nothing and loses ground to prices."
       }
      ]
@@ -6134,14 +6134,14 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Choose only the dividend share and never look at any growth company.",
+       "label": "Choose only the dividend share and never look at any growth company, since income is always safer.",
        "reflection": "A mix may suit your goals better than only one kind."
       },
       {
        "id": "h_emp_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Put everything into the P/E of 40 share because it sounds exciting.",
+       "label": "Put everything into the P/E of 40 share because it sounds exciting and your colleague says it will soar.",
        "reflection": "A high P/E needs high growth to justify it, and there is no dividend to cushion a fall."
       },
       {
@@ -6160,7 +6160,7 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Refuse to look at any share, and put the whole K10,000 into stock.",
+       "label": "Refuse to look at any share, and put the whole K10,000 into stock, because you understand your own trade best.",
        "reflection": "Your whole float in stock has risk too if sales are slow."
       },
       {
@@ -6174,7 +6174,7 @@
        "id": "h_tra_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Put K8,000 of your float into the share to ride the momentum.",
+       "label": "Put K8,000 of your float into the share to ride the momentum, since it has doubled twice already.",
        "reflection": "If it falls, you lose the money your stall runs on."
       }
      ]
@@ -6186,21 +6186,21 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Tell him that every share is a gamble and he should avoid the market.",
+       "label": "Tell him that every share is a gamble and he should avoid the market, and keep his money in the bank.",
        "reflection": "Steady dividend payers exist, and he deserves honest numbers."
       },
       {
        "id": "h_fam_2",
        "behaviorVerdict": "Balanced Generosity",
        "alignmentScore": 90,
-       "label": "Explain the yield-trap risk, check whether profits still cover the dividend, and suggest a steadier 4 to 6% payer instead.",
+       "label": "Explain the yield-trap risk, check whether profits still cover the dividend, and suggest a steadier payer.",
        "reflection": "You helped him look at the dividend's source, not just its size."
       },
       {
        "id": "h_fam_3",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 20,
-       "label": "Tell him to buy it. 14% is a very good return.",
+       "label": "Tell him to buy it, because a 14% yield is a very good return and well above what any bank pays.",
        "reflection": "A yield after a crash often reflects an old dividend and a falling price."
       }
      ]
@@ -6212,14 +6212,14 @@
        "id": "h_pie_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Put all K1,200 into the first share your friend names.",
+       "label": "Put all K1,200 into the first share your friend names, since he has made money on it already.",
        "reflection": "All your spare cash in one unresearched share is a bet, not an investment."
       },
       {
        "id": "h_pie_2",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Wait until you understand everything about the market before buying anything.",
+       "label": "Wait until you understand everything about the market before buying anything, even a single share.",
        "reflection": "You learn by doing small amounts, and perfect understanding never arrives."
       },
       {
@@ -6246,19 +6246,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Probably fewer: with ZMW 214,000 applied for every ZMW 100,000 offered, 500 shares might become about 234.",
+       "label": "Probably fewer: with ZMW 214,000 applied per ZMW 100,000 offered, 500 shares might become about 234.",
        "reflection": "The module's lesson: in an oversubscribed IPO, allocation is scaled back, so size your application accordingly.",
        "mentorScore": 100
       },
       {
        "id": "p1_b",
-       "label": "Exactly 500. Applying means you receive what you applied for.",
+       "label": "Exactly 500, because applying for a number of shares means you receive what you applied for.",
        "reflection": "Oversubscription means allocations are scaled back, and she could receive less than half.",
        "mentorScore": 25
       },
       {
        "id": "p1_c",
-       "label": "Skip every IPO. If they are oversubscribed there is no chance of getting any.",
+       "label": "Skip every IPO, because if they are oversubscribed there is no real chance of getting any shares.",
        "reflection": "Applicants still get an allocation. The lesson is how to apply, not whether.",
        "mentorScore": 60
       }
@@ -6270,19 +6270,19 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Wait until after the listing and buy later at whatever price the market sets.",
+       "label": "Wait until after the listing and buy later at whatever price the market sets, to avoid any risk.",
        "reflection": "Waiting loses the IPO price. A licensed account is something she can open now.",
        "mentorScore": 55
       },
       {
        "id": "p2_b",
-       "label": "Send it. He knows the process and the offer is closing soon.",
+       "label": "Send it, because he knows the process, he replies quickly, and the offer is closing very soon.",
        "reflection": "Sending money to a personal number is the pattern of a scam, and shares would never reach her.",
        "mentorScore": 30
       },
       {
        "id": "p2_c",
-       "label": "Do not send money to him. Open an account with a licensed broker such as Stockbrokers Zambia, MAMCo, Longhorn or Kukula, and subscribe through them.",
+       "label": "Do not send money to him. Open an account with a licensed broker such as SBZ, MAMCo, Longhorn or Kukula.",
        "reflection": "Licensed brokers hold your shares in your name and give you records.",
        "mentorScore": 100
       }
@@ -6294,19 +6294,19 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "No. A 35.3 P/E is always too expensive, so never buy a share with that ratio.",
+       "label": "No. A 35.3 P/E is always too expensive, so never buy a share with that ratio, whatever the company does.",
        "reflection": "High P/E can mean priced for growth. It can also mean overpriced, and the ratio alone cannot say which.",
        "mentorScore": 50
       },
       {
        "id": "p3_b",
-       "label": "A price alone says nothing. Divide it by earnings per share: a P/E of 35.3x means you pay K35.30 per K1 of profit, which is high unless growth continues.",
+       "label": "A price alone says nothing. Divide it by earnings per share: a P/E of 35.3x is high unless growth continues.",
        "reflection": "The P/E turns a price into a judgement.",
        "mentorScore": 100
       },
       {
        "id": "p3_c",
-       "label": "Yes. ZMW 12.30 is a low number, so it is cheap.",
+       "label": "Yes. ZMW 12.30 is a low number compared with other shares, so it is obviously cheap.",
        "reflection": "The price per share does not tell you the value. A K12 share can be expensive and a K500 share cheap.",
        "mentorScore": 15
       }
@@ -6330,14 +6330,14 @@
        "id": "h_stu_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Borrow the extra K1,500 so that your scaled-back allocation is bigger.",
+       "label": "Borrow the extra K1,500 so that your scaled-back allocation ends up bigger, then repay from the dividends.",
        "reflection": "Borrowing at interest to buy shares makes a small loss into a bigger one."
       },
       {
        "id": "h_stu_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Skip the IPO and keep the K1,500 in cash for an unknown future.",
+       "label": "Skip the IPO and keep the K1,500 in cash, since the allocation will only be partial anyway.",
        "reflection": "A small allocation is a low-cost way to learn how the market works."
       }
      ]
@@ -6349,7 +6349,7 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Never buy shares. Keep everything in the savings account.",
+       "label": "Never buy shares, and keep everything in the savings account, because shares can fall and savings cannot.",
        "reflection": "Savings are safe, but long-run growth from shares is lost."
       },
       {
@@ -6363,7 +6363,7 @@
        "id": "h_emp_3",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 35,
-       "label": "Send the K20,000 to the friend to buy on your behalf.",
+       "label": "Send the K20,000 to the friend to buy on your behalf, because he knows people who handle it quickly.",
        "reflection": "There is no record, no protection, and no way to verify the shares exist."
       }
      ]
@@ -6375,14 +6375,14 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Refuse all outside investment forever, to keep control and avoid the rules.",
+       "label": "Refuse all outside investment forever, to keep control and avoid the rules, even if it limits growth.",
        "reflection": "You limit growth. Understanding the rules lets you plan a path, even towards the LuSE one day."
       },
       {
        "id": "h_tra_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Bring in all five investors at once without telling anyone about the rules.",
+       "label": "Bring in all five investors at once without telling anyone about the rules, to keep the process quick.",
        "reflection": "You may become a public company without registering, which is a problem."
       },
       {
@@ -6401,21 +6401,21 @@
        "id": "h_fam_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Tell him IPOs are for experts and he should stay away from them.",
+       "label": "Tell him IPOs are for experts and he should stay away from them, and keep the K12,000 in his account.",
        "reflection": "With a little explanation, he can take part sensibly."
       },
       {
        "id": "h_fam_2",
        "behaviorVerdict": "Balanced Generosity",
        "alignmentScore": 90,
-       "label": "Explain that allocation may be partial, show him the P/E calculation, and suggest he starts with K3,000 through a licensed broker.",
+       "label": "Explain that allocation may be partial, show him the P/E calculation, and suggest starting with K3,000 via a broker.",
        "reflection": "You gave him the tools without taking the decision from him."
       },
       {
        "id": "h_fam_3",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 30,
-       "label": "Tell him to put in all K12,000 because the news is good.",
+       "label": "Tell him to put in all K12,000 because the news is good, and the company is on every radio station.",
        "reflection": "News does not set value, and a partial allocation changes his plans."
       }
      ]
@@ -6427,7 +6427,7 @@
        "id": "h_pie_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 30,
-       "label": "Send the K900 now so you do not miss out.",
+       "label": "Send the K900 now so you do not miss out, because the group says the bulk price ends tonight.",
        "reflection": "A bulk purchase with no record is the pattern of a scheme."
       },
       {
@@ -6441,7 +6441,7 @@
        "id": "h_pie_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 55,
-       "label": "Never invest. Irregular earners cannot afford shares.",
+       "label": "Never invest, because irregular earners cannot afford shares, and a bad month would force a sale.",
        "reflection": "A small amount through a broker is possible when you have a spare K300."
       }
      ]
@@ -6461,19 +6461,19 @@
      "choices": [
       {
        "id": "p1_a",
-       "label": "Run the 60-second test: personal number, guaranteed return, stranger on WhatsApp.",
+       "label": "Run the 60-second test: personal number, guaranteed return, stranger on WhatsApp. Any yes means exit and send nothing.",
        "reflection": "All three of the module's warning signs are present, and none needs crypto expertise to spot.",
        "mentorScore": 100
       },
       {
        "id": "p1_b",
-       "label": "Warn everyone that all crypto is a scam and that nobody should ever touch it.",
+       "label": "Warn everyone that all crypto is a scam and that nobody should ever touch it, whatever the platform.",
        "reflection": "Crypto is not a scam as a technology. The problem is the personal number and the guaranteed return.",
        "mentorScore": 50
       },
       {
        "id": "p1_c",
-       "label": "Send a small test amount of K200 first, to see if it works.",
+       "label": "Send a small test amount of K200 first, to see if the payout works before sending more.",
        "reflection": "A small early payout is how the scheme builds trust before taking the big sum.",
        "mentorScore": 15
       }
@@ -6485,19 +6485,19 @@
      "choices": [
       {
        "id": "p2_a",
-       "label": "Yes. Put all your savings in and trade every day to catch the big moves.",
+       "label": "Yes. Put all your savings in and trade every day to catch the big moves, because that is how fast money is made.",
        "reflection": "Most retail day traders lose money, and all your savings sits in a volatile asset.",
        "mentorScore": 25
       },
       {
        "id": "p2_b",
-       "label": "No. Over 80% of retail day traders lose. Buy a fixed amount monthly, like K500 of Bitcoin, only with money you can afford to lose entirely, on a platform registered with the Bank of Zambia.",
+       "label": "No. Over 80% of day traders lose. Buy K500 of Bitcoin monthly with money you can afford to lose, on a registered platform.",
        "reflection": "Dollar-cost averaging removes the need to time the market, and registration is a new 2026 check.",
        "mentorScore": 100
       },
       {
        "id": "p2_c",
-       "label": "Wait until crypto is guaranteed safe before spending anything on it.",
+       "label": "Wait until crypto is guaranteed safe before spending anything on it, and ignore every platform until then.",
        "reflection": "Crypto prices are volatile by nature, and waiting for a guarantee means never starting.",
        "mentorScore": 55
       }
@@ -6509,19 +6509,19 @@
      "choices": [
       {
        "id": "p3_a",
-       "label": "Yes. Use it for all her money straight away and forget the banks.",
+       "label": "Yes. Use it for all her money straight away and forget the banks, since it is cheaper and faster.",
        "reflection": "A swing of 20% in a week could erase the saving, and a wrong address cannot be reversed.",
        "mentorScore": 30
       },
       {
        "id": "p3_b",
-       "label": "No. A bank is the only safe way to receive money from abroad.",
+       "label": "No. A bank is the only safe way to receive money from abroad, whatever it costs, because it is regulated.",
        "reflection": "A bank can cost 5 to 8% or more. Cheaper regulated options exist, so compare before settling.",
        "mentorScore": 55
       },
       {
        "id": "p3_c",
-       "label": "It can be cheaper, but check the full route: the platform's registration, the fees on each side, the price swing while it moves, and the risk of a mistake.",
+       "label": "It can be cheaper, but check the platform's registration, the fees on both sides, and the price swing in transit.",
        "reflection": "Bitcoin can cut costs on remittances, and it adds price risk and a registration check.",
        "mentorScore": 100
       }
@@ -6564,21 +6564,21 @@
        "id": "h_emp_1",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Put the money in a savings account and refuse to learn about crypto at all.",
+       "label": "Put the money in a savings account and refuse to learn about crypto at all, since it is only for gamblers.",
        "reflection": "Savings are safe, but you miss a chance to learn at low cost."
       },
       {
        "id": "h_emp_2",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 20,
-       "label": "Send the whole K6,000 to the WhatsApp trader because he promises quick results.",
+       "label": "Send the whole K6,000 to the WhatsApp trader because he promises quick results and answers every message.",
        "reflection": "No platform, no protection, and a personal number."
       },
       {
        "id": "h_emp_3",
        "behaviorVerdict": "Balanced Discipline",
        "alignmentScore": 90,
-       "label": "Use a platform that is registered with the Bank of Zambia, buy K500 a month for 12 months, and only use money you can afford to lose.",
+       "label": "Use a platform registered with the Bank of Zambia, buy K500 a month for 12 months, and risk only what you can lose.",
        "reflection": "You used regulation and a fixed schedule instead of timing the market."
       }
      ]
@@ -6590,7 +6590,7 @@
        "id": "h_tra_1",
        "behaviorVerdict": "Instant Gratification",
        "alignmentScore": 35,
-       "label": "Accept it and open a wallet on the spot, so that you do not lose the sale.",
+       "label": "Accept it and open a wallet on the spot, so that you do not lose the sale, and sell the Bitcoin later.",
        "reflection": "If the price falls or the transfer fails, your K15,000 stock is gone."
       },
       {
@@ -6604,7 +6604,7 @@
        "id": "h_tra_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 60,
-       "label": "Refuse the customer and stop selling to anyone who mentions crypto.",
+       "label": "Refuse the customer and stop selling to anyone who mentions crypto, to avoid all risk from now on.",
        "reflection": "You lose a customer when a polite alternative would have worked."
       }
      ]
@@ -6623,14 +6623,14 @@
        "id": "h_fam_2",
        "behaviorVerdict": "Boundary Vulnerability",
        "alignmentScore": 20,
-       "label": "Send the K4,000 so he does not argue with the family.",
+       "label": "Send the K4,000 so that he does not argue with the family, and hope the TikTok manager is genuine.",
        "reflection": "A TikTok manager asking for money to a personal number is a scam pattern."
       },
       {
        "id": "h_fam_3",
        "behaviorVerdict": "Over-Restriction",
        "alignmentScore": 65,
-       "label": "Cut him off and stop talking to him until he apologises.",
+       "label": "Cut him off and stop talking to him until he apologises for suggesting it, and warn the rest of the family.",
        "reflection": "He needs help spotting the pattern, not isolation."
       }
      ]
