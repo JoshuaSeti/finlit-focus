@@ -33,9 +33,7 @@ const Contact = () => {
     e.preventDefault();
     setIsSubmitting(true);
     
-    const { error } = await supabase
-      .from('contact_submissions')
-      .insert(formData);
+    const { error } = await supabase.functions.invoke('contact-submit', { body: formData });
 
     if (error) {
       toast({
