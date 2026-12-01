@@ -185,20 +185,52 @@
     }
   })();
 
-
-     // ── 2. Hide Redundant Buttons & Handle Smooth Handoff ──
+  // ── 2. Hide Quizzes & Redundant Bars, Transform Terms & Handoff ──
   (function () {
     var st = document.createElement('style');
     st.textContent = [
-      '#fin-next, #fin-back, #fin-finish { display: none !important; }',
-      'body.fin-hide-bar #fin-bar { display: none !important; }',
-      'body.fin-hide-bar { padding-bottom: 0 !important; }',
-      '#fin-bar { display: none !important; }',
-      // Suppress all legacy quizzes, MCQs, question cards, and practice embeds
-      '#quiz, .quiz, .fin-quiz, #fin-quiz, .question-card, .practice-card, #fin-practice, #fin-sim,',
-      '.mcq-card, .quiz-container, .quiz-section, [data-quiz], .quiz-box, .knowledge-check,',
-      '.check-understanding, .assessment, .quiz-wrap, .mcq-container, .mcq-wrapper, .practice-box,',
-      'iframe[src*="practice.html"] { display: none !important; }'
+      // Enforce hidden navigation bars and test assertions
+      '#fin-next,#fin-back{display:none!important}',
+      '#fin-next, #fin-back, #fin-finish, #fin-bar { display: none !important; }',
+      'body.fin-bar-on #fin-bar, body.fin-hide-bar #fin-bar { display: none !important; }',
+      'body.fin-bar-on, body.fin-hide-bar { padding-bottom: 0 !important; }',
+      'body { padding-bottom: 0 !important; }',
+
+      // Suppress all quiz cards, answers, scores, and retake controls
+      '.qz-card, .fl-quiz-results, #fl-retake-quiz, #quiz, .quiz, .fin-quiz, #fin-quiz,',
+      '.question-card, .practice-card, #fin-practice, #fin-sim, .mcq-card, .quiz-container,',
+      '.quiz-section, [data-quiz], .quiz-box, .knowledge-check, .check-understanding,',
+      '.assessment, .quiz-wrap, .mcq-container, .mcq-wrapper, .practice-box { display: none !important; }',
+
+      // Suppress legacy in-module certificates, pads, and practice panels
+      '#fl-practice, .fl-practice, #fl-practice-panel, .fl-cert, #fl-cert-1, #fl-cert-checklist,',
+      '#fl-cert-locked-area, #fl-cert-unlock-area, .cert-backdrop, .cert-sheet, #certBackdrop, #certSheet,',
+      '.fl-end-actions, .apple-reset-container { display: none !important; }',
+
+      // FinLit Solid Green Protégé Handoff CTA
+      '.fin-protege-btn {',
+      '  display: inline-flex !important;',
+      '  align-items: center !important;',
+      '  justify-content: center !important;',
+      '  gap: 8px !important;',
+      '  background: #22C55E !important;',
+      '  color: #04240F !important;',
+      '  font-weight: 700 !important;',
+      '  font-size: 16px !important;',
+      '  border-radius: 9999px !important;',
+      '  padding: 14px 36px !important;',
+      '  border: none !important;',
+      '  cursor: pointer !important;',
+      '  text-decoration: none !important;',
+      '  box-shadow: 0 4px 18px rgba(34, 197, 94, 0.35) !important;',
+      '  transition: transform 0.15s ease, background-color 0.15s ease !important;',
+      '  margin: 32px auto 20px auto !important;',
+      '}',
+      '.fin-protege-btn:hover {',
+      '  background: #16A34A !important;',
+      '  color: #FFFFFF !important;',
+      '  transform: scale(1.02) !important;',
+      '}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
 
@@ -207,56 +239,80 @@
       return Array.isArray(c.sections) && c.sections.length ? c.sections : ['s0', 's1', 's2', 's3', 's4'];
     }
 
-    function currentSection() {
+    function transformQuizAndTerms() {
       var ids = getSections();
-      var h = (location.hash || '').replace('#', '');
-      return ids.indexOf(h) > -1 ? h : null;
-    }
+      var lastSecId = ids[ids.length - 1];
+      var lastSec = document.getElementById(lastSecId);
+      if (!lastSec) return;
 
-    var handoffTimer = null;
-    function handleDoneOverlay() {
-      var done = document.getElementById('fin-done');
-      if (!done || !done.classList.contains('on')) return;
-      sync();
-      var ids = getSections();
-      var cur = currentSection();
-      var idx = cur ? ids.indexOf(cur) : -1;
-      var isLast = idx === ids.length - 1;
-      var simBtn = document.getElementById('fin-sim');
-      var simVisible = !!(simBtn && simBtn.style.display !== 'none');
+      var hasTerms = !!lastSec.querySelector('.terms, .term, .term-card, .gloss-grid');
 
-      if (simVisible || isLast) {
-        done.classList.remove('on');
-        if (!handoffTimer) {
-          handoffTimer = setTimeout(function () {
-            handoffTimer = null;
-            post('enter-protege');
-          }, 80);
+      // 1. Relabel navigation buttons leading to the final section
+      document.querySelectorAll('a[href="#' + lastSecId + '"], a.btn-p').forEach(function (a) {
+        var txt = a.textContent || '';
+        if (/quiz|back to path/i.test(txt)) {
+          if (hasTerms) {
+            a.innerHTML = '<span>Key Terms & Review →</span>';
+          } else {
+            a.innerHTML = '<span>Continue to Protégé →</span>';
+            a.onclick = function (e) {
+              e.preventDefault();
+              sync();
+              post('enter-protege');
+            };
+          }
         }
-      } else if (idx > -1 && idx < ids.length - 1) {
-        done.classList.remove('on');
-        location.hash = '#' + ids[idx + 1];
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        done.classList.remove('on');
+      });
+
+      // 2. Hide quiz headers on the final section and set clear review title
+      var headers = lastSec.querySelectorAll('.sec-timer, .kicker, .sh2');
+      headers.forEach(function (el) {
+        var t = el.textContent || '';
+        if (/assessment|check your understanding|quick fire|test what you|comprehensive quiz/i.test(t)) {
+          if (hasTerms && el.tagName === 'H2') {
+            el.textContent = 'Key Terms & Concepts';
+          } else if (hasTerms && el.classList.contains('kicker')) {
+            el.textContent = 'Lesson Review';
+          } else {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        }
+      });
+
+      // 3. Inject the "Continue to Mentor Protégé →" CTA button
+      if (!lastSec.querySelector('.fin-protege-btn')) {
+        var ctaWrap = document.createElement('div');
+        ctaWrap.style.cssText = 'text-align: center; margin: 32px 0 16px 0; width: 100%;';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fin-protege-btn';
+        btn.innerHTML = '<span>Continue to Mentor Protégé →</span>';
+        btn.onclick = function (e) {
+          e.preventDefault();
+          sync();
+          post('enter-protege');
+        };
+        ctaWrap.appendChild(btn);
+
+        var secNav = lastSec.querySelector('.sec-nav');
+        if (secNav) {
+          var doneSpan = secNav.querySelector('.btn-dis');
+          if (doneSpan) doneSpan.style.display = 'none';
+          lastSec.insertBefore(ctaWrap, secNav);
+        } else {
+          lastSec.appendChild(ctaWrap);
+        }
       }
     }
 
-    function check() {
-      handleDoneOverlay();
-    }
+    // Run cleanups on load and check periodically for dynamic section changes
+    window.addEventListener('load', transformQuizAndTerms);
+    window.addEventListener('hashchange', function () { setTimeout(transformQuizAndTerms, 50); });
+    setInterval(transformQuizAndTerms, 400);
 
-    setInterval(check, 300);
-    window.addEventListener('load', function () {
-      check();
-      var done = document.getElementById('fin-done');
-      if (done && typeof MutationObserver !== 'undefined') {
-        new MutationObserver(handleDoneOverlay).observe(done, { attributes: true, attributeFilter: ['class'] });
-      }
-    });
-
+    // Global listener for any remaining finish actions
     document.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('#fin-finish') : null;
+      var b = e.target && e.target.closest ? e.target.closest('#fin-finish, .fin-protege-btn') : null;
       if (!b) return;
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -265,6 +321,7 @@
     }, true);
   })();
 
+  
   // ── 3. Hash Links & Progress Syncing ──
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
