@@ -186,11 +186,6 @@
   })();
 
 
-
-  // ── 2. Hide Redundant Buttons & Handle Smooth Handoff ──
-  (function () {
-
-
      // ── 2. Hide Redundant Buttons & Handle Smooth Handoff ──
   (function () {
     var st = document.createElement('style');
@@ -206,7 +201,6 @@
       'iframe[src*="practice.html"] { display: none !important; }'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
-
 
     function getSections() {
       var c = window.FINLIT_MODULE || {};
