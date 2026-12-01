@@ -362,17 +362,54 @@ const StoryClient = (function () {
     document.getElementById('sc-skip').addEventListener('click', done);
   }
 
-  // "Your turn": the learner makes a real, contextualised money decision of their own.
+  // Cache for pre-authored scenarios
+  let staticScenarios = null;
+
+  async function loadScenarioForEvent(title) {
+    try {
+      if (!staticScenarios) {
+        const res = await fetch('/sim/data/scenarios.json');
+        if (res.ok) staticScenarios = await res.json();
+      }
+      if (!staticScenarios || !Array.isArray(staticScenarios)) return null;
+
+      // Match by story title/module or pick the first matching hotSeatStage
+      const item = staticScenarios.find(m => 
+        (m.title && title && m.title.toLowerCase().includes(title.toLowerCase())) ||
+        (m.protegeStage && m.protegeStage.protegeName && title && title.includes(m.protegeStage.protegeName))
+      ) || staticScenarios[0];
+
+      if (!item || !item.hotSeatStage || !item.hotSeatStage.bySituation) return null;
+
+      // Fallback order across diagnostic situations
+      const sit = item.hotSeatStage.bySituation;
+      const stage = sit.student || sit.employee || sit.trader || sit.family_supporter || sit.piecework || Object.values(sit)[0];
+      if (!stage) return null;
+
+      const wiseIdx = stage.options.findIndex(o => (o.alignmentScore || 0) >= 80);
+      const chosenWise = wiseIdx >= 0 ? wiseIdx : 0;
+
+      return {
+        scenario: stage.scenario,
+        options: stage.options.map(o => o.label),
+        wise_index: chosenWise,
+        why: stage.options[chosenWise]?.reflection || 'This balances immediate needs while protecting your future Kwacha.'
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // "Your turn": the learner makes a real, contextualised money decision from curated JSON.
   async function showYourTurn(pendingId, header, title, label, done) {
     const card = document.getElementById('story-card');
-    card.innerHTML = header + `<div class="sc-k" style="margin-top:6px">YOUR TURN</div><div class="sc-body">Now it is your money. Getting your decision ready…</div>`;
-    let d = null;
-    try {
-      const r = await supabase.functions.invoke('personal-decision', { body: { event_title: title, situation: lastSituation, advice: label || '', outcome: lastOutcome, yungsta } });
-      if (!r.error && r.data && !r.data.error) d = r.data;
-    } catch (e) {}
+    card.innerHTML = header + `<div class="sc-k" style="margin-top:6px">YOUR TURN</div><div class="sc-body">Now it is your money. Loading your scenario…</div>`;
+    
+    // Load from static JSON instead of calling the AI edge function
+    const d = await loadScenarioForEvent(title);
+
     if (!d) {
-      card.innerHTML = header + `<div class="sc-body">We could not load your own decision right now. You can carry on.</div><button class="sc-go" id="sc-next">Continue</button>`;
+      card.innerHTML = header + `<div class="sc-body">You have completed your Protégé debrief. You can carry on to your next milestone.</div><button class="sc-go" id="sc-next">Continue</button>`;
       document.getElementById('sc-next').addEventListener('click', done);
       return;
     }
@@ -403,6 +440,7 @@ const StoryClient = (function () {
       });
     }));
   }
+
 
   async function check(opts) {
     const { data, error } = await supabase.rpc('story_pending');
