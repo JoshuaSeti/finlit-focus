@@ -15,12 +15,12 @@ const json = (b: unknown, status = 200) =>
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-// Direct REST call to Bird's email API (bypasses Deno SDK Request-constructor bug)
 async function sendBirdEmail(key: string, payload: {
   from: { email: string; name?: string };
   to: string[];
   subject: string;
   html: string;
+  text?: string;
 }) {
   const region = key.match(/^b[km]_([a-z0-9]+)_/)?.[1] ?? 'us1';
   const res = await fetch(`https://${region}.platform.bird.com/v1/email/messages`, {
@@ -29,7 +29,10 @@ async function sendBirdEmail(key: string, payload: {
       Authorization: `Bearer ${key}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      ...payload,
+      text: payload.text || htmlToPlainText(payload.html),
+    }),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => null);
@@ -39,46 +42,110 @@ async function sendBirdEmail(key: string, payload: {
   return res.json().catch(() => ({}));
 }
 
-// ---------- Branded layout (FinLit green, white card, logo header) ----------
+
+// ---------- Branded Editorial Letterhead (FinLit Minimalist Corporate) ----------
 const LOGO = Deno.env.get('EMAIL_LOGO_URL') ?? 'https://www.finlit-zm.org/icon-512.png';
 const SITE = 'https://www.finlit-zm.org';
 const GREEN = '#3ADF4A';
 const DARK = '#121714';
-const TEXT = '#1B221F';
-const PAGE_BG = '#F4F8F5';
+const TEXT = '#222925';
+const MUTED = '#6E7873';
+const BORDER = '#E5EBE7';
+
+// Strips HTML tags and collapses whitespace to create the plain-text alternative
+function htmlToPlainText(html: string): string {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<a\s+[^>]*href=["']([^"']*)["'][^>]*>(.*?)<\/a>/gi, '$2 ($1)')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>/gi, '\n\n')
+    .replace(/<\/tr>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
 
 function renderBranded(subject: string, message: string, buttonText?: string | null, buttonUrl?: string | null) {
   const paragraphs = esc(message)
     .split(/\n{2,}/)
-    .map((p) => `<p style="margin:0 0 16px">${p.replace(/\n/g, '<br>')}</p>`)
+    .map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${TEXT}">${p.replace(/\n/g, '<br>')}</p>`)
     .join('');
+
   const button =
     buttonText && buttonUrl
-      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 16px"><tr>
-           <td style="background:${GREEN};border-radius:8px">
-             <a href="${esc(buttonUrl)}" style="display:inline-block;padding:12px 24px;font-weight:bold;color:${DARK};text-decoration:none">${esc(buttonText)}</a>
-           </td></tr></table>`
+      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0 24px">
+           <tr>
+             <td style="background:${GREEN};border-radius:8px">
+               <a href="${esc(buttonUrl)}" style="display:inline-block;padding:12px 24px;font-size:14px;font-weight:700;color:${DARK};text-decoration:none;border-radius:8px">
+                 ${esc(buttonText)} &rarr;
+               </a>
+             </td>
+           </tr>
+         </table>`
       : '';
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:${PAGE_BG}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAGE_BG};padding:24px 12px"><tr><td align="center">
-  <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
-    <tr><td style="background:${GREEN};padding:18px 28px">
-      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-        <td style="padding-right:12px"><img src="${esc(LOGO)}" width="40" height="40" alt="" style="display:block;border-radius:8px"></td>
-        <td style="font-size:20px;font-weight:bold;color:${DARK}">FinLit Zambia</td>
-      </tr></table>
-    </td></tr>
-    <tr><td style="padding:28px;color:${TEXT};font-size:15px;line-height:1.6">
-      <h1 style="margin:0 0 18px;font-size:22px;line-height:1.3;color:${DARK}">${esc(subject)}</h1>
-      ${paragraphs}
-      ${button}
-    </td></tr>
-    <tr><td style="padding:18px 28px;background:#F4F8F5;color:#6b7570;font-size:12px;line-height:1.5">
-      Sent by FinLit Zambia &middot; <a href="${SITE}" style="color:#6b7570">finlit-zm.org</a>
-    </td></tr>
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${esc(subject)}</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;padding:20px 14px">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="580" cellpadding="0" cellspacing="0" style="width:100%;max-width:580px;text-align:left">
+          <!-- Top subtle green accent bar -->
+          <tr>
+            <td style="height:3px;background:${GREEN};border-radius:2px 2px 0 0"></td>
+          </tr>
+          <!-- Clean Masthead -->
+          <tr>
+            <td style="padding:24px 0 20px;border-bottom:1px solid ${BORDER}">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="padding-right:12px">
+                    <img src="${esc(LOGO)}" width="32" height="32" alt="FinLit" style="display:block;border-radius:6px">
+                  </td>
+                  <td>
+                    <span style="font-size:16px;font-weight:700;color:${DARK};letter-spacing:-0.2px">FinLit Zambia</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Main Content -->
+          <tr>
+            <td style="padding:28px 0 16px">
+              <h1 style="margin:0 0 18px;font-size:21px;font-weight:700;line-height:1.3;color:${DARK};letter-spacing:-0.4px">
+                ${esc(subject)}
+              </h1>
+              ${paragraphs}
+              ${button}
+            </td>
+          </tr>
+          <!-- Minimalist Corporate Footer -->
+          <tr>
+            <td style="padding:24px 0 16px;border-top:1px solid ${BORDER};font-size:12px;line-height:1.6;color:${MUTED}">
+              <p style="margin:0 0 4px"><strong>FinLit Zambia</strong> &middot; Learn it. Earn it. Lead it.</p>
+              <p style="margin:0 0 6px">Lusaka, Zambia &middot; Phone: +260 965098112 &middot; <a href="${SITE}" style="color:${MUTED};text-decoration:underline">finlit-zm.org</a></p>
+              <p style="margin:0;font-size:11px;color:#94A099">You received this because of your communication with FinLit Zambia. Reply to this email if you need direct assistance.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
   </table>
-</td></tr></table></body></html>`;
+</body>
+</html>`;
 }
 
 // Uploaded / pasted HTML is sent as written, minus scripts and inline event handlers.
