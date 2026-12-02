@@ -54,6 +54,46 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_email_templates: {
+        Row: {
+          button_text: string | null
+          button_url: string | null
+          created_at: string
+          created_by_email: string | null
+          format: string
+          id: string
+          message: string
+          name: string
+          subject: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          button_text?: string | null
+          button_url?: string | null
+          created_at?: string
+          created_by_email?: string | null
+          format?: string
+          id?: string
+          message: string
+          name: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          button_text?: string | null
+          button_url?: string | null
+          created_at?: string
+          created_by_email?: string | null
+          format?: string
+          id?: string
+          message?: string
+          name?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       announcements: {
         Row: {
           created_at: string
