@@ -2,7 +2,6 @@
 // and emails the FinLit team a copy. Email problems never block the form from saving.
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
-import { BirdClient } from 'npm:@messagebird/sdk';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const admin = () => createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -10,7 +9,30 @@ const admin = () => createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SU
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-// Same limits the database already enforces on contact_submissions.
+// Direct REST call to Bird's email API (bypasses Deno SDK Request-constructor bug)
+async function sendBirdEmail(key: string, payload: {
+  from: { email: string; name?: string };
+  to: string[];
+  subject: string;
+  html: string;
+}) {
+  const region = key.match(/^b[km]_([a-z0-9]+)_/)?.[1] ?? 'us1';
+  const res = await fetch(`https://${region}.platform.bird.com/v1/email/messages`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    const detail = data?.error?.message || data?.message || `HTTP ${res.status}`;
+    throw new Error(detail);
+  }
+  return res.json().catch(() => ({}));
+}
+
 const Body = z.object({
   school_name: z.string().trim().min(1).max(200),
   contact_name: z.string().trim().min(1).max(200),
@@ -22,7 +44,6 @@ const Body = z.object({
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-// ---------- Branded email layout (same design as the admin Send Email page) ----------
 const LOGO = Deno.env.get('EMAIL_LOGO_URL') ?? 'https://www.finlit-zm.org/icon-512.png';
 function renderBranded(subject: string, message: string) {
   const paragraphs = esc(message)
@@ -58,7 +79,6 @@ Deno.serve(async (req) => {
     const f = parsed.data;
     const db = admin();
 
-    // Simple spam guard: max 3 messages per email address per hour.
     const since = new Date(Date.now() - 3600_000).toISOString();
     const { count } = await db.from('contact_submissions').select('id', { count: 'exact', head: true })
       .ilike('email', f.email).gte('created_at', since);
@@ -70,10 +90,8 @@ Deno.serve(async (req) => {
     });
     if (insertError) return json({ error: 'Could not save your message.' }, 500);
 
-    // Emails are best-effort: if Bird is down or not set up, the message is still saved.
     const apiKey = Deno.env.get('BIRD_API_KEY');
     if (apiKey) {
-      const bird = new BirdClient({ apiKey });
       const from = {
         email: Deno.env.get('BIRD_FROM_EMAIL') ?? 'onboarding@messagebird.dev',
         name: 'FinLit Zambia',
@@ -81,7 +99,7 @@ Deno.serve(async (req) => {
       const team = Deno.env.get('CONTACT_NOTIFY_EMAIL') ?? 'info@finlit-zm.org';
 
       const jobs = [
-        bird.email.send({
+        sendBirdEmail(apiKey, {
           from, to: [f.email],
           subject: 'We received your message',
           html: renderBranded(
@@ -91,7 +109,7 @@ Deno.serve(async (req) => {
 Thank you for contacting FinLit Zambia. We have received your message and will get back to you within 2-3 business days.`,
           ),
         }),
-        bird.email.send({
+        sendBirdEmail(apiKey, {
           from, to: [team],
           subject: `New contact message from ${f.school_name}`,
           html: renderBranded(
