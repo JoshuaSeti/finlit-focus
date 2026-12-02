@@ -222,7 +222,7 @@ const ModulePlayer = () => {
 
   return (
     <div className="fixed inset-0 flex flex-col bg-background font-apple">
-      {/* Apple Frosted Glass 3-Stage Segmented Header */}
+
            {/* Editorial Structured Header (No Pills) */}
       <div className="flex items-center justify-between gap-2 px-3 sm:px-6 h-14 border-b border-border/70 bg-card/90 backdrop-blur-md shrink-0 z-20">
         <Link
