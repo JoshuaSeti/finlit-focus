@@ -1,3 +1,6 @@
 project_id = "jznoczszgcvusizcpzhc"
 [functions.push-reminders]
 verify_jwt = false
+
+[functions.inbound-forward]
+verify_jwt = false
