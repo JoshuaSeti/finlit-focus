@@ -4,7 +4,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
-import { BirdClient } from 'npm:@messagebird/sdk';
 
 const MAX_RECIPIENTS = 200; // safety cap per send
 const MAX_HTML = 300000;
@@ -15,6 +14,30 @@ const json = (b: unknown, status = 200) =>
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+// Direct REST call to Bird's email API (bypasses Deno SDK Request-constructor bug)
+async function sendBirdEmail(key: string, payload: {
+  from: { email: string; name?: string };
+  to: string[];
+  subject: string;
+  html: string;
+}) {
+  const region = key.match(/^b[km]_([a-z0-9]+)_/)?.[1] ?? 'us1';
+  const res = await fetch(`https://${region}.platform.bird.com/v1/email/messages`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    const detail = data?.error?.message || data?.message || `HTTP ${res.status}`;
+    throw new Error(detail);
+  }
+  return res.json().catch(() => ({}));
+}
 
 // ---------- Branded layout (FinLit green, white card, logo header) ----------
 const LOGO = Deno.env.get('EMAIL_LOGO_URL') ?? 'https://www.finlit-zm.org/icon-512.png';
@@ -67,8 +90,6 @@ const sanitizeHtml = (h: string) =>
     .replace(/javascript:/gi, '');
 
 // ---------- Allowed sender addresses ----------
-// Set BIRD_SENDER_ADDRESSES to a comma-separated list (all on your verified domain).
-// Falls back to BIRD_FROM_EMAIL, then the Bird test address. The browser can only pick from this list.
 const allowedSenders = (): string[] => {
   const list = (Deno.env.get('BIRD_SENDER_ADDRESSES') ?? '').split(/[\s,;]+/).map((e) => e.trim()).filter(Boolean);
   if (list.length) return [...new Set(list)];
@@ -82,7 +103,6 @@ const Fields = z.object({
   message: z.string().trim().min(1).max(MAX_HTML),
   buttonText: z.string().trim().max(60).optional().nullable(),
   buttonUrl: z.string().trim().max(1000).optional().nullable(),
-  // Values for {{blanks}} in the template, e.g. { personal_line: "..." }. {{first_name}} is filled per person.
   vars: z.record(z.string().max(2000)).optional().nullable(),
 });
 type FieldsT = z.infer<typeof Fields>;
@@ -100,7 +120,6 @@ const TemplateBody = Fields.extend({
   name: z.string().trim().min(1).max(100),
 });
 
-// Returns an error message, or null if the content is fine.
 function checkContent(f: FieldsT): string | null {
   if (f.format === 'branded' && f.message.length > MAX_BRANDED) return 'The message is too long.';
   const hasText = !!f.buttonText, hasUrl = !!f.buttonUrl;
@@ -111,7 +130,6 @@ function checkContent(f: FieldsT): string | null {
   return null;
 }
 
-// {{first_name}} and other {{blanks}} are filled in per person. Unknown blanks become empty.
 const MERGE = /\{\{\s*(\w+)\s*\}\}/g;
 const fillText = (t: string, v: Record<string, string>) => t.replace(MERGE, (_m, k: string) => v[k] ?? '');
 const fillHtml = (t: string, v: Record<string, string>) => t.replace(MERGE, (_m, k: string) => esc(v[k] ?? ''));
@@ -172,7 +190,6 @@ Deno.serve(async (req) => {
       const { count: contactCount } = await db.from('contact_submissions')
         .select('id', { count: 'exact', head: true }).gte('created_at', since);
       const limit = Number(Deno.env.get('EMAIL_MONTHLY_LIMIT') ?? 1000);
-      // Each contact form message sends 2 emails (visitor + team).
       return json({ ok: true, used: fromAdmin + 2 * (contactCount ?? 0), limit });
     }
 
@@ -261,7 +278,6 @@ Deno.serve(async (req) => {
     const apiKey = Deno.env.get('BIRD_API_KEY');
     if (!apiKey) return json({ error: 'Email is not set up yet: BIRD_API_KEY is missing.' });
 
-    const bird = new BirdClient({ apiKey });
     const from = { email: fromEmail, name: 'FinLit Zambia' };
     const subjectPrefix = test ? '[Test] ' : '';
     const loggedSubject = fillText(parsed.data.subject, { ...(parsed.data.vars ?? {}), first_name: '' }).trim();
@@ -272,15 +288,22 @@ Deno.serve(async (req) => {
       const batch = list.slice(i, i + 10);
       const results = await Promise.allSettled(batch.map((to) => {
         const mail = buildEmail(parsed.data, nameByEmail.get(to) ?? 'there');
-        return bird.email.send({ from, to: [to], subject: subjectPrefix + mail.subject, html: mail.html });
+        return sendBirdEmail(apiKey, {
+          from,
+          to: [to],
+          subject: subjectPrefix + mail.subject,
+          html: mail.html,
+        });
       }));
       results.forEach((r, idx) => {
         if (r.status === 'fulfilled') sent++;
-        else { failed.push(batch[idx]); console.error('admin email failed', batch[idx], r.reason); }
+        else {
+          failed.push(batch[idx]);
+          console.error('admin email failed', batch[idx], r.reason);
+        }
       });
     }
 
-    // Keep a record (not for test sends). If saving fails, the emails were still sent.
     if (!test) {
       const { error: logError } = await db.from('admin_email_log').insert({
         sent_by: callerId, sent_by_email: callerEmail,
