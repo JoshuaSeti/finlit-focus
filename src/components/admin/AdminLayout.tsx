@@ -18,7 +18,8 @@ import {
   ClipboardList,
   Megaphone,
   UserCheck,
-  Mail
+  Mail,
+  Inbox
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
@@ -32,6 +33,7 @@ const navItems = [
   { name: 'Facilitators', href: '/admin/facilitators', icon: Users },
   { name: 'Lessons', href: '/admin/lessons', icon: BookOpen },
   { name: 'Notifications', href: '/admin/notifications', icon: Bell },
+  { name: 'Inbox', href: '/admin/inbox', icon: Inbox },
   { name: 'Send Email', href: '/admin/send-email', icon: Mail },
   { name: 'Facilitator Resources', href: '/admin/facilitator-resources', icon: FolderOpen },
   { name: 'Applications', href: '/admin/applications', icon: ClipboardList },

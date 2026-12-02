@@ -42,6 +42,7 @@ import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
 import AdminModules from "./pages/admin/AdminModules";
 import AdminLearners from "./pages/admin/AdminLearners";
 import AdminSendEmail from "./pages/admin/AdminSendEmail";
+import AdminInbox from "./pages/admin/AdminInbox";
 
 // Learner pages
 import ModulesList from "./pages/modules/ModulesList";
@@ -114,6 +115,7 @@ const App = () => (
               <Route path="modules" element={<AdminModules />} />
               <Route path="learners" element={<AdminLearners />} />
               <Route path="send-email" element={<AdminSendEmail />} />
+              <Route path="inbox" element={<AdminInbox />} />
             </Route>
             
             {/* Facilitator Routes */}

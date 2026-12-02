@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Mail, Phone, Calendar, Eye, CheckCircle, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -266,10 +267,10 @@ const AdminContacts = () => {
               </div>
               <div className="flex justify-end gap-3 pt-4">
                 <Button variant="outline" asChild>
-                  <a href={`mailto:${selectedContact.email}`}>
+                  <Link to={`/admin/send-email?to=${encodeURIComponent(selectedContact.email)}&contact=${selectedContact.id}`}>
                     <Mail size={16} className="mr-2" />
-                    Send Email
-                  </a>
+                    Reply by email
+                  </Link>
                 </Button>
                 <Button onClick={() => setSelectedContact(null)}>
                   Close

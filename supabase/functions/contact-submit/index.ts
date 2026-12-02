@@ -22,6 +22,34 @@ const Body = z.object({
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
+// ---------- Branded email layout (same design as the admin Send Email page) ----------
+const LOGO = Deno.env.get('EMAIL_LOGO_URL') ?? 'https://www.finlit-zm.org/icon-512.png';
+function renderBranded(subject: string, message: string) {
+  const paragraphs = esc(message)
+    .split(/\n{2,}/)
+    .map((p) => `<p style="margin:0 0 16px">${p.replace(/\n/g, '<br>')}</p>`)
+    .join('');
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#F4F8F5">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F8F5;padding:24px 12px"><tr><td align="center">
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
+    <tr><td style="background:#3ADF4A;padding:18px 28px">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td style="padding-right:12px"><img src="${esc(LOGO)}" width="40" height="40" alt="" style="display:block;border-radius:8px"></td>
+        <td style="font-size:20px;font-weight:bold;color:#121714">FinLit Zambia</td>
+      </tr></table>
+    </td></tr>
+    <tr><td style="padding:28px;color:#1B221F;font-size:15px;line-height:1.6">
+      <h1 style="margin:0 0 18px;font-size:22px;line-height:1.3;color:#121714">${esc(subject)}</h1>
+      ${paragraphs}
+    </td></tr>
+    <tr><td style="padding:18px 28px;background:#F4F8F5;color:#6b7570;font-size:12px;line-height:1.5">
+      Sent by FinLit Zambia &middot; <a href="https://www.finlit-zm.org" style="color:#6b7570">finlit-zm.org</a>
+    </td></tr>
+  </table>
+</td></tr></table></body></html>`;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
@@ -56,19 +84,25 @@ Deno.serve(async (req) => {
         bird.email.send({
           from, to: [f.email],
           subject: 'We received your message',
-          html: `<p>Hi ${esc(f.contact_name)},</p>
-                 <p>Thank you for contacting FinLit Zambia. We have received your message and will get back to you within 2-3 business days.</p>
-                 <p>FinLit Zambia</p>`,
+          html: renderBranded(
+            'We received your message',
+            `Hi ${f.contact_name},
+
+Thank you for contacting FinLit Zambia. We have received your message and will get back to you within 2-3 business days.`,
+          ),
         }),
         bird.email.send({
           from, to: [team],
           subject: `New contact message from ${f.school_name}`,
-          html: `<p><strong>School/Organization:</strong> ${esc(f.school_name)}</p>
-                 <p><strong>Contact person:</strong> ${esc(f.contact_name)}</p>
-                 <p><strong>Email:</strong> ${esc(f.email)}</p>
-                 <p><strong>Phone:</strong> ${esc(f.phone || 'not given')}</p>
-                 <p><strong>Message:</strong></p>
-                 <p>${esc(f.message).replace(/\n/g, '<br>')}</p>`,
+          html: renderBranded(
+            'New contact message',
+            `School/Organization: ${f.school_name}
+Contact person: ${f.contact_name}
+Email: ${f.email}
+Phone: ${f.phone || 'not given'}
+
+${f.message}`,
+          ),
         }),
       ];
       const results = await Promise.allSettled(jobs);
