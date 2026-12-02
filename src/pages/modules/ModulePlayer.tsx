@@ -223,23 +223,25 @@ const ModulePlayer = () => {
   return (
     <div className="fixed inset-0 flex flex-col bg-background font-apple">
       {/* Apple Frosted Glass 3-Stage Segmented Header */}
-      <div className="flex items-center justify-between gap-2 px-3 sm:px-6 h-14 border-b border-border/70 bg-card/85 backdrop-blur-xl shrink-0 z-20">
+           {/* Editorial Structured Header (No Pills) */}
+      <div className="flex items-center justify-between gap-2 px-3 sm:px-6 h-14 border-b border-border/70 bg-card/90 backdrop-blur-md shrink-0 z-20">
         <Link
           to="/modules"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5 rounded-full hover:bg-secondary/70"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1.5 rounded-md hover:bg-secondary/70"
         >
           <ArrowLeft className="w-4 h-4" />
           <span className="hidden sm:inline">Lessons</span>
         </Link>
 
-        <div className="flex items-center p-1 rounded-full bg-secondary/75 border border-border/70">
+        {/* Clean Segmented Tab Bar (Sharp 8px radius) */}
+        <div className="flex items-center p-0.5 rounded-lg bg-secondary/60 border border-border/60">
           {stages.map((stage) => {
             const isActive = activeStageId === stage.id;
             const isHotSeat = stage.id === 'hotseat';
             return (
               <div
                 key={stage.id}
-                className={`relative flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                   isActive
                     ? isHotSeat
                       ? 'text-copper-foreground'
@@ -251,7 +253,7 @@ const ModulePlayer = () => {
                   <motion.span
                     layoutId="finlitStagePill"
                     transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                    className={`absolute inset-0 rounded-full shadow-sm ${
+                    className={`absolute inset-0 rounded-md shadow-xs ${
                       isHotSeat ? 'bg-copper' : 'bg-forest'
                     }`}
                   />
@@ -266,26 +268,27 @@ const ModulePlayer = () => {
         <div className="flex items-center gap-2">
           {simulationStep === 'reading' && !locked && (
             <Button
-              variant="outline"
+              variant="default"
               size="sm"
               onClick={() => setSimulationStep('protege')}
-              className="text-xs rounded-full h-8 px-3.5 bg-emeraldSoft text-emeraldSoft-ink border-emeraldSoft-border hover:bg-emeraldSoft/80 font-semibold"
+              className="text-xs rounded-md h-8 px-3.5 bg-forest text-forest-foreground hover:bg-forest/90 font-medium shadow-xs"
             >
               Mentor Protégé →
             </Button>
           )}
 
           {!isOnline ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-copper-soft text-copper border border-copper-border">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-copper-soft text-copper border border-copper-border">
               <WifiOff className="w-3 h-3" /> Offline
             </span>
           ) : pendingCount > 0 ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emeraldSoft text-emeraldSoft-ink border border-emeraldSoft-border">
-              Syncing…
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emeraldSoft text-emeraldSoft-ink border border-emeraldSoft-border">
+              Online!
             </span>
           ) : null}
         </div>
       </div>
+
 
       {/* Main Stage Viewport with Smooth Transitions */}
       {locked ? (
