@@ -77,8 +77,8 @@ const ModulePlayer = () => {
   const { isOnline, pendingCount } = useNetworkStatus();
   const [src, setSrc] = useState<string | null>(null);
   const [certOpen, setCertOpen] = useState(false);
-const [certName, setCertName] = useState('');
-const [certScore, setCertScore] = useState<number | undefined>(undefined);
+  const [certName, setCertName] = useState('');
+  const [certScore, setCertScore] = useState<number | undefined>(undefined);
   const [title, setTitle] = useState('');
   const [error, setError] = useState('');
   const userRef = useRef(user);
@@ -94,8 +94,6 @@ const [certScore, setCertScore] = useState<number | undefined>(undefined);
   const [dilemmaData, setDilemmaData] = useState(() => resolveModuleScenario(slug, 'employee', 'Protégé'));
   const [mentorshipResult, setMentorshipResult] = useState<{ totalScore: number; protectedKwacha: number; habitName?: string } | null>(null);
   const [personalResult, setPersonalResult] = useState<{ alignmentScore: number; verdict: string } | null>(null);
-  const [certOpen, setCertOpen] = useState(false);
-  const [certName, setCertName] = useState('');
 
   // Sync situation & Protégé character name from simulator profile
   useEffect(() => {
