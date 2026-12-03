@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Download, Share2, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Download, Share2, CheckCircle2, ArrowRight, FileText, Loader2 } from 'lucide-react';
 
 interface CertificateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   slug: string;
   learnerName: string;
+  score?: number;
   onContinue?: () => void;
 }
 
@@ -16,11 +17,13 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   onOpenChange,
   slug,
   learnerName,
+  score,
   onContinue,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const cleanSlug = slug.replace(/^module-/, 'module-');
   const templatePath = `/certificates/templates/${cleanSlug}.png`;
@@ -67,11 +70,12 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
       ctx.fillStyle = '#14532D'; // Deep Emerald
       ctx.fillText(learnerName.toUpperCase(), W / 2, H * 0.34);
 
-      // 3. Draw Issue Date (POS: yPct 0.435, fontPct 0.016)
+      // 3. Draw Aggregate FinLit Score & Date (POS: yPct 0.435, fontPct 0.016)
       const dateFs = Math.round(W * 0.016);
       ctx.font = `500 ${dateFs}px "DM Mono", monospace`;
       ctx.fillStyle = '#6B7280';
-      ctx.fillText(dateStr, W / 2, H * 0.435);
+      const metaLine = score !== undefined ? `FinLit Score: ${score}%   ·   ${dateStr}` : dateStr;
+      ctx.fillText(metaLine, W / 2, H * 0.435);
 
       try {
         const dataUrl = canvas.toDataURL('image/png');
@@ -85,9 +89,40 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
     img.onerror = () => {
       console.warn(`Template not found at ${templatePath}, falling back to default.`);
     };
-  }, [open, templatePath, learnerName, dateStr]);
+  }, [open, templatePath, learnerName, dateStr, score]);
 
-  const handleDownload = () => {
+  // PDF Export using dynamically loaded jsPDF
+  const handleDownloadPdf = async () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    setDownloadingPdf(true);
+
+    try {
+      const loadJsPdf = async () => {
+        if ((window as any).jspdf) return (window as any).jspdf.jsPDF;
+        return new Promise<any>((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+          script.onload = () => resolve((window as any).jspdf.jsPDF);
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      };
+
+      const jsPDF = await loadJsPdf();
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const imgData = canvas.toDataURL('image/jpeg', 0.96);
+      doc.addImage(imgData, 'JPEG', 0, 0, 297, 210);
+      doc.save(`FinLit_Certificate_${cleanSlug}_${learnerName.replace(/\s+/g, '_')}.pdf`);
+    } catch (err) {
+      console.error('PDF export error, falling back to PNG:', err);
+      handleDownloadImage();
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
+  const handleDownloadImage = () => {
     if (!downloadUrl) return;
     const a = document.createElement('a');
     a.href = downloadUrl;
@@ -107,7 +142,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             try {
               await navigator.share({
                 title: 'My FinLit Certificate',
-                text: `🎓 Yooooo, I just earned my FinLit Zambia certificate for ${cleanSlug}!`,
+                text: `🎓 I just earned my official FinLit certificate for ${cleanSlug} with a ${score ?? 85}% score!`,
                 files: [file],
               });
               return;
@@ -122,8 +157,9 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   };
 
   const shareWhatsApp = () => {
+    const scoreText = score ? ` with a score of ${score}%` : '';
     const msg = encodeURIComponent(
-      `🎓 Yooooo, I just earned my official FinLit Zambia Certificate for ${cleanSlug.toUpperCase()}!\n\nLearn and earn your own free at https://finlit-zm.org 🇿🇲`
+      `🎓 I just earned my official FinLit Zambia Certificate for ${cleanSlug.toUpperCase()}${scoreText}!\n\nEarn your own free at https://finlit-zm.org 🇿🇲`
     );
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
@@ -137,7 +173,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             <span>Official Certificate Earned</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Verified financial competency · FinLit
+            {score !== undefined ? `Verified Competency Score: ${score}% · FinLit Zambia` : 'Verified financial competency · FinLit Zambia'}
           </DialogDescription>
         </DialogHeader>
 
@@ -150,15 +186,25 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
           />
         </div>
 
-        {/* Actions */}
-        <div className="grid grid-cols-2 gap-3 pt-2">
+        {/* Action Buttons: PDF as Primary */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
           <Button
-            onClick={handleDownload}
+            onClick={handleDownloadPdf}
+            disabled={!imageLoaded || downloadingPdf}
+            className="rounded-full gap-2 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/20"
+          >
+            {downloadingPdf ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
+            <span>Download PDF</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={handleDownloadImage}
             disabled={!imageLoaded}
             className="rounded-full gap-2 font-medium"
           >
             <Download className="w-4 h-4" />
-            <span>Download Image</span>
+            <span>Download PNG</span>
           </Button>
 
           <Button
@@ -168,7 +214,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             className="rounded-full gap-2 font-medium"
           >
             <Share2 className="w-4 h-4" />
-            <span>Share Certificate</span>
+            <span>Share</span>
           </Button>
         </div>
 
@@ -176,7 +222,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
           <Button
             variant="ghost"
             onClick={onContinue}
-            className="w-full rounded-full gap-2 text-muted-foreground hover:text-foreground"
+            className="w-full rounded-full gap-2 text-muted-foreground hover:text-foreground pt-1"
           >
             <span>Continue to Lessons</span>
             <ArrowRight className="w-4 h-4" />
