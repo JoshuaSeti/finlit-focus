@@ -418,17 +418,18 @@ const ModulePlayer = () => {
         </AnimatePresence>
       )}
 
-        {/* Unified In-Place Certificate Modal */}
-        <CertificateDialog
-          open={certOpen}
-          onOpenChange={setCertOpen}
-          slug={slug}
-          learnerName={certName}
-          onContinue={() => {
-            setCertOpen(false);
-            navigate('/modules');
-          }}
-        />
+      {/* Unified In-Place Certificate Modal */}
+<CertificateDialog
+  open={certOpen}
+  onOpenChange={setCertOpen}
+  slug={slug}
+  learnerName={certName}
+  score={certScore ?? (mentorshipResult && personalResult ? Math.round((mentorshipResult.totalScore + personalResult.alignmentScore) / 2) : 85)}
+  onContinue={() => {
+    setCertOpen(false);
+    navigate('/modules');
+  }}
+/>
 
       
   
