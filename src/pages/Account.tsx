@@ -287,14 +287,16 @@ const Account = () => {
           )}
         </div>
 
-        {activeCert && (
-          <CertificateDialog
-            open={!!activeCert}
-            onOpenChange={(open) => !open && setActiveCert(null)}
-            slug={activeCert}
-            learnerName={f.full_name || f.display_name || 'FinLit Scholar'}
-          />
-        )}
+      {activeCert && (
+  <CertificateDialog
+    open={!!activeCert}
+    onOpenChange={(open) => !open && setActiveCert(null)}
+    slug={activeCert}
+    learnerName={f.full_name || f.display_name || 'FinLit Scholar'}
+    score={85}
+  />
+)}
+
 
         <div className="bg-card rounded-2xl p-6 shadow-soft space-y-4">
           <h2 className="font-semibold text-foreground">Change password</h2>
