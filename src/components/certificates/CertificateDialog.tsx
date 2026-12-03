@@ -71,11 +71,12 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
       ctx.fillText(learnerName.toUpperCase(), W / 2, H * 0.34);
 
       // 3. Draw Aggregate FinLit Score & Date (POS: yPct 0.435, fontPct 0.016)
-      const dateFs = Math.round(W * 0.016);
-      ctx.font = `500 ${dateFs}px "DM Mono", monospace`;
-      ctx.fillStyle = '#6B7280';
-      const metaLine = score !== undefined ? `FinLit Score: ${score}%   ·   ${dateStr}` : dateStr;
-      ctx.fillText(metaLine, W / 2, H * 0.435);
+     // 3. Draw Aggregate FinLit Score & Date (POS: yPct 0.435, fontPct 0.016)
+const dateFs = Math.round(W * 0.016);
+ctx.font = `600 ${dateFs}px ui-monospace, "SF Mono", "DM Mono", Menlo, monospace`;
+ctx.fillStyle = '#374151'; // Darker contrast for crisp print/download
+const metaLine = score !== undefined ? `FinLit Score: ${score}%   ·   ${dateStr}` : dateStr;
+ctx.fillText(metaLine, W / 2, H * 0.435);
 
       try {
         const dataUrl = canvas.toDataURL('image/png');
