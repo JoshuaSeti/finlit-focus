@@ -76,6 +76,9 @@ const ModulePlayer = () => {
   const { user, isAdmin, isLoading } = useAuth();
   const { isOnline, pendingCount } = useNetworkStatus();
   const [src, setSrc] = useState<string | null>(null);
+  const [certOpen, setCertOpen] = useState(false);
+const [certName, setCertName] = useState('');
+const [certScore, setCertScore] = useState<number | undefined>(undefined);
   const [title, setTitle] = useState('');
   const [error, setError] = useState('');
   const userRef = useRef(user);
@@ -386,28 +389,32 @@ const ModulePlayer = () => {
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="flex-1 overflow-y-auto px-4 py-6 sm:p-8 flex justify-center stage-backdrop-debrief"
             >
-                          <AlignmentScorecard
-                protegeName={dilemmaData.protegeName}
-                mentorshipScore={mentorshipResult?.totalScore ?? 80}
-                personalScore={personalResult?.alignmentScore ?? 75}
-                protectedKwacha={mentorshipResult?.protectedKwacha ?? 600}
-                verdict={personalResult?.verdict ?? 'Balanced Discipline'}
-                onEnterSimulator={() => {
-                  window.location.href = '/sim/index.html';
-                }}
-                onClaimCertificate={async () => {
-                  if (user) {
-                    const displayName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'FinLit Scholar';
-                    setCertName(displayName);
-                    await supabase.rpc('claim_module_certificate' as never, {
-                      p_slug: slug,
-                      p_name: displayName,
-                    } as never);
-                    setCertOpen(true);
-                  }
-                }}
-                onReturnToLessons={() => navigate('/modules')}
-              />
+                        <AlignmentScorecard
+  protegeName={dilemmaData.protegeName}
+  mentorshipScore={mentorshipResult?.totalScore ?? 80}
+  personalScore={personalResult?.alignmentScore ?? 75}
+  protectedKwacha={mentorshipResult?.protectedKwacha ?? 600}
+  verdict={personalResult?.verdict ?? 'Balanced Discipline'}
+  onEnterSimulator={() => {
+    window.location.href = '/sim/index.html';
+  }}
+  onClaimCertificate={async (score: number) => {
+    setCertScore(score);
+    if (user) {
+      const displayName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'FinLit Scholar';
+      setCertName(displayName);
+      await supabase.rpc('claim_module_certificate' as never, {
+        p_slug: slug,
+        p_name: displayName,
+      } as never);
+    } else {
+      setCertName('FinLit Scholar');
+    }
+    setCertOpen(true);
+  }}
+  onReturnToLessons={() => navigate('/modules')}
+/>
+
             </motion.div>
           )}
         </AnimatePresence>
