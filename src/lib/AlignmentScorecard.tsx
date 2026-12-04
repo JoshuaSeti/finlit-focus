@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Award, Gamepad2, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Award, Gamepad2, ArrowRight, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface Props {
@@ -9,8 +9,10 @@ interface Props {
   personalScore: number;
   protectedKwacha: number;
   verdict: string;
+  nextModule?: { slug: string; title: string } | null;
   onClaimCertificate: (score: number) => void;
   onEnterSimulator: () => void;
+  onContinueNextLesson: () => void;
   onReturnToLessons: () => void;
 }
 
@@ -19,11 +21,12 @@ export const AlignmentScorecard: React.FC<Props> = ({
   mentorshipScore,
   personalScore,
   protectedKwacha,
+  nextModule,
   onClaimCertificate,
   onEnterSimulator,
+  onContinueNextLesson,
   onReturnToLessons,
 }) => {
-  // Aggregate FinLit score (equal balance of advisory wisdom & personal financial discipline)
   const aggregateScore = Math.min(100, Math.max(0, Math.round((mentorshipScore + personalScore) / 2)));
   const alignmentGap = Math.abs(mentorshipScore - personalScore);
 
@@ -55,11 +58,9 @@ export const AlignmentScorecard: React.FC<Props> = ({
         </p>
       </div>
 
-      {/* Hero Aggregate Score Card (rounded-3xl home-screen style) */}
+      {/* Aggregate Score Card */}
       <div className="relative overflow-hidden bg-card border border-border rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-xl shadow-primary/5">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider border shadow-sm mx-auto"
-          style={{ backdropFilter: 'blur(8px)' }}
-        >
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider border shadow-sm mx-auto">
           <span className={`px-2.5 py-0.5 rounded-full border ${badge.color}`}>
             {badge.label}
           </span>
@@ -80,7 +81,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
             : `Good practical effort. You recognized the principle with ${protegeName}, and the hot seat provided real-world pressure testing.`}
         </p>
 
-        {/* Breakdown Pills */}
+        {/* Breakdown */}
         <div className="flex items-center justify-center gap-3 pt-2 text-xs text-muted-foreground flex-wrap">
           <span className="px-3 py-1 rounded-full bg-muted/60 border border-border">
             Mentorship: <strong className="text-foreground">{mentorshipScore}%</strong>
@@ -94,24 +95,34 @@ export const AlignmentScorecard: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Action Buttons: Certificate is Most Prominent */}
+      {/* Action Buttons with Direct Next Lesson Continuation */}
       <div className="space-y-3 pt-2">
-        {/* Most Prominent Hero Button */}
+        {nextModule ? (
+          <Button
+            onClick={onContinueNextLesson}
+            size="lg"
+            className="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold rounded-full h-14 shadow-lg shadow-emerald-950/20 hover:shadow-xl transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5 text-base border border-emerald-400/30"
+          >
+            <span>Continue to Next Lesson: {nextModule.title}</span>
+            <ArrowRight className="w-5 h-5 stroke-[2.5]" />
+          </Button>
+        ) : null}
+
         <Button
           onClick={() => onClaimCertificate(aggregateScore)}
+          variant={nextModule ? "outline" : "default"}
           size="lg"
-          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-full h-14 shadow-lg shadow-primary/25 hover:shadow-xl transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5 text-base"
+          className="w-full font-bold rounded-full h-13 flex items-center justify-center gap-2.5 text-base"
         >
           <Award className="w-5 h-5 stroke-[2.5]" />
           <span>Claim Official Certificate ({aggregateScore}%)</span>
         </Button>
 
-        {/* Secondary Subordinate Actions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Button
             onClick={onEnterSimulator}
             variant="outline"
-            className="rounded-full h-12 border-border/80 font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+            className="rounded-full h-12 border-border/80 font-semibold flex items-center justify-center gap-2 active:scale-[0.98]"
           >
             <Gamepad2 className="w-4 h-4 text-primary" />
             <span>Enter Simulator</span>
@@ -120,9 +131,9 @@ export const AlignmentScorecard: React.FC<Props> = ({
           <Button
             onClick={onReturnToLessons}
             variant="ghost"
-            className="rounded-full h-12 text-muted-foreground hover:text-foreground flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+            className="rounded-full h-12 text-muted-foreground hover:text-foreground flex items-center justify-center gap-2 active:scale-[0.98]"
           >
-            <span>Back to Lessons</span>
+            <span>Back to Lessons Path</span>
             <ArrowRight className="w-4 h-4" />
           </Button>
         </div>
