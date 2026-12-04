@@ -4,3 +4,9 @@ verify_jwt = false
 
 [functions.inbound-forward]
 verify_jwt = false
+
+[functions.whatsapp-webhook]
+verify_jwt = false
+
+[functions.whatsapp-reminders]
+verify_jwt = false

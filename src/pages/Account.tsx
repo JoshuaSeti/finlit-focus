@@ -13,6 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { LearnerAvatar } from '@/components/community/LearnerAvatar';
 import { whatsappInvite } from '@/lib/invite';
+import { WhatsAppReminders } from '@/components/account/WhatsAppReminders';
 
 export const AVATARS = ['🦁', '🐘', '🦒', '🦓', '🐆', '🦅', '🐊', '🦬', '🌍', '🌻', '⚡', '🚀', '💡', '🎯', '🌳', '🪙'];
 
@@ -297,6 +298,8 @@ const Account = () => {
   />
 )}
 
+
+        <WhatsAppReminders />
 
         <div className="bg-card rounded-2xl p-6 shadow-soft space-y-4">
           <h2 className="font-semibold text-foreground">Change password</h2>

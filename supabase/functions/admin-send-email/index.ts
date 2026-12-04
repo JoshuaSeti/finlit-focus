@@ -21,6 +21,9 @@ async function sendBirdEmail(key: string, payload: {
   subject: string;
   html: string;
   text?: string;
+  category?: 'marketing' | 'transactional';
+  track_opens?: boolean;
+  track_clicks?: boolean;
 }) {
   const region = key.match(/^b[km]_([a-z0-9]+)_/)?.[1] ?? 'us1';
   const res = await fetch(`https://${region}.platform.bird.com/v1/email/messages`, {
@@ -180,6 +183,9 @@ const SendBody = Fields.extend({
   from: z.string().trim().email().max(255).optional(),
   dryRun: z.boolean().optional(),
   test: z.boolean().optional(),
+  // 'personal' = a message to specific people about their own account or conversation (transactional).
+  // 'announcement' = news or promotions to a group (marketing: Bird adds the unsubscribe link and honors opt-outs).
+  kind: z.enum(['personal', 'announcement']).optional(),
 });
 
 const TemplateBody = Fields.extend({
@@ -347,6 +353,7 @@ Deno.serve(async (req) => {
 
     const from = { email: fromEmail, name: 'FinLit Zambia' };
     const subjectPrefix = test ? '[Test] ' : '';
+    const personal = (parsed.data.kind ?? (audience === 'custom' ? 'personal' : 'announcement')) === 'personal';
     const loggedSubject = fillText(parsed.data.subject, { ...(parsed.data.vars ?? {}), first_name: '' }).trim();
 
     let sent = 0;
@@ -360,6 +367,9 @@ Deno.serve(async (req) => {
           to: [to],
           subject: subjectPrefix + mail.subject,
           html: mail.html,
+          category: personal ? 'transactional' : 'marketing',
+          track_opens: !personal, // no tracking pixel on personal mail
+          track_clicks: false,    // rewritten links are a spam / Promotions signal
         });
       }));
       results.forEach((r, idx) => {

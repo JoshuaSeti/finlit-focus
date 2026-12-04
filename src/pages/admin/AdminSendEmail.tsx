@@ -55,6 +55,7 @@ const AdminSendEmail = () => {
   const [customHtml, setCustomHtml] = useState('');
   const [buttonText, setButtonText] = useState('');
   const [buttonUrl, setButtonUrl] = useState('');
+  const [kind, setKind] = useState<'personal' | 'announcement' | ''>('');
   const [isSending, setIsSending] = useState(false);
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
   const [vars, setVars] = useState<Record<string, string>>({});
@@ -117,6 +118,7 @@ const AdminSendEmail = () => {
 
   const content = () => ({
     format,
+    kind: kind || (audience === 'custom' ? 'personal' : 'announcement'),
     subject,
     message: format === 'html' ? customHtml : message,
     buttonText: format === 'branded' && buttonText ? buttonText : undefined,
@@ -325,6 +327,24 @@ const AdminSendEmail = () => {
             <p className="text-xs text-muted-foreground">Separate addresses with commas, spaces, or new lines.</p>
           </div>
         )}
+
+        <div className="space-y-2">
+          <Label>Type of email</Label>
+          <Select
+            value={kind || (audience === 'custom' ? 'personal' : 'announcement')}
+            onValueChange={(v) => setKind(v as 'personal' | 'announcement')}
+          >
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="personal">Personal or account message (replies, welcome, payment, one-to-one)</SelectItem>
+              <SelectItem value="announcement">Announcement or promotion (news, offers, reminders to many people)</SelectItem>
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            Personal messages are far more likely to reach the main inbox. Announcements get an automatic unsubscribe link and
+            skip anyone who has unsubscribed, so don't use "personal" for promotions.
+          </p>
+        </div>
 
         <div className="space-y-2">
           <Label>Style</Label>

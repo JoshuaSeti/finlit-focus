@@ -15,6 +15,7 @@ async function sendBirdEmail(key: string, payload: {
   to: string[];
   subject: string;
   html: string;
+  text?: string;
 }) {
   const region = key.match(/^b[km]_([a-z0-9]+)_/)?.[1] ?? 'us1';
   const res = await fetch(`https://${region}.platform.bird.com/v1/email/messages`, {
@@ -23,7 +24,9 @@ async function sendBirdEmail(key: string, payload: {
       Authorization: `Bearer ${key}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(payload),
+    // These are replies and notifications about the person's own message, not promotions:
+    // "transactional" keeps them out of Promotions, and tracking links/pixels are off.
+    body: JSON.stringify({ ...payload, category: 'transactional', track_opens: false, track_clicks: false }),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => null);
@@ -102,6 +105,7 @@ Deno.serve(async (req) => {
         sendBirdEmail(apiKey, {
           from, to: [f.email],
           subject: 'We received your message',
+          text: `Hi ${f.contact_name},\n\nThank you for contacting FinLit Zambia. We have received your message and will get back to you within 2-3 business days.\n\nFinLit Zambia\nhttps://www.finlit-zm.org`,
           html: renderBranded(
             'We received your message',
             `Hi ${f.contact_name},
@@ -112,6 +116,7 @@ Thank you for contacting FinLit Zambia. We have received your message and will g
         sendBirdEmail(apiKey, {
           from, to: [team],
           subject: `New contact message from ${f.school_name}`,
+          text: `School/Organization: ${f.school_name}\nContact person: ${f.contact_name}\nEmail: ${f.email}\nPhone: ${f.phone || 'not given'}\n\n${f.message}`,
           html: renderBranded(
             'New contact message',
             `School/Organization: ${f.school_name}

@@ -1,0 +1,179 @@
+// Receives WhatsApp events from Meta (WhatsApp Cloud API webhooks).
+//  - GET  : Meta's one-time check when you click "Verify and save" in the Meta dashboard.
+//  - POST : incoming messages and delivery updates, signed by Meta with your App Secret.
+// Everything is saved in whatsapp_events. Replies like STOP, START and the confirmation buttons update whatsapp_contacts.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const enc = new TextEncoder();
+
+const same = (a: string, b: string) => {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+};
+
+async function validSignature(raw: string, header: string | null): Promise<boolean> {
+  const secret = Deno.env.get('WHATSAPP_APP_SECRET');
+  if (!secret || !header?.startsWith('sha256=')) return false;
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(raw)));
+  const hex = [...mac].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return same(hex, header.slice('sha256='.length));
+}
+
+// Sends a free-form text. This works because the person has just written to us (24-hour window).
+async function sendText(to: string, body: string): Promise<string | undefined> {
+  const id = Deno.env.get('WHATSAPP_PHONE_NUMBER_ID');
+  const token = Deno.env.get('WHATSAPP_ACCESS_TOKEN');
+  if (!id || !token) return undefined;
+  const res = await fetch(`https://graph.facebook.com/${Deno.env.get('WHATSAPP_API_VERSION') ?? 'v25.0'}/${id}/messages`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'text', text: { body, preview_url: false } }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error?.message ?? `WhatsApp API ${res.status}`);
+  return data?.messages?.[0]?.id;
+}
+
+function bodyOf(m: any): string {
+  switch (m?.type) {
+    case 'text': return m.text?.body ?? '';
+    case 'button': return m.button?.text ?? '';
+    case 'interactive': return m.interactive?.button_reply?.title ?? m.interactive?.list_reply?.title ?? '[interactive reply]';
+    case 'image': case 'video': case 'document': return m[m.type]?.caption ?? `[${m.type}]`;
+    case 'reaction': return m.reaction?.emoji ?? '[reaction]';
+    default: return `[${m?.type ?? 'unknown'}]`;
+  }
+}
+
+const at = (ts: unknown) => new Date(Number(ts) * 1000).toISOString();
+
+// What a new message from someone means for their reminder settings.
+async function handleInbound(db: any, m: any, name: string | null) {
+  const phone = String(m.from ?? '').replace(/\D/g, '');
+  if (!phone) return;
+  const text = (m.type === 'text' ? m.text?.body : m.type === 'button' ? m.button?.text : m.interactive?.button_reply?.title ?? '').trim();
+  const payload: string | null = m.type === 'button' ? m.button?.payload ?? null : m.interactive?.button_reply?.id ?? null;
+  const now = new Date().toISOString();
+
+  await db.from('whatsapp_contacts').upsert({ phone, name, last_inbound_at: now, updated_at: now }, { onConflict: 'phone', ignoreDuplicates: false });
+
+  let patch: Record<string, unknown> | null = null;
+  let reply: string | null = null;
+
+  if (m.type === 'text' && /^(stop|unsubscribe|cancel|end|quit)\W*$/i.test(text)) {
+    patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
+    reply = "You're unsubscribed from FinLit reminders and won't get more messages. Reply START any time to come back.";
+  } else if (m.type === 'text' && /^start\W*$/i.test(text)) {
+    patch = { opted_out_at: null, confirmed_at: now, paused_at: null };
+    const { data: c } = await db.from('whatsapp_contacts').select('remind_learning,remind_subscribe').eq('phone', phone).maybeSingle();
+    reply = c?.remind_learning || c?.remind_subscribe
+      ? "You're confirmed! We'll send your FinLit reminders here. Reply 👍 to a reminder to get the next one, or STOP to stop."
+      : 'Welcome! To get reminders, choose them in your FinLit account settings. Reply STOP any time to stop messages.';
+  } else if (m.type === 'text' && /^(👍|yes|yep|ok|okay|sure|y)\W*$/i.test(text)) {
+    const { data: c } = await db.from('whatsapp_contacts').select('paused_at').eq('phone', phone).maybeSingle();
+    reply = c?.paused_at
+      ? 'Your FinLit reminders are paused because a day passed without a reply. Send START to restart them.'
+      : 'Great, see you tomorrow! 💪';
+  } else if (payload === 'CONFIRM_OPTIN') {
+    patch = { confirmed_at: now, opted_out_at: null };
+    reply = "Thanks, you're confirmed! We'll send your FinLit reminders here. Reply STOP any time to stop them.";
+  } else if (payload === 'STOP_REMINDERS') {
+    patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
+    reply = "Done, we've stopped your FinLit reminders. Reply START any time to turn messaging back on.";
+  } else if (payload === 'KEEP_REMINDERS') {
+    reply = 'Great, see you tomorrow! 💪';
+  } else if (payload === 'DECLINE_OPTIN') {
+    patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
+    reply = "No problem, we won't send you reminders.";
+  } else if (payload === 'REMIND_DAILY') {
+    patch = { remind_learning: true, confirmed_at: now, opted_out_at: null, asked_learning_at: now };
+    reply = "Great! We'll remind you each day around the time you usually learn. Reply STOP any time to stop.";
+  } else if (payload === 'NOT_NOW') {
+    patch = { remind_learning: false, asked_learning_at: now };
+    reply = 'No problem. You can turn daily reminders on any time in your FinLit account.';
+  }
+
+  if (patch) await db.from('whatsapp_contacts').update({ ...patch, updated_at: now }).eq('phone', phone);
+  if (reply) {
+    try {
+      const id = await sendText(phone, reply);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: id ?? null, kind: 'auto_reply', body: reply });
+    } catch (e) {
+      console.error('could not send auto reply', e);
+    }
+  }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'GET') {
+    const q = new URL(req.url).searchParams;
+    const expected = Deno.env.get('WHATSAPP_VERIFY_TOKEN');
+    if (q.get('hub.mode') === 'subscribe' && expected && same(q.get('hub.verify_token') ?? '', expected)) {
+      return new Response(q.get('hub.challenge') ?? '', { status: 200, headers: { 'Content-Type': 'text/plain' } });
+    }
+    console.error('webhook verification failed: wrong or missing verify token');
+    return new Response('Forbidden', { status: 403 });
+  }
+  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+
+  const raw = await req.text();
+  if (!(await validSignature(raw, req.headers.get('x-hub-signature-256')))) {
+    console.error('rejected a request: bad or missing signature (check WHATSAPP_APP_SECRET)');
+    return new Response('Invalid signature', { status: 401 });
+  }
+
+  try {
+    const body = JSON.parse(raw);
+    if (body?.object !== 'whatsapp_business_account') return new Response('ignored', { status: 200 });
+
+    const rows: Record<string, unknown>[] = [];
+    const inbound = new Map<string, { m: any; name: string | null }>();
+    for (const entry of body.entry ?? []) {
+      for (const change of entry.changes ?? []) {
+        if (change.field !== 'messages') continue;
+        const v = change.value ?? {};
+        const phoneNumberId = v.metadata?.phone_number_id ?? null;
+        const names = new Map<string, string>((v.contacts ?? []).map((c: any) => [c.wa_id, c.profile?.name ?? '']));
+        for (const m of v.messages ?? []) {
+          const name = names.get(m.from) || null;
+          rows.push({
+            kind: 'message', wa_message_id: m.id, status: '', wa_id: m.from, name,
+            msg_type: m.type, body: bodyOf(m), phone_number_id: phoneNumberId, happened_at: at(m.timestamp), payload: m,
+          });
+          inbound.set(m.id, { m, name });
+        }
+        for (const s of v.statuses ?? []) {
+          rows.push({
+            kind: 'status', wa_message_id: s.id, status: s.status ?? '', wa_id: s.recipient_id, name: null,
+            msg_type: null, body: s.errors?.[0]?.title ?? null, phone_number_id: phoneNumberId, happened_at: at(s.timestamp), payload: s,
+          });
+        }
+      }
+    }
+
+    if (rows.length) {
+      const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+      // Meta resends events it thinks failed: only rows that are new come back, so each message is handled once.
+      const { data: fresh, error } = await db.from('whatsapp_events')
+        .upsert(rows, { onConflict: 'kind,wa_message_id,status', ignoreDuplicates: true })
+        .select('kind, wa_message_id');
+      if (error) {
+        console.error('could not save whatsapp events', error);
+        return new Response('error', { status: 500 });
+      }
+      for (const r of fresh ?? []) {
+        const item = r.kind === 'message' ? inbound.get(r.wa_message_id) : undefined;
+        if (item) {
+          try { await handleInbound(db, item.m, item.name); } catch (e) { console.error('handleInbound failed', e); }
+        }
+      }
+    }
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  } catch (e) {
+    console.error('whatsapp-webhook error', e);
+    return new Response('error', { status: 500 });
+  }
+});
