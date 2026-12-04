@@ -41,7 +41,7 @@ function parseDuels(raw: unknown): Duel[] {
   });
 }
 
-const SAFE_IMAGE_URL = /^(https?:\/\/|\/(?!\/))/i;
+const SAFE_IMAGE_URL = /^(https?:\/\/|\/(?!\/)|team-photo:[A-Za-z0-9._-]+$)/i;
 const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
 
 /** Accepts a plain URL string or `{ url, alt?, caption? }`; skips anything that isn't an http(s) or site-relative URL. */

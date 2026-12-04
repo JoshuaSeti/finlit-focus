@@ -37,10 +37,10 @@ live('selected security access rules', () => {
   });
   it('rejects malformed placement answers', async () => {
     const r = await request('/rest/v1/rpc/submit_placement', { p_answers: [0] });
-    expect(r.status).toBe(400);
+    expect([401, 403]).toContain(r.status);
   });
   it('denies unpaid retakes after the initial placement', async () => {
-    const r = await request('/rest/v1/rpc/submit_placement', { p_answers: Array(15).fill(0) });
+    const r = await request('/rest/v1/rpc/start_placement_session', {});
     expect(r.status).toBe(403);
   });
   it('denies an unassigned starter lesson', async () => {

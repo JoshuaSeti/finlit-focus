@@ -180,6 +180,7 @@ type FieldsT = z.infer<typeof Fields>;
 const SendBody = Fields.extend({
   audience: z.enum(['custom', 'facilitators', 'learners']),
   emails: z.string().max(20000).optional(),
+  contactId: z.string().uuid().optional(),
   from: z.string().trim().email().max(255).optional(),
   dryRun: z.boolean().optional(),
   test: z.boolean().optional(),
@@ -310,7 +311,7 @@ Deno.serve(async (req) => {
     // ---------- Send ----------
     const parsed = SendBody.safeParse(raw);
     if (!parsed.success) return json({ error: 'Please fill in the subject and message.' });
-    const { audience, emails, dryRun, test } = parsed.data;
+    const { audience, emails, contactId, dryRun, test } = parsed.data;
     const problem = checkContent(parsed.data);
     if (problem) return json({ error: problem });
 
@@ -320,17 +321,52 @@ Deno.serve(async (req) => {
 
     const { data: profileRows } = await db.from('profiles').select('user_id, email, full_name').limit(5000);
     const nameByEmail = new Map<string, string>();
-    (profileRows ?? []).forEach((p) => p.email && nameByEmail.set(p.email.toLowerCase(), firstNameOf(p.full_name)));
+    const knownCommunityEmails = new Map<string, string>();
+    (profileRows ?? []).forEach((p) => {
+      if (!p.email) return;
+      const norm = p.email.trim().toLowerCase();
+      nameByEmail.set(norm, firstNameOf(p.full_name));
+      knownCommunityEmails.set(norm, norm);
+    });
 
     let list: string[] = [];
     if (test) {
       if (!callerEmail) return json({ error: 'Could not work out your email address for the test.' });
-      list = [callerEmail];
+      list = [callerEmail.trim().toLowerCase()];
     } else if (audience === 'custom') {
-      const emailCheck = z.string().email();
-      list = (emails ?? '').split(/[\s,;]+/).map((e) => e.trim()).filter(Boolean);
-      const bad = list.filter((e) => !emailCheck.safeParse(e).success);
-      if (bad.length) return json({ error: `These don't look like email addresses: ${bad.slice(0, 5).join(', ')}` });
+      const [{ data: contactRows }, { data: appRows }] = await Promise.all([
+        db.from('contact_submissions').select('id, email, name').limit(5000),
+        db.from('program_applications').select('applicant_email, applicant_name').limit(5000),
+      ]);
+      (contactRows ?? []).forEach((c) => {
+        if (!c.email) return;
+        const norm = c.email.trim().toLowerCase();
+        knownCommunityEmails.set(norm, norm);
+        if (!nameByEmail.has(norm) && c.name) nameByEmail.set(norm, firstNameOf(c.name));
+      });
+      (appRows ?? []).forEach((a) => {
+        if (!a.applicant_email) return;
+        const norm = a.applicant_email.trim().toLowerCase();
+        knownCommunityEmails.set(norm, norm);
+        if (!nameByEmail.has(norm) && a.applicant_name) nameByEmail.set(norm, firstNameOf(a.applicant_name));
+      });
+      if (contactId) {
+        const matchedContact = (contactRows ?? []).find((c) => c.id === contactId);
+        if (!matchedContact?.email) return json({ error: 'Contact submission not found.' }, 404);
+        list = [matchedContact.email.trim().toLowerCase()];
+      } else {
+        const emailCheck = z.string().email();
+        const requested = (emails ?? '').split(/[\s,;]+/).map((e) => e.trim()).filter(Boolean);
+        const bad = requested.filter((e) => !emailCheck.safeParse(e).success);
+        if (bad.length) return json({ error: `These don't look like email addresses: ${bad.slice(0, 5).join(', ')}` });
+        const unknown = requested.filter((e) => !knownCommunityEmails.has(e.toLowerCase()));
+        if (unknown.length) {
+          return json({
+            error: 'Recipients must already be in your FinLit records (learners, facilitators, contact form messages, or program applicants).',
+          }, 403);
+        }
+        list = requested.map((e) => knownCommunityEmails.get(e.toLowerCase())!);
+      }
     } else {
       const { data: roles } = await db.from('user_roles').select('user_id, role');
       const profiles = profileRows;
@@ -376,7 +412,10 @@ Deno.serve(async (req) => {
         if (r.status === 'fulfilled') sent++;
         else {
           failed.push(batch[idx]);
-          console.error('admin email failed', batch[idx], r.reason);
+          const safeReason = (r.reason instanceof Error ? r.reason.message : 'delivery_error')
+            .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[redacted]')
+            .slice(0, 120);
+          console.error('admin email failed', { recipientIndex: i + idx, reason: safeReason });
         }
       });
     }
@@ -386,12 +425,12 @@ Deno.serve(async (req) => {
         sent_by: callerId, sent_by_email: callerEmail,
         audience, subject: loggedSubject || parsed.data.subject, message: parsed.data.message, recipients: list, sent_count: sent, failed,
       });
-      if (logError) console.error('could not save email log', logError);
+      if (logError) console.error('could not save email log', { code: logError.code });
     }
 
     return json({ ok: true, sent, failed });
   } catch (e) {
-    console.error('admin-send-email error', e);
+    console.error('admin-send-email error', { name: e instanceof Error ? e.name : 'Error' });
     return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
 });

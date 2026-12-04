@@ -29,7 +29,7 @@ export function extrasFromMember(m: Pick<Member, "group" | "gallery" | "spotifyT
 
 export const extrasFromRow = (row: TeamRow): MemberExtras => extrasFromMember(toMember(row));
 
-const SAFE_IMAGE_URL = /^(https?:\/\/|\/(?!\/))/i;
+const SAFE_IMAGE_URL = /^(https?:\/\/|\/(?!\/)|team-photo:[A-Za-z0-9._-]+$)/i;
 export const isSafeImageUrl = (u: string) => SAFE_IMAGE_URL.test(u.trim());
 
 /** Human-readable problems that would make some of the input get dropped on save. Empty array = good to go. */

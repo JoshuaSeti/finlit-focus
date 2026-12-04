@@ -71,7 +71,21 @@ live('selected security protections with a disposable learner', () => {
     expect(guest.data.code).toBe('42501');
   });
   it('assigns student cash once and preserves it on a repeated setup', async () => {
-    expect((await api('rpc/submit_placement', { p_answers: Array(15).fill(0) })).status).toBe(200);
+    const legacy = await api('rpc/submit_placement', { p_answers: Array(15).fill(0) });
+    expect([401, 403]).toContain(legacy.status);
+    const session = await api('rpc/start_placement_session', {});
+    expect(session.status).toBe(200);
+    const choices = Object.fromEntries(
+      (session.data.questions as Array<{ key: string; stage: string }>)
+        .filter((q) => q.stage !== 'allocation')
+        .map((q) => [q.key, 0]),
+    );
+    const submitted = await api('rpc/submit_placement_session', {
+      p_session_id: session.data.session_id,
+      p_choices: choices,
+      p_allocations: { savings: 20, family: 20, wants: 20, investing: 20, debts: 20 },
+    });
+    expect(submitted.status).toBe(200);
     const first = await api('rpc/initialize_simulator', { p_situation: 'student', p_backstory: 'Student' });
     expect(first.status).toBe(200);
     expect(first.data.initialized).toBe(true);
@@ -83,5 +97,10 @@ live('selected security protections with a disposable learner', () => {
   });
   it('rejects arbitrary starting situations', async () => {
     expect((await api('rpc/initialize_simulator', { p_situation: 'millionaire' })).status).toBe(400);
+  });
+  it('rejects probing nonexistent or private learner profiles through add_friend', async () => {
+    const res = await api('rpc/add_friend', { p_profile: '11111111-1111-4111-8111-111111111111' });
+    expect([400, 404, 500]).toContain(res.status);
+    expect(res.data?.code).toBe('P0002');
   });
 });

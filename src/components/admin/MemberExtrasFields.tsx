@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ImagePlus, Plus, Trash2 } from "lucide-react";
 import { parseSpotifyTrackId, type MemberGroup } from "@/lib/team";
+import { useTeamPhotoUrl } from "@/lib/team-photo";
 import {
   extrasProblems,
   isSafeImageUrl,
@@ -25,6 +26,12 @@ function Block({ title, hint, children }: { title: string; hint?: string; childr
       {children}
     </fieldset>
   );
+}
+
+function GalleryThumb({ url }: { url: string }) {
+  const src = useTeamPhotoUrl(undefined, url, false);
+  if (!src) return null;
+  return <img src={src} alt="" className="h-full w-full object-cover" />;
 }
 
 const GROUPS: { value: MemberGroup; label: string; sub: string }[] = [
@@ -101,7 +108,7 @@ export function MemberExtrasFields({
         {value.gallery.map((g, i) => (
           <div key={i} className="flex gap-3">
             <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted">
-              {isSafeImageUrl(g.url) && <img src={g.url} alt="" className="h-full w-full object-cover" />}
+              {isSafeImageUrl(g.url) && <GalleryThumb url={g.url} />}
             </div>
             <div className="min-w-0 flex-1 space-y-1.5">
               <input

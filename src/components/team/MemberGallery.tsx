@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { firstName, type GalleryItem, type Member } from "@/lib/team";
+import { teamPhotoProxyUrl } from "@/lib/team-photo";
 import { SectionLabel } from "./WorldSections";
 
 // Each print is tilted a little differently so the set feels scattered on a table, not gridded.
@@ -69,7 +70,9 @@ export function MemberGallery({ member }: { member: Member }) {
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
   const close = useCallback(() => setActive(null), []);
 
-  const items = member.gallery.filter((g) => !broken.has(g.url));
+  const items = member.gallery
+    .map((g) => ({ ...g, url: teamPhotoProxyUrl(member.id, g.url) ?? g.url }))
+    .filter((g) => g.url && !broken.has(g.url));
   if (items.length === 0) return null;
   const current = active !== null ? items[active] : undefined;
 

@@ -201,7 +201,7 @@ const AdminSendEmail = () => {
   };
 
   const send = async (dryRun: boolean, test = false) =>
-    invoke({ audience, emails, from: fromEmail || undefined, dryRun, test, ...content() });
+    invoke({ audience, emails, contactId: contactId || undefined, from: fromEmail || undefined, dryRun, test, ...content() });
 
   const handleTest = async () => {
     setIsSending(true);
@@ -324,7 +324,9 @@ const AdminSendEmail = () => {
               value={emails}
               onChange={(e) => setEmails(e.target.value)}
             />
-            <p className="text-xs text-muted-foreground">Separate addresses with commas, spaces, or new lines.</p>
+            <p className="text-xs text-muted-foreground">
+              Separate addresses with commas, spaces, or new lines. Only addresses already in your FinLit records (learners, facilitators, contact form messages, or program applicants) can be emailed.
+            </p>
           </div>
         )}
 

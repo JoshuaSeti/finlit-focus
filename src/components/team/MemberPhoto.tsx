@@ -1,9 +1,11 @@
 import { initials, type Member } from "@/lib/team";
+import { useTeamPhotoUrl } from "@/lib/team-photo";
 import { cn } from "@/lib/utils";
 
 export function MemberPhoto({ member, className }: { member: Member; className?: string }) {
-  if (member.photo) {
-    return <img src={member.photo} alt={member.name} className={cn("h-full w-full object-cover", className)} />;
+  const src = useTeamPhotoUrl(member.id, member.photo, member.isActive);
+  if (src) {
+    return <img src={src} alt={member.name} className={cn("h-full w-full object-cover", className)} />;
   }
   return (
     <div

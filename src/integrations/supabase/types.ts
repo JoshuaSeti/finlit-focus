@@ -3747,6 +3747,10 @@ export type Database = {
         }
         Returns: Json
       }
+      start_placement_session: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       story_bootstrap: { Args: Record<PropertyKey, never>; Returns: undefined }
       story_borrow: {
         Args: { p_amount: number; p_kind: string }
@@ -3826,6 +3830,10 @@ export type Database = {
       stress_status: { Args: Record<PropertyKey, never>; Returns: Json }
       stress_tick: { Args: { p: string }; Returns: Json }
       submit_placement: { Args: { p_answers: number[] }; Returns: Json }
+      submit_placement_session: {
+        Args: { p_allocations: Json; p_choices: Json; p_session_id: string }
+        Returns: Json
+      }
       yungsta_answer: {
         Args: { p_choice: number; p_id: number }
         Returns: Json

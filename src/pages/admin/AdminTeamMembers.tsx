@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { MemberPhoto } from "@/components/team/MemberPhoto";
 import { slugify, toMember, type Member, type TeamRow } from "@/lib/team";
+import { extractTeamPhotoPath } from "@/lib/team-photo";
 import { emptyExtras, extrasFromMember, extrasProblems, extrasToRow, type MemberExtras } from "@/lib/team.extras";
 import { MemberExtrasFields } from "@/components/admin/MemberExtrasFields";
 
@@ -89,6 +90,16 @@ function parseInterests(s: string) {
   });
 }
 
+async function rotateStoredPhoto(rawUrl: string | null): Promise<string | null> {
+  const oldPath = extractTeamPhotoPath(rawUrl);
+  if (!oldPath) return rawUrl;
+  const ext = oldPath.split(".").pop()?.toLowerCase() ?? "jpg";
+  const newPath = `${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from("team-photos").move(oldPath, newPath);
+  if (error) throw error;
+  return `team-photo:${newPath}`;
+}
+
 export default function AdminTeamMembers() {
   const qc = useQueryClient();
   const { isAdmin: isSuperAdmin } = useAuth();
@@ -115,15 +126,25 @@ export default function AdminTeamMembers() {
       if (!f.name.trim()) throw new Error("Name is required");
       const problems = extrasProblems(f.extras);
       if (problems.length) throw new Error(problems[0]);
+      const extrasRow = extrasToRow(f.extras);
+      let imageUrl: string | null = f.photo_url || null;
+      let gallery = extrasRow.gallery;
+      if (f.id && !f.is_active) {
+        imageUrl = await rotateStoredPhoto(imageUrl);
+        gallery = await Promise.all(
+          gallery.map(async (g) => ({ ...g, url: (await rotateStoredPhoto(g.url)) ?? g.url })),
+        );
+      }
       const row = {
         full_name: f.name.trim().slice(0, 120), role: f.role.trim().slice(0, 120), slug: slugify(f.slug || f.name).slice(0, 80),
-        image_url: f.photo_url || null, accent: f.accent, accent_ink: f.accent_ink,
+        image_url: imageUrl, accent: f.accent, accent_ink: f.accent_ink,
         tagline: f.tagline.trim().slice(0, 300), location: f.location.trim().slice(0, 120),
         story: f.story.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
         aspiration_quote: f.aspiration_quote.trim().slice(0, 500), goals: lines(f.goals),
         interests: parseInterests(f.interests), facts: lines(f.facts), dots: lines(f.dots).slice(0, 6),
         secret: f.secret.trim().slice(0, 500), is_active: f.is_active,
-        ...extrasToRow(f.extras),
+        ...extrasRow,
+        gallery,
       };
       const res = f.id
         ? await supabase.from("team_members").update(row).eq("id", f.id)
@@ -136,17 +157,23 @@ export default function AdminTeamMembers() {
 
   const toggle = useMutation({
     mutationFn: async (m: Member) => {
-      const patch: { is_active: boolean; image_url?: string } = { is_active: !m.isActive };
-      // Hiding a member moves their photo so any previously shared link stops working.
-      const match = m.isActive ? /\/team-photos\/([^?]+)/.exec(m.photo ?? "") : null;
-      if (match) {
-        const oldPath = decodeURIComponent(match[1]);
-        const newPath = `${crypto.randomUUID()}.${oldPath.split(".").pop() ?? "jpg"}`;
-        const { error: mv } = await supabase.storage.from("team-photos").move(oldPath, newPath);
-        if (mv) throw mv;
-        const { data, error: e2 } = await supabase.storage.from("team-photos").createSignedUrl(newPath, 60 * 60 * 24 * 365 * 10);
-        if (e2) throw e2;
-        patch.image_url = data.signedUrl;
+      const nextActive = !m.isActive;
+      const patch: { is_active: boolean; image_url?: string | null; gallery?: Array<{ url: string; alt?: string; caption?: string }> } = {
+        is_active: nextActive,
+      };
+      // Hiding a member rotates both primary and gallery objects so any previously issued link stops working.
+      if (!nextActive) {
+        const rotatedPrimary = await rotateStoredPhoto(m.photo);
+        if (rotatedPrimary !== m.photo) patch.image_url = rotatedPrimary;
+        if (m.gallery.length > 0) {
+          patch.gallery = await Promise.all(
+            m.gallery.map(async (g) => ({
+              url: (await rotateStoredPhoto(g.url)) ?? g.url,
+              ...(g.alt ? { alt: g.alt } : {}),
+              ...(g.caption ? { caption: g.caption } : {}),
+            })),
+          );
+        }
       }
       const { error } = await supabase.from("team_members").update(patch).eq("id", m.id);
       if (error) throw error;
@@ -160,7 +187,10 @@ export default function AdminTeamMembers() {
       const { error } = await supabase.from("team_members").delete().eq("id", m.id);
       if (error) throw error;
       // Delete the photo files too, so previously shared links stop working.
-      const paths = [...JSON.stringify(m).matchAll(/team-photos\/([^?"\\]+)/g)].map((x) => decodeURIComponent(x[1]));
+      const paths = [
+        extractTeamPhotoPath(m.photo),
+        ...m.gallery.map((g) => extractTeamPhotoPath(g.url)),
+      ].filter((p): p is string => Boolean(p));
       if (paths.length) await supabase.storage.from("team-photos").remove([...new Set(paths)]);
     },
     onSuccess: () => { toast.success("Removed"); setDeleting(null); refresh(); },
@@ -239,16 +269,14 @@ export default function AdminTeamMembers() {
   );
 }
 
-/** Uploads to the same bucket as the profile photo and returns a long-lived link. Used by the gallery. */
+/** Uploads to the private team-photos bucket and returns an opaque storage reference (never a signed URL). */
 async function uploadTeamPhoto(file: File): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("Please choose an image");
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
   const path = `${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage.from("team-photos").upload(path, file, { contentType: file.type });
   if (error) throw error;
-  const { data, error: e2 } = await supabase.storage.from("team-photos").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
-  if (e2) throw e2;
-  return data.signedUrl;
+  return `team-photo:${path}`;
 }
 
 function MemberForm({ form, setForm, onSave, saving }: { form: Form; setForm: (f: Form) => void; onSave: () => void; saving: boolean }) {
@@ -259,13 +287,8 @@ function MemberForm({ form, setForm, onSave, saving }: { form: Form; setForm: (f
     if (!file.type.startsWith("image/")) { toast.error("Please choose an image"); return; }
     setUploading(true);
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-      const path = `${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from("team-photos").upload(path, file, { contentType: file.type });
-      if (error) throw error;
-      const { data, error: e2 } = await supabase.storage.from("team-photos").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
-      if (e2) throw e2;
-      setForm({ ...form, photo_url: data.signedUrl });
+      const ref = await uploadTeamPhoto(file);
+      setForm({ ...form, photo_url: ref });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Upload failed");
     } finally {
@@ -276,7 +299,7 @@ function MemberForm({ form, setForm, onSave, saving }: { form: Form; setForm: (f
   const preview = toMember({
     id: "preview", slug: form.slug, full_name: form.name || "New Member", role: form.role, image_url: form.photo_url || null,
     accent: form.accent, accent_ink: form.accent_ink, tagline: "", location: "", story: [], aspiration_quote: "", goals: [],
-    interests: [], facts: [], dots: [], secret: "", is_active: true, created_at: "", updated_at: "",
+    interests: [], facts: [], dots: [], secret: "", is_active: false, created_at: "", updated_at: "",
   } as unknown as TeamRow);
 
   const field = (k: keyof Form, label: string, hint?: string, area?: number) => (
