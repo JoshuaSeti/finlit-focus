@@ -15,7 +15,8 @@ import {
   Sparkles,
   ChevronDown,
   ChevronUp,
-  Layers
+  Layers,
+  BookOpen
 } from 'lucide-react';
 import { GROUPS, roadmap, freeSlug, saveLocal, type Scores, type GroupId } from '@/lib/placement';
 import { Layout } from '@/components/layout/Layout';
@@ -36,34 +37,93 @@ type Prog = { module_slug: string; sections_done: number; sections_total: number
 type Tag = 'Start here' | 'Learn next' | 'Review' | null;
 type NodeState = 'done' | 'next' | 'progress' | 'upcoming';
 
-// Thematic Apple-inspired playlist gradient palettes by level
-const THEME_GRADIENTS: Record<string, { bg: string; accent: string; code: string }> = {
+// Thematic color palettes per category as requested:
+// Foundations: Green | 1: Blue | 2: Orange | 3: Dark Green | 4: Pink | Business: Sky Blue | Explainers: Navy Blue | Advanced: Dark Blue
+const PHASE_THEMES: Record<string, { bg: string; border: string; accent: string; badge: string; pill: string }> = {
   'Foundations': {
-    bg: 'from-emerald-950 via-teal-950 to-slate-950',
-    accent: 'text-emerald-400',
-    code: '00',
+    bg: 'from-emerald-950 via-emerald-900 to-teal-950',
+    border: 'border-emerald-700/60 hover:border-emerald-500/80',
+    accent: 'text-emerald-300',
+    badge: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300',
+    pill: 'bg-emerald-600 text-white',
   },
   'Level 1': {
-    bg: 'from-amber-950 via-stone-900 to-zinc-950',
-    accent: 'text-amber-400',
-    code: '01',
+    bg: 'from-blue-950 via-blue-900 to-indigo-950',
+    border: 'border-blue-700/60 hover:border-blue-500/80',
+    accent: 'text-blue-300',
+    badge: 'bg-blue-500/20 border-blue-500/40 text-blue-300',
+    pill: 'bg-blue-600 text-white',
   },
   'Level 2': {
-    bg: 'from-blue-950 via-slate-900 to-neutral-950',
-    accent: 'text-blue-400',
-    code: '02',
+    bg: 'from-orange-950 via-amber-900 to-stone-950',
+    border: 'border-orange-600/60 hover:border-orange-500/80',
+    accent: 'text-orange-300',
+    badge: 'bg-orange-500/20 border-orange-500/40 text-orange-300',
+    pill: 'bg-orange-600 text-white',
   },
   'Level 3': {
-    bg: 'from-teal-950 via-cyan-950 to-slate-950',
+    bg: 'from-teal-950 via-emerald-950 to-slate-950',
+    border: 'border-teal-800/60 hover:border-teal-600/80',
     accent: 'text-teal-300',
-    code: '03',
+    badge: 'bg-teal-500/20 border-teal-500/40 text-teal-300',
+    pill: 'bg-teal-600 text-white',
   },
   'Level 4': {
-    bg: 'from-purple-950 via-neutral-950 to-stone-950',
-    accent: 'text-purple-300',
-    code: '04',
+    bg: 'from-pink-950 via-rose-950 to-stone-950',
+    border: 'border-pink-700/60 hover:border-pink-500/80',
+    accent: 'text-pink-300',
+    badge: 'bg-pink-500/20 border-pink-500/40 text-pink-300',
+    pill: 'bg-pink-600 text-white',
+  },
+  'Business': {
+    bg: 'from-sky-950 via-sky-900 to-slate-950',
+    border: 'border-sky-700/60 hover:border-sky-500/80',
+    accent: 'text-sky-300',
+    badge: 'bg-sky-500/20 border-sky-500/40 text-sky-300',
+    pill: 'bg-sky-600 text-white',
+  },
+  'Explainers': {
+    bg: 'from-indigo-950 via-slate-950 to-blue-950',
+    border: 'border-indigo-800/60 hover:border-indigo-600/80',
+    accent: 'text-indigo-300',
+    badge: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300',
+    pill: 'bg-indigo-600 text-white',
+  },
+  'Advanced': {
+    bg: 'from-slate-950 via-blue-950 to-black',
+    border: 'border-blue-900/60 hover:border-blue-700/80',
+    accent: 'text-blue-200',
+    badge: 'bg-blue-500/20 border-blue-500/40 text-blue-200',
+    pill: 'bg-blue-600 text-white',
   },
 };
+
+const getThemeForCategory = (cat: string) => {
+  const norm = cat.trim().toLowerCase();
+  for (const [key, theme] of Object.entries(PHASE_THEMES)) {
+    if (norm.includes(key.toLowerCase()) || key.toLowerCase().includes(norm)) {
+      return theme;
+    }
+  }
+  if (norm.includes('foundation')) return PHASE_THEMES['Foundations'];
+  if (norm.includes('1')) return PHASE_THEMES['Level 1'];
+  if (norm.includes('2')) return PHASE_THEMES['Level 2'];
+  if (norm.includes('3')) return PHASE_THEMES['Level 3'];
+  if (norm.includes('4')) return PHASE_THEMES['Level 4'];
+  if (norm.includes('business')) return PHASE_THEMES['Business'];
+  if (norm.includes('explainer')) return PHASE_THEMES['Explainers'];
+  if (norm.includes('advance')) return PHASE_THEMES['Advanced'];
+  return PHASE_THEMES['Foundations'];
+};
+
+// Preset rotation & displacement offsets for the resting jumbled pile (BibleProject style)
+const JUMBLE_OFFSETS = [
+  { rotate: -8, x: -18, y: 6 },
+  { rotate: 5, x: 12, y: -4 },
+  { rotate: -3, x: -4, y: 12 },
+  { rotate: 9, x: 24, y: 4 },
+  { rotate: -5, x: -10, y: -6 },
+];
 
 export default function ModulesList() {
   const { user, isAdmin, isLoading: authLoading } = useAuth();
@@ -78,6 +138,8 @@ export default function ModulesList() {
   const [gender, setGender] = useState<Gender>(null);
   const [greetingTone, setGreetingTone] = useState<GreetingTone>('friendly');
   const [expandedPhases, setExpandedPhases] = useState<Record<string, boolean>>({});
+  const [hoveredPhase, setHoveredPhase] = useState<string | null>(null);
+
   const greetingData = useMemo(() => {
     return getLearnerGreeting(userName, gender, greetingTone);
   }, [userName, gender, greetingTone]);
@@ -177,7 +239,7 @@ export default function ModulesList() {
     return null;
   }, [groups, prog]);
 
-  // Automatically expand the phase containing the next active lesson
+  // Expand the active phase automatically on first render
   useEffect(() => {
     if (!nextSlug || groups.length === 0) return;
     const activeGroup = groups.find((g) => g.list.some((m) => m.slug === nextSlug));
@@ -213,7 +275,7 @@ export default function ModulesList() {
     setExpandedPhases((prev) => ({ ...prev, [cat]: !prev[cat] }));
   };
 
-  const nextModTheme = nextMod ? (THEME_GRADIENTS[nextMod.category] || THEME_GRADIENTS['Foundations']) : null;
+  const nextModTheme = nextMod ? getThemeForCategory(nextMod.category) : null;
 
   return (
     <Layout>
@@ -376,9 +438,9 @@ export default function ModulesList() {
         </div>
       </section>
 
-      {/* Main Course Path & Sidebar */}
+      {/* Main Course Path: BibleProject Portrait Cards & Sidebar */}
       <section className="container mx-auto px-4 py-12 max-w-6xl grid lg:grid-cols-[1fr_330px] gap-12">
-        {/* Stacked Phase Decks List */}
+        {/* Collection Deck Grid */}
         <div className="space-y-6">
           {user && paid && daysRemaining !== null && daysRemaining <= 7 && (
             <motion.div
@@ -404,96 +466,157 @@ export default function ModulesList() {
           )}
 
           {loading ? (
-            <div className="space-y-4">
-              <div className="h-28 bg-muted/60 animate-pulse rounded-3xl" />
-              <div className="h-28 bg-muted/60 animate-pulse rounded-3xl" />
-              <div className="h-28 bg-muted/60 animate-pulse rounded-3xl" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="h-96 bg-muted/60 animate-pulse rounded-3xl" />
+              <div className="h-96 bg-muted/60 animate-pulse rounded-3xl" />
+              <div className="h-96 bg-muted/60 animate-pulse rounded-3xl" />
             </div>
           ) : (
-            groups.map((g, gi) => {
-              const isExpanded = !!expandedPhases[g.cat];
-              const gDone = g.list.filter((m) => prog[m.slug]?.completed_at).length;
-              const isChapterComplete = gDone === g.list.length && g.list.length > 0;
-              const hasActiveNext = g.list.some((m) => m.slug === nextSlug);
-              const theme = THEME_GRADIENTS[g.cat] || THEME_GRADIENTS['Foundations'];
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+              {groups.map((g, gi) => {
+                const isExpanded = !!expandedPhases[g.cat];
+                const isHovered = hoveredPhase === g.cat;
+                const gDone = g.list.filter((m) => prog[m.slug]?.completed_at).length;
+                const isChapterComplete = gDone === g.list.length && g.list.length > 0;
+                const hasActiveNext = g.list.some((m) => m.slug === nextSlug);
+                const theme = getThemeForCategory(g.cat);
 
-              return (
-                <div key={g.cat} className="relative group/phase">
-                  {/* Visual Underneath Stack Peek when collapsed */}
-                  {!isExpanded && (
-                    <>
-                      <div className="absolute -bottom-1.5 inset-x-3 h-4 rounded-3xl bg-card/60 border border-border/60 pointer-events-none -z-10 shadow-xs" />
-                      <div className="absolute -bottom-3 inset-x-6 h-4 rounded-3xl bg-card/30 border border-border/40 pointer-events-none -z-20 shadow-xs" />
-                    </>
-                  )}
+                // The main active level is featured (larger / wider)
+                const isFeatured = hasActiveNext;
 
-                  {/* Main Phase Stack Card */}
-                  <div className={`rounded-3xl border transition-all duration-300 bg-card overflow-hidden shadow-soft ${
-                    hasActiveNext 
-                      ? 'border-primary/50 ring-1 ring-primary/20' 
-                      : 'border-border hover:border-border/90'
-                  }`}>
-                    {/* Phase Header Strip (Tap to Expand / Collapse) */}
-                    <button
-                      type="button"
-                      onClick={() => togglePhase(g.cat)}
-                      className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 transition-colors hover:bg-muted/30 focus-visible:outline-none"
-                    >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-9 h-9 rounded-2xl bg-secondary text-secondary-foreground font-mono font-bold text-xs grid place-items-center shrink-0 border border-border">
-                          0{gi + 1}
+                return (
+                  <motion.div
+                    key={g.cat}
+                    layout
+                    onHoverStart={() => setHoveredPhase(g.cat)}
+                    onHoverEnd={() => setHoveredPhase(null)}
+                    className={`relative rounded-3xl border transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-xl ${theme.border} ${
+                      isFeatured ? 'md:col-span-2 ring-2 ring-primary/40 shadow-2xl' : 'col-span-1'
+                    } bg-gradient-to-br ${theme.bg}`}
+                    style={{ minHeight: isExpanded ? 'auto' : isFeatured ? '480px' : '440px' }}
+                  >
+                    {/* Atmospheric background glow */}
+                    <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/5 blur-3xl pointer-events-none" />
+
+                    {/* Top Phase Header */}
+                    <div className="relative z-10 p-6 md:p-8 space-y-3">
+                      <div className="flex items-center justify-between gap-3 flex-wrap">
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-mono text-xs font-black tracking-widest text-white/60 bg-black/30 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
+                            PHASE 0{gi + 1}
+                          </span>
+                          {g.tag && (
+                            <span className={`text-[10px] font-bold uppercase tracking-wider rounded-full px-2.5 py-0.5 border ${theme.badge}`}>
+                              {g.tag}
+                            </span>
+                          )}
                         </div>
 
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h2 className="text-base sm:text-lg font-bold text-foreground truncate">
-                              {g.cat}
-                            </h2>
-
-                            {g.tag && (
-                              <span className={`text-[10px] font-bold uppercase tracking-wider rounded-full px-2.5 py-0.5 ${
-                                g.tag === 'Start here' ? 'bg-primary text-primary-foreground' : 
-                                g.tag === 'Review' ? 'bg-muted text-muted-foreground' : 'bg-accent text-accent-foreground'
-                              }`}>
-                                {g.tag}
-                              </span>
-                            )}
-                          </div>
-
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {g.list.length} modules · {isChapterComplete ? 'All completed' : `${gDone} of ${g.list.length} done`}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3 shrink-0">
                         {isChapterComplete ? (
-                          <span className="hidden sm:inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-xs text-emerald-300 font-semibold bg-emerald-950/80 border border-emerald-500/30 px-3 py-1 rounded-full">
                             <CheckCircle2 className="w-3.5 h-3.5" /> Complete
                           </span>
                         ) : hasActiveNext ? (
-                          <span className="hidden sm:inline-flex items-center gap-1 text-xs text-primary font-semibold bg-primary/10 border border-primary/20 px-2.5 py-1 rounded-full">
-                            Current
+                          <span className="inline-flex items-center gap-1.5 text-xs text-white font-bold bg-primary px-3 py-1 rounded-full shadow-sm animate-pulse">
+                            Current Level
                           </span>
-                        ) : null}
-
-                        <div className="w-8 h-8 rounded-full bg-secondary border border-border flex items-center justify-center text-muted-foreground group-hover/phase:text-foreground transition-colors">
-                          {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                        </div>
+                        ) : (
+                          <span className="text-xs text-white/60 font-medium">
+                            {gDone} / {g.list.length} done
+                          </span>
+                        )}
                       </div>
-                    </button>
 
-                    {/* Unfolded Phase Modules: Compact, Reduced-Size Cards */}
-                    <AnimatePresence initial={false}>
-                      {isExpanded && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                          className="border-t border-border/70 p-5 sm:p-6 bg-muted/15"
+                      <h2 className={`font-black tracking-tight text-white ${isFeatured ? 'text-2xl md:text-3xl' : 'text-xl md:text-2xl'}`}>
+                        {g.cat}
+                      </h2>
+                      <p className="text-xs md:text-sm text-white/70 max-w-md">
+                        {g.list.length} curated lessons to build instincts and advise your Protégé.
+                      </p>
+                    </div>
+
+                    {/* Jumbled Cover Art Deck (BibleProject Style) */}
+                    <div className="relative z-10 px-6 py-4 flex-1 flex items-center justify-center min-h-[220px]">
+                      {/* Interactive Jumbled Pile (when resting or not fully expanded) */}
+                      {!isExpanded && (
+                        <div 
+                          onClick={() => togglePhase(g.cat)}
+                          className="relative w-full max-w-sm h-48 cursor-pointer flex items-center justify-center select-none"
                         >
-                          <div className="grid sm:grid-cols-2 gap-4">
+                          {g.list.slice(0, 5).map((m, mIdx) => {
+                            const offset = JUMBLE_OFFSETS[mIdx % JUMBLE_OFFSETS.length];
+                            const isNext = m.slug === nextSlug;
+                            const isDone = !!prog[m.slug]?.completed_at;
+
+                            // When hovered, the stack separates into an ordered fan
+                            const hoverSpreadX = (mIdx - (Math.min(g.list.length, 5) - 1) / 2) * 44;
+                            const hoverRotate = (mIdx - (Math.min(g.list.length, 5) - 1) / 2) * 5;
+
+                            return (
+                              <motion.div
+                                key={m.id}
+                                animate={{
+                                  x: isHovered ? hoverSpreadX : offset.x,
+                                  y: isHovered ? -8 : offset.y,
+                                  rotate: isHovered ? hoverRotate : offset.rotate,
+                                  scale: isHovered ? 1.05 : 1,
+                                }}
+                                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                                className={`absolute w-28 sm:w-32 h-40 sm:h-44 rounded-2xl overflow-hidden border-2 shadow-2xl bg-slate-900 ${
+                                  isNext 
+                                    ? 'border-emerald-400 ring-2 ring-emerald-400/50 z-20' 
+                                    : isDone
+                                    ? 'border-white/30 z-10'
+                                    : 'border-white/20'
+                                }`}
+                                style={{ zIndex: isNext ? 20 : 10 - mIdx }}
+                              >
+                                {m.cover_image_url ? (
+                                  <img 
+                                    src={m.cover_image_url} 
+                                    alt={m.title} 
+                                    className="w-full h-full object-cover" 
+                                  />
+                                ) : (
+                                  <div className={`w-full h-full bg-gradient-to-br ${theme.bg} p-2 flex flex-col justify-between`}>
+                                    <span className="text-[10px] font-mono font-bold text-white/50">
+                                      {getLessonTag(m.slug, mIdx)}
+                                    </span>
+                                    <BookOpen className="w-6 h-6 text-white/30 self-center" />
+                                    <span className="text-[9px] font-bold text-white/80 line-clamp-2">
+                                      {m.title}
+                                    </span>
+                                  </div>
+                                )}
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
+                                
+                                <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between">
+                                  <span className="text-[10px] font-mono font-bold text-white/90">
+                                    {getLessonTag(m.slug, mIdx)}
+                                  </span>
+                                  {isDone && (
+                                    <Check className="w-3 h-3 text-emerald-400 stroke-[3]" />
+                                  )}
+                                  {isNext && (
+                                    <Play className="w-2.5 h-2.5 text-emerald-300 fill-current" />
+                                  )}
+                                </div>
+                              </motion.div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* Expanded View: Ordered Selection Grid */}
+                      <AnimatePresence>
+                        {isExpanded && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 12 }}
+                            transition={{ duration: 0.25 }}
+                            className="w-full grid sm:grid-cols-2 gap-3 py-2"
+                          >
                             {g.list.map((m, mIdx) => {
                               const st = stateOf(m);
                               const p = prog[m.slug];
@@ -505,99 +628,103 @@ export default function ModulesList() {
                                 <Link
                                   key={m.id}
                                   to={`/modules/${m.slug}`}
-                                  className={`group/mod relative flex flex-col justify-between overflow-hidden rounded-2xl border text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg min-h-[170px] select-none ${
+                                  className={`group/mod relative flex flex-col justify-between rounded-2xl border text-left p-3.5 transition-all duration-200 backdrop-blur-md overflow-hidden ${
                                     st === 'next'
-                                      ? 'border-primary/60 shadow-md ring-1 ring-primary/30'
+                                      ? 'border-emerald-400/80 bg-black/60 shadow-lg ring-1 ring-emerald-400/40'
                                       : st === 'done'
-                                      ? 'border-border/70 hover:border-emerald-500/40'
-                                      : 'border-border/60 hover:border-border'
+                                      ? 'border-white/20 bg-black/40 hover:bg-black/60'
+                                      : 'border-white/10 bg-black/30 hover:bg-black/50'
                                   }`}
                                 >
-                                  {/* Background Artwork or Gradient */}
-                                  {m.cover_image_url ? (
+                                  {/* Background artwork */}
+                                  {m.cover_image_url && (
                                     <img 
                                       src={m.cover_image_url} 
-                                      alt={m.title}
-                                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover/mod:scale-105"
+                                      alt={m.title} 
+                                      className="absolute inset-0 w-full h-full object-cover opacity-20 group-hover/mod:opacity-30 group-hover/mod:scale-105 transition-all duration-300 pointer-events-none" 
                                     />
-                                  ) : (
-                                    <div className={`absolute inset-0 w-full h-full bg-gradient-to-br ${theme.bg}`} />
                                   )}
 
-                                  {/* Scrim Overlay */}
-                                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-black/30 pointer-events-none" />
-
-                                  {/* Background Ghost Numeral */}
-                                  <span className="absolute right-3 bottom-1 text-5xl font-black text-white/[0.08] tracking-tighter pointer-events-none font-mono">
-                                    {lessonCode}
-                                  </span>
-
-                                  {/* Top Row: Code Pill & Status Badge */}
-                                  <div className="relative z-10 p-3.5 flex items-start justify-between gap-2">
-                                    <span className={`text-[10px] font-mono font-bold tracking-wider uppercase px-2 py-0.5 rounded-full backdrop-blur-md bg-black/40 border border-white/10 ${theme.accent}`}>
+                                  <div className="relative z-10 flex items-start justify-between gap-2 mb-2">
+                                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-white/90 bg-white/10 px-2 py-0.5 rounded-full border border-white/10">
                                       {lessonCode}
                                     </span>
 
                                     <div>
                                       {st === 'done' ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white backdrop-blur-md bg-emerald-600/90 border border-emerald-400/30 px-2 py-0.5 rounded-full">
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white bg-emerald-600/90 border border-emerald-400/30 px-2 py-0.5 rounded-full">
                                           <Check className="w-2.5 h-2.5 stroke-[3]" /> Done
                                         </span>
                                       ) : !paid && m.slug === free ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white backdrop-blur-md bg-primary/90 border border-primary/30 px-2 py-0.5 rounded-full">
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-primary/90 border border-primary/30 px-2 py-0.5 rounded-full">
                                           <Sparkles className="w-2.5 h-2.5" /> Free
                                         </span>
                                       ) : locked ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-white/90 backdrop-blur-md bg-black/60 border border-white/15 px-2 py-0.5 rounded-full">
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-white/90 bg-black/60 border border-white/15 px-2 py-0.5 rounded-full">
                                           <Lock className="w-2.5 h-2.5" /> Locked
                                         </span>
                                       ) : st === 'next' ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white backdrop-blur-md bg-emerald-600 border border-emerald-400/40 px-2 py-0.5 rounded-full">
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-emerald-600 border border-emerald-400/40 px-2 py-0.5 rounded-full">
                                           Resume
                                         </span>
                                       ) : st === 'progress' ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white backdrop-blur-md bg-white/20 border border-white/15 px-2 py-0.5 rounded-full">
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white bg-white/20 border border-white/15 px-2 py-0.5 rounded-full">
                                           {pct}%
                                         </span>
                                       ) : null}
                                     </div>
                                   </div>
 
-                                  {/* Bottom Details */}
-                                  <div className="relative z-10 p-3.5 space-y-1">
-                                    <h3 className="text-sm font-bold text-white leading-tight line-clamp-2 drop-shadow-sm group-hover/mod:text-primary-foreground transition-colors">
+                                  <div className="relative z-10 space-y-1">
+                                    <h3 className="text-xs sm:text-sm font-bold text-white leading-tight line-clamp-2">
                                       {m.title}
                                     </h3>
-
-                                    <div className="pt-2 flex items-center justify-between text-[11px] font-medium text-white/80 border-t border-white/10">
-                                      <span className="inline-flex items-center gap-1 text-white/60">
-                                        <Clock className="w-3 h-3" /> ~ 10 min
-                                      </span>
-
-                                      <span className="inline-flex items-center gap-1 text-white group-hover/mod:translate-x-0.5 transition-transform font-semibold">
+                                    <div className="pt-2 flex items-center justify-between text-[10px] text-white/70">
+                                      <span>~ 10 min</span>
+                                      <span className="font-semibold text-white group-hover/mod:translate-x-0.5 transition-transform flex items-center gap-0.5">
                                         {st === 'done' ? 'Review' : st === 'next' ? 'Continue' : locked ? 'Unlock' : 'Start'}
-                                        <ArrowRight className="w-3 h-3 ml-0.5" />
+                                        <ArrowRight className="w-3 h-3" />
                                       </span>
                                     </div>
                                   </div>
-
-                                  {/* Progress bar */}
-                                  {user && st !== 'done' && pct > 0 && (
-                                    <div className="absolute bottom-0 inset-x-0 h-1 bg-white/15 overflow-hidden z-20">
-                                      <div className="h-full bg-emerald-400" style={{ width: `${pct}%` }} />
-                                    </div>
-                                  )}
                                 </Link>
                               );
                             })}
-                          </div>
-                        </motion.div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+
+                    {/* Bottom Action Footer */}
+                    <div className="relative z-10 p-6 border-t border-white/15 flex items-center justify-between gap-4 bg-black/20 backdrop-blur-sm">
+                      <button
+                        type="button"
+                        onClick={() => togglePhase(g.cat)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white transition-colors focus-visible:outline-none"
+                      >
+                        {isExpanded ? (
+                          <>
+                            <ChevronUp className="w-4 h-4" /> Close Collection
+                          </>
+                        ) : (
+                          <>
+                            <Layers className="w-4 h-4" /> Browse Modules ({g.list.length})
+                          </>
+                        )}
+                      </button>
+
+                      {hasActiveNext && nextMod && (
+                        <Link to={nextIsLocked ? '/diagnostic' : `/modules/${nextMod.slug}`}>
+                          <Button size="sm" className="rounded-full bg-white text-slate-950 hover:bg-white/90 font-bold text-xs shadow-md">
+                            Continue <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                          </Button>
+                        </Link>
                       )}
-                    </AnimatePresence>
-                  </div>
-                </div>
-              );
-            })
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
           )}
         </div>
 
