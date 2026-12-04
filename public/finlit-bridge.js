@@ -884,7 +884,16 @@
     post('progress', { progress: p, sections: c.sections || [] });
   }
   setInterval(sync, 2000);
-  window.addEventListener('hashchange', function () { setTimeout(sync, 100); });
-  window.addEventListener('pagehide', sync);
+   window.addEventListener('hashchange', function () {
+    var h = location.hash;
+    if (h && h !== '#cover') {
+      var raw = null; try { raw = localStorage.getItem(key()); } catch (e) {}
+      var p = raw ? JSON.parse(raw) : {};
+      p.lastSection = h;
+      try { localStorage.setItem(key(), JSON.stringify(p)); } catch (e) {}
+      setTimeout(sync, 100);
+    }
+  });
+      window.addEventListener('pagehide', sync);
   window.addEventListener('beforeunload', sync);
 })();
