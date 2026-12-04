@@ -3328,6 +3328,197 @@ export type Database = {
           },
         ]
       }
+      whatsapp_contacts: {
+        Row: {
+          asked_learning_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          grace_dates: string[]
+          last_inbound_at: string | null
+          last_learning_sent_date: string | null
+          last_subscribe_sent_date: string | null
+          name: string | null
+          opted_out_at: string | null
+          paused_at: string | null
+          phone: string
+          remind_learning: boolean
+          remind_subscribe: boolean
+          subscribe_nudges_sent: number
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          asked_learning_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          grace_dates?: string[]
+          last_inbound_at?: string | null
+          last_learning_sent_date?: string | null
+          last_subscribe_sent_date?: string | null
+          name?: string | null
+          opted_out_at?: string | null
+          paused_at?: string | null
+          phone: string
+          remind_learning?: boolean
+          remind_subscribe?: boolean
+          subscribe_nudges_sent?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          asked_learning_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          grace_dates?: string[]
+          last_inbound_at?: string | null
+          last_learning_sent_date?: string | null
+          last_subscribe_sent_date?: string | null
+          name?: string | null
+          opted_out_at?: string | null
+          paused_at?: string | null
+          phone?: string
+          remind_learning?: boolean
+          remind_subscribe?: boolean
+          subscribe_nudges_sent?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      whatsapp_events: {
+        Row: {
+          body: string | null
+          happened_at: string | null
+          id: string
+          kind: string
+          msg_type: string | null
+          name: string | null
+          payload: Json | null
+          phone_number_id: string | null
+          received_at: string
+          status: string
+          wa_id: string | null
+          wa_message_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          happened_at?: string | null
+          id?: string
+          kind: string
+          msg_type?: string | null
+          name?: string | null
+          payload?: Json | null
+          phone_number_id?: string | null
+          received_at?: string
+          status?: string
+          wa_id?: string | null
+          wa_message_id: string
+        }
+        Update: {
+          body?: string | null
+          happened_at?: string | null
+          id?: string
+          kind?: string
+          msg_type?: string | null
+          name?: string | null
+          payload?: Json | null
+          phone_number_id?: string | null
+          received_at?: string
+          status?: string
+          wa_id?: string | null
+          wa_message_id?: string
+        }
+        Relationships: []
+      }
+      whatsapp_message_variants: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          kind: string
+          text: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          kind: string
+          text: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          kind?: string
+          text?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      whatsapp_outbound: {
+        Row: {
+          body: string | null
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          phone: string
+          sent_by: string | null
+          template: string | null
+          user_id: string | null
+          wa_message_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind: string
+          phone: string
+          sent_by?: string | null
+          template?: string | null
+          user_id?: string | null
+          wa_message_id?: string | null
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          phone?: string
+          sent_by?: string | null
+          template?: string | null
+          user_id?: string | null
+          wa_message_id?: string | null
+        }
+        Relationships: []
+      }
+      whatsapp_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       yungsta_blunders: {
         Row: {
           blunder_key: string
