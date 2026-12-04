@@ -33,15 +33,15 @@ type Prog = { module_slug: string; sections_done: number; sections_total: number
 type Tag = 'Start here' | 'Learn next' | 'Review' | null;
 type NodeState = 'done' | 'next' | 'progress' | 'upcoming';
 
-// Thematic Apple Music-inspired playlist gradient palettes by level
+// Thematic Apple-inspired playlist gradient palettes by level
 const THEME_GRADIENTS: Record<string, { bg: string; accent: string; code: string }> = {
   'Foundations': {
-    bg: 'from-emerald-900 via-teal-950 to-slate-950',
+    bg: 'from-emerald-950 via-teal-950 to-slate-950',
     accent: 'text-emerald-400',
     code: '00',
   },
   'Level 1': {
-    bg: 'from-amber-900 via-stone-900 to-zinc-950',
+    bg: 'from-amber-950 via-stone-900 to-zinc-950',
     accent: 'text-amber-400',
     code: '01',
   },
@@ -74,8 +74,6 @@ export default function ModulesList() {
   const [userName, setUserName] = useState<string>('');
   const [gender, setGender] = useState<Gender>(null);
   const [greetingTone, setGreetingTone] = useState<GreetingTone>('friendly');
-const [certOpen, setCertOpen] = useState(false);
-const [certName, setCertName] = useState('');
   const greetingData = useMemo(() => {
     return getLearnerGreeting(userName, gender, greetingTone);
   }, [userName, gender, greetingTone]);
@@ -181,6 +179,7 @@ const [certName, setCertName] = useState('');
   const done = mods.filter((m) => prog[m.slug]?.completed_at).length;
   const pctAll = total ? Math.round((done / total) * 100) : 0;
   const nextMod = mods.find((m) => m.slug === nextSlug);
+  const nextIsLocked = nextMod ? isLocked(nextMod.slug) : false;
 
   const stateOf = (m: LearningModule): NodeState => {
     const p = prog[m.slug];
@@ -208,7 +207,7 @@ const [certName, setCertName] = useState('');
                 <Compass className="w-3.5 h-3.5 text-primary" />
                 {scores ? 'Diagnostic sequence' : 'Core syllabus'}
               </span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-muted-foreground font-medium">
                 {done} of {total} completed ({pctAll}%)
               </span>
             </div>
@@ -266,7 +265,7 @@ const [certName, setCertName] = useState('');
 
               <p className="text-muted-foreground text-sm md:text-base max-w-lg leading-relaxed">
                 {done === 0
-                  ? 'Practical financial literacy built for you. Learn real money principles, then guide your Protégé with what you discover.'
+                  ? 'Practical financial literacy built for everyone in Zambia. Master money decisions, then guide your Protégé in realistic scenarios.'
                   : `You’ve completed ${done} of ${total} lessons. Pick up right here to keep your streak and sharpen your money decisions.`}
               </p>
 
@@ -274,7 +273,7 @@ const [certName, setCertName] = useState('');
               <div className="pt-2 max-w-md">
                 <div className="flex justify-between text-xs text-muted-foreground font-medium mb-1.5">
                   <span>Journey Progress</span>
-                  <span>{pctAll}%</span>
+                  <span className="font-semibold text-foreground">{pctAll}%</span>
                 </div>
                 <div className="h-2 rounded-full bg-muted overflow-hidden">
                   <motion.div
@@ -294,10 +293,10 @@ const [certName, setCertName] = useState('');
                   initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.4 }}
-                  className="relative group rounded-3xl border border-primary/30 bg-gradient-to-br from-card to-secondary/30 p-6 md:p-8 shadow-xl shadow-primary/5 hover:border-primary/50 transition-all"
+                  className="relative group rounded-3xl border border-primary/30 bg-gradient-to-br from-card via-card to-primary/5 p-6 md:p-8 shadow-xl shadow-primary/5 hover:border-primary/50 transition-all"
                 >
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-3 py-1 rounded-full">
                       <Play className="w-3 h-3 fill-current" /> Up Next
                     </span>
                     <span className="text-xs text-muted-foreground flex items-center gap-1 font-medium">
@@ -309,14 +308,27 @@ const [certName, setCertName] = useState('');
                     {nextMod.title}
                   </h2>
                   <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-                    {nextMod.description || 'Master this module to unlock practical insights and guide your Protégé in the simulator.'}
+                    {nextMod.description || 'Master this module to unlock practical insights and guide your Protégé.'}
                   </p>
 
-                  <div className="mt-6 flex items-center justify-end pt-4 border-t border-border/60">
-                    <Link to={`/modules/${nextMod.slug}`}>
-                      <Button size="lg" className="rounded-full font-semibold px-6 shadow-md hover:shadow-lg gap-2">
-                        Resume Lesson <ArrowRight className="w-4 h-4" />
-                      </Button>
+                  <div className="mt-6 flex items-center justify-between pt-4 border-t border-border/60">
+                    <span className="text-xs text-muted-foreground">
+                      {prog[nextMod.slug]?.sections_done ? `${prog[nextMod.slug].sections_done} sections read` : 'Ready to start'}
+                    </span>
+                    <Link to={nextIsLocked ? '/diagnostic' : `/modules/${nextMod.slug}`}>
+                      <button className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 font-semibold text-sm text-white shadow-lg transition-all duration-200 active:scale-[0.98] bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:via-teal-500 hover:to-emerald-400 border border-emerald-400/30 shadow-emerald-950/20 hover:shadow-emerald-900/30">
+                        {nextIsLocked ? (
+                          <>
+                            <Lock className="w-4 h-4" />
+                            Unlock Access (K20)
+                          </>
+                        ) : (
+                          <>
+                            <span>Continue Lesson</span>
+                            <ArrowRight className="w-4 h-4" />
+                          </>
+                        )}
+                      </button>
                     </Link>
                   </div>
                 </motion.div>
@@ -325,7 +337,7 @@ const [certName, setCertName] = useState('');
                   <Trophy className="w-12 h-12 text-primary mx-auto" />
                   <h3 className="text-lg font-bold text-foreground">You finished all available lessons!</h3>
                   <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                    Review completed modules or jump into the simulator to test your financial instincts with your Protégé.
+                    Review completed modules anytime or jump into the simulator to test your financial instincts with your Protégé.
                   </p>
                 </div>
               )}
@@ -335,8 +347,8 @@ const [certName, setCertName] = useState('');
       </section>
 
       {/* Main Course Path & Sidebar */}
-      <section className="container mx-auto px-4 py-12 max-w-6xl grid lg:grid-cols-[1fr_340px] gap-12">
-        {/* Course Modules List (Always first on mobile) */}
+      <section className="container mx-auto px-4 py-12 max-w-6xl grid lg:grid-cols-[1fr_330px] gap-12">
+        {/* Course Modules List */}
         <div className="space-y-12">
           {/* Renewal Reminder Card when within 7 days of expiry */}
           {user && paid && daysRemaining !== null && daysRemaining <= 7 && (
@@ -364,10 +376,10 @@ const [certName, setCertName] = useState('');
 
           {loading ? (
             <div className="grid sm:grid-cols-2 gap-5">
-              <div className="h-64 bg-muted/60 animate-pulse rounded-3xl" />
-              <div className="h-64 bg-muted/60 animate-pulse rounded-3xl" />
-              <div className="h-64 bg-muted/60 animate-pulse rounded-3xl" />
-              <div className="h-64 bg-muted/60 animate-pulse rounded-3xl" />
+              <div className="h-72 bg-muted/60 animate-pulse rounded-3xl" />
+              <div className="h-72 bg-muted/60 animate-pulse rounded-3xl" />
+              <div className="h-72 bg-muted/60 animate-pulse rounded-3xl" />
+              <div className="h-72 bg-muted/60 animate-pulse rounded-3xl" />
             </div>
           ) : (
             groups.map((g, gi) => {
@@ -377,7 +389,7 @@ const [certName, setCertName] = useState('');
 
               return (
                 <div key={g.cat} className="space-y-5">
-                  {/* Thematic Chapter / Series Header */}
+                  {/* Phase / Chapter Header */}
                   <div className="flex items-center justify-between gap-4 pb-2 border-b border-border">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-secondary text-secondary-foreground font-bold text-xs grid place-items-center">
@@ -401,7 +413,7 @@ const [certName, setCertName] = useState('');
                     <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                       {isChapterComplete ? (
                         <span className="flex items-center gap-1 text-primary font-semibold">
-                          <CheckCircle2 className="w-4 h-4" /> Series Done
+                          <CheckCircle2 className="w-4 h-4" /> Phase Complete
                         </span>
                       ) : (
                         <span>{gDone} / {g.list.length} completed</span>
@@ -409,7 +421,7 @@ const [certName, setCertName] = useState('');
                     </div>
                   </div>
 
-                  {/* 2-Column Apple-Designed Editorial Cards Grid */}
+                  {/* 2-Column Edge-to-Edge Cards Grid (Team-Profile Style, No Bottom Bar) */}
                   <div className="grid sm:grid-cols-2 gap-6">
                     {g.list.map((m, mIdx) => {
                       const st = stateOf(m);
@@ -417,106 +429,100 @@ const [certName, setCertName] = useState('');
                       const pct = p && p.sections_total ? Math.round((p.sections_done / p.sections_total) * 100) : 0;
                       const locked = isLocked(m.slug);
                       const lessonCode = getLessonTag(m.slug, mIdx);
-                  
+
                       return (
                         <Link
                           key={m.id}
                           to={`/modules/${m.slug}`}
-                          className={`group flex flex-col rounded-3xl border overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl bg-card ${
+                          className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl aspect-[16/11] min-h-[270px] select-none ${
                             st === 'next'
-                              ? 'border-primary/50 shadow-md ring-1 ring-primary/25'
+                              ? 'border-primary/60 shadow-lg ring-1 ring-primary/30'
                               : st === 'done'
-                              ? 'border-border/80 bg-card/60 hover:bg-card'
-                              : 'border-border hover:border-border/90'
+                              ? 'border-border/70 hover:border-emerald-500/50'
+                              : 'border-border/60 hover:border-border'
                           }`}
                         >
-                          {/* Apple Music Editorial Cover Artwork */}
-                          <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-slate-950 select-none">
-                            {/* Background: Cover Image OR Curated Thematic Gradient */}
-                            {m.cover_image_url ? (
-                              <img 
-                                src={m.cover_image_url} 
-                                alt={m.title}
-                                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                              />
-                            ) : (
-                              <div className={`absolute inset-0 w-full h-full bg-gradient-to-br ${theme.bg}`} />
-                            )}
-                  
-                            {/* Editorial Scrim Overlay for high legibility */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/20" />
-                  
-                            {/* Background Ghost Lesson Numeral */}
-                            <span className="absolute right-3.5 bottom-1 text-7xl sm:text-8xl font-black text-white/[0.08] tracking-tighter pointer-events-none select-none font-mono">
-                              {lessonCode}
+                          {/* Background Artwork or Thematic Gradient */}
+                          {m.cover_image_url ? (
+                            <img 
+                              src={m.cover_image_url} 
+                              alt={m.title}
+                              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className={`absolute inset-0 w-full h-full bg-gradient-to-br ${theme.bg}`} />
+                          )}
+
+                          {/* Full Editorial Scrim Overlay for crisp contrast */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/25 pointer-events-none" />
+
+                          {/* Background Ghost Lesson Numeral */}
+                          <span className="absolute right-4 bottom-2 text-7xl sm:text-8xl font-black text-white/[0.07] tracking-tighter pointer-events-none select-none font-mono">
+                            {lessonCode}
+                          </span>
+
+                          {/* Top Row: Phase Tag & Status Pill */}
+                          <div className="relative z-10 p-5 flex items-start justify-between gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-white/90 backdrop-blur-md bg-black/40 px-2.5 py-1 rounded-full border border-white/10 shadow-sm">
+                              {g.cat}
                             </span>
-                  
-                            {/* Content Layer directly on the cover artwork */}
-                            <div className="relative z-10 p-5 h-full flex flex-col justify-between">
-                              {/* Top Bar: Category Pill & Status Tag */}
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="text-[10px] font-bold uppercase tracking-widest text-white/80 backdrop-blur-md bg-black/40 px-2.5 py-1 rounded-full border border-white/10 shadow-sm">
-                                  {g.cat}
+
+                            <div>
+                              {st === 'done' ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white backdrop-blur-md bg-emerald-600/90 border border-emerald-400/30 px-2.5 py-0.5 rounded-full shadow-sm">
+                                  <Check className="w-3 h-3 stroke-[3]" /> Done
                                 </span>
-                  
-                                <div>
-                                  {st === 'done' ? (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white backdrop-blur-md bg-emerald-600/90 border border-emerald-400/30 px-2.5 py-0.5 rounded-full shadow-sm">
-                                      <Check className="w-3 h-3 stroke-[3]" /> Done
-                                    </span>
-                                  ) : !paid && m.slug === free ? (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-white backdrop-blur-md bg-primary/90 border border-primary/30 px-2.5 py-0.5 rounded-full shadow-sm">
-                                      <Sparkles className="w-3 h-3" /> Free Starter
-                                    </span>
-                                  ) : locked ? (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-white/90 backdrop-blur-md bg-black/60 border border-white/15 px-2.5 py-0.5 rounded-full shadow-sm">
-                                      <Lock className="w-3 h-3" /> Locked
-                                    </span>
-                                  ) : st === 'next' ? (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-foreground backdrop-blur-md bg-primary px-2.5 py-0.5 rounded-full shadow-sm">
-                                      Resume
-                                    </span>
-                                  ) : st === 'progress' ? (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white backdrop-blur-md bg-white/20 border border-white/15 px-2.5 py-0.5 rounded-full shadow-sm">
-                                      {pct}%
-                                    </span>
-                                  ) : null}
-                                </div>
-                              </div>
-                  
-                              {/* Bottom: Lesson Code and Module Name displayed directly on the cover */}
-                              <div className="space-y-1">
-                                <span className={`text-[11px] font-mono font-semibold ${theme.accent} tracking-wider uppercase block drop-shadow-sm`}>
-                                  Lesson {lessonCode}
+                              ) : !paid && m.slug === free ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-white backdrop-blur-md bg-primary/90 border border-primary/30 px-2.5 py-0.5 rounded-full shadow-sm">
+                                  <Sparkles className="w-3 h-3" /> Free Starter
                                 </span>
-                                <h3 className="text-base sm:text-lg font-bold text-white leading-snug tracking-tight line-clamp-2 drop-shadow-sm group-hover:text-primary-foreground/90 transition-colors">
-                                  {m.title}
-                                </h3>
-                              </div>
+                              ) : locked ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-white/90 backdrop-blur-md bg-black/60 border border-white/15 px-2.5 py-0.5 rounded-full shadow-sm">
+                                  <Lock className="w-3 h-3" /> Locked
+                                </span>
+                              ) : st === 'next' ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-white backdrop-blur-md bg-emerald-600 border border-emerald-400/40 px-2.5 py-0.5 rounded-full shadow-sm">
+                                  Resume
+                                </span>
+                              ) : st === 'progress' ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white backdrop-blur-md bg-white/20 border border-white/15 px-2.5 py-0.5 rounded-full shadow-sm">
+                                  {pct}%
+                                </span>
+                              ) : null}
                             </div>
                           </div>
-                  
-                          {/* Bottom Card Footer: Clean Metadata & Actions */}
-                          <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+
+                          {/* Bottom Row on Scrim: Lesson Title, Description & Action */}
+                          <div className="relative z-10 p-5 space-y-2">
+                            <div className="space-y-1">
+                              <span className={`text-[11px] font-mono font-semibold ${theme.accent} tracking-wider uppercase block drop-shadow-sm`}>
+                                Lesson {lessonCode}
+                              </span>
+                              <h3 className="text-base sm:text-lg font-bold text-white leading-snug tracking-tight line-clamp-2 drop-shadow-sm group-hover:text-primary-foreground/95 transition-colors">
+                                {m.title}
+                              </h3>
+                            </div>
+
+                            <p className="text-xs text-white/75 line-clamp-2 leading-relaxed">
                               {m.description || 'Master practical concepts and put decisions into practice.'}
                             </p>
-                  
-                            <div className="pt-3 border-t border-border/60 flex items-center justify-between text-xs font-medium">
-                              <span className="inline-flex items-center gap-1 text-muted-foreground">
+
+                            <div className="pt-2 flex items-center justify-between text-xs font-medium text-white/80 border-t border-white/10">
+                              <span className="inline-flex items-center gap-1 text-white/60">
                                 <Clock className="w-3.5 h-3.5" /> ~ 10 min
                               </span>
-                  
-                              <span className="inline-flex items-center gap-1 text-primary group-hover:translate-x-0.5 transition-transform">
-                                {st === 'done' ? 'Review lesson' : st === 'next' ? 'Continue' : locked ? 'Unlock' : 'Start'}
-                                <ArrowRight className="w-3.5 h-3.5" />
+
+                              <span className="inline-flex items-center gap-1 text-white group-hover:translate-x-0.5 transition-transform font-semibold">
+                                {st === 'done' ? 'Review' : st === 'next' ? 'Continue' : locked ? 'Unlock' : 'Start'}
+                                <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
                               </span>
                             </div>
                           </div>
+
                           {/* Progress bar for partially completed lessons */}
                           {user && st !== 'done' && pct > 0 && (
-                            <div className="h-1 bg-muted w-full overflow-hidden">
-                              <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+                            <div className="absolute bottom-0 inset-x-0 h-1 bg-white/15 overflow-hidden z-20">
+                              <div className="h-full bg-emerald-400 transition-all duration-300" style={{ width: `${pct}%` }} />
                             </div>
                           )}
                         </Link>
@@ -529,7 +535,7 @@ const [certName, setCertName] = useState('');
           )}
         </div>
 
-        {/* Desktop Sticky Rail / Mobile Companion */}
+        {/* Sidebar */}
         <aside className="space-y-6 lg:sticky lg:top-24 h-fit">
           <CoinStreak signedIn={!!user} />
           <InstallPrompt />
