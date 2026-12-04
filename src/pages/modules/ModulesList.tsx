@@ -227,14 +227,22 @@ export default function ModulesList() {
       });
   }, [mods, scores]);
 
+  // Helper to determine if a module is finished
+  const isModuleDone = (slug: string) => {
+    const p = prog[slug];
+    if (!p) return false;
+    if (p.completed_at) return true;
+    return p.sections_total > 0 && p.sections_done >= p.sections_total;
+  };
+
   // First unfinished lesson along personal path
   const nextSlug = useMemo(() => {
     for (const g of groups) {
       if (g.tag === 'Review') continue;
-      for (const m of g.list) if (!prog[m.slug]?.completed_at) return m.slug;
+      for (const m of g.list) if (!isModuleDone(m.slug)) return m.slug;
     }
     for (const g of groups) {
-      for (const m of g.list) if (!prog[m.slug]?.completed_at) return m.slug;
+      for (const m of g.list) if (!isModuleDone(m.slug)) return m.slug;
     }
     return null;
   }, [groups, prog]);
@@ -253,10 +261,18 @@ export default function ModulesList() {
   const free = scores ? freeSlug(scores) : '';
   const isLocked = (slug: string) => !isAdmin && !paid && slug !== free;
   const total = mods.length;
-  const done = mods.filter((m) => prog[m.slug]?.completed_at).length;
+   const done = mods.filter((m) => isModuleDone(m.slug)).length;
   const pctAll = total ? Math.round((done / total) * 100) : 0;
   const nextMod = mods.find((m) => m.slug === nextSlug);
   const nextIsLocked = nextMod ? isLocked(nextMod.slug) : false;
+
+  const nodeState = (m: ModuleWithCover): NodeState => {
+    if (isModuleDone(m.slug)) return 'done';
+    if (m.slug === nextSlug) return 'next';
+    const p = prog[m.slug];
+    if (p && p.sections_done > 0) return 'progress';
+    return 'upcoming';
+  };
 
   const stateOf = (m: LearningModule): NodeState => {
     const p = prog[m.slug];
