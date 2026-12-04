@@ -36,7 +36,7 @@
       '  color: #1E293B !important;',
       '  line-height: 1.72 !important;',
       '  letter-spacing: -0.011em !important;',
-      '  -webkit-font-smoothing: antialiased !important;',
+      '  -webkit-font-ing: antialiased !important;',
       '  -moz-osx-font-smoothing: grayscale !important;',
       '  text-rendering: optimizeLegibility !important;',
       '}',
@@ -767,6 +767,16 @@
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }, 450);
       });
+      cover.appendChild(shell);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupCover);
+    } else {
+      setupCover();
+    }
+    window.addEventListener('load', setupCover);
+  })();
 
 
   // ══════════════════════════════════════════════════════════════════════════════
