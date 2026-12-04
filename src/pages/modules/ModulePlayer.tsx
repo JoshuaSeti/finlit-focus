@@ -80,6 +80,7 @@ const ModulePlayer = () => {
   const [certName, setCertName] = useState('');
   const [certScore, setCertScore] = useState<number | undefined>(undefined);
   const [title, setTitle] = useState('');
+  const [nextModule, setNextModule] = useState<{ slug: string; title: string } | null>(null);
   const [error, setError] = useState('');
   const userRef = useRef(user);
   userRef.current = user;
@@ -127,6 +128,22 @@ const ModulePlayer = () => {
     (async () => {
       setError('');
       setLocked(false);
+
+const { data: allMods } = await supabase
+  .from('learning_modules')
+  .select('slug, title')
+  .eq('is_published', true)
+  .order('sort_order');
+if (allMods) {
+  const currentIndex = allMods.findIndex((item) => item.slug === slug);
+  if (currentIndex >= 0 && currentIndex < allMods.length - 1) {
+    setNextModule(allMods[currentIndex + 1]);
+  } else {
+    setNextModule(null);
+  }
+}
+
+      
       const { data: m } = await supabase.from('learning_modules').select('*').eq('slug', slug).maybeSingle();
       if (!m) { setError('This lesson could not be found.'); return; }
       setTitle((m as LearningModule).title);
@@ -360,10 +377,19 @@ const ModulePlayer = () => {
 
       const cleanLessonId = slug.replace(/^module-/, '');
       await supabase.rpc('story_fire_lesson' as never, {
-        p_lesson_id: cleanLessonId,
+        p_lesson: cleanLessonId,
       } as never);
+
+      // CRITICAL: Record verified completion in module_progress so tracking advances!
+      await syncOrQueueProgress(uId, slug, { complete: true, lastSection: 'completed' }, {
+        sections_done: 5,
+        sections_total: 5,
+        quiz_correct: null,
+        quiz_total: null,
+        complete: true,
+      });
     } catch {
-      // Silently continue if telemetry fails
+      // Silently continue
     }
   }
 }}
@@ -387,12 +413,13 @@ const ModulePlayer = () => {
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="flex-1 overflow-y-auto px-4 py-6 sm:p-8 flex justify-center stage-backdrop-debrief"
             >
-                        <AlignmentScorecard
+          <AlignmentScorecard
   protegeName={dilemmaData.protegeName}
   mentorshipScore={mentorshipResult?.totalScore ?? 80}
   personalScore={personalResult?.alignmentScore ?? 75}
   protectedKwacha={mentorshipResult?.protectedKwacha ?? 600}
   verdict={personalResult?.verdict ?? 'Balanced Discipline'}
+  nextModule={nextModule}
   onEnterSimulator={() => {
     window.location.href = '/sim/index.html';
   }}
@@ -410,8 +437,16 @@ const ModulePlayer = () => {
     }
     setCertOpen(true);
   }}
+  onContinueNextLesson={() => {
+    if (nextModule) {
+      navigate(`/modules/${nextModule.slug}`);
+    } else {
+      navigate('/modules');
+    }
+  }}
   onReturnToLessons={() => navigate('/modules')}
 />
+
 
             </motion.div>
           )}
