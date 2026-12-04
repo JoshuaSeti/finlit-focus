@@ -517,30 +517,37 @@ export default function ModulesList() {
                     {/* Top Phase Header */}
                     <div className="relative z-10 p-6 md:p-8 space-y-3">
                       <div className="flex items-center justify-between gap-3 flex-wrap">
-                        <div className="flex items-center gap-2.5">
-                          <span className="font-mono text-xs font-black tracking-widest text-white/60 bg-black/30 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
-                            PHASE 0{gi + 1}
-                          </span>
-                          {g.tag && (
-                            <span className={`text-[10px] font-bold uppercase tracking-wider rounded-full px-2.5 py-0.5 border ${theme.badge}`}>
-                              {g.tag}
-                            </span>
-                          )}
-                        </div>
+                      <div className="flex items-center gap-2">
+  {/* Apple-style Phase Counter */}
+  <span className="inline-flex items-center text-[11px] font-medium tracking-tight text-white/70 bg-white/[0.06] backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+    Phase {gi + 1}
+  </span>
 
-                        {isChapterComplete ? (
-                          <span className="inline-flex items-center gap-1 text-xs text-emerald-300 font-semibold bg-emerald-950/80 border border-emerald-500/30 px-3 py-1 rounded-full">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Complete
-                          </span>
-                        ) : hasActiveNext ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs text-white font-bold bg-primary px-3 py-1 rounded-full shadow-sm animate-pulse">
-                            Current Level
-                          </span>
-                        ) : (
-                          <span className="text-xs text-white/60 font-medium">
-                            {gDone} / {g.list.length} done
-                          </span>
-                        )}
+  {/* Apple-style Tag Pill (e.g. "Start here", "Learn next") */}
+  {g.tag && (
+    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-tight text-white/90 bg-white/[0.08] backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
+      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
+      {g.tag}
+    </span>
+  )}
+</div>
+
+{isChapterComplete ? (
+  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300 bg-emerald-500/10 backdrop-blur-md border border-emerald-400/20 px-3 py-1 rounded-full shadow-[inset_0_1px_0_rgba(52,211,153,0.2)]">
+    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+    Complete
+  </span>
+) : hasActiveNext ? (
+  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white bg-white/[0.12] backdrop-blur-md border border-white/20 px-3 py-1 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
+    <span className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_rgba(16,185,129,0.9)] animate-pulse" />
+    Current Level
+  </span>
+) : (
+  <span className="text-[11px] text-white/60 font-medium tracking-tight px-2 py-0.5">
+    {gDone} / {g.list.length} done
+  </span>
+)}
+
                       </div>
 
                       <h2 className={`font-black tracking-tight text-white ${isFeatured ? 'text-2xl md:text-3xl' : 'text-xl md:text-2xl'}`}>
