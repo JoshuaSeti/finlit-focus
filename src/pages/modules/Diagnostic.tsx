@@ -20,17 +20,17 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import Paywall from '@/components/learning/Paywall';
 import { getAccess } from '@/lib/access';
-import { enablePush, pushSupported } from '@/lib/push';
+import { WhatsAppReminders } from '@/components/account/WhatsAppReminders';
 import {
   GROUPS,
   ORDER,
   SITUATIONS,
+  SCENARIO_QUESTIONS,
+  REALITY_QUESTIONS,
   TRAIT_DEFS,
   roadmap,
   saveLocal,
   computeCharacterResult,
-  type PlacementSessionPayload,
-  type PlacementSessionQuestion,
   type Situation,
   type TraitKey,
   type Scores,
@@ -53,13 +53,15 @@ const Diagnostic = () => {
 
   // State tracking
   const [situation, setSituation] = useState<Situation>(SITUATIONS[0]);
-  const [sessionId, setSessionId] = useState<string | null>(null);
-  const [scenarioQuestions, setScenarioQuestions] = useState<PlacementSessionQuestion[]>([]);
-  const [realityQuestions, setRealityQuestions] = useState<PlacementSessionQuestion[]>([]);
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [realityIdx, setRealityIdx] = useState(0);
   const [pickedOpt, setPickedOpt] = useState<number | null>(null);
-  const [choices, setChoices] = useState<Record<string, number>>({});
+
+  // Traits and Debt flags
+  const [rawTraits, setRawTraits] = useState<Record<TraitKey, number>>({
+    IMP: 0, GEN: 0, SCM: 0, RSK: 0, PLN: 0, SAV: 0
+  });
+  const [hasDebtFlag, setHasDebtFlag] = useState(false);
 
   // Q4 Allocation State (Total = 100%)
   const [allocations, setAllocations] = useState({
@@ -70,6 +72,8 @@ const Diagnostic = () => {
     debts: 20
   });
 
+  // RPC 15 answers array
+  const [rpcAnswers, setRpcAnswers] = useState<number[]>([]);
   const [groupScores, setGroupScores] = useState<Scores>(emptyScores());
   const [characterResult, setCharacterResult] = useState<CharacterResult | null>(null);
 
@@ -103,46 +107,64 @@ const Diagnostic = () => {
     setStage('situation');
   };
 
-  // 2. Select Life Situation (Part A) & open a server-randomized placement session
-  const chooseSituation = async (s: Situation) => {
+  // 2. Select Life Situation (Part A)
+  const chooseSituation = (s: Situation) => {
     setSituation(s);
-    setSaving(true);
-    setSaveError('');
-    try {
-      const { data, error } = await supabase.rpc('start_placement_session');
-      if (error || !data) throw error ?? new Error('Could not start placement session');
-      const payload = data as unknown as PlacementSessionPayload;
-      setSessionId(payload.session_id);
-      setScenarioQuestions(payload.questions.filter((q) => q.stage !== 'reality'));
-      setRealityQuestions(payload.questions.filter((q) => q.stage === 'reality'));
-      setChoices({});
-      setScenarioIdx(0);
-      setRealityIdx(0);
-      setStage('scenarios');
-    } catch {
-      setSaveError('Could not start your placement session. Retakes require active access.');
-    } finally {
-      setSaving(false);
-    }
+    setStage('scenarios');
+    setScenarioIdx(0);
   };
 
   // Q4 handler
   const submitQ4Allocation = () => {
     const total = allocations.savings + allocations.family + allocations.wants + allocations.investing + allocations.debts;
     if (total !== 100) return;
+
+    const savPoints = Math.min(3, Math.floor(allocations.savings / 10));
+    const genPoints = Math.min(3, Math.floor(allocations.family / 10));
+    const impPoints = Math.min(3, Math.floor(allocations.wants / 10));
+    const rskPoints = Math.min(3, Math.floor(allocations.investing / 10));
+    const plnBonus = (allocations.savings + allocations.debts) >= 40 ? 2 : 0;
+
+    setRawTraits(prev => ({
+      ...prev,
+      SAV: prev.SAV + savPoints,
+      GEN: prev.GEN + genPoints,
+      IMP: prev.IMP + impPoints,
+      RSK: prev.RSK + rskPoints,
+      PLN: prev.PLN + plnBonus,
+    }));
+
+    // Record RPC answer: prudent if savings + debts >= 40%
+    setRpcAnswers(prev => [...prev, plnBonus > 0 ? 0 : 1]);
     setScenarioIdx(prev => prev + 1);
   };
 
   // Answer standard scenario question (Part B)
   const answerScenario = (optIdx: number) => {
-    const q = scenarioQuestions[scenarioIdx];
-    if (!q || pickedOpt !== null || saving) return;
+    if (pickedOpt !== null || saving) return;
     setPickedOpt(optIdx);
-    setChoices(prev => ({ ...prev, [q.key]: optIdx }));
+
+    const q = SCENARIO_QUESTIONS[scenarioIdx];
+    const opt = q.options[optIdx];
+
+    if (opt.points) {
+      setRawTraits(prev => {
+        const next = { ...prev };
+        Object.entries(opt.points!).forEach(([k, v]) => {
+          next[k as TraitKey] = (next[k as TraitKey] || 0) + (v || 0);
+        });
+        return next;
+      });
+    }
+
+    if (opt.flagDebt) setHasDebtFlag(true);
+
+    const nextRpc = [...rpcAnswers, opt.rpcValue];
+    setRpcAnswers(nextRpc);
 
     setTimeout(() => {
       setPickedOpt(null);
-      if (scenarioIdx + 1 < scenarioQuestions.length) {
+      if (scenarioIdx + 1 < SCENARIO_QUESTIONS.length) {
         setScenarioIdx(prev => prev + 1);
       } else {
         setStage('reality');
@@ -153,47 +175,50 @@ const Diagnostic = () => {
 
   // Answer reality question (Part C - Doubled points)
   const answerReality = async (optIdx: number) => {
-    const q = realityQuestions[realityIdx];
-    if (!q || pickedOpt !== null || saving) return;
+    if (pickedOpt !== null || saving) return;
     setPickedOpt(optIdx);
 
-    const nextChoices = { ...choices, [q.key]: optIdx };
-    setChoices(nextChoices);
+    const q = REALITY_QUESTIONS[realityIdx];
+    const opt = q.options[optIdx];
+
+    let currentTraits = { ...rawTraits };
+    if (opt.points) {
+      Object.entries(opt.points).forEach(([k, v]) => {
+        currentTraits[k as TraitKey] = (currentTraits[k as TraitKey] || 0) + (v || 0) * 2; // Doubled
+      });
+      setRawTraits(currentTraits);
+    }
+
+    const nextRpc = [...rpcAnswers, opt.rpcValue];
+    setRpcAnswers(nextRpc);
 
     setTimeout(async () => {
       setPickedOpt(null);
-      if (realityIdx + 1 < realityQuestions.length) {
+      if (realityIdx + 1 < REALITY_QUESTIONS.length) {
         setRealityIdx(prev => prev + 1);
       } else {
-        await finalizeDiagnostic(nextChoices);
+        // Complete & finalize
+        const charRes = computeCharacterResult(situation, currentTraits, hasDebtFlag);
+        setCharacterResult(charRes);
+        await finalizeDiagnostic(nextRpc, charRes);
       }
     }, 220);
   };
 
-  // Submit to backend session scorer and initialize sim_profiles
-  const finalizeDiagnostic = async (submittedChoices: Record<string, number>) => {
-    if (!sessionId) {
-      setSaveError('Your placement session expired. Please restart the diagnostic.');
-      return;
-    }
+  // Submit to backend RPC and initialize sim_profiles
+  const finalizeDiagnostic = async (answers: number[], charRes: CharacterResult) => {
     setSaving(true);
     setSaveError('');
 
     try {
-      const { data, error } = await supabase.rpc('submit_placement_session', {
-        p_session_id: sessionId,
-        p_choices: submittedChoices,
-        p_allocations: allocations,
-      });
+      // Ensure exactly 15 answers for backend RPC
+      const submission = answers.slice(0, 15);
+      while (submission.length < 15) submission.push(0);
+
+      const { data, error } = await supabase.rpc('submit_placement', { p_answers: submission });
       if (error) throw error;
 
-      const res = data as unknown as {
-        scores: Scores;
-        raw_traits: Record<TraitKey, number>;
-        has_debt_flag: boolean;
-      };
-      const charRes = computeCharacterResult(situation, res.raw_traits, res.has_debt_flag);
-      setCharacterResult(charRes);
+      const res = data as unknown as { scores: Scores };
       setGroupScores(res.scores);
       saveLocal({ scores: res.scores, ts: Date.now() });
 
@@ -231,11 +256,9 @@ const Diagnostic = () => {
         {saveError && (
           <div className="mb-6 p-4 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive space-y-3">
             <p className="font-semibold text-sm">{saveError}</p>
-            {sessionId && Object.keys(choices).length > 0 && (
-              <Button onClick={() => finalizeDiagnostic(choices)} disabled={saving}>
-                Try saving again
-              </Button>
-            )}
+            <Button onClick={() => finalizeDiagnostic(rpcAnswers, characterResult!)} disabled={saving}>
+              Try saving again
+            </Button>
           </div>
         )}
 
@@ -395,7 +418,7 @@ const Diagnostic = () => {
         )}
 
         {/* 6. Part B: Scenario Dilemmas (Q2 to Q14) */}
-        {user && stage === 'scenarios' && scenarioQuestions[scenarioIdx] && (
+        {user && stage === 'scenarios' && (
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-mono font-bold tracking-widest text-primary uppercase">
@@ -410,7 +433,7 @@ const Diagnostic = () => {
             {/* Special Question 4: 100% Allocation Splitter */}
 
 
-                        {scenarioQuestions[scenarioIdx].stage === 'allocation' ? (
+                        {scenarioIdx === 2 ? (
               <div className="bg-card border border-border/80 rounded-2xl p-6 sm:p-7">
                 <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase mb-2">
                   <PieChart className="w-4 h-4" /> Allocation Challenge
@@ -522,11 +545,11 @@ const Diagnostic = () => {
                   animate={{ opacity: 1, x: 0 }} 
                   className="text-xl font-bold text-foreground mb-6 leading-snug"
                 >
-                  {scenarioQuestions[scenarioIdx].prompt}
+                  {SCENARIO_QUESTIONS[scenarioIdx].question}
                 </motion.h3>
 
                 <div className="space-y-3">
-                  {scenarioQuestions[scenarioIdx].options.map((optText, i) => (
+                  {SCENARIO_QUESTIONS[scenarioIdx].options.map((opt, i) => (
                     <button
                       key={i}
                       onClick={() => answerScenario(i)}
@@ -542,7 +565,7 @@ const Diagnostic = () => {
                         }`}>
                           {String.fromCharCode(65 + i)}
                         </span>
-                        <span className="text-sm sm:text-base leading-snug">{optText}</span>
+                        <span className="text-sm sm:text-base leading-snug">{opt.text}</span>
                       </div>
                     </button>
                   ))}
@@ -553,7 +576,7 @@ const Diagnostic = () => {
         )}
 
         {/* 7. Part C: Reality Check (Fast Yes/No, Doubled) */}
-        {user && stage === 'reality' && realityQuestions[realityIdx] && (
+        {user && stage === 'reality' && (
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-mono font-bold tracking-widest text-amber-600 uppercase">
@@ -573,11 +596,11 @@ const Diagnostic = () => {
               animate={{ opacity: 1, x: 0 }} 
               className="text-xl font-bold text-foreground mb-6 leading-snug"
             >
-              {realityQuestions[realityIdx].prompt}
+              {REALITY_QUESTIONS[realityIdx].question}
             </motion.h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {realityQuestions[realityIdx].options.map((optText, i) => (
+              {REALITY_QUESTIONS[realityIdx].options.map((opt, i) => (
                 <button
                   key={i}
                   onClick={() => answerReality(i)}
@@ -588,9 +611,9 @@ const Diagnostic = () => {
                   }`}
                 >
                   <span className="text-base font-bold block mb-1">
-                    {optText.startsWith('Yes') ? 'Yes' : 'No'}
+                    {opt.text.startsWith('Yes') ? 'Yes' : 'No'}
                   </span>
-                  <span className="text-xs text-muted-foreground">{optText}</span>
+                  <span className="text-xs text-muted-foreground">{opt.text}</span>
                 </button>
               ))}
             </div>
@@ -603,33 +626,7 @@ const Diagnostic = () => {
 
 
 
-{pushSupported() && typeof Notification !== 'undefined' && Notification.permission === 'default' && (
-  <div className="mt-6 rounded-2xl border border-primary/30 bg-primary/5 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-    <div className="flex items-center gap-3">
-      <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center text-xl shrink-0">
-        🔔
-      </div>
-      <div>
-        <div className="font-bold text-sm text-foreground">
-          Never lose your daily coin streak
-        </div>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Get high-priority daily nudges before midnight to protect your progress.
-        </p>
-      </div>
-    </div>
-    <Button 
-      size="sm" 
-      onClick={async () => {
-        if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-        await enablePush();
-      }}
-      className="rounded-full px-5 font-semibold shrink-0"
-    >
-      Let us remind you
-    </Button>
-  </div>
-)}
+<WhatsAppReminders variant="prompt" />
 
 
 

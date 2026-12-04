@@ -17,7 +17,8 @@ interface Status {
 }
 
 /** WhatsApp reminders. They only continue while the learner keeps replying, and the card says so before they sign up. */
-export function WhatsAppReminders() {
+export function WhatsAppReminders({ variant = 'card' }: { variant?: 'card' | 'prompt' } = {}) {
+  const isPrompt = variant === 'prompt';
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [paid, setPaid] = useState(false);
@@ -29,6 +30,10 @@ export function WhatsAppReminders() {
   const [subscribe, setSubscribe] = useState(true);
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
+  // On the placement-test screen, "Not now" hides the prompt for 3 days (the Account page card is always there).
+  const [dismissed, setDismissed] = useState(() => {
+    try { return Date.now() - Number(localStorage.getItem('finlit-wa-prompt-dismissed') ?? 0) < 3 * 86400_000; } catch { return false; }
+  });
 
   const invoke = async (body: Record<string, unknown>) => {
     const { data, error } = await supabase.functions.invoke('whatsapp-optin', { body });
@@ -95,6 +100,7 @@ export function WhatsAppReminders() {
   };
 
   if (loading) return null;
+  if (isPrompt && (locked || dismissed)) return null; // already set up, or asked not to be bothered
 
   const startButton = businessNumber && (
     <Button asChild size="sm">
@@ -105,11 +111,16 @@ export function WhatsAppReminders() {
   );
 
   return (
-    <div className="bg-card rounded-2xl p-6 shadow-soft space-y-4">
+    <div className={isPrompt ? 'rounded-2xl border border-primary/30 bg-primary/5 p-5 space-y-4' : 'bg-card rounded-2xl p-6 shadow-soft space-y-4'}>
       <h2 className="font-semibold text-foreground flex items-center gap-2">
         <MessageCircle className="w-5 h-5 text-primary" />
-        <span>Daily WhatsApp reminders</span>
+        <span>{isPrompt ? 'Keep your streak going on WhatsApp 🪙' : 'Daily WhatsApp reminders'}</span>
       </h2>
+      {isPrompt && (
+        <p className="text-sm text-muted-foreground">
+          Great start! Want a friendly nudge every day so you keep coming back? Lock in your WhatsApp reminders below.
+        </p>
+      )}
 
       {status?.opted_out && (
         <p className="text-sm text-destructive">
@@ -194,7 +205,18 @@ export function WhatsAppReminders() {
         <Button onClick={save} disabled={busy || !phone.trim() || (!locked && !agree)}>
           {busy ? 'Saving…' : locked ? 'Save changes' : 'Lock in my reminders'}
         </Button>
-        {wanted && <Button variant="outline" onClick={turnOff} disabled={busy}>Turn off</Button>}
+        {wanted && !isPrompt && <Button variant="outline" onClick={turnOff} disabled={busy}>Turn off</Button>}
+        {isPrompt && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              try { localStorage.setItem('finlit-wa-prompt-dismissed', String(Date.now())); } catch { /* ignore */ }
+              setDismissed(true);
+            }}
+          >
+            Not now
+          </Button>
+        )}
       </div>
       <p className="text-xs text-muted-foreground">
         By locking in, you agree to receive WhatsApp messages from FinLit Zambia on this number.

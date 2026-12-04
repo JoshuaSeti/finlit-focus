@@ -17,7 +17,7 @@ export function AppNotifyPrompt() {
   useEffect(() => { if (user) syncPush().catch(() => undefined); }, [user]);
 
   if (!pushSupported() || !isStandalone() || perm !== 'default' || hidden) return null;
-  if (/^\/(admin|facilitator)/.test(pathname)) return null;
+  if (/^\/(admin|facilitator|diagnostic)/.test(pathname)) return null;
 
   const later = () => { sessionStorage.setItem('finlit-notify-hide', '1'); setHidden(true); };
   const allow = async () => setPerm(await enablePush().catch(() => Notification.permission));
