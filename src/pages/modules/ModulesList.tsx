@@ -34,7 +34,6 @@ import { FriendsCircle } from '@/components/community/FriendsCircle';
 
 type ModuleWithCover = LearningModule & { cover_image_url?: string | null };
 type Prog = { module_slug: string; sections_done: number; sections_total: number; completed_at: string | null };
-type Tag = 'Start here' | 'Learn next' | 'Review' | null;
 type NodeState = 'done' | 'next' | 'progress' | 'upcoming';
 
 // Thematic color palettes per category as requested:
@@ -207,26 +206,6 @@ export default function ModulesList() {
     })();
   }, [user, authLoading]);
 
-  const groups = useMemo(() => {
-    const g: Record<string, ModuleWithCover[]> = {};
-    mods.forEach((m) => (g[m.category] = g[m.category] || []).push(m));
-    const entries = Object.entries(g);
-    if (!scores) return entries.map(([c, l]) => ({ cat: c, list: l, tag: null as Tag }));
-    const r = roadmap(scores);
-    const catOf = (gid: GroupId) => GROUPS[gid].category;
-    const rank = (c: string) => {
-      const i = r.order.findIndex((gid) => catOf(gid) === c);
-      return i < 0 ? 100 : i;
-    };
-    return entries
-      .sort((a, b) => rank(a[0]) - rank(b[0]))
-      .map(([c, l]) => {
-        const gid = r.order.find((x) => catOf(x) === c);
-        const tag: Tag = !gid ? null : gid === r.start ? 'Start here' : r.strong.includes(gid) ? 'Review' : 'Learn next';
-        return { cat: c, list: l, tag };
-      });
-  }, [mods, scores]);
-
   // Helper to determine if a module is finished
   const isModuleDone = (slug: string) => {
     const p = prog[slug];
@@ -235,44 +214,64 @@ export default function ModulesList() {
     return p.sections_total > 0 && p.sections_done >= p.sections_total;
   };
 
-  // First unfinished lesson along personal path
+  // Base grouping & ordering based on placement roadmap or default syllabus
+  const rawGroups = useMemo(() => {
+    const g: Record<string, ModuleWithCover[]> = {};
+    mods.forEach((m) => (g[m.category] = g[m.category] || []).push(m));
+    const entries = Object.entries(g);
+    if (!scores) return entries.map(([c, l]) => ({ cat: c, list: l }));
+    const r = roadmap(scores);
+    const catOf = (gid: GroupId) => GROUPS[gid].category;
+    const rank = (c: string) => {
+      const i = r.order.findIndex((gid) => catOf(gid) === c);
+      return i < 0 ? 100 : i;
+    };
+    return entries
+      .sort((a, b) => rank(a[0]) - rank(b[0]))
+      .map(([c, l]) => ({ cat: c, list: l }));
+  }, [mods, scores]);
+
+  // Map each category to its canonical phase number (e.g. Foundations = Phase 1)
+  const phaseNumberMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    rawGroups.forEach((g, idx) => {
+      map[g.cat] = idx + 1;
+    });
+    return map;
+  }, [rawGroups]);
+
+  // First unfinished lesson along the path
   const nextSlug = useMemo(() => {
-    for (const g of groups) {
-      if (g.tag === 'Review') continue;
-      for (const m of g.list) if (!isModuleDone(m.slug)) return m.slug;
-    }
-    for (const g of groups) {
+    for (const g of rawGroups) {
       for (const m of g.list) if (!isModuleDone(m.slug)) return m.slug;
     }
     return null;
-  }, [groups, prog]);
+  }, [rawGroups, prog]);
 
-  // Expand the active phase automatically on first render
-  useEffect(() => {
-    if (!nextSlug || groups.length === 0) return;
-    const activeGroup = groups.find((g) => g.list.some((m) => m.slug === nextSlug));
-    if (activeGroup) {
-      setExpandedPhases((prev) => ({ ...prev, [activeGroup.cat]: true }));
-    } else if (groups[0]) {
-      setExpandedPhases((prev) => ({ ...prev, [groups[0].cat]: true }));
-    }
-  }, [nextSlug, groups]);
+  // Reorder groups: Incomplete/Active phases first, completed phases rest at the bottom
+  const groups = useMemo(() => {
+    const activeAndUpcoming: typeof rawGroups = [];
+    const completed: typeof rawGroups = [];
+
+    rawGroups.forEach((g) => {
+      const isComplete = g.list.length > 0 && g.list.every((m) => isModuleDone(m.slug));
+      if (isComplete) {
+        completed.push(g);
+      } else {
+        activeAndUpcoming.push(g);
+      }
+    });
+
+    return [...activeAndUpcoming, ...completed];
+  }, [rawGroups, prog]);
 
   const free = scores ? freeSlug(scores) : '';
   const isLocked = (slug: string) => !isAdmin && !paid && slug !== free;
   const total = mods.length;
-   const done = mods.filter((m) => isModuleDone(m.slug)).length;
+  const done = mods.filter((m) => isModuleDone(m.slug)).length;
   const pctAll = total ? Math.round((done / total) * 100) : 0;
   const nextMod = mods.find((m) => m.slug === nextSlug);
   const nextIsLocked = nextMod ? isLocked(nextMod.slug) : false;
-
-  const nodeState = (m: ModuleWithCover): NodeState => {
-    if (isModuleDone(m.slug)) return 'done';
-    if (m.slug === nextSlug) return 'next';
-    const p = prog[m.slug];
-    if (p && p.sections_done > 0) return 'progress';
-    return 'upcoming';
-  };
 
   const stateOf = (m: LearningModule): NodeState => {
     const p = prog[m.slug];
@@ -298,8 +297,8 @@ export default function ModulesList() {
       {/* Editorial Header */}
       <section className="border-b border-border bg-gradient-to-b from-card via-background to-background">
         <div className="container mx-auto px-4 pt-10 pb-8 max-w-6xl">
-          {/* Top Status & Utility Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/60">
+          {/* Top Status Bar: Clean and focused on progress */}
+          <div className="flex items-center justify-between gap-4 pb-6 border-b border-border/60">
             <div className="flex items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-secondary text-secondary-foreground border border-border">
                 <Compass className="w-3.5 h-3.5 text-primary" />
@@ -308,30 +307,6 @@ export default function ModulesList() {
               <span className="text-xs text-muted-foreground font-medium">
                 {done} of {total} completed ({pctAll}%)
               </span>
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              <HowItWorks />
-              <Link to="/diagnostic">
-                <Button variant="ghost" size="sm" className="text-xs text-muted-foreground hover:text-foreground">
-                  {scores && !paid ? <Lock className="w-3.5 h-3.5 mr-1.5" /> : <Compass className="w-3.5 h-3.5 mr-1.5" />}
-                  {scores ? 'Retake Placement' : 'Placement Test'}
-                </Button>
-              </Link>
-              {user ? (
-                <Link to="/account">
-                  <Button variant="ghost" size="sm" className="text-xs text-muted-foreground hover:text-foreground">
-                    <User className="w-3.5 h-3.5 mr-1.5" />
-                    Account
-                  </Button>
-                </Link>
-              ) : (
-                <Link to="/login">
-                  <Button variant="outline" size="sm" className="text-xs">
-                    Sign in to save
-                  </Button>
-                </Link>
-              )}
             </div>
           </div>
 
@@ -417,7 +392,6 @@ export default function ModulesList() {
 
                     <Link to={nextIsLocked ? '/diagnostic' : `/modules/${nextMod.slug}`} className="w-full sm:w-auto">
                       <div className="group/btn relative flex items-center justify-between sm:justify-start gap-3 rounded-full pl-2 pr-5 py-2 text-white shadow-lg shadow-emerald-950/20 hover:shadow-emerald-900/40 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-400 border border-emerald-400/30 transition-all duration-200 active:scale-[0.98]">
-                        {/* Module Cover Image in Corner */}
                         <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-white/30 shrink-0 bg-slate-900 shadow-xs">
                           {nextMod.cover_image_url ? (
                             <img src={nextMod.cover_image_url} alt={nextMod.title} className="w-full h-full object-cover" />
@@ -454,7 +428,7 @@ export default function ModulesList() {
         </div>
       </section>
 
-      {/* Main Course Path: BibleProject Portrait Cards & Sidebar */}
+      {/* Main Course Path: Portrait Cards & Comprehensive Sidebar */}
       <section className="container mx-auto px-4 py-12 max-w-6xl grid lg:grid-cols-[1fr_330px] gap-12">
         {/* Collection Deck Grid */}
         <div className="space-y-6">
@@ -489,15 +463,16 @@ export default function ModulesList() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-              {groups.map((g, gi) => {
+              {groups.map((g) => {
                 const isExpanded = !!expandedPhases[g.cat];
                 const isHovered = hoveredPhase === g.cat;
                 const gDone = g.list.filter((m) => prog[m.slug]?.completed_at).length;
                 const isChapterComplete = gDone === g.list.length && g.list.length > 0;
                 const hasActiveNext = g.list.some((m) => m.slug === nextSlug);
                 const theme = getThemeForCategory(g.cat);
+                const phaseNum = phaseNumberMap[g.cat] || 1;
 
-                // The main active level is featured (larger / wider)
+                // The main active level is featured (wider span)
                 const isFeatured = hasActiveNext;
 
                 return (
@@ -514,40 +489,32 @@ export default function ModulesList() {
                     {/* Atmospheric background glow */}
                     <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/5 blur-3xl pointer-events-none" />
 
-                    {/* Top Phase Header */}
+                    {/* Top Phase Header: Redundant tag pills removed */}
                     <div className="relative z-10 p-6 md:p-8 space-y-3">
                       <div className="flex items-center justify-between gap-3 flex-wrap">
-                      <div className="flex items-center gap-2">
-  {/* Apple-style Phase Counter */}
-  <span className="inline-flex items-center text-[11px] font-medium tracking-tight text-white/70 bg-white/[0.06] backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
-    Phase {gi + 1}
-  </span>
+                        <div className="flex items-center gap-2">
+                          {/* Apple-style Phase Counter */}
+                          <span className="inline-flex items-center text-[11px] font-medium tracking-tight text-white/70 bg-white/[0.06] backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+                            Phase {phaseNum}
+                          </span>
+                        </div>
 
-  {/* Apple-style Tag Pill (e.g. "Start here", "Learn next") */}
-  {g.tag && (
-    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-tight text-white/90 bg-white/[0.08] backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
-      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
-      {g.tag}
-    </span>
-  )}
-</div>
-
-{isChapterComplete ? (
-  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300 bg-emerald-500/10 backdrop-blur-md border border-emerald-400/20 px-3 py-1 rounded-full shadow-[inset_0_1px_0_rgba(52,211,153,0.2)]">
-    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-    Complete
-  </span>
-) : hasActiveNext ? (
-  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white bg-white/[0.12] backdrop-blur-md border border-white/20 px-3 py-1 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
-    <span className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_rgba(16,185,129,0.9)] animate-pulse" />
-    Current Level
-  </span>
-) : (
-  <span className="text-[11px] text-white/60 font-medium tracking-tight px-2 py-0.5">
-    {gDone} / {g.list.length} done
-  </span>
-)}
-
+                        {/* Status Pill */}
+                        {isChapterComplete ? (
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300 bg-emerald-500/10 backdrop-blur-md border border-emerald-400/20 px-3 py-1 rounded-full shadow-[inset_0_1px_0_rgba(52,211,153,0.2)]">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                            Complete
+                          </span>
+                        ) : hasActiveNext ? (
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white bg-white/[0.12] backdrop-blur-md border border-white/20 px-3 py-1 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_rgba(16,185,129,0.9)] animate-pulse" />
+                            Current Level
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-white/60 font-medium tracking-tight px-2 py-0.5">
+                            {gDone} / {g.list.length} done
+                          </span>
+                        )}
                       </div>
 
                       <h2 className={`font-black tracking-tight text-white ${isFeatured ? 'text-2xl md:text-3xl' : 'text-xl md:text-2xl'}`}>
@@ -751,13 +718,70 @@ export default function ModulesList() {
           )}
         </div>
 
-        {/* Sidebar */}
+        {/* Sidebar: All secondary features organized in one place */}
         <aside className="space-y-6 lg:sticky lg:top-24 h-fit">
+          {/* Learner Hub: Account, Placement & Guide */}
+          <div className="rounded-3xl border border-border bg-card/60 backdrop-blur-md p-5 space-y-4 shadow-sm">
+            {/* Account Quick Status */}
+            <div className="flex items-center justify-between pb-3 border-b border-border/60">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-sm">
+                  {userName ? userName.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-foreground leading-tight">
+                    {userName ? `${userName}'s Path` : 'Guest Learner'}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {user ? 'Signed In' : 'Progress saved on device'}
+                  </p>
+                </div>
+              </div>
+
+              {user ? (
+                <Link to="/account">
+                  <Button variant="ghost" size="sm" className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground">
+                    Account
+                  </Button>
+                </Link>
+              ) : (
+                <Link to="/login">
+                  <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs">
+                    Sign in
+                  </Button>
+                </Link>
+              )}
+            </div>
+
+            {/* Diagnostic Placement Card */}
+            <div className="rounded-2xl border border-border/80 bg-background/50 p-3.5 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium text-muted-foreground">Placement Status</span>
+                <span className="text-[11px] font-bold text-primary">
+                  {scores ? 'Custom Sequence' : 'Standard Sequence'}
+                </span>
+              </div>
+              <Link to="/diagnostic" className="block">
+                <Button variant="outline" size="sm" className="w-full text-xs justify-between rounded-full h-8">
+                  <span className="flex items-center gap-1.5">
+                    {scores && !paid ? <Lock className="w-3 h-3 text-muted-foreground" /> : <Compass className="w-3 h-3 text-primary" />}
+                    {scores ? 'Retake Placement' : 'Take Placement Test'}
+                  </span>
+                  <ArrowRight className="w-3 h-3 text-muted-foreground" />
+                </Button>
+              </Link>
+            </div>
+
+            {/* How FinLit Works */}
+            <HowItWorks />
+          </div>
+
+          {/* Social, Streaks & Companion */}
+          {user && <FriendsCircle userId={user.id} />}
           <CoinStreak signedIn={!!user} />
-          <InstallPrompt />
           <YungstaCompanion signedIn={!!user} />
           <CalmBoard signedIn={!!user} />
-          {user && <FriendsCircle userId={user.id} />}
+          <InstallPrompt />
         </aside>
       </section>
     </Layout>
