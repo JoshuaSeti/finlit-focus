@@ -740,37 +740,34 @@
         shell.appendChild(note);
       }
 
-      // 3. CTA Action Button (Signature Apple Pill Button)
+       // 3. CTA Action Button with exact section restoration
       var ctaWrap = document.createElement('div');
       ctaWrap.className = 'finlit-cover-cta';
       var ctaBtn = document.createElement('a');
-      ctaBtn.href = '#s0';
+
+      var rawProgress = null;
+      try { rawProgress = localStorage.getItem(key()); } catch (e) {}
+      var savedP = rawProgress ? JSON.parse(rawProgress) : null;
+      var targetHash = (savedP && savedP.lastSection && savedP.lastSection !== '#cover') ? savedP.lastSection : '#s0';
+      var hasPriorProgress = savedP && (savedP.lastSection || (savedP.done && Object.keys(savedP.done).length > 0));
+
+      ctaBtn.href = targetHash;
       ctaBtn.className = 'cta-btn';
-      ctaBtn.innerHTML = '<span>Begin Module</span><span class="btn-arrow">→</span>';
+      ctaBtn.innerHTML = '<span>' + (hasPriorProgress && targetHash !== '#s0' ? 'Resume Lesson' : 'Begin Module') + '</span><span class="btn-arrow">→</span>';
       ctaWrap.appendChild(ctaBtn);
       shell.appendChild(ctaWrap);
 
-      cover.appendChild(shell);
-
-      // 4. Apple-inspired fade transition
+      // 4. Smooth transition into the restored section
       ctaBtn.addEventListener('click', function (e) {
         e.preventDefault();
         cover.classList.add('faded-out');
-        location.hash = '#s0';
+        location.hash = targetHash;
         setTimeout(function () {
           cover.style.setProperty('display', 'none', 'important');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }, 450);
       });
-    }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', setupCover);
-    } else {
-      setupCover();
-    }
-    window.addEventListener('load', setupCover);
-  })();
 
   // ══════════════════════════════════════════════════════════════════════════════
   // 3. QUIZ SUPPRESSION, GLOSSARY RETENTION & PROTÉGÉ HANDOFF
