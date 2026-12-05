@@ -1,456 +1,355 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your Financial Character — FinLit</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/apple.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Protégé Simulator — FinLit</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/apple.css">
 
-<style>
-@keyframes pulse-urgent {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
-  50% { transform: scale(1.015); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
-}
+  <style>
+    :root {
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'DM Mono', monospace;
+      --color-emerald: #15803D;
+      --color-emerald-light: #F0FDF4;
+      --color-slate-900: #0F172A;
+      --color-slate-600: #475569;
+      --color-slate-100: #F1F5F9;
+      --color-border: #E2E8F0;
+    }
 
-.hud-urgent-ping {
-  animation: pulse-urgent 2s infinite ease-in-out;
-  border: 1.5px solid #ef4444 !important;
-  background: #fef2f2 !important;
-  color: #991b1b !important;
-}
+    body {
+      font-family: var(--font-sans);
+      background-color: #F8FAFC;
+      color: var(--color-slate-900);
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
 
-/* Header & Navigation */
-.sim-header {
-  max-width: 640px; margin: 0 auto;
-  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 8px;
-}
-.sim-nav {
-  display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
-}
-.sim-back-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: #E5E7EB; color: #111827; text-decoration: none;
-  font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 9999px;
-  transition: background 0.2s;
-}
-.sim-back-pill:hover { background: #D1D5DB; }
+    .sim-shell {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 40px;
+    }
 
-.sim-hero-card {
-  background: #ffffff; border-radius: 20px; padding: 20px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.04); border: 1px solid #E5E7EB;
-  margin-bottom: 14px;
-}
-.sim-hero-top {
-  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
-}
-.sim-hero-name {
-  font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: #0F172A; line-height: 1.15;
-}
-.sim-hero-sub {
-  font-size: 13px; color: #64748B; margin-top: 4px;
-}
-.sim-badge-archetype {
-  display: inline-flex; align-items: center; gap: 5px;
-  background: #DCFCE7; color: #15803D; font-size: 11.5px; font-weight: 700;
-  padding: 4px 10px; border-radius: 9999px; white-space: nowrap;
-}
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      color: var(--color-slate-600);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      transition: all 0.2s ease;
+    }
+    .back-btn:hover {
+      background: #F1F5F9;
+      color: var(--color-slate-900);
+    }
 
-/* Action / Quest Card */
-.quest-card {
-  background: #ffffff; border-radius: 18px; padding: 16px 18px;
-  margin-bottom: 14px; border: 1.5px solid #E5E7EB;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
-  display: flex; gap: 14px; align-items: center;
-}
-.quest-card.urgent { border-color: #22C55E; background: #F0FDF4; }
-.quest-card.warning { border-color: #F59E0B; background: #FFFBEB; }
-.quest-icon {
-  width: 44px; height: 44px; border-radius: 12px; flex: none;
-  display: flex; align-items: center; justify-content: center; font-size: 22px;
-  background: rgba(0, 0, 0, 0.05);
-}
-.quest-card.urgent .quest-icon { background: #DCFCE7; }
-.quest-card.warning .quest-icon { background: #FEF3C7; }
-.quest-content { flex: 1; min-width: 0; }
-.quest-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #15803D; margin-bottom: 2px; }
-.quest-card.warning .quest-kicker { color: #B45309; }
-.quest-title { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 3px; }
-.quest-desc { font-size: 12.5px; color: #4B5563; line-height: 1.35; margin-bottom: 6px; }
-.quest-btn {
-  display: inline-flex; align-items: center; gap: 4px;
-  font-size: 13px; font-weight: 700; color: #15803D; text-decoration: none;
-}
-.quest-card.warning .quest-btn { color: #B45309; }
-.quest-btn:hover { text-decoration: underline; }
+    /* Learner Greeting */
+    .learner-greeting-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-emerald);
+      margin-bottom: 2px;
+    }
+    .learner-greeting-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--color-slate-900);
+      margin: 0 0 16px;
+    }
 
-/* 3-Tile Financial Pulse */
-.pulse-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
-}
-.pulse-tile {
-  background: #ffffff; border-radius: 16px; padding: 12px 14px;
-  border: 1px solid #E5E7EB; box-shadow: 0 2px 8px rgba(0,0,0,0.02);
-}
-.pulse-kicker {
-  font-size: 10px; font-weight: 700; text-transform: uppercase; color: #64748B;
-  display: block; margin-bottom: 4px; font-family: 'DM Mono', monospace;
-}
-.pulse-val {
-  font-size: 16px; font-weight: 800; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.pulse-val.pos { color: #16A34A; }
-.pulse-val.neg { color: #DC2626; }
+    /* Protégé Card */
+    .protege-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--color-border);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+      margin-bottom: 16px;
+    }
+    .protege-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .protege-name-group h2 {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--color-slate-900);
+    }
+    .protege-name-group span {
+      font-size: 12px;
+      color: var(--color-slate-600);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--color-emerald-light);
+      border: 1px solid #BBF7D0;
+      color: var(--color-emerald);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
 
-/* Action Hubs */
-.hub-title {
-  font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-  color: #64748B; margin: 18px 4px 8px; font-family: 'DM Mono', monospace;
-}
-.hub-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 8px;
-}
-.hub-card {
-  background: #ffffff; border-radius: 16px; padding: 14px 16px;
-  border: 1px solid #E5E7EB; text-decoration: none; color: inherit;
-  display: flex; flex-direction: column; justify-content: space-between;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: transform 0.15s, border-color 0.15s;
-}
-.hub-card:hover { transform: translateY(-2px); border-color: #16A34A; }
-.hub-icon { font-size: 24px; margin-bottom: 8px; }
-.hub-name { font-size: 14.5px; font-weight: 700; color: #111827; }
-.hub-sub { font-size: 11.5px; color: #64748B; margin-top: 2px; line-height: 1.3; }
-.hub-val { font-size: 13px; font-weight: 700; margin-top: 8px; color: #16A34A; font-family: 'DM Mono', monospace; }
-.hub-val.neg { color: #DC2626; }
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      border-top: 1px solid #F1F5F9;
+      padding-top: 14px;
+    }
+    .metric-tile {
+      display: flex;
+      flex-direction: column;
+    }
+    .metric-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-slate-600);
+      margin-bottom: 3px;
+    }
+    .metric-val {
+      font-size: 15px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--color-slate-900);
+    }
+    .metric-val.emerald { color: var(--color-emerald); }
+    .metric-val.red { color: #DC2626; }
 
-/* Kaloba Alert Banner */
-.kaloba-alert {
-  margin-bottom: 14px; background: #FEF2F2; border: 1px solid #FCA5A5;
-  border-radius: 14px; padding: 12px 14px; font-size: 12.5px; color: #991B1B;
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-}
-.kaloba-alert a { color: #DC2626; font-weight: 700; text-decoration: underline; white-space: nowrap; }
-</style>
+    /* Single Next Story Chapter Hero Card */
+    .chapter-hero {
+      background: linear-gradient(135deg, #15803D 0%, #166534 100%);
+      border-radius: 20px;
+      padding: 22px;
+      color: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(21, 128, 61, 0.2);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .chapter-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #BBF7D0;
+      margin-bottom: 4px;
+    }
+    .chapter-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0 0 6px;
+    }
+    .chapter-desc {
+      font-size: 13px;
+      color: #DCFCE7;
+      line-height: 1.45;
+      margin: 0 0 16px;
+    }
+    .chapter-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      color: var(--color-emerald);
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.15s ease;
+    }
+    .chapter-cta:hover { transform: scale(1.02); }
+
+    /* Progressive Skill Shelf */
+    .shelf-header {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-slate-600);
+      margin-bottom: 12px;
+    }
+    .shelf-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .shelf-item {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .shelf-item.unlocked:hover {
+      border-color: var(--color-emerald);
+      transform: translateY(-1px);
+    }
+    .shelf-item.locked {
+      background: #F8FAFC;
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .shelf-info h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 2px;
+    }
+    .shelf-info p {
+      font-size: 12px;
+      color: var(--color-slate-600);
+      margin: 0;
+    }
+    .shelf-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+    .shelf-badge.ready {
+      background: var(--color-emerald-light);
+      color: var(--color-emerald);
+    }
+    .shelf-badge.locked-badge {
+      background: #E2E8F0;
+      color: #64748B;
+    }
+
+    /* Hub Links (Ventures, Investments, Profile) */
+    .hub-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .hub-pill {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--color-slate-900);
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: background 0.15s ease;
+    }
+    .hub-pill:hover { background: #F1F5F9; }
+    .hub-pill span { display: block; font-size: 20px; margin-bottom: 4px; }
+  </style>
 </head>
 <body>
 
-<header class="sim-header">
-  <div class="sim-nav">
-    <a class="sim-back-pill" href="/modules">← FinLit Lessons</a>
-    <button class="logout-btn" onclick="logOut()">Log out</button>
+<div class="sim-shell">
+
+  <!-- Top Navigation -->
+  <div class="top-bar">
+    <a href="/modules" class="back-btn">← Back to Lessons</a>
+    <span style="font-size: 12px; font-weight: 700; color: #64748B;" id="learnerToneTag">FinLit Learner</span>
   </div>
 
-  <div class="sim-hero-card">
-    <div class="sim-hero-top">
-      <div>
-        <h1 class="sim-hero-name" id="displayName">Loading Protégé…</h1>
-        <div class="sim-hero-sub" id="mentorLine">Guided by you</div>
+  <!-- Learner Greeting (Personalized + Tone Gated) -->
+  <div class="learner-greeting-kicker" id="greetingKicker">Financial Mentorship</div>
+  <h1 class="learner-greeting-title" id="learnerGreeting">Mwaiseni mukwai</h1>
+
+  <!-- Protégé Overview Card -->
+  <div class="protege-card">
+    <div class="protege-header">
+      <div class="protege-name-group">
+        <h2 id="protegeName">Kunda</h2>
+        <span id="protegeArchetype">Junior Trainee</span>
       </div>
-      <div class="sim-badge-archetype" id="hudArchetype">
-        <span>⚖️</span> <span id="hudArchetypeTitle">Protégé Trainee</span>
+      <div class="status-badge" id="protegeStatusBadge">
+        <span>🌱</span> <span id="protegeStatusText">Steady & Resilient</span>
+      </div>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-tile">
+        <span class="metric-kicker">Cash in Hand</span>
+        <span class="metric-val emerald" id="valCash">K 0.00</span>
+      </div>
+      <div class="metric-tile">
+        <span class="metric-kicker">Net Worth</span>
+        <span class="metric-val" id="valNetWorth">K 0.00</span>
+      </div>
+      <div class="metric-tile">
+        <span class="metric-kicker">Total Debt</span>
+        <span class="metric-val red" id="valDebt">K 0.00</span>
       </div>
     </div>
   </div>
-</header>
 
-<div class="body">
-
-  <!-- Dynamic Priority Action / Quest -->
-  <div id="actionCard"></div>
-
-  <!-- Kaloba Debt Warning (Auto-shown when active debt exists) -->
-  <div id="hudDebtAlert" class="kaloba-alert" style="display: none;">
-    <span>⚠️ <b>Active Kaloba Debt:</b> High interest is accruing.</span>
-    <a href="debts.html">Manage &rarr;</a>
+  <!-- Single Focused Next Story Chapter -->
+  <div class="chapter-hero" id="chapterHero">
+    <div class="chapter-kicker" id="chapterPhaseKicker">Phase 0 • Foundations</div>
+    <h3 class="chapter-title" id="chapterTitle">First Earnings & Allocation</h3>
+    <p class="chapter-desc" id="chapterDesc">
+      Guide Kunda through allocating their first mobile money payment before mid-week expenses leak away.
+    </p>
+    <a href="#activity" class="chapter-cta" id="chapterActionBtn">Continue Protégé Story →</a>
   </div>
 
-  <!-- Financial Pulse Tiles -->
-  <div class="pulse-grid">
-    <div class="pulse-tile">
-      <span class="pulse-kicker">Cash in Hand</span>
-      <div class="pulse-val pos" id="cashValue">K 0.00</div>
-    </div>
-    <div class="pulse-tile">
-      <span class="pulse-kicker">Net Worth</span>
-      <div class="pulse-val" id="netWorthValue">K 0.00</div>
-    </div>
-    <div class="pulse-tile">
-      <span class="pulse-kicker">Debt Owed</span>
-      <div class="pulse-val neg" id="debtValue">K 0.00</div>
-    </div>
+  <!-- Progressive Skill Shelf -->
+  <div class="shelf-header">Learned Tools & Exercises</div>
+  <div class="shelf-grid" id="skillShelf">
+    <!-- Populated dynamically based on verified module completion -->
   </div>
 
-  <!-- Stress & Reflection (Mount points preserved for story engine) -->
-  <div id="stressCard"></div>
-  <div id="mirrorCard" hidden></div>
-
-  <!-- Guest Save Offer (hidden for registered users) -->
-  <div class="save-card ios-list" id="saveCard" hidden>
-    <button type="button" class="ios-row" id="saveToggle" aria-expanded="false"><span class="ic b">💾</span><span class="t">Save your progress<small>Add an email so you never lose your Protégé</small></span><i class="chev"></i></button>
-    <div class="save-form">
-      <div class="msg" id="saveMsg"></div>
-      <div class="field"><label for="saveEmail">Email</label><input type="email" id="saveEmail" autocomplete="email" placeholder="you@example.com"></div>
-      <div class="field"><label for="savePass">Password</label><input type="password" id="savePass" autocomplete="new-password" placeholder="At least 6 characters"></div>
-      <button type="button" class="btn" id="saveBtn">Save my progress</button>
-    </div>
-  </div>
-
-  <!-- Enterprise & Wealth Hub -->
-  <div class="hub-title">Enterprise & Wealth</div>
-  <div class="hub-grid">
-    <a class="hub-card" href="ventures.html">
-      <div>
-        <div class="hub-icon">🏪</div>
-        <div class="hub-name">Ventures</div>
-        <div class="hub-sub">Tuck shops, kiosks & inventory</div>
-      </div>
-      <div class="hub-val" id="ventureValue">—</div>
+  <!-- Deeper Hubs -->
+  <div class="shelf-header" style="margin-top: 16px;">Simulator Worlds</div>
+  <div class="hub-row">
+    <a href="ventures.html" class="hub-pill">
+      <span>🏪</span> Ventures
     </a>
-    <a class="hub-card" href="trade.html" data-feature="trade">
-      <div>
-        <div class="hub-icon">📈</div>
-        <div class="hub-name">Investments</div>
-        <div class="hub-sub">Treasury bills, LuSE & livestock</div>
-      </div>
-      <div class="hub-val" id="investValue">—</div>
+    <a href="trade.html" class="hub-pill">
+      <span>📈</span> Investments
     </a>
-    <a class="hub-card" href="debts.html" data-feature="debts">
-      <div>
-        <div class="hub-icon">📋</div>
-        <div class="hub-name">Debts & Kaloba</div>
-        <div class="hub-sub">Repayment schedules & interest</div>
-      </div>
-      <div class="hub-val neg" id="hubObligations">—</div>
+    <a href="profile.html" class="hub-pill">
+      <span>🧭</span> Protégé Dossier
     </a>
-  </div>
-
-  <!-- Decisions & Character Hub -->
-  <div class="hub-title">Decisions & Character</div>
-  <div class="hub-grid">
-    <a class="hub-card" href="profile.html">
-      <div>
-        <div class="hub-icon">🧭</div>
-        <div class="hub-name">Protégé Profile</div>
-        <div class="hub-sub">Backstory, archetype & values</div>
-      </div>
-      <div class="hub-val" style="color: #64748B;">View &rarr;</div>
-    </a>
-    <a class="hub-card" href="leaderboard.html">
-      <div>
-        <div class="hub-icon">🏆</div>
-        <div class="hub-name">Calmest Players</div>
-        <div class="hub-sub">Ranked by calm & financial resilience</div>
-      </div>
-      <div class="hub-val" style="color: #64748B;" id="repScore">—</div>
-    </a>
-    <a class="hub-card" href="history.html">
-      <div>
-        <div class="hub-icon">🧾</div>
-        <div class="hub-name">Ledger History</div>
-        <div class="hub-sub">Full transaction log & choices</div>
-      </div>
-      <div class="hub-val" style="color: #64748B;">Log &rarr;</div>
-    </a>
-  </div>
-
-  <!-- Hidden elements for chart/DOM references in legacy scripts -->
-  <div style="display: none;">
-    <span id="hudCash"></span>
-    <span id="hudIncome"></span>
-    <span id="hudBaseline"></span>
-    <span id="repLabel"></span>
-    <span id="netWorthChange"></span>
-    <canvas id="nwChart"></canvas>
   </div>
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/nav.js"></script>
-<script src="js/supabase-client.js"></script>
-<script src="js/utils.js"></script>
-<script src="js/story-client.js"></script>
-<script src="js/stress.js"></script>
-<script src="js/mirror.js"></script>
-<script>
-(async function init() {
-  const user = await requireAuth();
-  if (!user) return;
+<!-- Simulator Script Bundle -->
+<script type="module" src="js/story-client.js"></script>
 
-  if (user.is_anonymous) {
-    const card = document.getElementById('saveCard');
-    if (card) {
-      card.hidden = false;
-      document.getElementById('saveToggle').onclick = function () {
-        const open = card.classList.toggle('open'); this.setAttribute('aria-expanded', open);
-      };
-      document.getElementById('saveBtn').onclick = async function () {
-        const m = document.getElementById('saveMsg'), b = this;
-        const email = document.getElementById('saveEmail').value.trim(), password = document.getElementById('savePass').value;
-        const say = (t, k) => { m.textContent = t; m.className = 'msg show ' + k; };
-        if (!email || password.length < 6) { say('Enter your email and a password of at least 6 characters.', 'error'); return; }
-        b.disabled = true;
-        try {
-          const { error } = await supabase.auth.updateUser({ email, password }, { emailRedirectTo: location.origin + '/sim/index.html' });
-          if (error) throw error;
-          say('Check your email and tap the link to confirm. Your Protégé stays saved.', 'ok');
-        } catch (e) { say(e.message || 'Something went wrong. Try again.', 'error'); }
-        b.disabled = false;
-      };
-    }
-  }
-
-  if (window.Mirror) Mirror.mountDue(document.getElementById('mirrorCard'));
-  if (window.StoryClient) await StoryClient.collect();
-  if (window.StressMeter) { try { await StressMeter.mount('stressCard'); } catch (e) {} }
-
-  // Fetch sim profile
-  const { data: profile } = await supabase
-    .from('sim_profiles')
-    .select('display_name, character_name, relationship, avatar, backstory, cash_balance, reputation_score, stress')
-    .eq('id', user.id)
-    .single();
-
-  if (profile && (!profile.backstory || !profile.relationship || !profile.character_name)) {
-    window.location.replace('character.html' + window.location.search);
-    return;
-  }
-
-  const charName = profile?.character_name || 'Your Protégé';
-  document.getElementById('displayName').textContent = (profile?.avatar || '🌱') + ' ' + charName;
-  const mentorLine = document.getElementById('mentorLine');
-  if (mentorLine) mentorLine.textContent = 'Guided by ' + (profile?.display_name || 'you');
-
-  const cash = Number(profile?.cash_balance || 0);
-  document.getElementById('cashValue').textContent = fmtKwacha(cash);
-
-  const repScore = profile?.reputation_score ?? 50;
-  const repEl = document.getElementById('repScore');
-  if (repEl) repEl.textContent = 'Rep: ' + Math.round(repScore);
-
-  if (profile?.backstory) {
-    const parts = profile.backstory.split('•');
-    if (parts[1]) document.getElementById('hudArchetypeTitle').textContent = parts[1].trim();
-  }
-
-  // Holdings & Investments
-  const { data: holdings } = await supabase
-    .from('holdings')
-    .select('quantity, instruments(current_price)')
-    .eq('profile_id', user.id);
-
-  const investTotal = (holdings || []).reduce(
-    (sum, h) => sum + (Number(h.quantity) * Number(h.instruments?.current_price || 0)), 0
-  );
-  document.getElementById('investValue').textContent = fmtKwacha(investTotal);
-
-  // Active Ventures
-  const { data: ventures } = await supabase
-    .from('ventures')
-    .select('capital, starting_capital, retained')
-    .eq('profile_id', user.id)
-    .eq('status', 'active');
-
-  let ventureTotal = 0;
-  (ventures || []).forEach(v => {
-    ventureTotal += Number(v.capital ?? v.starting_capital) + Number(v.retained || 0);
-  });
-  document.getElementById('ventureValue').textContent = fmtKwacha(ventureTotal);
-
-  // Debts
-  const { data: debts } = await supabase
-    .from('debts')
-    .select('outstanding_balance')
-    .eq('profile_id', user.id)
-    .eq('status', 'active');
-
-  const debtTotal = (debts || []).reduce((s, d) => s + Number(d.outstanding_balance), 0);
-  document.getElementById('debtValue').textContent = debtTotal > 0 ? '-' + fmtKwacha(debtTotal) : 'K 0.00';
-  const hubObl = document.getElementById('hubObligations');
-  if (hubObl) hubObl.textContent = debtTotal > 0 ? '-' + fmtKwacha(debtTotal) : 'K 0.00';
-
-  if (debtTotal > 0) {
-    const debtAlert = document.getElementById('hudDebtAlert');
-    if (debtAlert) debtAlert.style.display = 'flex';
-  }
-
-  // Net worth calculation
-  const netWorth = cash + investTotal + ventureTotal - debtTotal;
-  document.getElementById('netWorthValue').textContent = fmtKwacha(netWorth);
-
-  renderActionCard(profile);
-})();
-
-async function renderActionCard(profile) {
-  const container = document.getElementById('actionCard');
-  if (!container || !window.supabase) return;
-
-  try {
-    const { data: session } = await window.supabase.auth.getSession();
-    const uid = session?.session?.user?.id;
-    if (!uid) return;
-
-    // 1. Pending urgent call/dilemma
-    const { data: pending } = await window.supabase
-      .from('story_calls')
-      .select('id, caller_name, topic, urgency')
-      .eq('player_id', uid)
-      .eq('status', 'pending')
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (pending) {
-      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        try { navigator.vibrate([150, 75, 150, 75, 300]); } catch (e) {}
-      }
-      container.innerHTML = `
-        <div class="quest-card urgent hud-urgent-ping">
-          <div class="quest-icon">📞</div>
-          <div class="quest-content">
-            <div class="quest-kicker">Urgent Dilemma</div>
-            <div class="quest-title">${pending.caller_name || 'Incoming Call'}</div>
-            <div class="quest-desc">${pending.topic || 'A situation needs your financial advice.'}</div>
-            <a href="calls.html" class="quest-btn">Answer Call &rarr;</a>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    // 2. High stress alert
-    if (profile && profile.stress >= 65) {
-      container.innerHTML = `
-        <div class="quest-card warning">
-          <div class="quest-icon">⚠️</div>
-          <div class="quest-content">
-            <div class="quest-kicker">High Stress Alert</div>
-            <div class="quest-title">Stress at ${profile.stress}%</div>
-            <div class="quest-desc">Financial pressure is mounting. Review your repayments or explore ventures to stabilize.</div>
-            <a href="debts.html" class="quest-btn">Manage Debts &rarr;</a>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    // 3. Recommended mission: Continue roadmap
-    const name = profile?.character_name || 'your Protégé';
-    container.innerHTML = `
-      <div class="quest-card">
-        <div class="quest-icon">🎯</div>
-        <div class="quest-content">
-          <div class="quest-kicker">Next Mission</div>
-          <div class="quest-title">Continue FinLit Lessons</div>
-          <div class="quest-desc">Completing modules unlocks new income ventures, trading, and scenarios for ${name}.</div>
-          <a href="/modules" class="quest-btn">Go to Lessons &rarr;</a>
-        </div>
-      </div>
-    `;
-  } catch (err) {
-    console.warn('Action card guidance failed to render', err);
-  }
-}
-</script>
 </body>
 </html>
