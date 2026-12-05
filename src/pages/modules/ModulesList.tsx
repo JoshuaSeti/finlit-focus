@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { WhatsAppReminderPopup } from '@/components/learning/WhatsAppReminderPopup';
+import { WhatsAppReminderPopup } from '@/components/learning/WhatsAppReminderBanner';
 import { getLearnerGreeting, Gender, GreetingTone } from '@/lib/greetings';
 import { 
   Compass, 

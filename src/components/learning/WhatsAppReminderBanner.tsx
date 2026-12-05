@@ -21,7 +21,7 @@ export function WhatsAppReminderPopup() {
   useEffect(() => {
     if (!user || dismissed) return;
 
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setTimeout>;
 
     supabase.functions.invoke('whatsapp-optin', { body: { action: 'status' } })
       .then(({ data }) => {
