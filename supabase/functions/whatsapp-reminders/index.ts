@@ -52,7 +52,7 @@ const sendTemplate = (to: string, name: string, params: Record<string, string>, 
   if (Object.keys(params).length) components.push({ type: 'body', parameters: Object.entries(params).map(([parameter_name, text]) => ({ type: 'text', parameter_name, text })) });
   quickReplyPayloads.forEach((payload, index) =>
     components.push({ type: 'button', sub_type: 'quick_reply', index: String(index), parameters: [{ type: 'payload', payload }] }));
-  return graph({ to, type: 'template', template: { name, language: { code: 'en' }, ...(components.length ? { components } : {}) } });
+  return graph({ to: `+${to.replace(/\D/g, '')}`, type: 'template', template: { name, language: { code: Deno.env.get('WHATSAPP_TEMPLATE_LANGUAGE') ?? 'en' }, ...(components.length ? { components } : {}) } });
 };
 
 const sendText = (to: string, body: string) => graph({ to, type: 'text', text: { body, preview_url: true } });

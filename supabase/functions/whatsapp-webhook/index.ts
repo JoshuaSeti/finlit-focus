@@ -15,7 +15,7 @@ const same = (a: string, b: string) => {
 
 async function validSignature(raw: string, header: string | null): Promise<boolean> {
   const secret = Deno.env.get('WHATSAPP_APP_SECRET');
-  if (!secret || !header?.sWith('sha256=')) return false;
+  if (!secret || !header?.startsWith('sha256=')) return false;
   const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(raw)));
   const hex = [...mac].map((b) => b.toString(16).padStart(2, '0')).join('');

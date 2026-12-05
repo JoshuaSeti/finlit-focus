@@ -158,7 +158,7 @@ Deno.serve(async (req) => {
       (ADMIN_TEMPLATES[tpl].buttons ?? []).forEach((payload, index) =>
         components.push({ type: 'button', sub_type: 'quick_reply', index: String(index), parameters: [{ type: 'payload', payload }] }));
       try {
-        const id = await waSend({ to: contact.phone, type: 'template', template: { name: tpl, language: { code: 'en' }, components } });
+        const id = await waSend({ to: `+${String(contact.phone).replace(/\D/g, '')}`, type: 'template', template: { name: tpl, language: { code: Deno.env.get('WHATSAPP_TEMPLATE_LANGUAGE') ?? 'en' }, components } });
         await db.from('whatsapp_outbound').insert({ phone: contact.phone, wa_message_id: id ?? null, kind: 'admin_template', template: tpl, sent_by: callerId });
         return json({ ok: true });
       } catch (e) {

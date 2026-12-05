@@ -27,8 +27,8 @@ async function sendTemplate(to: string, name: string, params: Record<string, str
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      messaging_product: 'whatsapp', to, type: 'template',
-      template: { name, language: { code: 'en' }, ...(components.length ? { components } : {}) },
+      messaging_product: 'whatsapp', to: `+${to.replace(/\D/g, '')}`, type: 'template',
+      template: { name, language: { code: Deno.env.get('WHATSAPP_TEMPLATE_LANGUAGE') ?? 'en' }, ...(components.length ? { components } : {}) },
     }),
   });
   const data = await res.json().catch(() => null);
