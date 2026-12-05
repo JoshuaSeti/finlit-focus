@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { WhatsAppReminderPopup } from '@/components/learning/WhatsAppReminderPopup';
 import { getLearnerGreeting, Gender, GreetingTone } from '@/lib/greetings';
 import { 
   Compass, 
@@ -772,6 +773,9 @@ export default function ModulesList() {
           <InstallPrompt />
         </aside>
       </section>
+            {/* Apple-styled Floating Reminder Popup */}
+      <WhatsAppReminderPopup />
+
     </Layout>
   );
 }
