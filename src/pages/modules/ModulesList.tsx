@@ -2,6 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { WhatsAppReminderPopup } from '@/components/learning/WhatsAppReminderBanner';
+import {
+  Drawer,
+  DrawerTrigger,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+} from '@/components/ui/drawer';
 import { 
   Compass, 
   Check, 
@@ -98,7 +106,8 @@ const PHASE_THEMES: Record<string, { bg: string; border: string; accent: string;
     pill: 'bg-blue-600 text-white',
   },
 };
-
+  const [studyCircleOpen, setStudyCircleOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 const getThemeForCategory = (cat: string) => {
   const norm = cat.trim().toLowerCase();
   for (const [key, theme] of Object.entries(PHASE_THEMES)) {
@@ -709,8 +718,15 @@ export default function ModulesList() {
           )}
         </div>
 
-             {/* Sidebar: All secondary features organized in one place */}
-        <aside className="space-y-4 lg:sticky lg:top-24 h-fit">
+                 {/* Main Course Path: Portrait Cards & Comprehensive Sidebar */}
+      <section className="container mx-auto px-4 pt-12 pb-24 lg:pb-12 max-w-6xl grid lg:grid-cols-[1fr_330px] gap-12">
+        {/* Collection Deck Grid */}
+        <div className="space-y-6">
+          {/* ... [KEEP ALL EXISTING MODULE COLLECTION CODE HERE UNCHANGED] ... */}
+        </div>
+
+        {/* Desktop Sidebar: Only visible on large screens */}
+        <aside className="hidden lg:block space-y-4 lg:sticky lg:top-24 h-fit">
           {/* Learner Hub: Account, Placement & Guide */}
           <div className="rounded-3xl border border-border/80 bg-card/60 backdrop-blur-xl p-5 space-y-4 shadow-sm">
             {/* Account Quick Status */}
@@ -767,7 +783,7 @@ export default function ModulesList() {
             <HowItWorks />
           </div>
 
-          {/* Collapsible Study Circle (Closed by default) */}
+          {/* Collapsible Study Circle */}
           {user && (
             <div className="rounded-3xl border border-border/80 bg-card/60 backdrop-blur-xl overflow-hidden shadow-sm transition-all duration-200">
               <button
@@ -820,6 +836,93 @@ export default function ModulesList() {
           <InstallPrompt />
         </aside>
       </section>
+
+      {/* Mobile Apple-style Floating Trigger & Bottom Drawer */}
+      <div className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
+        <Drawer open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
+          <DrawerTrigger asChild>
+            <Button
+              size="sm"
+              className="rounded-full shadow-2xl bg-card/90 hover:bg-card text-foreground border border-border/80 backdrop-blur-2xl px-5 h-12 text-xs font-bold flex items-center gap-2.5 active:scale-95 transition-all ring-1 ring-black/5"
+            >
+              <div className="w-6 h-6 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center text-primary">
+                <Compass className="w-3.5 h-3.5" />
+              </div>
+              <span>Learner Hub & Circle</span>
+              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+            </Button>
+          </DrawerTrigger>
+          <DrawerContent className="max-h-[85vh] bg-card/95 backdrop-blur-2xl border-t border-border/80">
+            <DrawerHeader className="pb-3 border-b border-border/60 text-left px-5 pt-2">
+              <DrawerTitle className="text-sm font-bold text-foreground">Learner Hub & Tools</DrawerTitle>
+              <DrawerDescription className="text-xs text-muted-foreground">
+                Your study circle, progress momentum, placement, and tools
+              </DrawerDescription>
+            </DrawerHeader>
+            <div className="overflow-y-auto p-4 space-y-4 pb-12">
+              {/* Account & Placement */}
+              <div className="rounded-3xl border border-border/80 bg-background/60 p-4 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-border/50">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-xs">
+                      {userName ? userName.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />}
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-foreground leading-tight">
+                        {userName ? `${userName}'s Path` : 'Guest Learner'}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        {user ? 'Signed In' : 'Progress saved on device'}
+                      </p>
+                    </div>
+                  </div>
+                  {user ? (
+                    <Link to="/account" onClick={() => setMobileDrawerOpen(false)}>
+                      <Button variant="ghost" size="sm" className="h-7 px-2 text-xs rounded-full">
+                        Account
+                      </Button>
+                    </Link>
+                  ) : (
+                    <Link to="/login" onClick={() => setMobileDrawerOpen(false)}>
+                      <Button variant="outline" size="sm" className="h-7 px-2 text-xs rounded-full">
+                        Sign in
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[11px] text-muted-foreground">Placement</span>
+                  <Link to="/diagnostic" onClick={() => setMobileDrawerOpen(false)}>
+                    <Button variant="outline" size="sm" className="h-7 text-xs rounded-full">
+                      <Compass className="w-3 h-3 text-primary mr-1" />
+                      {scores ? 'Retake' : 'Take Diagnostic'}
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Study Circle in Drawer */}
+              {user && (
+                <div className="rounded-3xl border border-border/80 bg-background/60 p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Users className="w-4 h-4 text-primary" />
+                    <p className="text-xs font-bold text-foreground">Study Circle</p>
+                  </div>
+                  <FriendsCircle userId={user.id} />
+                </div>
+              )}
+
+              {/* Momentum widgets */}
+              <CoinStreak signedIn={!!user} />
+              <YungstaCompanion signedIn={!!user} />
+              <CalmBoard signedIn={!!user} />
+              <HowItWorks />
+              <InstallPrompt />
+            </div>
+          </DrawerContent>
+        </Drawer>
+      </div>
 
       {/* Apple-styled Floating Reminder Popup */}
       <WhatsAppReminderPopup />
