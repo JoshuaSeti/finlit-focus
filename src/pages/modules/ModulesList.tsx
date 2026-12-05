@@ -832,17 +832,17 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
       </section>
 
       {/* Mobile Apple-style Floating Trigger & Bottom Drawer */}
-      <div className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
+      <div className="lg:hidden fixed right-3 top-1/2 -translate-y-1/2 z-40">
         <Drawer open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
           <DrawerTrigger asChild>
             <Button
               size="sm"
-              className="rounded-full shadow-2xl bg-card/90 hover:bg-card text-foreground border border-border/80 backdrop-blur-2xl px-5 h-12 text-xs font-bold flex items-center gap-2.5 active:scale-95 transition-all ring-1 ring-black/5"
+              className="rounded-full shadow-2xl bg-card/90 hover:bg-card text-foreground border border-border/80 backdrop-blur-2xl px-3 py-4 h-auto text-xs font-bold flex flex-col items-center gap-2.5 active:scale-95 transition-all ring-1 ring-black/5"
             >
               <div className="w-6 h-6 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center text-primary">
                 <Compass className="w-3.5 h-3.5" />
               </div>
-              <span>Learner Hub & Circle</span>
+              <span className="[writing-mode:vertical-rl]">Learner Hub & Circle</span>
               <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
             </Button>
           </DrawerTrigger>
