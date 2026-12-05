@@ -354,19 +354,15 @@ Deno.serve(async (req) => {
         const matchedContact = (contactRows ?? []).find((c) => c.id === contactId);
         if (!matchedContact?.email) return json({ error: 'Contact submission not found.' }, 404);
         list = [matchedContact.email.trim().toLowerCase()];
-      } else {
+           } else {
         const emailCheck = z.string().email();
         const requested = (emails ?? '').split(/[\s,;]+/).map((e) => e.trim()).filter(Boolean);
         const bad = requested.filter((e) => !emailCheck.safeParse(e).success);
-        if (bad.length) return json({ error: `These don't look like email addresses: ${bad.slice(0, 5).join(', ')}` });
-        const unknown = requested.filter((e) => !knownCommunityEmails.has(e.toLowerCase()));
-        if (unknown.length) {
-          return json({
-            error: 'Recipients must already be in your FinLit records (learners, facilitators, contact form messages, or program applicants).',
-          }, 403);
-        }
-        list = requested.map((e) => knownCommunityEmails.get(e.toLowerCase())!);
+        if (bad.length) return json({ error: `These don't look like valid email addresses: ${bad.slice(0, 5).join(', ')}` });
+        // Allow any valid email for outreach (schools, content creators, partners)
+        list = requested.map((e) => e.toLowerCase());
       }
+
     } else {
       const { data: roles } = await db.from('user_roles').select('user_id, role');
       const profiles = profileRows;
