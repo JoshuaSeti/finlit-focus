@@ -39,14 +39,15 @@ const AdminAccounts = () => {
     role: 'admin' as 'admin' | 'super_admin',
   });
 
+  useEffect(() => {
+    if (!isSuperAdmin) return;
+    fetchAdmins();
+  }, [isSuperAdmin]);
+
   // Only super admins can access this page
   if (!isSuperAdmin) {
     return <Navigate to="/admin" replace />;
   }
-
-  useEffect(() => {
-    fetchAdmins();
-  }, []);
 
   const fetchAdmins = async () => {
     const { data: roles, error: rolesError } = await supabase

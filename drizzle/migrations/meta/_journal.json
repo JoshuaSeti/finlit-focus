@@ -239,6 +239,13 @@
       "when": 1796379841672,
       "tag": "0033_fix_six_selected_security_findings",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796466243997,
+      "tag": "0034_harden_admin_roles_profiles_and_push_endpoints",
+      "breakpoints": true
     }
   ]
 }

@@ -118,16 +118,21 @@ Deno.serve(async (req) => {
       const phone = Phone.safeParse(raw?.phone);
       const text = z.string().trim().min(1).max(4000).safeParse(raw?.text);
       if (!phone.success || !text.success) return json({ error: 'Write a message first.' });
-      const { data: contact } = await db.from('whatsapp_contacts').select('last_inbound_at,opted_out_at').eq('phone', phone.data).maybeSingle();
-      if (contact?.opted_out_at) return json({ error: 'This person replied STOP, so you cannot message them.' });
-      const last = contact?.last_inbound_at ? new Date(contact.last_inbound_at).getTime() : 0;
+      const { data: contact } = await db
+        .from('whatsapp_contacts')
+        .select('phone,last_inbound_at,opted_out_at')
+        .eq('phone', phone.data)
+        .maybeSingle();
+      if (!contact) return json({ error: 'No WhatsApp contact record found for this number.' }, 404);
+      if (contact.opted_out_at) return json({ error: 'This person replied STOP, so you cannot message them.' }, 403);
+      const last = contact.last_inbound_at ? new Date(contact.last_inbound_at).getTime() : 0;
       if (Date.now() - last >= WINDOW_MS) return json({ error: 'More than 24 hours have passed since they last wrote. WhatsApp only allows a template message now.' });
       try {
-        const id = await waSend({ to: phone.data, type: 'text', text: { body: text.data, preview_url: true } });
-        await db.from('whatsapp_outbound').insert({ phone: phone.data, wa_message_id: id ?? null, kind: 'admin_text', body: text.data, sent_by: callerId });
+        const id = await waSend({ to: contact.phone, type: 'text', text: { body: text.data, preview_url: true } });
+        await db.from('whatsapp_outbound').insert({ phone: contact.phone, wa_message_id: id ?? null, kind: 'admin_text', body: text.data, sent_by: callerId });
         return json({ ok: true });
       } catch (e) {
-        await db.from('whatsapp_outbound').insert({ phone: phone.data, kind: 'admin_text', body: text.data, sent_by: callerId, error: (e as Error).message });
+        await db.from('whatsapp_outbound').insert({ phone: contact.phone, kind: 'admin_text', body: text.data, sent_by: callerId, error: (e as Error).message });
         return json({ error: (e as Error).message });
       }
     }
@@ -140,18 +145,24 @@ Deno.serve(async (req) => {
       const phone = Phone.safeParse(raw?.phone);
       const tpl = typeof raw?.template === 'string' ? raw.template : '';
       if (!phone.success || !ADMIN_TEMPLATES[tpl]) return json({ error: 'Choose a template.' });
-      const { data: contact } = await db.from('whatsapp_contacts').select('name,opted_out_at').eq('phone', phone.data).maybeSingle();
-      if (contact?.opted_out_at) return json({ error: 'This person replied STOP, so you cannot message them.' });
-      const first = (contact?.name ?? '').trim().split(/\s+/)[0] || 'there';
+      const { data: contact } = await db
+        .from('whatsapp_contacts')
+        .select('phone,name,confirmed_at,opted_out_at')
+        .eq('phone', phone.data)
+        .maybeSingle();
+      if (!contact) return json({ error: 'No WhatsApp contact record found for this number.' }, 404);
+      if (contact.opted_out_at) return json({ error: 'This person replied STOP, so you cannot message them.' }, 403);
+      if (!contact.confirmed_at) return json({ error: 'This person has not confirmed WhatsApp reminders yet.' }, 403);
+      const first = (contact.name ?? '').trim().split(/\s+/)[0] || 'there';
       const components: unknown[] = [{ type: 'body', parameters: [{ type: 'text', parameter_name: 'first_name', text: first }] }];
       (ADMIN_TEMPLATES[tpl].buttons ?? []).forEach((payload, index) =>
         components.push({ type: 'button', sub_type: 'quick_reply', index: String(index), parameters: [{ type: 'payload', payload }] }));
       try {
-        const id = await waSend({ to: phone.data, type: 'template', template: { name: tpl, language: { code: 'en' }, components } });
-        await db.from('whatsapp_outbound').insert({ phone: phone.data, wa_message_id: id ?? null, kind: 'admin_template', template: tpl, sent_by: callerId });
+        const id = await waSend({ to: contact.phone, type: 'template', template: { name: tpl, language: { code: 'en' }, components } });
+        await db.from('whatsapp_outbound').insert({ phone: contact.phone, wa_message_id: id ?? null, kind: 'admin_template', template: tpl, sent_by: callerId });
         return json({ ok: true });
       } catch (e) {
-        await db.from('whatsapp_outbound').insert({ phone: phone.data, kind: 'admin_template', template: tpl, sent_by: callerId, error: (e as Error).message });
+        await db.from('whatsapp_outbound').insert({ phone: contact.phone, kind: 'admin_template', template: tpl, sent_by: callerId, error: (e as Error).message });
         return json({ error: (e as Error).message });
       }
     }

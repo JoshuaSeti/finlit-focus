@@ -217,7 +217,11 @@ Deno.serve(async (req) => {
     } catch (e) {
       // 131047: WhatsApp says the 24-hour window had already closed, so treat it like a missed day.
       if ((e as GraphError).code === 131047 && !ALLOW_TEMPLATES) { await missedDay(c); continue; }
-      console.error('reminder failed', c.phone, plan.kind, e);
+      console.error('reminder failed', {
+        kind: plan.kind,
+        code: (e as GraphError).code ?? null,
+        name: e instanceof Error ? e.name : 'Error',
+      });
       await db.from('whatsapp_outbound').insert({ phone: c.phone, kind: plan.kind, template: useText ? null : plan.template, user_id: c.user_id, error: String((e as Error).message) });
     }
   }

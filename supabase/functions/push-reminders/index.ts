@@ -5,6 +5,21 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 
+const ALLOWED_PUSH_HOST = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+
+function isAllowedPushEndpoint(endpoint: string): boolean {
+  if (!endpoint || endpoint.length > 2048 || /\s/.test(endpoint)) return false;
+  try {
+    const url = new URL(endpoint);
+    if (url.protocol !== "https:") return false;
+    if (url.username || url.password || url.port) return false;
+    if (!url.pathname || url.pathname === "/") return false;
+    return ALLOWED_PUSH_HOST.test(url.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 function lusakaNow() {
   const d = new Date(Date.now() + 2 * 3600_000);
   return { date: d.toISOString().slice(0, 10), hour: d.getUTCHours() };
@@ -48,6 +63,10 @@ Deno.serve(async (req) => {
   let sent = 0;
   for (const s of subs ?? []) {
     if (s.last_sent_date === date && hour !== 20) continue;
+    if (!isAllowedPushEndpoint(s.endpoint)) {
+      await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
+      continue;
+    }
     const streak = due.get(s.user_id) ?? 0;
     const payload = JSON.stringify({ ...message(streak), url: "/modules", tag: "finlit-streak" });
     try {

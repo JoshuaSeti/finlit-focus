@@ -429,7 +429,7 @@ export default function ModulesList() {
       </section>
 
       {/* Main Course Path: Portrait Cards & Comprehensive Sidebar */}
-      <section className="container mx-auto px-4 py-12 max-w-6xl grid lg:grid-cols-[1fr_330px] gap-12">
+      <section className="container mx-auto px-4 pt-12 pb-24 lg:pb-12 max-w-6xl grid lg:grid-cols-[1fr_330px] gap-12">
         {/* Collection Deck Grid */}
         <div className="space-y-6">
           {user && paid && daysRemaining !== null && daysRemaining <= 7 && (
@@ -716,13 +716,6 @@ export default function ModulesList() {
               })}
             </div>
           )}
-        </div>
-
-                 {/* Main Course Path: Portrait Cards & Comprehensive Sidebar */}
-      <section className="container mx-auto px-4 pt-12 pb-24 lg:pb-12 max-w-6xl grid lg:grid-cols-[1fr_330px] gap-12">
-        {/* Collection Deck Grid */}
-        <div className="space-y-6">
-          {/* ... [KEEP ALL EXISTING MODULE COLLECTION CODE HERE UNCHANGED] ... */}
         </div>
 
         {/* Desktop Sidebar: Only visible on large screens */}

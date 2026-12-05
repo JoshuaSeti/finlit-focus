@@ -87,7 +87,9 @@ Deno.serve(async (req) => {
     if (action === 'disable') {
       if (contact) {
         await db.from('whatsapp_contacts')
-          .update({ remind_learning: false, remind_subscribe: false, updated_at: new Date().toISOString() }).eq('phone', contact.phone);
+          .update({ remind_learning: false, remind_subscribe: false, updated_at: new Date().toISOString() })
+          .eq('phone', contact.phone)
+          .eq('user_id', userId);
       }
       return json({ ok: true });
     }
@@ -100,8 +102,20 @@ Deno.serve(async (req) => {
       const remindSubscribe = p.data.remind_subscribe && !paid;
       if (!p.data.remind_learning && !remindSubscribe) return json({ error: 'Choose at least one reminder, or press Turn off.' });
 
-      const { data: owner } = await db.from('whatsapp_contacts').select('user_id').eq('phone', phone).maybeSingle();
-      if (owner?.user_id && owner.user_id !== userId) return json({ error: 'That number is already linked to another account.' });
+      const { data: owner } = await db
+        .from('whatsapp_contacts')
+        .select('user_id, opted_out_at')
+        .eq('phone', phone)
+        .maybeSingle();
+      if (owner && owner.user_id !== userId) {
+        if (owner.user_id) {
+          return json({ error: 'That number is already linked to another account.' }, 409);
+        }
+        if (owner.opted_out_at) {
+          return json({ error: 'That number has opted out of WhatsApp reminders. Send START from WhatsApp to re-enable.' }, 409);
+        }
+        return json({ error: 'That number already has a WhatsApp contact record. Send START from WhatsApp to connect it.' }, 409);
+      }
 
       const { data: prof } = await db.from('profiles').select('full_name').eq('user_id', userId).maybeSingle();
       const firstName = (prof?.full_name ?? '').trim().split(/\s+/)[0] || 'there';
@@ -114,12 +128,28 @@ Deno.serve(async (req) => {
         ...(alreadyConfirmed ? {} : { confirmed_at: null, opted_out_at: null }),
         ...(sameNumber ? {} : { paused_at: null }),
       };
-      if (contact && !sameNumber) {
-        // They changed number: move their row to the new number and ask for confirmation again.
-        await db.from('whatsapp_contacts').delete().eq('phone', contact.phone);
+      let saveError: { code?: string } | null = null;
+      if (sameNumber) {
+        const res = await db
+          .from('whatsapp_contacts')
+          .update(fields)
+          .eq('phone', phone)
+          .eq('user_id', userId);
+        saveError = res.error;
+      } else {
+        if (contact) {
+          // They changed number: remove their own previous row before inserting the new unrecorded number.
+          await db.from('whatsapp_contacts').delete().eq('phone', contact.phone).eq('user_id', userId);
+        }
+        const res = await db.from('whatsapp_contacts').insert({ phone, ...fields });
+        saveError = res.error;
       }
-      const { error: saveError } = await db.from('whatsapp_contacts').upsert({ phone, ...fields }, { onConflict: 'phone' });
-      if (saveError) return json({ error: 'Could not save your settings. Please try again.' });
+      if (saveError) {
+        if (saveError.code === '23505') {
+          return json({ error: 'That number is already registered for WhatsApp reminders.' }, 409);
+        }
+        return json({ error: 'Could not save your settings. Please try again.' });
+      }
 
       if (alreadyConfirmed) return json({ ok: true, needsConfirmation: false });
       if (!ALLOW_TEMPLATES) return json({ ok: true, needsConfirmation: true, viaStart: true, businessNumber: BUSINESS_NUMBER || null });
