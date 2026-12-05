@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Images, FileText, MessageSquare, TrendingUp, Users, BookOpen, Bell, ClipboardList, UserPlus, Wallet, Compass } from 'lucide-react';
+import { 
+  Images, FileText, MessageSquare, TrendingUp, Users, BookOpen, 
+  Bell, ClipboardList, UserPlus, Wallet, Compass, Mail, MessageCircle 
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { cn } from '@/lib/utils';
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState({
@@ -13,6 +15,8 @@ const AdminDashboard = () => {
     facilitators: 0,
     lessons: 0,
     notifications: 0,
+    inboxUnread: 0,
+    waInbound: 0,
   });
   const [ls, setLs] = useState({ learners: 0, paid: 0, placed: 0, new_week: 0, applicants: 0, pending: 0 });
   const [isLoading, setIsLoading] = useState(true);
@@ -31,9 +35,25 @@ const AdminDashboard = () => {
       supabase.from('notifications').select('id', { count: 'exact' }).eq('is_active', true),
     ]);
 
+    // Fetch inbox and WhatsApp activity
+    let inboxCount = 0;
+    let waCount = 0;
+    try {
+      const waRes = await supabase.functions.invoke('admin-whatsapp', { body: { action: 'stats' } });
+      if (waRes.data?.stats?.totalInbound) waCount = waRes.data.stats.totalInbound;
+    } catch { /* graceful fallback */ }
+
+    try {
+      const ibRes = await supabase.functions.invoke('admin-inbox', { body: { action: 'threads', folder: 'inbox' } });
+      if (ibRes.data?.threads) {
+        inboxCount = ibRes.data.threads.reduce((acc: number, t: any) => acc + (t.unread || 0), 0);
+      }
+    } catch { /* graceful fallback */ }
+
     const { data: l } = await supabase.rpc('admin_learner_stats');
     if (l) setLs(l as any);
     const contacts = contactsRes.data || [];
+
     setStats({
       activeSlides: slidesRes.count || 0,
       publishedPosts: postsRes.count || 0,
@@ -42,9 +62,17 @@ const AdminDashboard = () => {
       facilitators: facilitatorsRes.count || 0,
       lessons: lessonsRes.count || 0,
       notifications: notificationsRes.count || 0,
+      inboxUnread: inboxCount,
+      waInbound: waCount,
     });
     setIsLoading(false);
   };
+
+  const commCards = [
+    { name: 'Website Inquiries', value: stats.newContacts, sub: 'Pending contact messages', icon: MessageSquare, to: '/admin/contacts', alert: stats.newContacts > 0 },
+    { name: 'Email Inbox', value: stats.inboxUnread, sub: 'Unread email messages', icon: Mail, to: '/admin/inbox', alert: stats.inboxUnread > 0 },
+    { name: 'WhatsApp Chats', value: stats.waInbound, sub: 'Total inbound chats', icon: MessageCircle, to: '/admin/whatsapp', alert: false },
+  ];
 
   const topCards = [
     { name: 'Program applicants', value: ls.applicants, sub: `${ls.pending} waiting for review`, icon: ClipboardList, to: '/admin/applications' },
@@ -56,8 +84,7 @@ const AdminDashboard = () => {
   const statCards = [
     { name: 'Active Carousel Slides', value: stats.activeSlides, icon: Images },
     { name: 'Published Blog Posts', value: stats.publishedPosts, icon: FileText },
-    { name: 'New Contact Forms', value: stats.newContacts, icon: MessageSquare },
-    { name: 'Total Inquiries', value: stats.totalContacts, icon: TrendingUp },
+    { name: 'Total Inquiries Received', value: stats.totalContacts, icon: TrendingUp },
     { name: 'Facilitators', value: stats.facilitators, icon: Users },
     { name: 'Active Lessons', value: stats.lessons, icon: BookOpen },
     { name: 'Active Notifications', value: stats.notifications, icon: Bell },
@@ -78,30 +105,58 @@ const AdminDashboard = () => {
         <p className="text-muted-foreground">Welcome to the FinLit admin panel.</p>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {topCards.map((c) => {
-          const body = (
-            <div className="bg-card rounded-xl p-6 shadow-soft border border-primary/20 h-full">
-              <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center"><c.icon className="w-5 h-5 text-primary" /></div>
-              <div className="mt-4 text-3xl font-bold text-foreground">{c.value}</div>
-              <div className="text-sm font-medium text-foreground">{c.name}</div>
-              <div className="text-xs text-muted-foreground">{c.sub}</div>
-            </div>
-          );
-          return c.to ? <Link key={c.name} to={c.to}>{body}</Link> : <div key={c.name}>{body}</div>;
-        })}
+      {/* Communications / Inboxes */}
+      <div>
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3">Inboxes & Communications</h2>
+        <div className="grid sm:grid-cols-3 gap-4">
+          {commCards.map((c) => (
+            <Link key={c.name} to={c.to} className="group">
+              <div className={`bg-card rounded-xl p-5 shadow-soft border transition-all hover:border-primary/50 ${c.alert ? 'border-primary/40 bg-primary/5' : 'border-border'}`}>
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+                    <c.icon className="w-5 h-5" />
+                  </div>
+                  {c.alert && (
+                    <span className="text-[11px] font-semibold bg-primary text-primary-foreground px-2 py-0.5 rounded-full">New</span>
+                  )}
+                </div>
+                <div className="mt-3 text-3xl font-bold text-foreground">{c.value}</div>
+                <div className="text-sm font-medium text-foreground">{c.name}</div>
+                <div className="text-xs text-muted-foreground">{c.sub}</div>
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {statCards.map((stat) => (
-          <div key={stat.name} className="bg-card rounded-xl p-6 shadow-soft">
-            <div className="flex items-center justify-between">
-              <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                <stat.icon className="w-5 h-5 text-primary" />
+      {/* Program & Learner Overview */}
+      <div>
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3">Learners & Programs</h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {topCards.map((c) => (
+            <Link key={c.name} to={c.to}>
+              <div className="bg-card rounded-xl p-6 shadow-soft border border-primary/20 h-full hover:border-primary/50 transition-colors">
+                <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                  <c.icon className="w-5 h-5 text-primary" />
+                </div>
+                <div className="mt-4 text-3xl font-bold text-foreground">{c.value}</div>
+                <div className="text-sm font-medium text-foreground">{c.name}</div>
+                <div className="text-xs text-muted-foreground">{c.sub}</div>
               </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      {/* Platform Content Stats */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {statCards.map((stat) => (
+          <div key={stat.name} className="bg-card rounded-xl p-5 shadow-soft border border-border">
+            <div className="w-9 h-9 bg-primary/10 rounded-lg flex items-center justify-center">
+              <stat.icon className="w-4 h-4 text-primary" />
             </div>
-            <div className="mt-4">
-              <div className="text-3xl font-bold text-foreground">{stat.value}</div>
+            <div className="mt-3">
+              <div className="text-2xl font-bold text-foreground">{stat.value}</div>
               <div className="text-sm text-muted-foreground">{stat.name}</div>
             </div>
           </div>
