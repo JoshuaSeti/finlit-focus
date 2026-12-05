@@ -2,6 +2,23 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { WhatsAppReminderPopup } from '@/components/learning/WhatsAppReminderBanner';
+import { 
+  Compass, 
+  Check, 
+  Play, 
+  Trophy, 
+  Lock, 
+  Clock, 
+  ArrowRight, 
+  User, 
+  Users,
+  CheckCircle2,
+  Sparkles,
+  ChevronDown,
+  ChevronUp,
+  Layers,
+  BookOpen
+} from 'lucide-react';
 import { getLearnerGreeting, Gender, GreetingTone } from '@/lib/greetings';
 import { 
   Compass, 
@@ -139,6 +156,7 @@ export default function ModulesList() {
   const [greetingTone, setGreetingTone] = useState<GreetingTone>('friendly');
   const [expandedPhases, setExpandedPhases] = useState<Record<string, boolean>>({});
   const [hoveredPhase, setHoveredPhase] = useState<string | null>(null);
+  const [studyCircleOpen, setStudyCircleOpen] = useState(false); // Closed by default
 
   const greetingData = useMemo(() => {
     return getLearnerGreeting(userName, gender, greetingTone);
@@ -707,14 +725,14 @@ export default function ModulesList() {
           )}
         </div>
 
-        {/* Sidebar: All secondary features organized in one place */}
-        <aside className="space-y-6 lg:sticky lg:top-24 h-fit">
+             {/* Sidebar: All secondary features organized in one place */}
+        <aside className="space-y-4 lg:sticky lg:top-24 h-fit">
           {/* Learner Hub: Account, Placement & Guide */}
-          <div className="rounded-3xl border border-border bg-card/60 backdrop-blur-md p-5 space-y-4 shadow-sm">
+          <div className="rounded-3xl border border-border/80 bg-card/60 backdrop-blur-xl p-5 space-y-4 shadow-sm">
             {/* Account Quick Status */}
             <div className="flex items-center justify-between pb-3 border-b border-border/60">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-sm">
+                <div className="w-9 h-9 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-sm shadow-inner">
                   {userName ? userName.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
                 </div>
                 <div>
@@ -729,13 +747,13 @@ export default function ModulesList() {
 
               {user ? (
                 <Link to="/account">
-                  <Button variant="ghost" size="sm" className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground">
+                  <Button variant="ghost" size="sm" className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground rounded-full">
                     Account
                   </Button>
                 </Link>
               ) : (
                 <Link to="/login">
-                  <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs">
+                  <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs rounded-full">
                     Sign in
                   </Button>
                 </Link>
@@ -743,7 +761,7 @@ export default function ModulesList() {
             </div>
 
             {/* Diagnostic Placement Card */}
-            <div className="rounded-2xl border border-border/80 bg-background/50 p-3.5 space-y-2">
+            <div className="rounded-2xl border border-border/70 bg-background/50 p-3.5 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-medium text-muted-foreground">Placement Status</span>
                 <span className="text-[11px] font-bold text-primary">
@@ -751,7 +769,7 @@ export default function ModulesList() {
                 </span>
               </div>
               <Link to="/diagnostic" className="block">
-                <Button variant="outline" size="sm" className="w-full text-xs justify-between rounded-full h-8">
+                <Button variant="outline" size="sm" className="w-full text-xs justify-between rounded-full h-8 hover:bg-background">
                   <span className="flex items-center gap-1.5">
                     {scores && !paid ? <Lock className="w-3 h-3 text-muted-foreground" /> : <Compass className="w-3 h-3 text-primary" />}
                     {scores ? 'Retake Placement' : 'Take Placement Test'}
@@ -765,14 +783,60 @@ export default function ModulesList() {
             <HowItWorks />
           </div>
 
-          {/* Social, Streaks & Companion */}
-          {user && <FriendsCircle userId={user.id} />}
+          {/* Collapsible Study Circle (Closed by default) */}
+          {user && (
+            <div className="rounded-3xl border border-border/80 bg-card/60 backdrop-blur-xl overflow-hidden shadow-sm transition-all duration-200">
+              <button
+                type="button"
+                onClick={() => setStudyCircleOpen(!studyCircleOpen)}
+                className="w-full flex items-center justify-between p-4 text-left hover:bg-muted/30 transition-colors focus-visible:outline-none select-none"
+                aria-expanded={studyCircleOpen}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
+                    <Users className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-foreground leading-tight">Study Circle</p>
+                    <p className="text-[11px] text-muted-foreground">Buddies & study group</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-medium text-muted-foreground bg-muted/60 px-2.5 py-0.5 rounded-full border border-border/40">
+                    {studyCircleOpen ? 'Collapse' : 'Expand'}
+                  </span>
+                  {studyCircleOpen ? (
+                    <ChevronUp className="w-4 h-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                  )}
+                </div>
+              </button>
+
+              <AnimatePresence>
+                {studyCircleOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.25, ease: 'easeInOut' }}
+                    className="border-t border-border/60 p-4 bg-background/30"
+                  >
+                    <FriendsCircle userId={user.id} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+
+          {/* Daily Momentum & Companion */}
           <CoinStreak signedIn={!!user} />
           <YungstaCompanion signedIn={!!user} />
           <CalmBoard signedIn={!!user} />
           <InstallPrompt />
         </aside>
-      </section>
+
+
             {/* Apple-styled Floating Reminder Popup */}
       <WhatsAppReminderPopup />
 
