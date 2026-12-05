@@ -1,0 +1,194 @@
+[
+  {
+    "id": "milestone-0",
+    "requiredLessonSlug": "module-0a",
+    "phase": 0,
+    "phaseTitle": "Foundations",
+    "chapterTitle": "Welcome to Lusaka",
+    "chapterSubtitle": "First earnings, first choices",
+    "toolRequired": "emergency_buffer",
+    "toolLabel": "Emergency Buffer Pot",
+    "toolDescription": "Set aside a 7-day survival buffer before any spending begins.",
+    "defaultStory": {
+      "protegeName": "Kunda",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "prompt": "My first mobile money transfer of K2,400 arrived today. Should I cash it out at the booth or divide it up first?",
+          "choices": [
+            {
+              "id": "b1_a",
+              "label": "Move K400 to your locked savings pot immediately, then budget the rest.",
+              "reflection": "Pay yourself first: unassigned mobile money evaporates within days.",
+              "mentorScore": 100
+            },
+            {
+              "id": "b1_b",
+              "label": "Withdraw everything in cash so you physically feel what you spend.",
+              "reflection": "Agent withdrawal fees waste K40 and cash is easily lost or lent away.",
+              "mentorScore": 50
+            }
+          ]
+        }
+      ]
+    },
+    "bySituation": {
+      "student": {
+        "scenario": "Your semester allowance of K1,800 arrived. Books cost K450 and hostel rent is due in 3 weeks.",
+        "toolConfig": { "totalAmount": 1800, "lockedTarget": 450, "discretionaryCap": 300 }
+      },
+      "employed": {
+        "scenario": "Your first monthly salary of K3,200 arrived after deductions. Commuter bus fare for the month is K650.",
+        "toolConfig": { "totalAmount": 3200, "lockedTarget": 650, "discretionaryCap": 500 }
+      },
+      "informal": {
+        "scenario": "Market stall takings were K1,400 this week. Stall rent of K250 is due on Monday.",
+        "toolConfig": { "totalAmount": 1400, "lockedTarget": 350, "discretionaryCap": 200 }
+      },
+      "piecework": {
+        "scenario": "You earned K900 on a 4-day site project. Next week has no guaranteed shifts.",
+        "toolConfig": { "totalAmount": 900, "lockedTarget": 300, "discretionaryCap": 150 }
+      },
+      "unemployed": {
+        "scenario": "A family contribution of K500 was sent to help you travel for interviews.",
+        "toolConfig": { "totalAmount": 500, "lockedTarget": 150, "discretionaryCap": 100 }
+      }
+    }
+  },
+  {
+    "id": "milestone-1",
+    "requiredLessonSlug": "module-1-0",
+    "phase": 1,
+    "phaseTitle": "Budgeting Discipline",
+    "chapterTitle": "The 50/30/20 Test",
+    "chapterSubtitle": "Surviving the mid-month crunch",
+    "toolRequired": "budget_allocator",
+    "toolLabel": "Zero-Based Budget Allocator",
+    "toolDescription": "Assign every single Kwacha to Needs, Wants, or Protection before spending.",
+    "defaultStory": {
+      "protegeName": "Kunda",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "prompt": "An uncle asked for K300 for an urgent funeral transport contribution, but my food budget only has K350 left for two weeks.",
+          "choices": [
+            {
+              "id": "b2_a",
+              "label": "Offer K100 from your emergency pot and explain your strict balance politely.",
+              "reflection": "Setting boundaries with dignity protects your household while respecting community ties.",
+              "mentorScore": 100
+            },
+            {
+              "id": "b2_b",
+              "label": "Give the full K300 and borrow from a coworker for food later.",
+              "reflection": "Covering goodwill with expensive debt puts two people in crisis.",
+              "mentorScore": 30
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "milestone-2",
+    "requiredLessonSlug": "module-2-0",
+    "phase": 2,
+    "phaseTitle": "Income & Negotiation",
+    "chapterTitle": "Asking for What You're Worth",
+    "chapterSubtitle": "Negotiating rates and extra shifts",
+    "toolRequired": "rate_negotiation",
+    "toolLabel": "Rate Negotiation Simulator",
+    "toolDescription": "Practice professional rate discussions without burning client bridges.",
+    "defaultStory": {
+      "protegeName": "Kunda",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "prompt": "A customer wants a 40% discount on my service because a competitor down the road charges less.",
+          "choices": [
+            {
+              "id": "b3_a",
+              "label": "Hold firm on your price and highlight your reliability, warranty, and turnaround speed.",
+              "reflection": "Competing purely on price leads to a race to the bottom. Compete on reliability.",
+              "mentorScore": 100
+            },
+            {
+              "id": "b3_b",
+              "label": "Match the 40% cut immediately to avoid losing the booking.",
+              "reflection": "Working below cost burns your working capital and guarantees burnout.",
+              "mentorScore": 35
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "milestone-3",
+    "requiredLessonSlug": "module-3-0",
+    "phase": 3,
+    "phaseTitle": "Debt & Kaloba Control",
+    "chapterTitle": "Breaking the Interest Trap",
+    "chapterSubtitle": "Tackling informal high-interest lenders",
+    "toolRequired": "debt_avalanche",
+    "toolLabel": "Debt Paydown Avalanche",
+    "toolDescription": "Sequence your repayments to eliminate high-interest Kaloba first.",
+    "defaultStory": {
+      "protegeName": "Kunda",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "prompt": "A money lender offers K1,500 today, demanding K2,100 back next month (40% interest).",
+          "choices": [
+            {
+              "id": "b4_a",
+              "label": "Decline the loan. Delay the expense or liquidate non-essential inventory instead.",
+              "reflection": "40% monthly interest is 480% annualized. Kaloba destroys margins faster than any downturn.",
+              "mentorScore": 100
+            },
+            {
+              "id": "b4_b",
+              "label": "Take the loan and hope sales next week cover the repayment.",
+              "reflection": "Hoping for exceptional sales to service 40% debt regularly triggers business collapse.",
+              "mentorScore": 20
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "milestone-4",
+    "requiredLessonSlug": "module-4-0",
+    "phase": 4,
+    "phaseTitle": "Enterprise & Capital",
+    "chapterTitle": "Stocking the Enterprise",
+    "chapterSubtitle": "Inventory rotation, margins, and re-investment",
+    "toolRequired": "inventory_pricing",
+    "toolLabel": "Gross Margin & Break-Even Calculator",
+    "toolDescription": "Calculate true cost of goods, transport overhead, and break-even sales volume.",
+    "defaultStory": {
+      "protegeName": "Kunda",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "prompt": "Should I spend our surplus profit on expanding the inventory lines or withdraw it all as bonus pay?",
+          "choices": [
+            {
+              "id": "b5_a",
+              "label": "Re-invest 70% into fast-moving inventory and take 30% as modest dividend.",
+              "reflection": "Re-investing compounding profits builds inventory depth and increases purchasing power.",
+              "mentorScore": 100
+            },
+            {
+              "id": "b5_b",
+              "label": "Withdraw 100% of the surplus to celebrate the strong month.",
+              "reflection": "Depleting operating surplus leaves you vulnerable to the first slow week.",
+              "mentorScore": 40
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
