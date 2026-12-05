@@ -507,3 +507,141 @@ const StoryClient = (function () {
 })();
 
 window.StoryClient = StoryClient; // const at top level is not a window property, and the pages check window.StoryClient
+/* ==========================================================================
+   FinLit Protégé Simulator — Personalized Dashboard & Milestone Progression
+   ========================================================================== */
+async function initSimulatorDashboard() {
+  const shelfEl = document.getElementById('skillShelf');
+  const heroEl = document.getElementById('chapterHero');
+  // Only execute if we are on the simulator dashboard (index.html)
+  if (!shelfEl && !heroEl) return;
+
+  const client = window.supabase;
+  if (!client || !client.auth) return;
+
+  if (window.__authReady) await window.__authReady;
+  const { data: { session } } = await client.auth.getSession();
+  if (!session) {
+    window.location.href = '/login';
+    return;
+  }
+
+  const userId = session.user.id;
+  const userMetadata = session.user.user_metadata || {};
+  let fullName = userMetadata.full_name || 'Scholar';
+  let greetingTone = 'friendly';
+
+  // 1. Load tone preference from profiles
+  try {
+    const { data: profile } = await client
+      .from('profiles')
+      .select('full_name, greeting_tone')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (profile?.full_name) fullName = profile.full_name;
+    if (profile?.greeting_tone) greetingTone = profile.greeting_tone;
+  } catch (err) {
+    console.warn('Could not load learner profile:', err);
+  }
+
+  // 2. Render personalized greeting adhering strictly to tone rules
+  const greetingEl = document.getElementById('learnerGreeting');
+  const toneTagEl = document.getElementById('learnerToneTag');
+  if (greetingEl) {
+    if (greetingTone === 'strictly_professional') {
+      greetingEl.textContent = `Good day, ${fullName}`;
+      if (toneTagEl) toneTagEl.textContent = 'Professional Mode';
+    } else {
+      greetingEl.textContent = `Mwaiseni mukwai, ${fullName}`;
+      if (toneTagEl) toneTagEl.textContent = 'Friendly Mode';
+    }
+  }
+
+  // 3. Load Protégé status from sim_profiles
+  try {
+    const { data: simProfile } = await client
+      .from('sim_profiles')
+      .select('*')
+      .eq('learner_id', userId)
+      .maybeSingle();
+
+    if (simProfile) {
+      const nameEl = document.getElementById('protegeName');
+      const archEl = document.getElementById('protegeArchetype');
+      const cashEl = document.getElementById('valCash');
+      const nwEl = document.getElementById('valNetWorth');
+      const debtEl = document.getElementById('valDebt');
+
+      if (nameEl) nameEl.textContent = simProfile.display_name || 'Kunda';
+      if (archEl) archEl.textContent = simProfile.archetype_title || 'Trainee';
+      if (cashEl) cashEl.textContent = `K ${(simProfile.cash_balance || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      if (nwEl) nwEl.textContent = `K ${(simProfile.net_worth || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      if (debtEl) debtEl.textContent = `K ${(simProfile.total_debt || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+    }
+  } catch (err) {
+    console.warn('Could not load sim_profile:', err);
+  }
+
+  // 4. Fetch verified module completion from module_progress
+  let completedModules = new Set();
+  try {
+    const { data: progressRows } = await client
+      .from('module_progress')
+      .select('slug, completed_at')
+      .eq('user_id', userId)
+      .not('completed_at', 'is', null);
+
+    if (progressRows) {
+      completedModules = new Set(progressRows.map((r) => r.slug));
+    }
+  } catch (err) {
+    console.warn('Could not load module progress:', err);
+  }
+
+  // 5. Load Milestones Registry and render Skill Shelf
+  try {
+    const res = await fetch('/src/data/simulator-milestones.json');
+    if (!res.ok) return;
+    const milestones = await res.json();
+
+    let activeMilestone = milestones[0];
+    for (const m of milestones) {
+      if (completedModules.has(m.requiredLessonSlug)) {
+        activeMilestone = m;
+      }
+    }
+
+    const kickerEl = document.getElementById('chapterPhaseKicker');
+    const titleEl = document.getElementById('chapterTitle');
+    const descEl = document.getElementById('chapterDesc');
+    if (kickerEl) kickerEl.textContent = `Phase ${activeMilestone.phase} • ${activeMilestone.phaseTitle}`;
+    if (titleEl) titleEl.textContent = activeMilestone.chapterTitle;
+    if (descEl) descEl.textContent = activeMilestone.chapterSubtitle;
+
+    if (shelfEl) {
+      shelfEl.innerHTML = '';
+      milestones.forEach((m) => {
+        const isUnlocked = completedModules.has(m.requiredLessonSlug);
+        const item = document.createElement('div');
+        item.className = `shelf-item ${isUnlocked ? 'unlocked' : 'locked'}`;
+
+        item.innerHTML = `
+          <div class="shelf-item-icon">${m.icon}</div>
+          <div class="shelf-item-content">
+            <div class="shelf-item-title">${m.chapterTitle}</div>
+            <div class="shelf-item-status">${isUnlocked ? 'Unlocked & Active' : 'Unlocks after ' + m.requiredLessonSlug}</div>
+          </div>
+          <span class="shelf-badge ${isUnlocked ? 'badge-unlocked' : 'badge-locked'}">
+            ${isUnlocked ? 'Active' : 'Locked'}
+          </span>
+        `;
+        shelfEl.appendChild(item);
+      });
+    }
+  } catch (err) {
+    console.warn('Could not load milestones registry:', err);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initSimulatorDashboard);
