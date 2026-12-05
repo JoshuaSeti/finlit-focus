@@ -297,21 +297,9 @@ export default function ModulesList() {
       {/* Editorial Header */}
       <section className="border-b border-border bg-gradient-to-b from-card via-background to-background">
         <div className="container mx-auto px-4 pt-10 pb-8 max-w-6xl">
-          {/* Top Status Bar: Clean and focused on progress */}
-          <div className="flex items-center justify-between gap-4 pb-6 border-b border-border/60">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-secondary text-secondary-foreground border border-border">
-                <Compass className="w-3.5 h-3.5 text-primary" />
-                {scores ? 'Diagnostic sequence' : 'Core syllabus'}
-              </span>
-              <span className="text-xs text-muted-foreground font-medium">
-                {done} of {total} completed ({pctAll}%)
-              </span>
-            </div>
-          </div>
-
+      
           {/* Hero Content: Personalized Greeting & Spotlight */}
-          <div className="pt-8 grid lg:grid-cols-12 gap-8 items-center">
+        <div className="grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6 space-y-3">
               <p className="text-xs font-bold uppercase tracking-widest text-primary flex items-center gap-1.5">
                 FinLit Path
