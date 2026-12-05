@@ -15,7 +15,7 @@ const same = (a: string, b: string) => {
 
 async function validSignature(raw: string, header: string | null): Promise<boolean> {
   const secret = Deno.env.get('WHATSAPP_APP_SECRET');
-  if (!secret || !header?.startsWith('sha256=')) return false;
+  if (!secret || !header?.sWith('sha256=')) return false;
   const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(raw)));
   const hex = [...mac].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -66,17 +66,34 @@ async function handleInbound(db: any, m: any, name: string | null) {
   if (m.type === 'text' && /^(stop|unsubscribe|cancel|end|quit)\W*$/i.test(text)) {
     patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
     reply = "You're unsubscribed from FinLit reminders and won't get more messages. Reply START any time to come back.";
-  } else if (m.type === 'text' && /^start\W*$/i.test(text)) {
-    patch = { opted_out_at: null, confirmed_at: now, paused_at: null };
-    const { data: c } = await db.from('whatsapp_contacts').select('remind_learning,remind_subscribe').eq('phone', phone).maybeSingle();
-    reply = c?.remind_learning || c?.remind_subscribe
-      ? "You're confirmed! We'll send your FinLit reminders here. Reply 👍 to a reminder to get the next one, or STOP to stop."
-      : 'Welcome! To get reminders, choose them in your FinLit account settings. Reply STOP any time to stop messages.';
-  } else if (m.type === 'text' && /^(👍|yes|yep|ok|okay|sure|y)\W*$/i.test(text)) {
+ 
+    } else if (m.type === 'text' && /^start\b/i.test(text)) {
+    // Check if a learner code is included: e.g. "START a1b2c3d4"
+    const match = text.match(/^start\s+([a-f0-9]{6,12})/i);
+    let linkedUserId: string | null = null;
+    if (match?.[1]) {
+      const code = match[1].toLowerCase();
+      const { data: prof } = await db.from('profiles').select('user_id').ilike('user_id', `${code}%`).maybeSingle();
+      if (prof?.user_id) linkedUserId = prof.user_id;
+    }
+
+    patch = {
+      opted_out_at: null,
+      confirmed_at: now,
+      paused_at: null,
+      remind_learning: true,
+      ...(linkedUserId ? { user_id: linkedUserId } : {}),
+    };
+
+    reply = "You're all set! 🪙 We'll send you a daily reminder around this time so you keep your learning streak going.\n\nTap here to jump right back to your lessons:\nhttps://finlit-zm.org/modules\n\n(Reply STOP anytime if you ever want to pause.)";
+
+  
+    } else if (m.type === 'text' && /^(👍|yes|yep|ok|okay|sure|y)\W*$/i.test(text)) {
     const { data: c } = await db.from('whatsapp_contacts').select('paused_at').eq('phone', phone).maybeSingle();
     reply = c?.paused_at
-      ? 'Your FinLit reminders are paused because a day passed without a reply. Send START to restart them.'
-      : 'Great, see you tomorrow! 💪';
+      ? "Your FinLit reminders are paused because a day passed without a reply. Send START to restart them."
+      : "Great, see you tomorrow! 💪 Remember, you can tap https://finlit-zm.org/modules anytime to continue learning today.";
+  }
   } else if (payload === 'CONFIRM_OPTIN') {
     patch = { confirmed_at: now, opted_out_at: null };
     reply = "Thanks, you're confirmed! We'll send your FinLit reminders here. Reply STOP any time to stop them.";
