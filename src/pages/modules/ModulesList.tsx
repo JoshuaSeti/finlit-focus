@@ -20,22 +20,6 @@ import {
   BookOpen
 } from 'lucide-react';
 import { getLearnerGreeting, Gender, GreetingTone } from '@/lib/greetings';
-import { 
-  Compass, 
-  Check, 
-  Play, 
-  Trophy, 
-  Lock, 
-  Clock, 
-  ArrowRight, 
-  User, 
-  CheckCircle2,
-  Sparkles,
-  ChevronDown,
-  ChevronUp,
-  Layers,
-  BookOpen
-} from 'lucide-react';
 import { GROUPS, roadmap, freeSlug, saveLocal, type Scores, type GroupId } from '@/lib/placement';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
@@ -835,9 +819,9 @@ export default function ModulesList() {
           <CalmBoard signedIn={!!user} />
           <InstallPrompt />
         </aside>
+      </section>
 
-
-            {/* Apple-styled Floating Reminder Popup */}
+      {/* Apple-styled Floating Reminder Popup */}
       <WhatsAppReminderPopup />
 
     </Layout>
