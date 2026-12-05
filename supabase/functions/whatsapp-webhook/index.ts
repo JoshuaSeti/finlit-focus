@@ -93,7 +93,6 @@ async function handleInbound(db: any, m: any, name: string | null) {
     reply = c?.paused_at
       ? "Your FinLit reminders are paused because a day passed without a reply. Send START to restart them."
       : "Great, see you tomorrow! 💪 Remember, you can tap https://finlit-zm.org/modules anytime to continue learning today.";
-  }
   } else if (payload === 'CONFIRM_OPTIN') {
     patch = { confirmed_at: now, opted_out_at: null };
     reply = "Thanks, you're confirmed! We'll send your FinLit reminders here. Reply STOP any time to stop them.";
