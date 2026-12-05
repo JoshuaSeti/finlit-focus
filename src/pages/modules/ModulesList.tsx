@@ -106,8 +106,7 @@ const PHASE_THEMES: Record<string, { bg: string; border: string; accent: string;
     pill: 'bg-blue-600 text-white',
   },
 };
-  const [studyCircleOpen, setStudyCircleOpen] = useState(false);
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+ 
 const getThemeForCategory = (cat: string) => {
   const norm = cat.trim().toLowerCase();
   for (const [key, theme] of Object.entries(PHASE_THEMES)) {
@@ -149,7 +148,9 @@ export default function ModulesList() {
   const [greetingTone, setGreetingTone] = useState<GreetingTone>('friendly');
   const [expandedPhases, setExpandedPhases] = useState<Record<string, boolean>>({});
   const [hoveredPhase, setHoveredPhase] = useState<string | null>(null);
-  const [studyCircleOpen, setStudyCircleOpen] = useState(false); // Closed by default
+const [studyCircleOpen, setStudyCircleOpen] = useState(false); // Closed by default
+const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+ // Closed by default
 
   const greetingData = useMemo(() => {
     return getLearnerGreeting(userName, gender, greetingTone);
