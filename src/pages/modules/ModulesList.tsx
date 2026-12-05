@@ -842,7 +842,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
               <div className="w-6 h-6 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center text-primary">
                 <Compass className="w-3.5 h-3.5" />
               </div>
-              <span className="[writing-mode:vertical-rl]">Learner Hub & Circle</span>
+              <span className="[writing-mode:vertical-rl]">Learner Hub</span>
 
             </Button>
           </DrawerTrigger>
