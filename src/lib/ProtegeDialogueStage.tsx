@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { haptics } from '@/lib/haptics';
 import { ProtegeDialogueBeat, ProtegeBeatChoice } from '@/lib/simulator-dilemmas';
 
 interface Props {
