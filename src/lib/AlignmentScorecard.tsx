@@ -17,11 +17,21 @@ interface Props {
   onReturnToLessons: () => void;
 }
 
-const COLORS = ['#059669', '#10b981', '#34d399', '#f59e0b', '#fbbf24', '#ffffff', '#047857', '#38bdf8'];
+// FinLit brand palette: vibrant primary green, deep forest greens, warm accent, and crisp light tones
+const FINLIT_COLORS = [
+  'hsl(126, 72%, 55%)', // FinLit Primary Green
+  'hsl(130, 70%, 42%)', // Green 600
+  'hsl(135, 65%, 32%)', // Green 700
+  'hsl(140, 55%, 24%)', // Forest Green 800
+  '#f59e0b',            // Amber highlight
+  '#ffffff',
+  'hsl(128, 35%, 75%)', // Soft green tint
+];
+
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
-const useCountUp = (target: number, duration = 1800, delay = 350) => {
+const useCountUp = (target: number, duration = 1600, delay = 300) => {
   const [value, setValue] = useState(0);
   useEffect(() => {
     let raf = 0;
@@ -34,7 +44,6 @@ const useCountUp = (target: number, duration = 1800, delay = 350) => {
         if (p < 1) {
           raf = requestAnimationFrame(step);
         } else {
-          // Trigger aggressive long vibration right as the final score reveals
           haptics.longScoreReveal();
         }
       };
@@ -49,7 +58,7 @@ const useCountUp = (target: number, duration = 1800, delay = 350) => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Dynamic Screen-Crossing Confetti Particle Shower                   */
+/* Confetti Shower with FinLit Palette                                */
 /* ------------------------------------------------------------------ */
 
 interface Particle {
@@ -73,8 +82,7 @@ const buildParticles = (): Particle[] => {
   const out: Particle[] = [];
   let id = 0;
 
-  // 90 pieces bursting and sweeping across the screen
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 85; i++) {
     const fromLeft = i % 2 === 0;
     const startX = fromLeft ? rand(-20, vw * 0.25) : rand(vw * 0.75, vw + 20);
     const startY = rand(-40, vh * 0.35);
@@ -87,49 +95,68 @@ const buildParticles = (): Particle[] => {
       startY,
       endX,
       endY,
-      color: pick(COLORS),
-      w: rand(8, 14),
-      h: rand(10, 22),
-      round: Math.random() < 0.3,
+      color: pick(FINLIT_COLORS),
+      w: rand(8, 13),
+      h: rand(10, 20),
+      round: Math.random() < 0.25,
       rot: rand(540, 1440) * (Math.random() < 0.5 ? -1 : 1),
-      delay: rand(0, 0.4),
-      dur: rand(2.2, 3.4),
+      delay: rand(0, 0.35),
+      dur: rand(2.2, 3.2),
     });
   }
   return out;
 };
 
 /* ------------------------------------------------------------------ */
-/* Lowered Celebratory Angled Swipe Ribbons with Infinite Marquee     */
+/* Ribbons: Slide In Over Circle, Hold, Then Slide Out               */
 /* ------------------------------------------------------------------ */
 
 const CelebratoryRibbons: React.FC = () => {
   const tickerText = 'FINLIT VERIFIED ★ KWACHA DEFENDED ★ DISCIPLINE HONORED ★ LEVEL UNLOCKED ★ ';
+
   return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 select-none">
-      {/* Ribbon 1: Positioned lower down across the mid-ground */}
+    <div className="absolute inset-0 pointer-events-none overflow-hidden z-30 select-none">
+      {/* Ribbon 1: Slides in from left, stays across center over dial, slides out to right */}
       <motion.div
-        initial={{ x: '-120%', rotate: -3 }}
-        animate={{ x: '-5%', rotate: -3 }}
-        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-        className="absolute top-56 sm:top-68 -left-10 w-[125vw] bg-emerald-950/85 dark:bg-emerald-950/95 border-y border-emerald-500/30 py-2 sm:py-2.5 shadow-2xl backdrop-blur-xs flex items-center justify-center"
+        initial={{ x: '-130%', rotate: -3.5, opacity: 0 }}
+        animate={{
+          x: ['-130%', '-2%', '-2%', '140%'],
+          opacity: [0, 1, 1, 0],
+          rotate: [-3.5, -3.5, -3.5, -2],
+        }}
+        transition={{
+          duration: 3.2,
+          times: [0, 0.22, 0.78, 1],
+          ease: [0.16, 1, 0.3, 1],
+          delay: 0.15,
+        }}
+        className="absolute top-48 sm:top-56 -left-12 w-[140vw] bg-neutral-950/90 dark:bg-black/95 border-y border-primary/40 py-2 sm:py-2.5 shadow-2xl backdrop-blur-md flex items-center justify-center"
       >
-        <span className="text-[11px] sm:text-xs font-black uppercase tracking-[0.22em] text-emerald-300/90 whitespace-nowrap">
-          DECISION VERIFIED UNDER REAL KWACHA CONSTRAINTS
+        <span className="text-[11px] sm:text-xs font-black uppercase tracking-[0.25em] text-primary whitespace-nowrap">
+         ZAMBIA KUCHALOOOOOOOOO!!!
         </span>
       </motion.div>
 
-      {/* Ribbon 2: Positioned lower down, continuously moving across the screen */}
+      {/* Ribbon 2: Slides in from right, stays across center over dial, slides out to left */}
       <motion.div
-        initial={{ x: '120%', rotate: 3.5 }}
-        animate={{ x: '-10%', rotate: 3.5 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-        className="absolute top-72 sm:top-84 -left-12 w-[135vw] bg-emerald-600 text-white font-mono py-1.5 shadow-xl flex items-center overflow-hidden border-y border-emerald-400/40"
+        initial={{ x: '130%', rotate: 3, opacity: 0 }}
+        animate={{
+          x: ['130%', '-6%', '-6%', '-140%'],
+          opacity: [0, 1, 1, 0],
+          rotate: [3, 3, 3, 2],
+        }}
+        transition={{
+          duration: 3.4,
+          times: [0, 0.22, 0.78, 1],
+          ease: [0.16, 1, 0.3, 1],
+          delay: 0.25,
+        }}
+        className="absolute top-64 sm:top-72 -left-12 w-[145vw] bg-primary text-primary-foreground font-mono py-1.5 shadow-xl flex items-center overflow-hidden border-y border-white/20"
       >
         <motion.div
           animate={{ x: ['0%', '-50%'] }}
-          transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
-          className="whitespace-nowrap text-[11px] font-bold tracking-widest text-emerald-50"
+          transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
+          className="whitespace-nowrap text-[11px] font-bold tracking-widest text-primary-foreground"
         >
           {tickerText.repeat(8)}
         </motion.div>
@@ -139,7 +166,7 @@ const CelebratoryRibbons: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Apple-Style Tactile Score Ring                                      */
+/* Refined Chronometer Score Meter (FinLit Green, Not Generic)        */
 /* ------------------------------------------------------------------ */
 
 const RING_R = 64;
@@ -147,6 +174,7 @@ const RING_C = 2 * Math.PI * RING_R;
 
 const ScoreRing: React.FC<{ score: number; onTap: () => void }> = ({ score, onTap }) => {
   const shown = useCountUp(score);
+
   return (
     <motion.button
       type="button"
@@ -155,37 +183,68 @@ const ScoreRing: React.FC<{ score: number; onTap: () => void }> = ({ score, onTa
         onTap();
       }}
       aria-label={`Score ${score} percent. Tap to celebrate again`}
-      whileTap={{ scale: 0.94 }}
+      whileTap={{ scale: 0.95 }}
       whileHover={{ scale: 1.02 }}
-      initial={{ scale: 0.8, opacity: 0 }}
+      initial={{ scale: 0.85, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
-      transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.2 }}
-      className="relative mx-auto w-40 h-40 sm:w-48 sm:h-48 cursor-pointer outline-none rounded-full flex items-center justify-center bg-card/60 backdrop-blur-md shadow-inner border border-border/60"
+      transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.15 }}
+      className="relative mx-auto w-44 h-44 sm:w-52 sm:h-52 cursor-pointer outline-none rounded-full flex items-center justify-center bg-card/75 backdrop-blur-md shadow-lg border border-border/70"
     >
       <svg viewBox="0 0 160 160" className="absolute inset-0 w-full h-full -rotate-90">
-        <circle cx="80" cy="80" r={RING_R} fill="none" stroke="currentColor" className="text-muted/20" strokeWidth="9" />
+        {/* Subtle chronometer tick marks */}
+        {Array.from({ length: 24 }).map((_, i) => {
+          const angle = (i * 360) / 24;
+          return (
+            <line
+              key={i}
+              x1="80"
+              y1="9"
+              x2="80"
+              y2={i % 6 === 0 ? "14" : "12"}
+              stroke="currentColor"
+              className={i % 6 === 0 ? "text-muted-foreground/35" : "text-muted-foreground/20"}
+              strokeWidth={i % 6 === 0 ? "1.5" : "1"}
+              transform={`rotate(${angle} 80 80)`}
+            />
+          );
+        })}
+
+        {/* Outer track */}
+        <circle
+          cx="80"
+          cy="80"
+          r={RING_R}
+          fill="none"
+          stroke="currentColor"
+          className="text-muted/30"
+          strokeWidth="8"
+        />
+
+        {/* FinLit Primary Green progress stroke */}
         <motion.circle
           cx="80"
           cy="80"
           r={RING_R}
           fill="none"
-          stroke="#10b981"
-          strokeWidth="9"
+          stroke="hsl(var(--primary))"
+          strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={RING_C}
           initial={{ strokeDashoffset: RING_C }}
           animate={{ strokeDashoffset: RING_C * (1 - score / 100) }}
-          transition={{ duration: 1.8, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          style={{ filter: 'drop-shadow(0 0 8px rgba(16,185,129,0.5))' }}
+          transition={{ duration: 1.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          style={{
+            filter: 'drop-shadow(0 0 6px hsl(var(--primary) / 0.45))',
+          }}
         />
       </svg>
 
       <div className="relative z-10 flex flex-col items-center justify-center">
         <div className="text-5xl sm:text-6xl font-black text-foreground tracking-tight font-mono tabular-nums leading-none">
           {shown}
-          <span className="text-emerald-500 text-2xl sm:text-3xl font-sans font-bold ml-0.5">%</span>
+          <span className="text-primary text-2xl sm:text-3xl font-sans font-bold ml-0.5">%</span>
         </div>
-        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mt-1.5">
+        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mt-2">
           FinLit Score
         </span>
       </div>
@@ -215,7 +274,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
   const fireParticles = useCallback(() => {
     if (reduce) return;
     setParticles(buildParticles());
-    const t = window.setTimeout(() => setParticles([]), 3600);
+    const t = window.setTimeout(() => setParticles([]), 3400);
     return () => window.clearTimeout(t);
   }, [reduce]);
 
@@ -225,7 +284,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
 
   return (
     <div className="relative w-full max-w-lg mx-auto flex flex-col items-center overflow-x-clip px-2 sm:px-0">
-      {/* Background Ribbons (Moved lower down) */}
+      {/* Sliding Celebration Ribbons directly across the dial */}
       {!reduce && <CelebratoryRibbons />}
 
       {/* Cross-Screen Confetti Shower */}
@@ -266,7 +325,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 w-full flex flex-col gap-5 py-4 pb-12 font-sans"
       >
-        {/* Header: Clean Title without Trophy */}
+        {/* Header: Clean Editorial Title */}
         <div className="text-center space-y-2 pt-2">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
             Lesson Complete
@@ -279,13 +338,13 @@ export const AlignmentScorecard: React.FC<Props> = ({
 
         {/* Center Scorecard Surface */}
         <motion.div
-          initial={{ scale: 0.92, opacity: 0 }}
+          initial={{ scale: 0.94, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 18, delay: 0.15 }}
-          className="bg-card/95 backdrop-blur-lg border border-border/80 rounded-3xl p-5 sm:p-7 text-center space-y-4 shadow-xl shadow-black/5"
+          transition={{ type: 'spring', stiffness: 200, damping: 18, delay: 0.1 }}
+          className="relative bg-card/90 backdrop-blur-lg border border-border/80 rounded-3xl p-5 sm:p-7 text-center space-y-4 shadow-xl shadow-black/5"
         >
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">
+            <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
             <span>Mastery Verified</span>
           </div>
 
@@ -300,11 +359,11 @@ export const AlignmentScorecard: React.FC<Props> = ({
 
         {/* Button Hierarchy */}
         <div className="w-full space-y-3 pt-2">
-          {/* 1. HERO BUTTON: Claim Certificate (Star removed, clean arrow forward) */}
+          {/* 1. HERO ACTION: Claim Official Certificate in FinLit Primary Green */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35 }}
+            transition={{ delay: 0.3 }}
             whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.98 }}
           >
@@ -314,17 +373,17 @@ export const AlignmentScorecard: React.FC<Props> = ({
                 onClaimCertificate(aggregateScore);
               }}
               size="lg"
-              className="relative w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl min-h-[4rem] h-auto p-4 shadow-xl shadow-emerald-950/25 hover:shadow-2xl transition-all duration-200 border border-emerald-400/30 flex items-center justify-between gap-3 text-left group overflow-hidden"
+              className="relative w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-2xl min-h-[4rem] h-auto p-4 shadow-lg shadow-primary/25 hover:shadow-xl transition-all duration-200 border border-primary-foreground/20 flex items-center justify-between gap-3 text-left group overflow-hidden"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 border border-white/20">
-                  <Award className="w-5 h-5 text-white stroke-[2.5]" />
+                <div className="w-10 h-10 rounded-xl bg-primary-foreground/15 flex items-center justify-center shrink-0 border border-primary-foreground/20">
+                  <Award className="w-5 h-5 text-primary-foreground stroke-[2.5]" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-base sm:text-lg font-extrabold tracking-tight leading-tight text-white truncate">
+                  <div className="text-base sm:text-lg font-extrabold tracking-tight leading-tight text-primary-foreground truncate">
                     Claim Official Certificate
                   </div>
-                  <div className="text-xs font-semibold text-emerald-100/90 flex items-center gap-1.5 mt-0.5">
+                  <div className="text-xs font-semibold text-primary-foreground/80 flex items-center gap-1.5 mt-0.5">
                     <span>FinLit Verified</span>
                     <span>•</span>
                     <span>{aggregateScore}% Score</span>
@@ -332,15 +391,15 @@ export const AlignmentScorecard: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
-                <ArrowRight className="w-4 h-4 text-white" />
+              <div className="w-8 h-8 rounded-full bg-primary-foreground/15 flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
+                <ArrowRight className="w-4 h-4 text-primary-foreground" />
               </div>
             </Button>
           </motion.div>
 
           {/* 2. SECONDARY: Continue to Next Lesson */}
           {nextModule ? (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
               <Button
                 onClick={() => {
                   haptics.tap();
@@ -369,7 +428,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.55 }}
+            transition={{ delay: 0.5 }}
             className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"
           >
             <Button
