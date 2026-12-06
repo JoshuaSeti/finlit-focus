@@ -17,19 +17,67 @@ interface Props {
   onReturnToLessons: () => void;
 }
 
-// FinLit brand palette: vibrant primary green, deep forest greens, warm accent, and crisp light tones
+// FinLit brand palette: FinLit Primary Green at 126°
 const FINLIT_COLORS = [
   'hsl(126, 72%, 55%)', // FinLit Primary Green
-  'hsl(130, 70%, 42%)', // Green 600
-  'hsl(135, 65%, 32%)', // Green 700
-  'hsl(140, 55%, 24%)', // Forest Green 800
-  '#f59e0b',            // Amber highlight
+  'hsl(130, 70%, 42%)',
+  'hsl(135, 65%, 32%)',
+  '#f59e0b',            // Amber accent
   '#ffffff',
-  'hsl(128, 35%, 75%)', // Soft green tint
+  'hsl(128, 35%, 75%)',
 ];
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
+
+// Dynamic tier color: Full FinLit green (100%) down to crimson red (lowest)
+export const getScoreTier = (score: number) => {
+  const val = Math.min(100, Math.max(0, score));
+
+  if (val >= 85) {
+    return {
+      stroke: 'hsl(var(--primary))', // FinLit Primary Green (126°)
+      glow: 'hsl(var(--primary) / 0.55)',
+      text: 'text-primary',
+      badge: 'Top Tier!',
+      badgeBg: 'bg-primary/10 text-primary border-primary/25',
+    };
+  }
+  if (val >= 70) {
+    return {
+      stroke: 'hsl(96, 72%, 46%)', // Lime green
+      glow: 'hsl(96, 72%, 46% / 0.45)',
+      text: 'text-lime-500 dark:text-lime-400',
+      badge: 'Strong Alignment',
+      badgeBg: 'bg-lime-500/10 text-lime-600 dark:text-lime-400 border-lime-500/25',
+    };
+  }
+  if (val >= 50) {
+    return {
+      stroke: 'hsl(40, 95%, 48%)', // Warm Amber / Gold
+      glow: 'hsl(40, 95%, 48% / 0.45)',
+      text: 'text-amber-500 dark:text-amber-400',
+      badge: 'Balanced Foundation',
+      badgeBg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25',
+    };
+  }
+  if (val >= 30) {
+    return {
+      stroke: 'hsl(22, 92%, 52%)', // Tangerine Orange
+      glow: 'hsl(22, 92%, 52% / 0.45)',
+      text: 'text-orange-500 dark:text-orange-400',
+      badge: 'Developing Awareness',
+      badgeBg: 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/25',
+    };
+  }
+  return {
+    stroke: 'hsl(0, 84%, 58%)', // Crimson Red
+    glow: 'hsl(0, 84%, 58% / 0.45)',
+    text: 'text-rose-500 dark:text-rose-400',
+    badge: 'Needs Realignment',
+    badgeBg: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25',
+  };
+};
 
 const useCountUp = (target: number, duration = 1600, delay = 300) => {
   const [value, setValue] = useState(0);
@@ -58,7 +106,7 @@ const useCountUp = (target: number, duration = 1600, delay = 300) => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Confetti Shower with FinLit Palette                                */
+/* Confetti Shower                                                    */
 /* ------------------------------------------------------------------ */
 
 interface Particle {
@@ -108,7 +156,7 @@ const buildParticles = (): Particle[] => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Ribbons: Slide In Over Circle, Hold, Then Slide Out               */
+/* Sliding Ribbons                                                    */
 /* ------------------------------------------------------------------ */
 
 const CelebratoryRibbons: React.FC = () => {
@@ -116,7 +164,6 @@ const CelebratoryRibbons: React.FC = () => {
 
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden z-30 select-none">
-      {/* Ribbon 1: Slides in from left, stays across center over dial, slides out to right */}
       <motion.div
         initial={{ x: '-130%', rotate: -3.5, opacity: 0 }}
         animate={{
@@ -133,11 +180,10 @@ const CelebratoryRibbons: React.FC = () => {
         className="absolute top-48 sm:top-56 -left-12 w-[140vw] bg-neutral-950/90 dark:bg-black/95 border-y border-primary/40 py-2 sm:py-2.5 shadow-2xl backdrop-blur-md flex items-center justify-center"
       >
         <span className="text-[11px] sm:text-xs font-black uppercase tracking-[0.25em] text-primary whitespace-nowrap">
-         ZAMBIA KUCHALOOOOOOOOO!!!
+          ZAMBIA KUCHALOOOOOOOOO!!!
         </span>
       </motion.div>
 
-      {/* Ribbon 2: Slides in from right, stays across center over dial, slides out to left */}
       <motion.div
         initial={{ x: '130%', rotate: 3, opacity: 0 }}
         animate={{
@@ -166,7 +212,7 @@ const CelebratoryRibbons: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Refined Chronometer Score Meter (FinLit Green, Not Generic)        */
+/* Tiered Chronometer Score Dial                                      */
 /* ------------------------------------------------------------------ */
 
 const RING_R = 64;
@@ -174,6 +220,7 @@ const RING_C = 2 * Math.PI * RING_R;
 
 const ScoreRing: React.FC<{ score: number; onTap: () => void }> = ({ score, onTap }) => {
   const shown = useCountUp(score);
+  const tier = getScoreTier(shown);
 
   return (
     <motion.button
@@ -209,7 +256,7 @@ const ScoreRing: React.FC<{ score: number; onTap: () => void }> = ({ score, onTa
           );
         })}
 
-        {/* Outer track */}
+        {/* Outer neutral track */}
         <circle
           cx="80"
           cy="80"
@@ -220,13 +267,13 @@ const ScoreRing: React.FC<{ score: number; onTap: () => void }> = ({ score, onTa
           strokeWidth="8"
         />
 
-        {/* FinLit Primary Green progress stroke */}
+        {/* Tier-colored dynamic progress line */}
         <motion.circle
           cx="80"
           cy="80"
           r={RING_R}
           fill="none"
-          stroke="hsl(var(--primary))"
+          stroke={tier.stroke}
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={RING_C}
@@ -234,7 +281,8 @@ const ScoreRing: React.FC<{ score: number; onTap: () => void }> = ({ score, onTa
           animate={{ strokeDashoffset: RING_C * (1 - score / 100) }}
           transition={{ duration: 1.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           style={{
-            filter: 'drop-shadow(0 0 6px hsl(var(--primary) / 0.45))',
+            filter: `drop-shadow(0 0 8px ${tier.glow})`,
+            transition: 'stroke 0.35s ease, filter 0.35s ease',
           }}
         />
       </svg>
@@ -242,7 +290,9 @@ const ScoreRing: React.FC<{ score: number; onTap: () => void }> = ({ score, onTa
       <div className="relative z-10 flex flex-col items-center justify-center">
         <div className="text-5xl sm:text-6xl font-black text-foreground tracking-tight font-mono tabular-nums leading-none">
           {shown}
-          <span className="text-primary text-2xl sm:text-3xl font-sans font-bold ml-0.5">%</span>
+          <span className={`${tier.text} text-2xl sm:text-3xl font-sans font-bold ml-0.5 transition-colors duration-300`}>
+            %
+          </span>
         </div>
         <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mt-2">
           FinLit Score
@@ -268,6 +318,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
 }) => {
   const reduce = !!useReducedMotion();
   const aggregateScore = Math.min(100, Math.max(0, Math.round((mentorshipScore + personalScore) / 2)));
+  const finalTier = getScoreTier(aggregateScore);
 
   const [particles, setParticles] = useState<Particle[]>([]);
 
@@ -284,7 +335,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
 
   return (
     <div className="relative w-full max-w-lg mx-auto flex flex-col items-center overflow-x-clip px-2 sm:px-0">
-      {/* Sliding Celebration Ribbons directly across the dial */}
+      {/* Sliding Celebration Ribbons */}
       {!reduce && <CelebratoryRibbons />}
 
       {/* Cross-Screen Confetti Shower */}
@@ -343,9 +394,9 @@ export const AlignmentScorecard: React.FC<Props> = ({
           transition={{ type: 'spring', stiffness: 200, damping: 18, delay: 0.1 }}
           className="relative bg-card/90 backdrop-blur-lg border border-border/80 rounded-3xl p-5 sm:p-7 text-center space-y-4 shadow-xl shadow-black/5"
         >
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">
-            <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
-            <span>Mastery Verified</span>
+          <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${finalTier.badgeBg}`}>
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>{finalTier.badge}</span>
           </div>
 
           <ScoreRing score={aggregateScore} onTap={fireParticles} />
@@ -359,7 +410,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
 
         {/* Button Hierarchy */}
         <div className="w-full space-y-3 pt-2">
-          {/* 1. HERO ACTION: Claim Official Certificate in FinLit Primary Green */}
+          {/* 1. HERO ACTION: Claim Official Certificate */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
