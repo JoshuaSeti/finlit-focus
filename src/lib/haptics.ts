@@ -1,49 +1,49 @@
 /**
- * Duolingo-style tactile haptic feedback utility
- * Works automatically on mobile browsers (Android / PWA Chrome) with user gestures
+ * Tactile aggressive haptic feedback utility
+ * Calibrated with deep pulse trains for Android / Chrome PWA vibration motors
  */
 export const haptics = {
-  // Ultra-crisp mechanical click when tapping an option or button
+  // Firm, forceful mechanical kick on taps
   tap: () => {
     try {
-      navigator.vibrate?.([18]);
+      navigator.vibrate?.([45]);
     } catch {
-      /* ignore if unsupported */
+      /* ignore */
     }
   },
 
-  // Dual pulse for a wise, aligned decision
+  // Heavy, affirmative double-thump on correct / aligned decisions
   success: () => {
     try {
-      navigator.vibrate?.([30, 45, 60]);
+      navigator.vibrate?.([90, 45, 120]);
     } catch {
       /* ignore */
     }
   },
 
-  // Warning buzz for risky choice
+  // Aggressive stuttering buzz for dangerous/risky choices
   warning: () => {
     try {
-      navigator.vibrate?.([80, 50, 100]);
+      navigator.vibrate?.([140, 50, 180, 50, 220]);
     } catch {
       /* ignore */
     }
   },
 
-  // The requested long dramatic vibration as the score reveals on the final screen:
-  // Rising suspense pulses that slam into a massive 650ms celebratory buzz
+  // Extremely aggressive score reveal:
+  // Rapid rising jackhammer pulses accelerating into a continuous 950ms deep motor rumble
   longScoreReveal: () => {
     try {
-      navigator.vibrate?.([40, 45, 40, 45, 60, 40, 80, 35, 650]);
+      navigator.vibrate?.([90, 40, 120, 40, 160, 35, 220, 30, 950]);
     } catch {
       /* ignore */
     }
   },
 
-  // Strong affirmative pulse when claiming certificate
+  // Heavy slam when claiming the certificate
   certClaim: () => {
     try {
-      navigator.vibrate?.([50, 40, 90]);
+      navigator.vibrate?.([140, 50, 240]);
     } catch {
       /* ignore */
     }
