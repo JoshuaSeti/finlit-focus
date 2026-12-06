@@ -350,7 +350,7 @@ Deno.serve(async (req) => {
         knownCommunityEmails.set(norm, norm);
         if (!nameByEmail.has(norm) && a.applicant_name) nameByEmail.set(norm, firstNameOf(a.applicant_name));
       });
-      if (contactId) {
+         if (contactId) {
         const matchedContact = (contactRows ?? []).find((c) => c.id === contactId);
         if (!matchedContact?.email) return json({ error: 'Contact submission not found.' }, 404);
         list = [matchedContact.email.trim().toLowerCase()];
@@ -359,14 +359,11 @@ Deno.serve(async (req) => {
         const requested = (emails ?? '').split(/[\s,;]+/).map((e) => e.trim()).filter(Boolean);
         const bad = requested.filter((e) => !emailCheck.safeParse(e).success);
         if (bad.length) return json({ error: `These don't look like valid email addresses: ${bad.slice(0, 5).join(', ')}` });
-        const unknown = requested.filter((e) => !knownCommunityEmails.has(e.toLowerCase()));
-        if (unknown.length) {
-          return json({
-            error: 'Recipients must already be in your FinLit records (learners, facilitators, contact form messages, or program applicants).',
-          }, 403);
-        }
-        list = requested.map((e) => knownCommunityEmails.get(e.toLowerCase())!);
+        
+        // Allow any valid email for admins (cap 200)
+        list = requested.map((e) => e.toLowerCase());
       }
+
 
     } else {
       const { data: roles } = await db.from('user_roles').select('user_id, role');
