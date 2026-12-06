@@ -26,7 +26,6 @@ export const ProtegeDialogueStage: React.FC<Props> = ({ protegeName, beats, onCo
  if (selectedChoice) return;
   haptics.tap(); // Tactile click
   setSelectedChoice(choice);
-  onChoiceSelected?.(choice);
     setAccumulatedScore((prev) => prev + choice.score);
     if (choice.telemetry?.protectedKwacha) {
       setProtectedKwacha((prev) => prev + (choice.telemetry.protectedKwacha ?? 0));

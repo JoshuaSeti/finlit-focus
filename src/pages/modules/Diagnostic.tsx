@@ -122,7 +122,9 @@ const Diagnostic = () => {
         }
 
         if (profileRes.data?.age) setAge(String(profileRes.data.age));
-        if (profileRes.data?.gender) setGender(profileRes.data.gender);
+        if (profileRes.data?.gender === 'female' || profileRes.data?.gender === 'male') {
+          setGender(profileRes.data.gender);
+        }
       } finally {
         if (isMounted) setAccessLoading(false);
       }
