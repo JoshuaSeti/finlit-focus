@@ -68,12 +68,24 @@ const AdminSendEmail = () => {
   const [history, setHistory] = useState<SentRecord[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const invoke = async (body: Record<string, unknown>) => {
+   const invoke = async (body: Record<string, unknown>) => {
     const { data, error } = await supabase.functions.invoke('admin-send-email', { body });
-    if (error) throw new Error('Could not reach the email service. Please try again.');
+    if (error) {
+      let serverMsg = '';
+      try {
+        if ('context' in error && typeof (error as any).context?.json === 'function') {
+          const bodyJson = await (error as any).context.json();
+          serverMsg = bodyJson?.error || bodyJson?.message;
+        }
+      } catch {
+        // fallback
+      }
+      throw new Error(serverMsg || error.message || 'Could not reach the email service. Please try again.');
+    }
     if (data?.error) throw new Error(data.error);
     return data;
   };
+
 
   const loadHistory = async () => {
     try { setHistory((await invoke({ action: 'history' })).history ?? []); } catch { /* shown empty */ }
