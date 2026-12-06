@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PersonalHotSeatScenario } from '@/lib/simulator-dilemmas';
+import { haptics } from '@/lib/haptics';
 
 interface Props {
   hotSeat: PersonalHotSeatScenario;
@@ -16,6 +17,19 @@ export const PersonalMirrorHotSeat: React.FC<Props> = ({ hotSeat, onDecision }) 
   const selectedChoice = hotSeat.choices.find((c) => c.id === selectedId);
   const isAligned = selectedChoice ? selectedChoice.alignmentScore >= 75 : false;
 
+  const handleSelectChoice = (choice: (typeof hotSeat.choices)[number]) => {
+    if (selectedChoice) return;
+
+    if (choice.alignmentScore >= 75) {
+      haptics.success();
+    } else {
+      haptics.warning();
+    }
+
+    setSelectedId(choice.id);
+  };
+
+  
   const handleConfirm = () => {
     if (!selectedChoice) return;
     onDecision({
@@ -60,7 +74,7 @@ export const PersonalMirrorHotSeat: React.FC<Props> = ({ hotSeat, onDecision }) 
               key={choice.id}
               type="button"
               disabled={!!selectedChoice}
-              onClick={() => setSelectedId(choice.id)}
+           onClick={() => handleSelectChoice(choice)}
               className={`w-full text-left p-4.5 rounded-xl flex items-start gap-3.5 transition-all duration-200 border cursor-pointer ${
                 isSelected
                   ? isAligned
