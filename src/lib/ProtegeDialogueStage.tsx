@@ -23,11 +23,15 @@ export const ProtegeDialogueStage: React.FC<Props> = ({ protegeName, beats, onCo
   if (!beat) return null;
 
   const handleSelectChoice = (choice: ProtegeBeatChoice) => {
-    setSelectedChoice(choice);
+ if (selectedChoice) return;
+  haptics.tap(); // Tactile click
+  setSelectedChoice(choice);
+  onChoiceSelected?.(choice);
     setAccumulatedScore((prev) => prev + choice.score);
     if (choice.telemetry?.protectedKwacha) {
       setProtectedKwacha((prev) => prev + (choice.telemetry.protectedKwacha ?? 0));
     }
+  
     if (choice.telemetry?.habitName) setActiveHabit(choice.telemetry.habitName);
   };
 
@@ -153,12 +157,16 @@ export const ProtegeDialogueStage: React.FC<Props> = ({ protegeName, beats, onCo
                   {selectedChoice.reaction}
                 </p>
               </div>
-              <Button
-                onClick={handleNextBeat}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-full px-6 h-11 shrink-0"
-              >
-                {currentBeatIdx + 1 < beats.length ? 'Next Dilemma' : 'Go to Your Hot-Seat'}
-              </Button>
+             <Button
+  onClick={() => {
+    haptics.tap();
+    handleNextBeat();
+  }}
+  className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-full px-6 h-11 shrink-0"
+>
+  {currentBeatIdx + 1 < beats.length ? 'Next Dilemma' : 'Go to Your Hot-Seat'}
+</Button>
+
             </div>
           </motion.div>
         )}
