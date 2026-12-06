@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Award, Gamepad2, ArrowRight, Sparkles, Trophy, CheckCircle2 } from 'lucide-react';
+import { Award, Gamepad2, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { haptics } from '@/lib/haptics';
 
@@ -17,7 +17,7 @@ interface Props {
   onReturnToLessons: () => void;
 }
 
-const COLORS = ['#059669', '#10b981', '#34d399', '#f59e0b', '#fbbf24', '#ffffff', '#047857'];
+const COLORS = ['#059669', '#10b981', '#34d399', '#f59e0b', '#fbbf24', '#ffffff', '#047857', '#38bdf8'];
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -34,7 +34,7 @@ const useCountUp = (target: number, duration = 1800, delay = 350) => {
         if (p < 1) {
           raf = requestAnimationFrame(step);
         } else {
-          // Trigger the dramatic long vibration right as the final score slams in!
+          // Trigger aggressive long vibration right as the final score reveals
           haptics.longScoreReveal();
         }
       };
@@ -49,15 +49,15 @@ const useCountUp = (target: number, duration = 1800, delay = 350) => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Directional Confetti Particles (Ecstatic, crisp physics)            */
+/* Dynamic Screen-Crossing Confetti Particle Shower                   */
 /* ------------------------------------------------------------------ */
 
 interface Particle {
   id: number;
-  left: number;
-  top: number;
-  xk: number[];
-  yk: number[];
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
   color: string;
   w: number;
   h: number;
@@ -68,62 +68,67 @@ interface Particle {
 }
 
 const buildParticles = (): Particle[] => {
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 400;
-  const vh = typeof window !== 'undefined' ? window.innerHeight : 700;
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 500;
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
   const out: Particle[] = [];
   let id = 0;
 
-  for (let i = 0; i < 70; i++) {
-    const side = i % 2 === 0 ? 1 : -1;
-    const xEnd = rand(0.1, 0.75) * vw * side;
+  // 90 pieces bursting and sweeping across the screen
+  for (let i = 0; i < 90; i++) {
+    const fromLeft = i % 2 === 0;
+    const startX = fromLeft ? rand(-20, vw * 0.25) : rand(vw * 0.75, vw + 20);
+    const startY = rand(-40, vh * 0.35);
+    const endX = fromLeft ? startX + rand(vw * 0.4, vw * 0.9) : startX - rand(vw * 0.4, vw * 0.9);
+    const endY = startY + rand(vh * 0.5, vh * 0.95);
+
     out.push({
       id: id++,
+      startX,
+      startY,
+      endX,
+      endY,
       color: pick(COLORS),
-      w: rand(7, 13),
-      h: rand(10, 20),
-      round: Math.random() < 0.25,
-      rot: rand(360, 1080) * (Math.random() < 0.5 ? -1 : 1),
-      left: side === 1 ? 5 : 95,
-      top: 85,
-      xk: [0, xEnd * 0.55, xEnd],
-      yk: [0, -rand(0.45, 0.85) * vh, rand(0.1, 0.3) * vh],
-      delay: rand(0, 0.25),
-      dur: rand(1.8, 2.8),
+      w: rand(8, 14),
+      h: rand(10, 22),
+      round: Math.random() < 0.3,
+      rot: rand(540, 1440) * (Math.random() < 0.5 ? -1 : 1),
+      delay: rand(0, 0.4),
+      dur: rand(2.2, 3.4),
     });
   }
   return out;
 };
 
 /* ------------------------------------------------------------------ */
-/* Workruthi-inspired Angled Celebratory Swipe Ribbons                */
+/* Lowered Celebratory Angled Swipe Ribbons with Infinite Marquee     */
 /* ------------------------------------------------------------------ */
 
 const CelebratoryRibbons: React.FC = () => {
   const tickerText = 'FINLIT VERIFIED ★ KWACHA DEFENDED ★ DISCIPLINE HONORED ★ LEVEL UNLOCKED ★ ';
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 select-none">
-      {/* Ribbon 1: Dark Forest Ink angled banner sweeping from left */}
+      {/* Ribbon 1: Positioned lower down across the mid-ground */}
       <motion.div
         initial={{ x: '-120%', rotate: -3 }}
         animate={{ x: '-5%', rotate: -3 }}
         transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-        className="absolute top-16 sm:top-24 -left-10 w-[120vw] bg-emerald-950/85 dark:bg-emerald-950/95 border-y border-emerald-500/30 py-2 sm:py-2.5 shadow-2xl backdrop-blur-xs flex items-center justify-center"
+        className="absolute top-56 sm:top-68 -left-10 w-[125vw] bg-emerald-950/85 dark:bg-emerald-950/95 border-y border-emerald-500/30 py-2 sm:py-2.5 shadow-2xl backdrop-blur-xs flex items-center justify-center"
       >
         <span className="text-[11px] sm:text-xs font-black uppercase tracking-[0.22em] text-emerald-300/90 whitespace-nowrap">
           DECISION VERIFIED UNDER REAL KWACHA CONSTRAINTS
         </span>
       </motion.div>
 
-      {/* Ribbon 2: Emerald ticker band angled in opposite direction */}
+      {/* Ribbon 2: Positioned lower down, continuously moving across the screen */}
       <motion.div
-        initial={{ x: '120%', rotate: 4 }}
-        animate={{ x: '-10%', rotate: 4 }}
+        initial={{ x: '120%', rotate: 3.5 }}
+        animate={{ x: '-10%', rotate: 3.5 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-        className="absolute top-28 sm:top-36 -left-12 w-[130vw] bg-emerald-600 text-white font-mono py-1.5 shadow-xl flex items-center overflow-hidden border-y border-emerald-400/40"
+        className="absolute top-72 sm:top-84 -left-12 w-[135vw] bg-emerald-600 text-white font-mono py-1.5 shadow-xl flex items-center overflow-hidden border-y border-emerald-400/40"
       >
         <motion.div
           animate={{ x: ['0%', '-50%'] }}
-          transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
+          transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
           className="whitespace-nowrap text-[11px] font-bold tracking-widest text-emerald-50"
         >
           {tickerText.repeat(8)}
@@ -210,7 +215,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
   const fireParticles = useCallback(() => {
     if (reduce) return;
     setParticles(buildParticles());
-    const t = window.setTimeout(() => setParticles([]), 3200);
+    const t = window.setTimeout(() => setParticles([]), 3600);
     return () => window.clearTimeout(t);
   }, [reduce]);
 
@@ -220,10 +225,10 @@ export const AlignmentScorecard: React.FC<Props> = ({
 
   return (
     <div className="relative w-full max-w-lg mx-auto flex flex-col items-center overflow-x-clip px-2 sm:px-0">
-      {/* Background Ribbons */}
+      {/* Background Ribbons (Moved lower down) */}
       {!reduce && <CelebratoryRibbons />}
 
-      {/* Confetti Burst */}
+      {/* Cross-Screen Confetti Shower */}
       {!reduce && (
         <div className="fixed inset-0 pointer-events-none z-[60] overflow-hidden" aria-hidden>
           {particles.map((p) => (
@@ -231,15 +236,20 @@ export const AlignmentScorecard: React.FC<Props> = ({
               key={p.id}
               className="absolute"
               style={{
-                left: `${p.left}%`,
-                top: `${p.top}%`,
+                left: 0,
+                top: 0,
                 width: p.w,
                 height: p.h,
                 background: p.color,
                 borderRadius: p.round ? 999 : 2,
               }}
-              initial={{ x: 0, y: 0, opacity: 0 }}
-              animate={{ x: p.xk, y: p.yk, rotate: p.rot, opacity: [0, 1, 1, 0] }}
+              initial={{ x: p.startX, y: p.startY, opacity: 0 }}
+              animate={{
+                x: [p.startX, (p.startX + p.endX) / 2, p.endX],
+                y: [p.startY, p.endY],
+                rotate: p.rot,
+                opacity: [0, 1, 1, 0],
+              }}
               transition={{
                 duration: p.dur,
                 delay: p.delay,
@@ -256,17 +266,8 @@ export const AlignmentScorecard: React.FC<Props> = ({
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 w-full flex flex-col gap-5 py-4 pb-12 font-sans"
       >
-        {/* Header: Trophy & Title */}
+        {/* Header: Clean Title without Trophy */}
         <div className="text-center space-y-2 pt-2">
-          <motion.div
-            initial={{ scale: 0, rotate: -20 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 16 }}
-            className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 shadow-lg shadow-amber-500/25 flex items-center justify-center border border-amber-200/50"
-          >
-            <Trophy className="w-7 h-7 text-white drop-shadow-xs" />
-          </motion.div>
-
           <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
             Lesson Complete
           </h2>
@@ -297,11 +298,9 @@ export const AlignmentScorecard: React.FC<Props> = ({
           </p>
         </motion.div>
 
-        {/* ============================================================== */}
-        {/* BUTTON HIERARCHY: Claim Certificate is the supreme hero button */}
-        {/* ============================================================== */}
+        {/* Button Hierarchy */}
         <div className="w-full space-y-3 pt-2">
-          {/* 1. HERO BUTTON: Claim Certificate */}
+          {/* 1. HERO BUTTON: Claim Certificate (Star removed, clean arrow forward) */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -333,13 +332,13 @@ export const AlignmentScorecard: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
-                <Sparkles className="w-4 h-4 text-emerald-100" />
+              <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
+                <ArrowRight className="w-4 h-4 text-white" />
               </div>
             </Button>
           </motion.div>
 
-          {/* 2. SECONDARY: Continue to Next Lesson (Safely formatted to prevent overflow) */}
+          {/* 2. SECONDARY: Continue to Next Lesson */}
           {nextModule ? (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
               <Button
