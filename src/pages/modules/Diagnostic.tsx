@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { 
   Compass, 
   Clock, 
   ArrowRight, 
   Sparkles, 
-  ShieldAlert, 
   Gamepad2, 
   Wallet, 
-  TrendingUp,
-  CheckCircle2,
-  PieChart
+  CheckCircle2, 
+  PieChart,
+  RefreshCw,
+  BookOpen,
+  Calendar
 } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
@@ -40,13 +41,12 @@ import {
 const emptyScores = (): Scores => Object.fromEntries(ORDER.map((g) => [g, { c: 0, t: 0 }])) as Scores;
 
 const Diagnostic = () => {
- const { user, isAdmin } = useAuth();
-
+  const { user, isAdmin, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   // Stages: intro -> age -> situation (Part A) -> scenarios (Part B) -> reality (Part C) -> done
   const [stage, setStage] = useState<'intro' | 'age' | 'situation' | 'scenarios' | 'reality' | 'done'>('intro');
-   const [age, setAge] = useState('');
+  const [age, setAge] = useState('');
   const [gender, setGender] = useState<'female' | 'male' | ''>('');
   const ageNum = parseInt(age, 10);
   const ageOk = ageNum >= 5 && ageNum <= 120;
@@ -77,28 +77,70 @@ const Diagnostic = () => {
   const [saveError, setSaveError] = useState('');
   const [hadPrev, setHadPrev] = useState(false);
   const [paid, setPaid] = useState(false);
+  const [daysRemaining, setDaysRemaining] = useState(0);
+  const [accessLoading, setAccessLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) return;
-    getAccess(user.id).then((a) => {
-      setPaid(a.paid);
-      setHadPrev(!!a.scores);
-    });
-        supabase.from('profiles').select('age, gender').eq('user_id', user.id).maybeSingle().then(({ data }: any) => {
-      if (data?.age) setAge(String(data.age));
-      if (data?.gender) setGender(data.gender);
-    });
+    if (!user) {
+      setAccessLoading(false);
+      return;
+    }
+
+    let isMounted = true;
+
+    (async () => {
+      try {
+        const [access, profileRes] = await Promise.all([
+          getAccess(user.id),
+          supabase.from('profiles').select('age, gender').eq('user_id', user.id).maybeSingle()
+        ]);
+
+        if (!isMounted) return;
+
+        setPaid(access.paid);
+        setDaysRemaining(access.daysRemaining);
+
+        if (access.scores) {
+          setHadPrev(true);
+          setGroupScores(access.scores);
+        } else {
+          // Fallback check directly on placement_results
+          const { data: pr } = await supabase
+            .from('placement_results')
+            .select('scores, created_at')
+            .eq('user_id', user.id)
+            .eq('server_scored', true)
+            .order('created_at', { ascending: false })
+            .limit(1);
+
+          if (isMounted && pr && pr[0]?.scores) {
+            const sc = pr[0].scores as unknown as Scores;
+            setHadPrev(true);
+            setGroupScores(sc);
+            saveLocal({ scores: sc, ts: Date.parse(pr[0].created_at) });
+          }
+        }
+
+        if (profileRes.data?.age) setAge(String(profileRes.data.age));
+        if (profileRes.data?.gender) setGender(profileRes.data.gender);
+      } finally {
+        if (isMounted) setAccessLoading(false);
+      }
+    })();
+
+    return () => {
+      isMounted = false;
+    };
   }, [user?.id]);
 
- const retakeLocked = !isAdmin && hadPrev && !paid && stage === 'intro';
-
+  const retakeLocked = !isAdmin && hadPrev && !paid && stage === 'intro';
 
   // 1. Submit Age
-   const submitAge = async () => {
+  const submitAge = async () => {
     if (!ageOk || !user) return;
     await supabase.from('profiles').update({ 
-      age: ageNum,
-      gender: gender || null
+      age: ageNum, 
+      gender: gender || null 
     } as any).eq('user_id', user.id);
     setStage('situation');
   };
@@ -130,7 +172,7 @@ const Diagnostic = () => {
   const submitQ4Allocation = () => {
     const total = allocations.savings + allocations.family + allocations.wants + allocations.investing + allocations.debts;
     if (total !== 100) return;
-    setScenarioIdx(prev => prev + 1);
+    setScenarioIdx((prev) => prev + 1);
   };
 
   // Answer standard scenario question (Part B)
@@ -138,12 +180,12 @@ const Diagnostic = () => {
     const q = scenarioQuestions[scenarioIdx];
     if (!q || pickedOpt !== null || saving) return;
     setPickedOpt(optIdx);
-    setChoices(prev => ({ ...prev, [q.key]: optIdx }));
+    setChoices((prev) => ({ ...prev, [q.key]: optIdx }));
 
     setTimeout(() => {
       setPickedOpt(null);
       if (scenarioIdx + 1 < scenarioQuestions.length) {
-        setScenarioIdx(prev => prev + 1);
+        setScenarioIdx((prev) => prev + 1);
       } else {
         setStage('reality');
         setRealityIdx(0);
@@ -163,7 +205,7 @@ const Diagnostic = () => {
     setTimeout(async () => {
       setPickedOpt(null);
       if (realityIdx + 1 < realityQuestions.length) {
-        setRealityIdx(prev => prev + 1);
+        setRealityIdx((prev) => prev + 1);
       } else {
         await finalizeDiagnostic(nextChoices);
       }
@@ -195,9 +237,9 @@ const Diagnostic = () => {
       const charRes = computeCharacterResult(situation, res.raw_traits, res.has_debt_flag);
       setCharacterResult(charRes);
       setGroupScores(res.scores);
+      setHadPrev(true);
       saveLocal({ scores: res.scores, ts: Date.now() });
 
-      // The server chooses a fixed starting balance once; retakes cannot reset game money.
       if (user) {
         const { error: setupError } = await supabase.rpc('initialize_simulator', {
           p_situation: charRes.situation.id,
@@ -221,6 +263,14 @@ const Diagnostic = () => {
   return (
     <Layout>
       <section className="container mx-auto px-4 py-12 max-w-2xl">
+        {/* Loading Skeleton */}
+        {(authLoading || (user && accessLoading)) && (
+          <div className="text-center py-16 space-y-4">
+            <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+            <p className="text-sm font-medium text-muted-foreground">Checking placement & access records…</p>
+          </div>
+        )}
+
         {saving && (
           <div className="text-center py-12">
             <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
@@ -239,8 +289,8 @@ const Diagnostic = () => {
           </div>
         )}
 
-        {/* 1. Guest Gate */}
-        {!user && stage === 'intro' && (
+        {/* 1. Guest Gate (Only when definitely not signed in and auth has finished loading) */}
+        {!authLoading && !user && stage === 'intro' && (
           <div className="text-center py-6">
             <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-5">
               <Compass className="w-8 h-8 text-primary" />
@@ -260,16 +310,101 @@ const Diagnostic = () => {
           </div>
         )}
 
-        {/* 2. Retake Locked Paywall */}
-        {user && retakeLocked && (
-          <div className="flex flex-col">
-            <Paywall signedIn={!!user} title="Retake your placement test" note="Your path is ready. Unlock full access to retake the test and open every lesson." onUnlocked={() => setPaid(true)} />
-            <Link to="/modules" className="text-sm text-center text-muted-foreground underline mt-4">Back to my lessons</Link>
-          </div>
+        {/* 2. Returning Learner: ALREADY COMPLETED DIAGNOSTIC (Status & Roadmap Hub) */}
+        {!authLoading && !accessLoading && user && stage === 'intro' && hadPrev && (
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            {/* Status Header */}
+            <div className="text-center py-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-semibold mb-3">
+                <CheckCircle2 className="w-4 h-4" /> Placement Active & Scored
+              </div>
+              <h1 className="text-3xl font-extrabold text-foreground tracking-tight">Your Financial Profile</h1>
+              <p className="text-muted-foreground text-sm mt-1.5 max-w-md mx-auto">
+                Your intake diagnostic is already completed. Your roadmap and simulator starting parameters are active.
+              </p>
+            </div>
+
+            {/* Access & Plan Status Card */}
+            <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/60">
+                <div className="flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${paid ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'}`}>
+                    <Wallet className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground font-mono uppercase tracking-wider">Access Status</div>
+                    <div className="font-bold text-foreground text-base">
+                      {paid ? 'K20 All-Access Membership' : 'Free Placement Tier'}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  {paid ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      <Calendar className="w-3.5 h-3.5" /> {daysRemaining} days remaining
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-muted text-muted-foreground border border-border">
+                      Starter Lesson Free
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Placed Starting Point Recommendation */}
+              <div className="pt-4">
+                <div className="text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-1">
+                  Your Placement Starting Point
+                </div>
+                <div className="flex items-center justify-between p-3.5 rounded-xl bg-muted/40 border border-border/70 mt-2">
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{start.icon}</span>
+                    <div>
+                      <div className="font-bold text-sm text-foreground">{start.name}</div>
+                      <div className="text-xs text-muted-foreground">{start.mod}</div>
+                    </div>
+                  </div>
+                  <Button size="sm" className="rounded-full px-4 text-xs font-semibold" onClick={() => navigate(`/modules/${start.slug}`)}>
+                    Open Lesson <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Next Steps Buttons */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <Button size="lg" className="w-full rounded-2xl font-semibold gap-2 py-6 text-sm" onClick={() => navigate('/modules')}>
+                <BookOpen className="w-4 h-4" /> Go to All Lessons
+              </Button>
+              <Button size="lg" variant="outline" className="w-full rounded-2xl font-semibold gap-2 py-6 text-sm" onClick={() => navigate('/sim')}>
+                <Gamepad2 className="w-4 h-4" /> Open Protégé Simulator
+              </Button>
+            </div>
+
+            {/* Retake Section */}
+            <div className="pt-4 border-t border-border/60">
+              {paid || isAdmin ? (
+                <div className="flex items-center justify-between p-4 rounded-2xl bg-muted/30 border border-border/60">
+                  <div>
+                    <h4 className="font-semibold text-sm text-foreground">Want to recalibrate your placement?</h4>
+                    <p className="text-xs text-muted-foreground mt-0.5">With full access, you can retake the diagnostic anytime.</p>
+                  </div>
+                  <Button variant="ghost" size="sm" className="rounded-full text-xs font-semibold gap-1.5" onClick={() => setStage('age')}>
+                    <RefreshCw className="w-3.5 h-3.5" /> Retake Test
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex flex-col mt-2">
+                  <Paywall signedIn={!!user} title="Retake your placement test" note="Your starting path is already set. Unlock full access to retake the diagnostic test and unlock all 30+ lessons." onUnlocked={() => setPaid(true)} />
+                </div>
+              )}
+            </div>
+          </motion.div>
         )}
 
-        {/* 3. Intro Screen */}
-        {user && stage === 'intro' && !retakeLocked && (
+        {/* 3. First-Time Learner Intro Screen (Signed in, has NOT taken placement test yet) */}
+        {!authLoading && !accessLoading && user && stage === 'intro' && !hadPrev && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="text-center py-4">
             <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-5">
               <Sparkles className="w-8 h-8 text-primary" />
@@ -293,7 +428,7 @@ const Diagnostic = () => {
               </div>
             </div>
             <Button size="lg" className="w-full mt-8 rounded-full font-semibold" onClick={() => setStage('age')}>
-              {hadPrev ? 'Retake Intake Test' : 'Begin Intake'}
+              Begin Intake
             </Button>
           </motion.div>
         )}
@@ -304,7 +439,7 @@ const Diagnostic = () => {
             <h1 className="text-2xl font-bold text-foreground">How old are you?</h1>
             <p className="text-muted-foreground mt-2 text-sm">Helps us tailor practical scenarios for people in your age group.</p>
             <form onSubmit={(e) => { e.preventDefault(); submitAge(); }}>
-                           <input 
+              <input 
                 type="number" 
                 inputMode="numeric" 
                 min={5} 
@@ -408,9 +543,7 @@ const Diagnostic = () => {
             <Progress value={((scenarioIdx + 2) / 17) * 100} className="h-2 mb-8" />
 
             {/* Special Question 4: 100% Allocation Splitter */}
-
-
-                        {scenarioQuestions[scenarioIdx].stage === 'allocation' ? (
+            {scenarioQuestions[scenarioIdx].stage === 'allocation' ? (
               <div className="bg-card border border-border/80 rounded-2xl p-6 sm:p-7">
                 <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase mb-2">
                   <PieChart className="w-4 h-4" /> Allocation Challenge
@@ -513,8 +646,6 @@ const Diagnostic = () => {
                 })()}
               </div>
             ) : (
-
-              
               <div>
                 <motion.h3 
                   key={scenarioIdx} 
@@ -600,16 +731,8 @@ const Diagnostic = () => {
         {/* 8. Done / Results Dashboard */}
         {stage === 'done' && characterResult && (
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            <WhatsAppReminders variant="prompt" />
 
-
-
-<WhatsAppReminders variant="prompt" />
-
-
-
-
-            
-            
             {/* Archetype Card */}
             <div className="rounded-3xl bg-gradient-to-br from-primary to-green-800 text-primary-foreground p-7 shadow-xl">
               <div className="flex items-center justify-between mb-4">
@@ -717,7 +840,6 @@ const Diagnostic = () => {
                 Start Learning Now <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </div>
-
           </motion.div>
         )}
       </section>
