@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { haptics } from '@/lib/haptics';
 import { CelebrationRibbons } from '@/components/CelebrationRibbons';
 import { 
   Compass, 
@@ -138,9 +139,9 @@ const Diagnostic = () => {
 
   const retakeLocked = !isAdmin && hadPrev && !paid && stage === 'intro';
 
-  // 1. Submit Age
-  const submitAge = async () => {
+    const submitAge = async () => {
     if (!ageOk || !user) return;
+    haptics.tap();
     await supabase.from('profiles').update({ 
       age: ageNum, 
       gender: gender || null 
@@ -150,6 +151,7 @@ const Diagnostic = () => {
 
   // 2. Select Life Situation (Part A) & open a server-randomized placement session
   const chooseSituation = async (s: Situation) => {
+    haptics.tap();
     setSituation(s);
     setSaving(true);
     setSaveError('');
@@ -171,10 +173,11 @@ const Diagnostic = () => {
     }
   };
 
-  // Q4 handler
+   // Q4 handler
   const submitQ4Allocation = () => {
     const total = allocations.savings + allocations.family + allocations.wants + allocations.investing + allocations.debts;
     if (total !== 100) return;
+    haptics.tap();
     setScenarioIdx((prev) => prev + 1);
   };
 
@@ -182,6 +185,7 @@ const Diagnostic = () => {
   const answerScenario = (optIdx: number) => {
     const q = scenarioQuestions[scenarioIdx];
     if (!q || pickedOpt !== null || saving) return;
+    haptics.tap();
     setPickedOpt(optIdx);
     setChoices((prev) => ({ ...prev, [q.key]: optIdx }));
 
@@ -196,10 +200,11 @@ const Diagnostic = () => {
     }, 220);
   };
 
-  // Answer reality question (Part C - Doubled points)
+   // Answer reality question (Part C - Doubled points)
   const answerReality = async (optIdx: number) => {
     const q = realityQuestions[realityIdx];
     if (!q || pickedOpt !== null || saving) return;
+    haptics.tap();
     setPickedOpt(optIdx);
 
     const nextChoices = { ...choices, [q.key]: optIdx };
@@ -593,7 +598,10 @@ const Diagnostic = () => {
                       <button
                         key={preset.title}
                         type="button"
-                        onClick={() => setAllocations(preset.alloc)}
+                       onClick={() => {
+  haptics.tap();
+  setAllocations(preset.alloc);
+}}
                         className={`text-left p-3 rounded-xl border transition-all ${
                           isSelected 
                             ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary' 
