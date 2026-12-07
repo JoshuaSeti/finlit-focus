@@ -249,42 +249,46 @@ if (allMods) {
   return (
     <div className="fixed inset-0 flex flex-col bg-background font-apple">
 
-           {/* Editorial Structured Header (No Pills) */}
-      <div className="flex items-center justify-between gap-2 px-3 sm:px-6 h-14 border-b border-border/70 bg-card/90 backdrop-blur-md shrink-0 z-20">
+
+      {/* Apple-Themed Pill Top Bar */}
+      <div className="flex items-center justify-between gap-2 px-3 sm:px-6 h-14 border-b border-border/60 bg-card/80 backdrop-blur-xl shrink-0 z-20">
         <Link
           to="/modules"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1.5 rounded-md hover:bg-secondary/70"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-full hover:bg-muted/70"
         >
           <ArrowLeft className="w-4 h-4" />
           <span className="hidden sm:inline">Lessons</span>
         </Link>
 
-        {/* Clean Segmented Tab Bar (Sharp 8px radius) */}
-        <div className="flex items-center p-0.5 rounded-lg bg-secondary/60 border border-border/60">
+        {/* Apple Segmented Capsule Pill */}
+        <div className="flex items-center p-1 rounded-full bg-muted/60 dark:bg-card/80 border border-border/50 backdrop-blur-md shadow-inner">
           {stages.map((stage) => {
             const isActive = activeStageId === stage.id;
-            const isHotSeat = stage.id === 'hotseat';
             return (
               <div
                 key={stage.id}
-                className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                className={`relative flex items-center gap-1.5 px-3 sm:px-3.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   isActive
-                    ? isHotSeat
-                      ? 'text-copper-foreground'
-                      : 'text-forest-foreground'
-                    : 'text-muted-foreground'
+                    ? 'text-primary-foreground font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="finlitStagePill"
-                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                    className={`absolute inset-0 rounded-md shadow-xs ${
-                      isHotSeat ? 'bg-copper' : 'bg-forest'
-                    }`}
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-primary shadow-sm shadow-primary/25"
                   />
                 )}
-                <span className="relative z-10">{stage.num}</span>
+                <span
+                  className={`relative z-10 w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors ${
+                    isActive
+                      ? 'bg-primary-foreground/20 text-primary-foreground'
+                      : 'bg-background/80 text-muted-foreground'
+                  }`}
+                >
+                  {stage.num}
+                </span>
                 <span className="relative z-10 hidden sm:inline">{stage.label}</span>
               </div>
             );
@@ -297,24 +301,26 @@ if (allMods) {
               variant="default"
               size="sm"
               onClick={() => setSimulationStep('protege')}
-              className="text-xs rounded-md h-8 px-3.5 bg-forest text-forest-foreground hover:bg-forest/90 font-medium shadow-xs"
+              className="text-xs rounded-full h-8 px-4 bg-primary text-primary-foreground hover:bg-primary/90 font-medium shadow-xs transition-all hover:shadow-sm"
             >
               Mentor Protégé →
             </Button>
           )}
 
           {!isOnline ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-copper-soft text-copper border border-copper-border">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
               <WifiOff className="w-3 h-3" /> Offline
             </span>
           ) : pendingCount > 0 ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emeraldSoft text-emeraldSoft-ink border border-emeraldSoft-border">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
               Online!
             </span>
           ) : null}
         </div>
       </div>
 
+
+      
 
       {/* Main Stage Viewport with Smooth Transitions */}
       {locked ? (
