@@ -98,6 +98,14 @@ const ModulePlayer = () => {
 
   // Sync situation & Protégé character name from simulator profile
   useEffect(() => {
+  setSimulationStep('reading');
+  setMentorshipResult(null);
+  setPersonalResult(null);
+  setSrc(null);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}, [slug]);
+
+  useEffect(() => {
     let situation = 'employee';
     let charName = 'Protégé';
 
@@ -437,13 +445,17 @@ if (allMods) {
     }
     setCertOpen(true);
   }}
-  onContinueNextLesson={() => {
-    if (nextModule) {
-      navigate(`/modules/${nextModule.slug}`);
-    } else {
-      navigate('/modules');
-    }
-  }}
+onContinueNextLesson={() => {
+  if (nextModule) {
+    setSimulationStep('reading');
+    setMentorshipResult(null);
+    setPersonalResult(null);
+    setSrc(null);
+    navigate(`/modules/${nextModule.slug}`);
+  } else {
+    navigate('/modules');
+  }
+}}
   onReturnToLessons={() => navigate('/modules')}
 />
 
