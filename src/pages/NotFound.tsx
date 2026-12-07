@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { sounds } from '@/lib/sound';
 import {
   checkWinner,
   getBestMove,
@@ -65,6 +66,8 @@ const NotFound = () => {
   );
 
   const handleCellClick = (index: number) => {
+  haptics.tap();
+  sounds.tap();
     if (board[index] !== null || outcome.winner !== null || turn !== 'X') {
       return;
     }
