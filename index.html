@@ -41,10 +41,11 @@
           <div class="bf-meta-tag">LEARN IT. EARN IT. LEAD IT.</div>
         </header>
 
-        <!-- Big Bold Center Heading -->
+             <!-- Apple-Inspired Clean Statement -->
         <main class="bf-hero-center">
-          <h1 class="bf-heading">FinLit</h1>
-          <p class="bf-subheading">Financial Literacy Education For Everyone</p>
+          <h1 class="bf-statement">
+            Trust the process<span class="bf-dot">.</span>
+          </h1>
         </main>
 
         <!-- Side-Docked Typographic Counter (BeFreaky Square) -->
@@ -120,24 +121,21 @@
           pointer-events: none;
         }
 
-        .bf-heading {
-          font-size: clamp(4.5rem, 16vw, 13rem);
-          font-weight: 900;
-          line-height: 0.88;
-          letter-spacing: -0.05em;
+              .bf-statement {
+          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, -apple-system, sans-serif;
+          font-size: clamp(2.25rem, 5.5vw, 4.25rem);
+          font-weight: 600;
+          line-height: 1.15;
+          letter-spacing: -0.035em;
           margin: 0;
           color: #0E1611;
-          text-transform: uppercase;
+          display: inline-block;
         }
 
-        .bf-subheading {
-          margin-top: clamp(14px, 2.5vw, 24px);
-          font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-          font-size: clamp(11px, 1.4vw, 13px);
-          font-weight: 600;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
-          color: #2D5A3A;
+        .bf-dot {
+          color: hsl(126, 72%, 55%);
+          font-weight: 700;
+          margin-left: -0.02em;
         }
 
         /* BeFreaky Side-Docked Number Box (Bottom Right) */
@@ -179,7 +177,7 @@
           font-family: ui-monospace, SFMono-Regular, monospace;
           font-size: clamp(1.2rem, 2.5vw, 2rem);
           font-weight: 700;
-          color: #15803D;
+         color: hsl(126, 72%, 55%);
           margin-left: 2px;
         }
 
@@ -195,7 +193,7 @@
         .bf-progress-fill {
           width: 0%;
           height: 100%;
-          background: #15803D;
+          background: hsl(126, 72%, 55%);
           transition: width 0.1s linear;
         }
 
