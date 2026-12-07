@@ -23,15 +23,16 @@ export const CelebrationRibbons: React.FC<CelebrationRibbonsProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-useEffect(() => {
-  if (!active) return;
-  haptics.longScoreReveal();
-  sounds.victory(); // <--- plays the uplifting celebratory chord
-  ...
-}, [active]);
-  
+  useEffect(() => {
+    if (!active) return;
+
+    // Trigger aggressive victory vibration & synthesized victory chord
+    haptics.longScoreReveal();
+    sounds.victory();
+
     const canvas = canvasRef.current;
     if (!canvas) return;
+
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
