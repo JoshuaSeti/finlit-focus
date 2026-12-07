@@ -207,32 +207,44 @@
           pointer-events: none;
         }
 
-        .bf-mascot-img {
+               .bf-mascot-img {
           width: clamp(64px, 10vw, 88px);
           height: auto;
           object-fit: contain;
           display: block;
           user-select: none;
         }
-
+      </style>
 
       <script>
         (function() {
           var countEl = document.getElementById('bf-count-number');
           var fillEl = document.getElementById('bf-progress-fill');
+          var pre = document.getElementById('befreaky-preloader');
           var progress = 0;
 
           var interval = setInterval(function() {
-            progress += Math.floor(Math.random() * 4) + 1;
+            progress += Math.floor(Math.random() * 5) + 2;
             if (progress >= 100) {
               progress = 100;
               clearInterval(interval);
+              setTimeout(function() {
+                if (pre) {
+                  pre.style.transition = 'opacity 0.4s ease, visibility 0.4s ease';
+                  pre.style.opacity = '0';
+                  pre.style.pointerEvents = 'none';
+                  setTimeout(function() {
+                    if (pre.parentNode) pre.parentNode.removeChild(pre);
+                  }, 400);
+                }
+              }, 120);
             }
             if (countEl) countEl.textContent = (progress < 10 ? '0' : '') + progress;
             if (fillEl) fillEl.style.width = progress + '%';
-          }, 32);
+          }, 28);
         })();
       </script>
+
     </div>
    
 
