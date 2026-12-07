@@ -60,16 +60,13 @@
           </div>
         </aside>
 
-        <!-- FinLit Pig Mascot Sitting Grounded at the Bottom -->
+           <!-- FinLit Transparent Mascot -->
         <footer class="bf-mascot-dock">
-          <div class="bf-mascot-wrapper">
-            <img 
-              src="/apple-touch-icon.png" 
-              alt="FinLit Pig Mascot" 
-              class="bf-mascot-img"
-            />
-            <div class="bf-mascot-shadow"></div>
-          </div>
+          <img 
+            src="/finlit-logo.png" 
+            alt="FinLit Mascot" 
+            class="bf-mascot-img"
+          />
         </footer>
       </div>
 
@@ -199,7 +196,7 @@
           transition: width 0.1s linear;
         }
 
-        /* Mascot Sitting at the Bottom Center */
+               /* Mascot Grounded at Bottom Center */
         .bf-mascot-dock {
           display: flex;
           justify-content: center;
@@ -207,46 +204,17 @@
           width: 100%;
           position: relative;
           z-index: 5;
-        }
-
-        .bf-mascot-wrapper {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          animation: mascot-breathe 2.8s ease-in-out infinite alternate;
+          pointer-events: none;
         }
 
         .bf-mascot-img {
-          width: clamp(70px, 12vw, 100px);
-          height: clamp(70px, 12vw, 100px);
-          border-radius: 22px;
+          width: clamp(64px, 10vw, 88px);
+          height: auto;
           object-fit: contain;
-          box-shadow: 0 16px 36px -10px rgba(18, 26, 21, 0.22);
-          background: #FFFFFF;
-          border: 1px solid rgba(18, 26, 21, 0.08);
-          z-index: 2;
+          display: block;
+          user-select: none;
         }
 
-        .bf-mascot-shadow {
-          width: clamp(60px, 10vw, 85px);
-          height: 10px;
-          background: radial-gradient(ellipse at center, rgba(18, 26, 21, 0.18) 0%, transparent 70%);
-          margin-top: 8px;
-          border-radius: 50%;
-          animation: shadow-scale 2.8s ease-in-out infinite alternate;
-        }
-
-        @keyframes mascot-breathe {
-          0% { transform: translateY(0px) scale(1); }
-          100% { transform: translateY(-6px) scale(1.02); }
-        }
-
-        @keyframes shadow-scale {
-          0% { transform: scale(1); opacity: 0.8; }
-          100% { transform: scale(0.85); opacity: 0.5; }
-        }
-      </style>
 
       <script>
         (function() {
