@@ -32,167 +32,241 @@
 
   <body>
        <div id="root">
-      <!-- FinLit Flywheel Preloader (Zero-latency instant display) -->
-      <div id="finlit-preloader">
-        <div class="flywheel-stage">
-          <!-- Orbital Track & Moving Kwacha Coins -->
-          <div class="flywheel-track">
-            <!-- Coin 1: Botanical Emerald Kwacha -->
-            <div class="flywheel-coin coin-emerald">
-              <span>K</span>
-            </div>
-            <!-- Coin 2: Zambian Copper Kwacha (180° opposite) -->
-            <div class="flywheel-coin coin-copper">
-              <span>K</span>
-            </div>
-          </div>
+      <!-- BeFreaky-Inspired Editorial Preloader -->
+      <div id="befreaky-preloader">
+        <!-- Top Editorial Micro-Header -->
+        <header class="bf-meta-bar">
+          <div class="bf-meta-tag">[ FINLIT ARCHIVES ]</div>
+          <div class="bf-meta-tag">LUSAKA · ZAMBIA</div>
+          <div class="bf-meta-tag">LEARN IT. EARN IT. LEAD IT.</div>
+        </header>
 
-          <!-- Centered FinLit Emblem -->
-          <div class="flywheel-core">
-            <img src="/apple-touch-icon.png" alt="FinLit" class="core-logo" />
-            <div class="core-halo"></div>
-          </div>
-        </div>
+        <!-- Big Bold Center Heading -->
+        <main class="bf-hero-center">
+          <h1 class="bf-heading">FINLIT</h1>
+          <p class="bf-subheading">Financial Literacy Education For Everyone</p>
+        </main>
 
-        <!-- Typography -->
-        <div class="flywheel-caption">
-          <div class="brand-title">FINLIT</div>
-          <div class="brand-sub">Learn it. Earn it. Lead it.</div>
-        </div>
+        <!-- Side-Docked Typographic Counter (BeFreaky Square) -->
+        <aside class="bf-counter-dock">
+          <div class="bf-counter-label">LOADING / SYSTEM</div>
+          <div class="bf-counter-frame">
+            <span id="bf-count-number" class="bf-counter-digits">00</span>
+            <span class="bf-counter-percent">%</span>
+          </div>
+          <div class="bf-counter-bar">
+            <div id="bf-progress-fill" class="bf-progress-fill"></div>
+          </div>
+        </aside>
+
+        <!-- FinLit Pig Mascot Sitting Grounded at the Bottom -->
+        <footer class="bf-mascot-dock">
+          <div class="bf-mascot-wrapper">
+            <img 
+              src="/apple-touch-icon.png" 
+              alt="FinLit Pig Mascot" 
+              class="bf-mascot-img"
+            />
+            <div class="bf-mascot-shadow"></div>
+          </div>
+        </footer>
       </div>
 
       <style>
-        #finlit-preloader {
+        #befreaky-preloader {
           position: fixed;
           inset: 0;
-          background: #F8FAFC radial-gradient(ellipse 700px 450px at 50% 45%, rgba(22, 163, 74, 0.08), transparent 70%);
+          background-color: #EFF2EF;
+          color: #121A15;
           display: flex;
           flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 28px;
-          z-index: 99999;
+          justify-content: space-between;
+          padding: clamp(24px, 4vw, 48px);
+          z-index: 999999;
           font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "DM Sans", system-ui, sans-serif;
+          overflow: hidden;
+          box-sizing: border-box;
           -webkit-font-smoothing: antialiased;
         }
 
-        .flywheel-stage {
-          position: relative;
-          width: 140px;
-          height: 140px;
+        /* Top Technical Meta Bar */
+        .bf-meta-bar {
           display: flex;
+          justify-content: space-between;
           align-items: center;
-          justify-content: center;
+          font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+          font-size: clamp(10px, 1.2vw, 11px);
+          font-weight: 600;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #556057;
+          border-bottom: 1px solid rgba(18, 26, 21, 0.08);
+          padding-bottom: 14px;
         }
 
-        /* Continuous Orbital Rotation */
-        .flywheel-track {
+        @media (max-width: 640px) {
+          .bf-meta-bar div:nth-child(2) { display: none; }
+        }
+
+        /* Hero Center Typography */
+        .bf-hero-center {
           position: absolute;
-          inset: 0;
-          border-radius: 50%;
-          border: 1.5px dashed rgba(22, 163, 74, 0.28);
-          animation: flywheel-spin 3.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-        }
-
-        /* Coins Orbiting the Ring */
-        .flywheel-coin {
-          position: absolute;
-          width: 26px;
-          height: 26px;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 11px;
-          font-weight: 800;
-          color: #FFFFFF;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-          border: 1px solid rgba(255, 255, 255, 0.35);
-          /* Counter-spin so the "K" stays upright while orbiting */
-          animation: flywheel-counter 3.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-        }
-
-        /* Emerald Coin (North) */
-        .coin-emerald {
-          top: -13px;
-          left: calc(50% - 13px);
-          background: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
-        }
-
-        /* Copper Coin (South) */
-        .coin-copper {
-          bottom: -13px;
-          left: calc(50% - 13px);
-          background: linear-gradient(135deg, #F59E0B 0%, #B45309 100%);
-        }
-
-        /* Center Logo Core */
-        .flywheel-core {
-          position: relative;
-          width: 68px;
-          height: 68px;
-          border-radius: 20px;
-          background: #FFFFFF;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
-          z-index: 2;
-          animation: flywheel-pulse 2.4s ease-in-out infinite alternate;
-        }
-
-        .core-logo {
-          width: 44px;
-          height: 44px;
-          border-radius: 12px;
-          object-fit: contain;
-          display: block;
-        }
-
-        .core-halo {
-          position: absolute;
-          inset: -6px;
-          border-radius: 24px;
-          border: 1px solid rgba(22, 163, 74, 0.18);
+          top: 42%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          text-align: center;
+          width: 90%;
+          max-width: 1100px;
           pointer-events: none;
         }
 
-        /* Brand Typography */
-        .flywheel-caption {
-          text-align: center;
+        .bf-heading {
+          font-size: clamp(4.5rem, 16vw, 13rem);
+          font-weight: 900;
+          line-height: 0.88;
+          letter-spacing: -0.05em;
+          margin: 0;
+          color: #0E1611;
+          text-transform: uppercase;
         }
 
-        .brand-title {
-          font-size: 13px;
-          font-weight: 800;
+        .bf-subheading {
+          margin-top: clamp(14px, 2.5vw, 24px);
+          font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+          font-size: clamp(11px, 1.4vw, 13px);
+          font-weight: 600;
           letter-spacing: 0.18em;
-          color: #0F172A;
-          margin-bottom: 3px;
+          text-transform: uppercase;
+          color: #2D5A3A;
         }
 
-        .brand-sub {
-          font-size: 11.5px;
-          font-weight: 500;
-          letter-spacing: 0.02em;
-          color: #64748B;
+        /* BeFreaky Side-Docked Number Box (Bottom Right) */
+        .bf-counter-dock {
+          position: fixed;
+          bottom: clamp(24px, 4vw, 48px);
+          right: clamp(24px, 4vw, 48px);
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 6px;
+          z-index: 10;
         }
 
-        @keyframes flywheel-spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
+        .bf-counter-label {
+          font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.16em;
+          color: #6C786E;
         }
 
-        @keyframes flywheel-counter {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(-360deg); }
+        .bf-counter-frame {
+          display: flex;
+          align-items: baseline;
+          line-height: 0.85;
         }
 
-        @keyframes flywheel-pulse {
-          0% { transform: scale(0.97); box-shadow: 0 6px 16px -2px rgba(22, 163, 74, 0.12); }
-          100% { transform: scale(1.02); box-shadow: 0 12px 28px -4px rgba(22, 163, 74, 0.22); }
+        .bf-counter-digits {
+          font-family: "SF Pro Display", -apple-system, sans-serif;
+          font-size: clamp(3.5rem, 10vw, 8rem);
+          font-weight: 900;
+          letter-spacing: -0.04em;
+          color: #0E1611;
+          font-variant-numeric: tabular-nums;
+        }
+
+        .bf-counter-percent {
+          font-family: ui-monospace, SFMono-Regular, monospace;
+          font-size: clamp(1.2rem, 2.5vw, 2rem);
+          font-weight: 700;
+          color: #15803D;
+          margin-left: 2px;
+        }
+
+        .bf-counter-bar {
+          width: 100%;
+          height: 3px;
+          background: rgba(18, 26, 21, 0.1);
+          border-radius: 999px;
+          overflow: hidden;
+          margin-top: 4px;
+        }
+
+        .bf-progress-fill {
+          width: 0%;
+          height: 100%;
+          background: #15803D;
+          transition: width 0.1s linear;
+        }
+
+        /* Mascot Sitting at the Bottom Center */
+        .bf-mascot-dock {
+          display: flex;
+          justify-content: center;
+          align-items: flex-end;
+          width: 100%;
+          position: relative;
+          z-index: 5;
+        }
+
+        .bf-mascot-wrapper {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          animation: mascot-breathe 2.8s ease-in-out infinite alternate;
+        }
+
+        .bf-mascot-img {
+          width: clamp(70px, 12vw, 100px);
+          height: clamp(70px, 12vw, 100px);
+          border-radius: 22px;
+          object-fit: contain;
+          box-shadow: 0 16px 36px -10px rgba(18, 26, 21, 0.22);
+          background: #FFFFFF;
+          border: 1px solid rgba(18, 26, 21, 0.08);
+          z-index: 2;
+        }
+
+        .bf-mascot-shadow {
+          width: clamp(60px, 10vw, 85px);
+          height: 10px;
+          background: radial-gradient(ellipse at center, rgba(18, 26, 21, 0.18) 0%, transparent 70%);
+          margin-top: 8px;
+          border-radius: 50%;
+          animation: shadow-scale 2.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes mascot-breathe {
+          0% { transform: translateY(0px) scale(1); }
+          100% { transform: translateY(-6px) scale(1.02); }
+        }
+
+        @keyframes shadow-scale {
+          0% { transform: scale(1); opacity: 0.8; }
+          100% { transform: scale(0.85); opacity: 0.5; }
         }
       </style>
+
+      <script>
+        (function() {
+          var countEl = document.getElementById('bf-count-number');
+          var fillEl = document.getElementById('bf-progress-fill');
+          var progress = 0;
+
+          var interval = setInterval(function() {
+            progress += Math.floor(Math.random() * 4) + 1;
+            if (progress >= 100) {
+              progress = 100;
+              clearInterval(interval);
+            }
+            if (countEl) countEl.textContent = (progress < 10 ? '0' : '') + progress;
+            if (fillEl) fillEl.style.width = progress + '%';
+          }, 32);
+        })();
+      </script>
     </div>
+   
 
     <script type="module" src="/src/main.tsx"></script>
     <script type="text/javascript">
