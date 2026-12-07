@@ -730,6 +730,13 @@ const Diagnostic = () => {
             </div>
           </div>
         )}
+        {/* Placement Celebration Ribbons */}
+        <CelebrationRibbons
+          active={showCelebration}
+          title="PLACEMENT COMPLETE · ROADMAP UNLOCKED"
+          subtitle="FINLIT DIAGNOSTIC · YOUR TAILORED JOURNEY BEGINS NOW"
+          onComplete={() => setShowCelebration(false)}
+        />
 
         {/* 8. Done / Results Dashboard */}
         {stage === 'done' && characterResult && (
