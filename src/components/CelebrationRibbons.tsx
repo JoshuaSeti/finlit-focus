@@ -1,6 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { haptics } from '@/lib/haptics';
+import { sounds } from '@/lib/sound';
+
+
+
 
 interface CelebrationRibbonsProps {
   active: boolean;
@@ -19,12 +23,13 @@ export const CelebrationRibbons: React.FC<CelebrationRibbonsProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  useEffect(() => {
-    if (!active) return;
-
-    // Trigger aggressive victory vibration
-    haptics.longScoreReveal();
-
+useEffect(() => {
+  if (!active) return;
+  haptics.longScoreReveal();
+  sounds.victory(); // <--- plays the uplifting celebratory chord
+  ...
+}, [active]);
+  
     const canvas = canvasRef.current;
     if (!canvas) return;
 
