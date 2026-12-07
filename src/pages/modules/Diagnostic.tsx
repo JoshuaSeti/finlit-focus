@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { haptics } from '@/lib/haptics';
+import { sounds } from '@/lib/sound';
 import { CelebrationRibbons } from '@/components/CelebrationRibbons';
 import { 
   Compass, 
@@ -182,7 +183,9 @@ const Diagnostic = () => {
   };
 
   // Answer standard scenario question (Part B)
-  const answerScenario = (optIdx: number) => {
+ const answerScenario = (optIdx: number) => {
+  haptics.tap();
+  sounds.tap(); 
     const q = scenarioQuestions[scenarioIdx];
     if (!q || pickedOpt !== null || saving) return;
     haptics.tap();
