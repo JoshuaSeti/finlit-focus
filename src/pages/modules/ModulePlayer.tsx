@@ -395,7 +395,8 @@ if (allMods) {
       } as never);
 
       // CRITICAL: Record verified completion in module_progress so tracking advances!
-      await syncOrQueueProgress(uId, slug, { complete: true, lastSection: 'completed' }, {
+           // Record verified completion with #s0 so subsequent visits open at the start
+      await syncOrQueueProgress(uId, slug, { complete: true, lastSection: '#s0' }, {
         sections_done: 5,
         sections_total: 5,
         quiz_correct: null,
