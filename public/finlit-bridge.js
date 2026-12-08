@@ -396,6 +396,10 @@
       '  color: #14532D !important;',
       '  line-height: 1.55 !important;',
       '}',
+  /* Hide the trailing disclaimer while the cover screen is active */
+  .cover:not(.faded-out) ~ div:last-child {
+    display: none !important;
+  }
 
       '/* ── Minimalist Apple Opening Cover ── */',
       '.cover .orb, .cover .grain, .cover .vignette, .cover-pills, .pills { display: none !important; }',
@@ -632,11 +636,25 @@
       if (st.parentNode) st.parentNode.appendChild(st);
     });
 
-    if (location.hash && location.hash !== '#' && location.hash !== '#s-cover' && location.hash !== '#s0') {
+        // Validate initial URL hash against real elements in this document.
+    // If the hash is '#completed', empty, or points to a non-existent element, clear it
+    // so the cover opens properly instead of hiding all sections.
+    var rawHash = location.hash || '';
+    var hasValidTarget = rawHash && rawHash !== '#' && rawHash !== '#s-cover' && rawHash !== '#cover' && rawHash !== '#completed' && Boolean(document.querySelector(rawHash));
+
+    if (rawHash && !hasValidTarget) {
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch (e) {
+        location.hash = '';
+      }
+    }
+
+    if (hasValidTarget && rawHash !== '#s0') {
       var c = document.querySelector('.cover');
       if (c) c.style.setProperty('display', 'none', 'important');
     }
-  })();
+
 
   // ══════════════════════════════════════════════════════════════════════════════
   // 2. MINIMALIST APPLE COVER & OPENING VIDEO BRIEFING
@@ -748,12 +766,21 @@
       var rawProgress = null;
       try { rawProgress = localStorage.getItem(key()); } catch (e) {}
       var savedP = rawProgress ? JSON.parse(rawProgress) : null;
-      var targetHash = (savedP && savedP.lastSection && savedP.lastSection !== '#cover') ? savedP.lastSection : '#s0';
-      var hasPriorProgress = savedP && (savedP.lastSection || (savedP.done && Object.keys(savedP.done).length > 0));
+      var isComplete = Boolean(savedP && (savedP.complete || savedP.completed));
+
+      // Resolve candidate section; ensure leading hash
+      var rawSection = savedP && savedP.lastSection;
+      var candidate = rawSection ? (rawSection.charAt(0) === '#' ? rawSection : '#' + rawSection) : '#s0';
+      var isValidTarget = candidate && candidate !== '#cover' && candidate !== '#completed' && Boolean(document.querySelector(candidate));
+
+      // If finished or target invalid, default to section 0 (#s0)
+      var targetHash = (!isComplete && isValidTarget) ? candidate : '#s0';
+      var hasPriorProgress = Boolean(savedP && (isComplete || (savedP.done && Object.keys(savedP.done).length > 0)));
 
       ctaBtn.href = targetHash;
       ctaBtn.className = 'cta-btn';
-      ctaBtn.innerHTML = '<span>' + (hasPriorProgress && targetHash !== '#s0' ? 'Resume Lesson' : 'Begin Module') + '</span><span class="btn-arrow">→</span>';
+      var ctaLabel = isComplete ? 'Review Module' : (hasPriorProgress && targetHash !== '#s0' ? 'Resume Lesson' : 'Begin Module');
+      ctaBtn.innerHTML = '<span>' + ctaLabel + '</span><span class="btn-arrow">→</span>';
       ctaWrap.appendChild(ctaBtn);
       shell.appendChild(ctaWrap);
 
@@ -767,6 +794,9 @@
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }, 450);
       });
+
+
+      
       cover.appendChild(shell);
     }
 
@@ -852,8 +882,17 @@
     }
 
     window.addEventListener('load', transformQuizAndTerms);
-    window.addEventListener('hashchange', function () { setTimeout(transformQuizAndTerms, 50); });
-    setInterval(transformQuizAndTerms, 400);
+     window.addEventListener('hashchange', function () {
+    var h = location.hash;
+    if (h && h !== '#cover' && h !== '#completed' && document.querySelector(h)) {
+      var raw = null; try { raw = localStorage.getItem(key()); } catch (e) {}
+      var p = raw ? JSON.parse(raw) : {};
+      p.lastSection = h;
+      try { localStorage.setItem(key(), JSON.stringify(p)); } catch (e) {}
+      setTimeout(sync, 100);
+    }
+  });
+  setInterval(transformQuizAndTerms, 400);
 
     document.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('#fin-finish, .fin-protege-btn') : null;
