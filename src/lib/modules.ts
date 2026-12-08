@@ -82,9 +82,10 @@ export function prepareModuleHtml(
   const head =
     `<script>window.__FINLIT_BRIDGE__=${cfg};</script>` +
     `<script src="${origin}/finlit-bridge.js?v=${Date.now()}"></script>`;
-  let out = html
+   let out = html
     .replace(/location\.href\s*=\s*['"](?:\.\/)?index\.html[^'"]*['"]/g, 'window.FinLitBridge.home()')
-    .replace(/<script src="\/(?:fee-bar|gate|referral)\.js"[^>]*><\/script>/g, '');
+    .replace(/<script src="\/(?:fee-bar|gate|referral)\.js"[^>]*><\/script>/g, '')
+    .replace(/<script[^>]*tally\.so[^>]*><\/script>/gi, '').replace(/window\.TallyConfig\s*=\s*\{[\s\S]*?\};?/gi, '');
   out = /<head[^>]*>/i.test(out) ? out.replace(/<head[^>]*>/i, (m) => m + head) : head + out;
   return out;
 }
