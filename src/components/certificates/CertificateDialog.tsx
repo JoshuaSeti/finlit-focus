@@ -26,10 +26,10 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   const [imageLoaded, setImageLoaded] = useState(false);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const cleanSlug = slug.replace(/^module-/, 'module-');
   const credentialId = generateCredentialId(cleanSlug, learnerName);
   const verifyUrl = `https://finlit-zm.org/verify/${credentialId}`;
   const [copiedLink, setCopiedLink] = useState(false);
-  const cleanSlug = slug.replace(/^module-/, 'module-');
   const templatePath = `/certificates/templates/${cleanSlug}.png`;
   const dateStr = new Date().toLocaleDateString('en-GB', {
     day: 'numeric',

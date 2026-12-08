@@ -49,6 +49,7 @@ const Diagnostic = () => {
 
   // Stages: intro -> age -> situation (Part A) -> scenarios (Part B) -> reality (Part C) -> done
   const [stage, setStage] = useState<'intro' | 'age' | 'situation' | 'scenarios' | 'reality' | 'done'>('intro');
+  const [showCelebration, setShowCelebration] = useState(false);
   const [age, setAge] = useState('');
   const [gender, setGender] = useState<'female' | 'male' | ''>('');
   const ageNum = parseInt(age, 10);
