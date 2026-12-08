@@ -74,16 +74,23 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
       ctx.fillStyle = '#14532D'; // Deep Emerald
       ctx.fillText(learnerName.toUpperCase(), W / 2, H * 0.34);
 
-         // 4. Subtle, tiny Apple-style verification line at bottom (POS: yPct 0.94)
-      const credFs = Math.round(W * 0.0115);
+           // 3. Date & Score Line (increased size, dedicated typography, centered between name and description)
+      const metaFs = Math.round(W * 0.017); // ~34px on 2000px canvas (was ~23px)
+      ctx.font = `600 ${metaFs}px "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+      ctx.fillStyle = '#334155'; // Clean slate for crisp legibility
+      ctx.textAlign = 'center';
+      const displayScore = score ?? 85;
+      const metaLine = `FinLit Score: ${displayScore}%   ·   ${dateStr}`;
+      ctx.fillText(metaLine, W / 2, H * 0.435);
+
+      // 4. Verification line shifted down below the signature block
+      const credFs = Math.round(W * 0.010); // ~20px crisp micro-type
       ctx.font = `500 ${credFs}px ui-monospace, "SF Mono", Menlo, monospace`;
       ctx.fillStyle = '#64748B'; // Muted slate
       ctx.textAlign = 'center';
-      ctx.fillText(`CREDENTIAL ID: ${credentialId}   ·   VERIFY AT FINLIT-ZM.ORG/VERIFY/${credentialId}`, W / 2, H * 0.94);
-const displayScore = score ?? 85;
-const metaLine = `FinLit Score: ${displayScore}%   ·   ${dateStr}`;
-ctx.fillText(metaLine, W / 2, H * 0.435);
-      
+      // Shifted from H * 0.94 down to H * 0.978 to clear the signature block completely
+      ctx.fillText(`CREDENTIAL ID: ${credentialId}   ·   VERIFY AT FINLIT-ZM.ORG/VERIFY/${credentialId}`, W / 2, H * 0.978);
+    
       try {
         const dataUrl = canvas.toDataURL('image/png');
         setDownloadUrl(dataUrl);
