@@ -32,216 +32,91 @@
 
   <body>
        <div id="root">
-      <!-- BeFreaky-Inspired Editorial Preloader -->
-      <div id="befreaky-preloader">
-        <!-- Top Editorial Micro-Header -->
-        <header class="bf-meta-bar">
-          <div class="bf-meta-tag">Loading...</div>
-          <div class="bf-meta-tag">We're getting there</div>
-          <div class="bf-meta-tag">Almost done!</div>
-        </header>
-
-             <!-- Apple-Inspired Clean Statement -->
-        <main class="bf-hero-center">
-          <h1 class="bf-statement">
-            Trust the process<span class="bf-dot">.</span>
-          </h1>
-        </main>
-
-        <!-- Side-Docked Typographic Counter (BeFreaky Square) -->
-        <aside class="bf-counter-dock">
-          <div class="bf-counter-label">Oink!</div>
-          <div class="bf-counter-frame">
-            <span id="bf-count-number" class="bf-counter-digits">00</span>
-            <span class="bf-counter-percent">%</span>
-          </div>
-          <div class="bf-counter-bar">
-            <div id="bf-progress-fill" class="bf-progress-fill"></div>
-          </div>
-        </aside>
-
-           <!-- FinLit Transparent Mascot -->
-        <footer class="bf-mascot-dock">
+      
+      <!-- Apple-Style Minimalist Preloader -->
+      <div id="finlit-preloader">
+        <div class="fl-loader-content">
           <img 
             src="/finlit-logo.png" 
-            alt="FinLit Mascot" 
-            class="bf-mascot-img"
+            alt="FinLit" 
+            class="fl-loader-logo"
           />
-        </footer>
+          <div class="fl-progress-track">
+            <div id="fl-progress-fill" class="fl-progress-fill"></div>
+          </div>
+        </div>
       </div>
 
       <style>
-        #befreaky-preloader {
+        #finlit-preloader {
           position: fixed;
           inset: 0;
-          background-color: #EFF2EF;
-          color: #121A15;
+          background-color: #FFFFFF;
           display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          padding: clamp(24px, 4vw, 48px);
-          z-index: 999999;
-          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "DM Sans", system-ui, sans-serif;
-          overflow: hidden;
-          box-sizing: border-box;
-          -webkit-font-smoothing: antialiased;
-        }
-
-        /* Top Technical Meta Bar */
-              /* Top Editorial Micro-Header */
-        .bf-meta-bar {
-          display: flex;
-          justify-content: space-between;
           align-items: center;
-          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
-          font-size: clamp(10px, 1.2vw, 11px);
-          font-weight: 500;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: #6C786E;
-          border-bottom: 1px solid rgba(18, 26, 21, 0.08);
-          padding-bottom: 14px;
+          justify-content: center;
+          z-index: 999999;
+          transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
         }
 
-        @media (max-width: 640px) {
-          .bf-meta-bar div:nth-child(2) { display: none; }
-        }
-
-        /* Hero Center Typography */
-        .bf-hero-center {
-          position: absolute;
-          top: 42%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          text-align: center;
-          width: 90%;
-          max-width: 1100px;
-          pointer-events: none;
-        }
-
-              .bf-statement {
-          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, -apple-system, sans-serif;
-          font-size: clamp(2.25rem, 5.5vw, 4.25rem);
-          font-weight: 600;
-          line-height: 1.15;
-          letter-spacing: -0.035em;
-          margin: 0;
-          color: #0E1611;
-          display: inline-block;
-        }
-
-        .bf-dot {
-          color: hsl(126, 72%, 55%);
-          font-weight: 700;
-          margin-left: -0.02em;
-        }
-
-        /* BeFreaky Side-Docked Number Box (Bottom Right) */
-        .bf-counter-dock {
-          position: fixed;
-          bottom: clamp(24px, 4vw, 48px);
-          right: clamp(24px, 4vw, 48px);
+        .fl-loader-content {
           display: flex;
           flex-direction: column;
-          align-items: flex-end;
-          gap: 6px;
-          z-index: 10;
+          align-items: center;
+          gap: 28px;
+          user-select: none;
         }
 
-              .bf-counter-label {
-          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          color: #6C786E;
-        }
-
-        .bf-counter-frame {
-          display: flex;
-          align-items: baseline;
-          line-height: 0.85;
-        }
-
-               .bf-counter-digits {
-          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
-          font-size: clamp(3.5rem, 10vw, 8rem);
-          font-weight: 700;
-          letter-spacing: -0.04em;
-          color: #0E1611;
-          font-variant-numeric: tabular-nums;
-        }
-
-        .bf-counter-percent {
-          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
-          font-size: clamp(1.2rem, 2.5vw, 2rem);
-          font-weight: 600;
-          color: hsl(126, 72%, 55%);
-          margin-left: 3px;
-        }
-
-        .bf-counter-bar {
-          width: 100%;
-          height: 3px;
-          background: rgba(18, 26, 21, 0.1);
-          border-radius: 999px;
-          overflow: hidden;
-          margin-top: 4px;
-        }
-
-        .bf-progress-fill {
-          width: 0%;
-          height: 100%;
-          background: hsl(126, 72%, 55%);
-          transition: width 0.1s linear;
-        }
-
-               /* Mascot Grounded at Bottom Center */
-        .bf-mascot-dock {
-          display: flex;
-          justify-content: center;
-          align-items: flex-end;
-          width: 100%;
-          position: relative;
-          z-index: 5;
-          pointer-events: none;
-        }
-
-               .bf-mascot-img {
-          width: clamp(64px, 10vw, 88px);
-          height: auto;
+        .fl-loader-logo {
+          width: 72px;
+          height: 72px;
           object-fit: contain;
           display: block;
-          user-select: none;
+        }
+
+        /* Apple-style thin rounded pill track */
+        .fl-progress-track {
+          width: 120px;
+          height: 3px;
+          background-color: rgba(0, 0, 0, 0.06);
+          border-radius: 999px;
+          overflow: hidden;
+          position: relative;
+        }
+
+        /* FinLit green loading bar */
+        .fl-progress-fill {
+          height: 100%;
+          width: 0%;
+          background-color: hsl(126, 72%, 55%);
+          border-radius: 999px;
+          transition: width 0.1s ease-out;
         }
       </style>
 
       <script>
         (function() {
-          var countEl = document.getElementById('bf-count-number');
-          var fillEl = document.getElementById('bf-progress-fill');
-          var pre = document.getElementById('befreaky-preloader');
+          var fillEl = document.getElementById('fl-progress-fill');
+          var pre = document.getElementById('finlit-preloader');
           var progress = 0;
 
           var interval = setInterval(function() {
-            progress += Math.floor(Math.random() * 5) + 2;
+            progress += Math.floor(Math.random() * 6) + 3;
             if (progress >= 100) {
               progress = 100;
               clearInterval(interval);
               setTimeout(function() {
                 if (pre) {
-                  pre.style.transition = 'opacity 0.4s ease, visibility 0.4s ease';
                   pre.style.opacity = '0';
                   pre.style.pointerEvents = 'none';
                   setTimeout(function() {
                     if (pre.parentNode) pre.parentNode.removeChild(pre);
-                  }, 400);
+                  }, 350);
                 }
-              }, 120);
+              }, 100);
             }
-            if (countEl) countEl.textContent = (progress < 10 ? '0' : '') + progress;
             if (fillEl) fillEl.style.width = progress + '%';
-          }, 28);
+          }, 24);
         })();
       </script>
 
