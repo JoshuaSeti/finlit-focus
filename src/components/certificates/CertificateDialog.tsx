@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { generateCredentialId, getLinkedInCertUrl } from '@/lib/credentials';
+import { Linkedin, Link2 } from 'lucide-react';
 import { Download, Share2, CheckCircle2, ArrowRight, FileText, Loader2 } from 'lucide-react';
 
 interface CertificateDialogProps {
@@ -24,7 +26,9 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   const [imageLoaded, setImageLoaded] = useState(false);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
-
+  const credentialId = generateCredentialId(cleanSlug, learnerName);
+  const verifyUrl = `https://finlit-zm.org/verify/${credentialId}`;
+  const [copiedLink, setCopiedLink] = useState(false);
   const cleanSlug = slug.replace(/^module-/, 'module-');
   const templatePath = `/certificates/templates/${cleanSlug}.png`;
   const dateStr = new Date().toLocaleDateString('en-GB', {
@@ -70,10 +74,12 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
       ctx.fillStyle = '#14532D'; // Deep Emerald
       ctx.fillText(learnerName.toUpperCase(), W / 2, H * 0.34);
 
-    // 3. Draw Aggregate FinLit Score & Date (POS: yPct 0.435, fontPct 0.016)
-const dateFs = Math.round(W * 0.016);
-ctx.font = `600 ${dateFs}px ui-monospace, "SF Mono", "DM Mono", Menlo, monospace`;
-ctx.fillStyle = '#374151';
+         // 4. Subtle, tiny Apple-style verification line at bottom (POS: yPct 0.94)
+      const credFs = Math.round(W * 0.0115);
+      ctx.font = `500 ${credFs}px ui-monospace, "SF Mono", Menlo, monospace`;
+      ctx.fillStyle = '#64748B'; // Muted slate
+      ctx.textAlign = 'center';
+      ctx.fillText(`CREDENTIAL ID: ${credentialId}   ·   VERIFY AT FINLIT-ZM.ORG/VERIFY/${credentialId}`, W / 2, H * 0.94);
 const displayScore = score ?? 85;
 const metaLine = `FinLit Score: ${displayScore}%   ·   ${dateStr}`;
 ctx.fillText(metaLine, W / 2, H * 0.435);
@@ -187,32 +193,47 @@ ctx.fillText(metaLine, W / 2, H * 0.435);
           />
         </div>
 
-        {/* Action Buttons: PDF as Primary */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+              {/* Action Buttons */}
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2">
           <Button
             onClick={handleDownloadPdf}
             disabled={!imageLoaded || downloadingPdf}
-            className="rounded-full gap-2 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/20"
+            className="rounded-full gap-2 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
           >
             {downloadingPdf ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
-            <span>Download PDF</span>
+            <span>PDF</span>
           </Button>
 
           <Button
             variant="outline"
-            onClick={handleDownloadImage}
-            disabled={!imageLoaded}
-            className="rounded-full gap-2 font-medium"
+            onClick={() => {
+              const moduleName = `FinLit Zambia: ${cleanSlug.replace(/^module-/, 'Module ').toUpperCase()}`;
+              window.open(getLinkedInCertUrl({ moduleTitle: moduleName, credentialId }), '_blank');
+            }}
+            className="rounded-full gap-2 font-medium border-border/70 hover:bg-muted"
           >
-            <Download className="w-4 h-4" />
-            <span>Download PNG</span>
+            <Linkedin className="w-4 h-4 text-[#0A66C2]" />
+            <span>LinkedIn</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={() => {
+              navigator.clipboard.writeText(verifyUrl);
+              setCopiedLink(true);
+              setTimeout(() => setCopiedLink(false), 2000);
+            }}
+            className="rounded-full gap-2 font-medium border-border/70 hover:bg-muted"
+          >
+            <Link2 className="w-4 h-4 text-primary" />
+            <span>{copiedLink ? 'Copied' : 'Link'}</span>
           </Button>
 
           <Button
             variant="outline"
             onClick={handleShare}
             disabled={!imageLoaded}
-            className="rounded-full gap-2 font-medium"
+            className="rounded-full gap-2 font-medium border-border/70 hover:bg-muted"
           >
             <Share2 className="w-4 h-4" />
             <span>Share</span>
