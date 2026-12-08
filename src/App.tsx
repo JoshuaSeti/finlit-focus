@@ -17,6 +17,7 @@ import Programs from "./pages/Programs";
 import ProgramApply from "./pages/ProgramApply";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import { VerifyCertificate } from "./pages/VerifyCertificate";
 
 // Auth pages
 import AdminLogin from "./pages/auth/AdminLogin";
@@ -91,6 +92,7 @@ const App = () => (
             <Route path="/sandbox/*" element={<Navigate to="/modules" replace />} />
             <Route path="/learn/*" element={<Navigate to="/modules" replace />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/verify/:id" element={<VerifyCertificate />} />
             
             {/* Auth Routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
