@@ -36,7 +36,7 @@
       '  color: #1E293B !important;',
       '  line-height: 1.72 !important;',
       '  letter-spacing: -0.011em !important;',
-      '  -webkit-font-ing: antialiased !important;',
+      '  -webkit-font-smoothing: antialiased !important;',
       '  -moz-osx-font-smoothing: grayscale !important;',
       '  text-rendering: optimizeLegibility !important;',
       '}',
@@ -396,10 +396,10 @@
       '  color: #14532D !important;',
       '  line-height: 1.55 !important;',
       '}',
-  /* Hide the trailing disclaimer while the cover screen is active */
-  .cover:not(.faded-out) ~ div:last-child {
-    display: none !important;
-  }
+      '/* Hide the trailing disclaimer while the cover screen is active */',
+      '.cover:not(.faded-out) ~ div:last-child {',
+      '  display: none !important;',
+      '}',
 
       '/* ── Minimalist Apple Opening Cover ── */',
       '.cover .orb, .cover .grain, .cover .vignette, .cover-pills, .pills { display: none !important; }',
@@ -654,7 +654,7 @@
       var c = document.querySelector('.cover');
       if (c) c.style.setProperty('display', 'none', 'important');
     }
-
+  })();
 
   // ══════════════════════════════════════════════════════════════════════════════
   // 2. MINIMALIST APPLE COVER & OPENING VIDEO BRIEFING
