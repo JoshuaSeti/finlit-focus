@@ -124,26 +124,28 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl bg-card border-border rounded-3xl p-6 space-y-4">
-        <DialogHeader className="text-center">
+          <DialogContent className="max-w-2xl bg-card border-border rounded-3xl p-6 space-y-4">
+             <DialogHeader className="text-center">
           <DialogTitle className="text-xl font-bold flex items-center justify-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-primary" />
             <span>Official Certificate Earned</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            {score !== undefined ? `Verified Competency Score: ${score}% · FinLit` : 'Verified financial competency · FinLit Zambia'}
+            {score !== undefined ? `Verified Competency Score: ${score}% · FinLit` : 'Verified financial competency · FinLit'}
           </DialogDescription>
         </DialogHeader>
-        </DialogHeader>
 
-        {/* Live Certificate Canvas Preview */}
-        <div className="w-full rounded-2xl overflow-hidden border border-border bg-black/5 shadow-inner">
-          <canvas
-            ref={canvasRef}
-            className="w-full h-auto block"
-            style={{ maxHeight: '52vh', objectFit: 'contain' }}
-          />
-        </div>
+        {/* Shared Certificate Canvas */}
+        <CertificateCanvas
+          ref={canvasHandleRef}
+          moduleSlug={cleanSlug}
+          learnerName={learnerName}
+          credentialId={credentialId}
+          score={score}
+          onLoaded={() => setImageLoaded(true)}
+        />
+
+
 
             {/* Action Buttons: PDF, Image (PNG), LinkedIn, Link, Share */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2">
