@@ -90,7 +90,7 @@ export const StreakCelebrationModal: React.FC<Props> = ({ open, onClose }) => {
               size="lg"
               className="w-full rounded-2xl h-14 bg-primary text-primary-foreground font-bold text-base shadow-lg shadow-primary/25 hover:shadow-xl flex items-center justify-center gap-2"
             >
-              <span>Continue</span>
+              <span>Lock in!</span>
               <ArrowRight className="w-4 h-4" />
             </Button>
           </div>
