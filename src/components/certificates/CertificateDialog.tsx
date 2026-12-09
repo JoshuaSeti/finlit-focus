@@ -135,13 +135,22 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
       setDownloadingPdf(false);
     }
   };
-
+  
+  // Fallback-safe PNG Image Download
   const handleDownloadImage = () => {
-    if (!downloadUrl) return;
-    const a = document.createElement('a');
-    a.href = downloadUrl;
-    a.download = `FinLit_Certificate_${cleanSlug}_${learnerName.replace(/\s+/g, '_')}.png`;
-    a.click();
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    try {
+      const url = downloadUrl || canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FinLit_Certificate_${cleanSlug}_${learnerName.replace(/\s+/g, '_')}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (err) {
+      console.error('Image download failed:', err);
+    }
   };
 
   const handleShare = async () => {
@@ -191,16 +200,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        {/* Live Canvas Preview */}
-        <div className="w-full rounded-2xl overflow-hidden border border-border bg-black/5 shadow-inner">
-          <canvas
-            ref={canvasRef}
-            className="w-full h-auto block"
-            style={{ maxHeight: '55vh', objectFit: 'contain' }}
-          />
-        </div>
-
-        {/* Action Buttons: PDF, Image, LinkedIn, Link, Share */}
+            {/* Action Buttons: PDF, Image (PNG), LinkedIn, Link, Share */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2">
           {/* PDF Document Download */}
           <Button
@@ -216,14 +216,14 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
           <Button
             variant="outline"
             onClick={handleDownloadImage}
-            disabled={!imageLoaded || !downloadUrl}
-            className="rounded-full gap-2 font-medium border-border/70 hover:bg-muted"
+            disabled={!imageLoaded}
+            className="rounded-full gap-2 font-medium border-border/80 hover:bg-muted text-foreground"
           >
             <Download className="w-4 h-4 text-primary" />
             <span>Image</span>
           </Button>
 
-          {/* LinkedIn Credential Link */}
+          {/* LinkedIn Credential */}
           <Button
             variant="outline"
             onClick={() => {
@@ -236,7 +236,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             <span>LinkedIn</span>
           </Button>
 
-          {/* Copy Verification Link */}
+          {/* Verification Link */}
           <Button
             variant="outline"
             onClick={() => {
@@ -261,6 +261,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             <span>Share</span>
           </Button>
         </div>
+   
 
         {onContinue && (
           <Button
