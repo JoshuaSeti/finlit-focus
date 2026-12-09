@@ -199,6 +199,16 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             {score !== undefined ? `Verified Competency Score: ${score}% · FinLit Zambia` : 'Verified financial competency · FinLit Zambia'}
           </DialogDescription>
         </DialogHeader>
+        </DialogHeader>
+
+        {/* Live Certificate Canvas Preview */}
+        <div className="w-full rounded-2xl overflow-hidden border border-border bg-black/5 shadow-inner">
+          <canvas
+            ref={canvasRef}
+            className="w-full h-auto block"
+            style={{ maxHeight: '52vh', objectFit: 'contain' }}
+          />
+        </div>
 
             {/* Action Buttons: PDF, Image (PNG), LinkedIn, Link, Share */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2">
