@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { generateCredentialId, getLinkedInCertUrl } from '@/lib/credentials';
-import { Linkedin, Link2 } from 'lucide-react';
-import { Download, Share2, CheckCircle2, ArrowRight, FileText, Loader2 } from 'lucide-react';
+import { CertificateCanvas, CertificateCanvasHandle } from './CertificateCanvas';
+import { Linkedin, Link2, Download, Share2, CheckCircle2, ArrowRight, FileText, Loader2 } from 'lucide-react';
 
 interface CertificateDialogProps {
   open: boolean;
@@ -22,92 +22,27 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   score,
   onContinue,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  export const CertificateDialog: React.FC<CertificateDialogProps> = ({
+  open,
+  onOpenChange,
+  slug,
+  learnerName,
+  score,
+  onContinue,
+}) => {
+  const canvasHandleRef = useRef<CertificateCanvasHandle | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
   const cleanSlug = slug.replace(/^module-/, 'module-');
   const credentialId = generateCredentialId(cleanSlug, learnerName);
   const verifyUrl = `https://finlit-zm.org/verify/${credentialId}`;
-  const [copiedLink, setCopiedLink] = useState(false);
-  const templatePath = `/certificates/templates/${cleanSlug}.png`;
-  const dateStr = new Date().toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
 
-  useEffect(() => {
-    if (!open) {
-      setImageLoaded(false);
-      setDownloadUrl(null);
-      return;
-    }
-
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.src = templatePath;
-
-    img.onload = () => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      const W = img.naturalWidth || 1920;
-      const H = img.naturalHeight || 1080;
-      canvas.width = W;
-      canvas.height = H;
-
-      // 1. Draw base template
-      ctx.drawImage(img, 0, 0, W, H);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      // 2. Draw Learner Name (POS: yPct 0.34, fontPct 0.056)
-      let fs = Math.round(W * 0.056);
-      ctx.font = `800 ${fs}px "DM Sans", Arial, sans-serif`;
-      while (ctx.measureText(learnerName.toUpperCase()).width > W * 0.72 && fs > 24) {
-        fs -= 4;
-        ctx.font = `800 ${fs}px "DM Sans", Arial, sans-serif`;
-      }
-      ctx.fillStyle = '#14532D'; // Deep Emerald
-      ctx.fillText(learnerName.toUpperCase(), W / 2, H * 0.34);
-
-           // 3. Date & Score Line (increased size, dedicated typography, centered between name and description)
-      const metaFs = Math.round(W * 0.017); // ~34px on 2000px canvas (was ~23px)
-      ctx.font = `600 ${metaFs}px "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
-      ctx.fillStyle = '#334155'; // Clean slate for crisp legibility
-      ctx.textAlign = 'center';
-      const displayScore = score ?? 85;
-      const metaLine = `FinLit Score: ${displayScore}%   ·   ${dateStr}`;
-      ctx.fillText(metaLine, W / 2, H * 0.435);
-
-      // 4. Verification line shifted down below the signature block
-      const credFs = Math.round(W * 0.010); // ~20px crisp micro-type
-      ctx.font = `500 ${credFs}px ui-monospace, "SF Mono", Menlo, monospace`;
-      ctx.fillStyle = '#64748B'; // Muted slate
-      ctx.textAlign = 'center';
-      // Shifted from H * 0.94 down to H * 0.978 to clear the signature block completely
-      ctx.fillText(`CREDENTIAL ID: ${credentialId}   ·   VERIFY AT FINLIT-ZM.ORG/VERIFY/${credentialId}`, W / 2, H * 0.978);
-    
-      try {
-        const dataUrl = canvas.toDataURL('image/png');
-        setDownloadUrl(dataUrl);
-      } catch (err) {
-        console.error('Canvas export error:', err);
-      }
-      setImageLoaded(true);
-    };
-
-    img.onerror = () => {
-      console.warn(`Template not found at ${templatePath}, falling back to default.`);
-    };
-  }, [open, templatePath, learnerName, dateStr, score]);
 
   // PDF Export using dynamically loaded jsPDF
-  const handleDownloadPdf = async () => {
-    const canvas = canvasRef.current;
+   const handleDownloadPdf = async () => {
+    const canvas = canvasHandleRef.current?.getCanvas();
     if (!canvas) return;
     setDownloadingPdf(true);
 
@@ -135,13 +70,13 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
       setDownloadingPdf(false);
     }
   };
-  
+
   // Fallback-safe PNG Image Download
   const handleDownloadImage = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const handle = canvasHandleRef.current;
+    const url = handle?.getDataUrl() || handle?.getCanvas()?.toDataURL('image/png');
+    if (!url) return;
     try {
-      const url = downloadUrl || canvas.toDataURL('image/png');
       const a = document.createElement('a');
       a.href = url;
       a.download = `FinLit_Certificate_${cleanSlug}_${learnerName.replace(/\s+/g, '_')}.png`;
@@ -154,7 +89,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   };
 
   const handleShare = async () => {
-    const canvas = canvasRef.current;
+    const canvas = canvasHandleRef.current?.getCanvas();
     if (!canvas) return;
 
     if (navigator.share && navigator.canShare) {
