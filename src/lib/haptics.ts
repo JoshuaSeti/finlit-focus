@@ -30,6 +30,16 @@ export const haptics = {
     }
   },
 
+  // Aggressive streak ignition: heavy double shockwave escalating into a sustained motor rumble
+  streakIgnite: () => {
+    try {
+      navigator.vibrate?.([140, 40, 180, 50, 260, 60, 650]);
+    } catch {
+      /* ignore */
+    }
+  },
+
+  
   // Extremely aggressive score reveal:
   // Rapid rising jackhammer pulses accelerating into a continuous 950ms deep motor rumble
   longScoreReveal: () => {
