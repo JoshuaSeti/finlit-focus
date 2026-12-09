@@ -1,16 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Award, Gamepad2, ArrowRight, Flame } from 'lucide-react';
+import { Award, Gamepad2, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { haptics } from '@/lib/haptics';
-import { StreakCelebrationModal } from '@/components/learning/StreakCelebrationModal';
 
 interface Props {
   protegeName: string;
-  mentorshipScore: number;
-  personalScore: number;
-  protectedKwacha: number;
-  verdict: string;
+  score: number;
   nextModule?: { slug: string; title: string } | null;
   onClaimCertificate: (score: number) => void;
   onEnterSimulator: () => void;
@@ -86,7 +82,6 @@ const useCountUp = (target: number, duration = 1200, delay = 200) => {
         if (p < 1) {
           raf = requestAnimationFrame(step);
         } else {
-          // Precise score lock rumble
           haptics.longScoreReveal();
         }
       };
@@ -101,7 +96,7 @@ const useCountUp = (target: number, duration = 1200, delay = 200) => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Dual Corner Physics Confetti Cannons                               */
+/* Dual Corner Confetti Cannons                                       */
 /* ------------------------------------------------------------------ */
 
 interface Particle {
@@ -131,10 +126,8 @@ const buildCornerParticles = (): Particle[] => {
     const fromLeft = i % 2 === 0;
     const startX = fromLeft ? rand(-10, vw * 0.15) : rand(vw * 0.85, vw + 10);
     const startY = vh + 10;
-
     const midX = fromLeft ? rand(vw * 0.2, vw * 0.65) : rand(vw * 0.35, vw * 0.8);
     const midY = rand(vh * 0.15, vh * 0.45);
-
     const endX = midX + rand(-vw * 0.15, vw * 0.15);
     const endY = vh + rand(20, 60);
 
@@ -159,39 +152,9 @@ const buildCornerParticles = (): Particle[] => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Continuous Cinematic Ribbon Glide                                  */
+/* 180° Semi-Circle Speedometer Gauge                                 */
 /* ------------------------------------------------------------------ */
 
-const CelebratoryRibbons: React.FC = () => {
-  return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden z-20 select-none">
-      <motion.div
-        initial={{ x: '-110%', rotate: -2.5, opacity: 0 }}
-        animate={{
-          x: ['-110%', '0%', '0%', '110%'],
-          opacity: [0, 0.95, 0.95, 0],
-        }}
-        transition={{
-          duration: 3.8,
-          times: [0, 0.2, 0.8, 1],
-          ease: 'easeInOut',
-          delay: 0.1,
-        }}
-        className="absolute top-44 -left-12 w-[130vw] bg-neutral-950/85 dark:bg-black/90 border-y border-primary/30 py-2 shadow-2xl backdrop-blur-md flex items-center justify-center"
-      >
-        <span className="text-[11px] font-black uppercase tracking-[0.3em] text-primary whitespace-nowrap">
-          ★ FINLIT VERIFIED ★ KWACHA DEFENDED ★ DISCIPLINE HONORED ★
-        </span>
-      </motion.div>
-    </div>
-  );
-};
-
-/* ------------------------------------------------------------------ */
-/* Apple Semi-Circle Speedometer Gauge (No chronometer lines)         */
-/* ------------------------------------------------------------------ */
-
-// 180° semi-circle: Radius = 76, Length = PI * 76 = 238.76
 const ARC_LEN = Math.PI * 76;
 
 const SemiCircleGauge: React.FC<{ score: number; onTap: () => void }> = ({ score, onTap }) => {
@@ -214,7 +177,7 @@ const SemiCircleGauge: React.FC<{ score: number; onTap: () => void }> = ({ score
       className="relative mx-auto w-64 h-40 sm:w-72 sm:h-44 cursor-pointer outline-none flex flex-col items-center justify-end pb-3 select-none"
     >
       <svg viewBox="0 0 200 120" className="absolute inset-0 w-full h-full overflow-visible">
-        {/* Background Neutral Track (180° arc) */}
+        {/* Neutral Track */}
         <path
           d="M 24,100 A 76,76 0 0,1 176,100"
           fill="none"
@@ -242,7 +205,7 @@ const SemiCircleGauge: React.FC<{ score: number; onTap: () => void }> = ({ score
         />
       </svg>
 
-      {/* Centered Tabular Score in Arc Cradle */}
+      {/* Centered Tabular Score */}
       <div className="relative z-10 flex flex-col items-center justify-center -mb-1">
         <div className="text-5xl sm:text-6xl font-black text-foreground tracking-tight font-mono tabular-nums leading-none">
           {shown}
@@ -264,8 +227,7 @@ const SemiCircleGauge: React.FC<{ score: number; onTap: () => void }> = ({ score
 
 export const AlignmentScorecard: React.FC<Props> = ({
   protegeName,
-  mentorshipScore,
-  personalScore,
+  score,
   nextModule,
   onClaimCertificate,
   onEnterSimulator,
@@ -273,11 +235,10 @@ export const AlignmentScorecard: React.FC<Props> = ({
   onReturnToLessons,
 }) => {
   const reduce = !!useReducedMotion();
-  const aggregateScore = Math.min(100, Math.max(0, Math.round((mentorshipScore + personalScore) / 2)));
+  const aggregateScore = Math.min(100, Math.max(0, Math.round(score)));
   const finalTier = getScoreTier(aggregateScore);
 
   const [particles, setParticles] = useState<Particle[]>([]);
-  const [streakModalOpen, setStreakModalOpen] = useState(false);
 
   const fireCannons = useCallback(() => {
     if (reduce) return;
@@ -293,9 +254,6 @@ export const AlignmentScorecard: React.FC<Props> = ({
 
   return (
     <div className="relative w-full max-w-lg mx-auto flex flex-col items-center overflow-x-clip px-2 sm:px-0">
-      {/* Sliding Celebration Ribbons */}
-      {!reduce && <CelebratoryRibbons />}
-
       {/* Dual Corner Cannon Confetti */}
       {!reduce && (
         <div className="fixed inset-0 pointer-events-none z-[60] overflow-hidden" aria-hidden>
@@ -328,25 +286,19 @@ export const AlignmentScorecard: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Streak Ignited Celebration Modal */}
-      <StreakCelebrationModal
-        open={streakModalOpen}
-        onClose={() => setStreakModalOpen(false)}
-      />
-
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 w-full flex flex-col gap-5 py-4 pb-12 font-sans"
       >
-        {/* Header: Clean Editorial Title */}
+        {/* Header */}
         <div className="text-center space-y-1.5 pt-2">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
             Lesson Complete
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
-            You completed the principle, guided {protegeName}, and held discipline in your hot-seat.
+            You completed the principle, guided {protegeName}, and held discipline in your decisions.
           </p>
         </div>
 
@@ -357,7 +309,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
           transition={{ type: 'spring', stiffness: 200, damping: 18, delay: 0.1 }}
           className="relative bg-card/90 backdrop-blur-xl border border-border/80 rounded-3xl p-6 sm:p-7 text-center space-y-3 shadow-xl shadow-black/5 overflow-hidden"
         >
-          {/* Subtle Ambient Radial Glow */}
+          {/* Ambient Glow */}
           <div
             className="absolute inset-0 pointer-events-none opacity-20 blur-2xl"
             style={{ background: 'radial-gradient(circle, hsl(var(--primary)) 0%, transparent 70%)' }}
@@ -373,41 +325,15 @@ export const AlignmentScorecard: React.FC<Props> = ({
             <span>{finalTier.badge}</span>
           </div>
 
-          {/* Clean 180° Semi-Circle Gauge */}
+          {/* 180° Semi-Circle Gauge */}
           <SemiCircleGauge score={aggregateScore} onTap={fireCannons} />
 
           <p className="relative text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed pt-2 border-t border-border/50">
-            {aggregateScore >= 80
-              ? `Outstanding practical execution. The standard you advised ${protegeName} to keep is the exact one you honored in the hot-seat.`
+            {aggregateScore >= 70
+              ? `Outstanding practical execution. The standards you advised ${protegeName} to keep were honored throughout.`
               : `Solid effort. Your decisions established the foundation needed to handle real-world Kwacha constraints.`}
           </p>
         </motion.div>
-
-        {/* Streak Highlight Banner */}
-        <motion.button
-          type="button"
-          onClick={() => {
-            haptics.tap();
-            setStreakModalOpen(true);
-          }}
-          whileHover={{ scale: 1.01 }}
-          whileTap={{ scale: 0.98 }}
-          className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-card border border-border/70 hover:border-primary/40 transition-colors shadow-sm"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-              <img src="/assets/streak-flame.svg" alt="Flame" className="w-5 h-5 object-contain" />
-            </div>
-            <div className="text-left">
-              <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <span>Streak Burning Today</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-primary/15 text-primary font-mono font-bold">Active</span>
-              </div>
-              <div className="text-[11px] text-muted-foreground">Tap to view your daily coin streak</div>
-            </div>
-          </div>
-          <ArrowRight className="w-4 h-4 text-muted-foreground" />
-        </motion.button>
 
         {/* Button Hierarchy */}
         <div className="w-full space-y-3 pt-1">
@@ -476,7 +402,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
             </motion.div>
           ) : null}
 
-          {/* 3. TERTIARY UTILITIES: Simulator & Lessons Path */}
+          {/* 3. TERTIARY UTILITIES */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -501,9 +427,9 @@ export const AlignmentScorecard: React.FC<Props> = ({
                 onReturnToLessons();
               }}
               variant="ghost"
-              className="rounded-xl h-12 text-muted-foreground hover:text-foreground text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.98]"
+              className="rounded-xl h-12 font-medium text-xs sm:text-sm text-muted-foreground hover:text-foreground flex items-center justify-center gap-1 active:scale-[0.98]"
             >
-              <span>Back to Lessons</span>
+              <span>All Lessons</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </motion.div>
