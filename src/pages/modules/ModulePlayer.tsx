@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, WifiOff } from 'lucide-react';
+import { StreakCelebrationScreen } from '@/components/learning/StreakCelebrationModal';
 import { AnimatePresence, motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -89,7 +90,7 @@ const ModulePlayer = () => {
   const [locked, setLocked] = useState(false);
 
   // Simulation flow: 'reading' | 'protege' | 'hotseat' | 'debrief'
-  const [simulationStep, setSimulationStep] = useState<'reading' | 'protege' | 'hotseat' | 'debrief'>('reading');
+ const [simulationStep, setSimulationStep] = useState<'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief'>('reading');
   const [userSituation, setUserSituation] = useState<string>('employee');
   const [protegeCharacterName, setProtegeCharacterName] = useState<string>('Protégé');
   const [dilemmaData, setDilemmaData] = useState(() => resolveModuleScenario(slug, 'employee', 'Protégé'));
@@ -370,7 +371,7 @@ if (allMods) {
                 hotSeat={dilemmaData.hotSeat}
              onDecision={async (result) => {
   setPersonalResult(result);
-  setSimulationStep('debrief');
+  setSimulationStep('streak'); // Streak SVG is shown first!
 
   if (userRef.current?.id) {
     const uId = userRef.current.id;
@@ -419,6 +420,23 @@ if (allMods) {
             </motion.div>
           )}
 
+
+
+          {/* STEP 1: Streak Celebration Screen (Shown First) */}
+          {simulationStep === 'streak' && (
+            <motion.div
+              key="streak"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.28 }}
+              className="flex-1 overflow-y-auto px-4 py-6 sm:p-8 flex items-center justify-center stage-backdrop-debrief"
+            >
+              <StreakCelebrationScreen onContinue={() => setSimulationStep('debrief')} />
+            </motion.div>
+          )}
+
+          {/* STEP 2: Alignment Scorecard (Overall Score & Certificates) */}
           {simulationStep === 'debrief' && (
             <motion.div
               key="debrief"
@@ -428,47 +446,45 @@ if (allMods) {
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="flex-1 overflow-y-auto px-4 py-6 sm:p-8 flex justify-center stage-backdrop-debrief"
             >
-          <AlignmentScorecard
-  protegeName={dilemmaData.protegeName}
-  mentorshipScore={mentorshipResult?.totalScore ?? 80}
-  personalScore={personalResult?.alignmentScore ?? 75}
-  protectedKwacha={mentorshipResult?.protectedKwacha ?? 600}
-  verdict={personalResult?.verdict ?? 'Balanced Discipline'}
-  nextModule={nextModule}
-  onEnterSimulator={() => {
-    window.location.href = '/sim/index.html';
-  }}
-  onClaimCertificate={async (score: number) => {
-    setCertScore(score);
-    if (user) {
-      const displayName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'FinLit Scholar';
-      setCertName(displayName);
-      await supabase.rpc('claim_module_certificate' as never, {
-        p_slug: slug,
-        p_name: displayName,
-      } as never);
-    } else {
-      setCertName('FinLit Scholar');
-    }
-    setCertOpen(true);
-  }}
-onContinueNextLesson={() => {
-  if (nextModule) {
-    setSimulationStep('reading');
-    setMentorshipResult(null);
-    setPersonalResult(null);
-    setSrc(null);
-    navigate(`/modules/${nextModule.slug}`);
-  } else {
-    navigate('/modules');
-  }
-}}
-  onReturnToLessons={() => navigate('/modules')}
-/>
-
-
+              <AlignmentScorecard
+                protegeName={dilemmaData.protegeName}
+                score={Math.min(100, Math.max(0, Math.round(((mentorshipResult?.totalScore ?? 80) + (personalResult?.alignmentScore ?? 75)) / 2)))}
+                nextModule={nextModule}
+                onEnterSimulator={() => {
+                  window.location.href = '/sim/index.html';
+                }}
+                onClaimCertificate={async (score: number) => {
+                  setCertScore(score);
+                  if (user) {
+                    const displayName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'FinLit Scholar';
+                    setCertName(displayName);
+                    await supabase.rpc('claim_module_certificate' as never, {
+                      p_slug: slug,
+                      p_name: displayName,
+                    } as never);
+                  } else {
+                    setCertName('FinLit Scholar');
+                  }
+                  setCertOpen(true);
+                }}
+                onContinueNextLesson={() => {
+                  if (nextModule) {
+                    setSimulationStep('reading');
+                    setMentorshipResult(null);
+                    setPersonalResult(null);
+                    setSrc(null);
+                    navigate(`/modules/${nextModule.slug}`);
+                  } else {
+                    navigate('/modules');
+                  }
+                }}
+                onReturnToLessons={() => navigate('/modules')}
+              />
             </motion.div>
           )}
+
+
+          
         </AnimatePresence>
       )}
 
