@@ -22,14 +22,6 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   score,
   onContinue,
 }) => {
-  export const CertificateDialog: React.FC<CertificateDialogProps> = ({
-  open,
-  onOpenChange,
-  slug,
-  learnerName,
-  score,
-  onContinue,
-}) => {
   const canvasHandleRef = useRef<CertificateCanvasHandle | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);

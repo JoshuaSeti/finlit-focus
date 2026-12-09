@@ -17,6 +17,8 @@ import {
   ExternalLink 
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '@/integrations/supabase/types';
 import { CertificateCanvas, CertificateCanvasHandle } from '@/components/certificates/CertificateCanvas';
 import { getLinkedInCertUrl } from '@/lib/credentials';
 
@@ -30,6 +32,19 @@ interface VerifiedCertRecord {
   issued_at: string;
   score: number;
 }
+
+type CertificateDatabase = Database & {
+  public: {
+    Functions: {
+      get_verified_certificate: {
+        Args: { p_credential_id: string };
+        Returns: VerifiedCertRecord;
+      };
+    };
+  };
+};
+
+const certificateClient = supabase as unknown as SupabaseClient<CertificateDatabase>;
 
 export const VerifyCertificate: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -53,13 +68,13 @@ export const VerifyCertificate: React.FC = () => {
 
       setLoading(true);
       try {
-        const { data, error } = await supabase.rpc('get_verified_certificate', {
+        const { data, error } = await certificateClient.rpc('get_verified_certificate', {
           p_credential_id: cleanId,
         });
 
         if (active) {
-          if (!error && data && (data as any).is_valid) {
-            setCert(data as VerifiedCertRecord);
+          if (!error && data && data.is_valid) {
+            setCert(data);
           } else {
             setCert(null);
           }
