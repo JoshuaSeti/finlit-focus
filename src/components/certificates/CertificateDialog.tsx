@@ -173,7 +173,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   const shareWhatsApp = () => {
     const scoreText = score ? ` with a score of ${score}%` : '';
     const msg = encodeURIComponent(
-      `🎓 I just earned my official FinLit Zambia Certificate for ${cleanSlug.toUpperCase()}${scoreText}!\n\nEarn your own free at https://finlit-zm.org 🇿🇲`
+      `🎓 I just earned my official FinLit Zambia Certificate for ${cleanSlug.toUpperCase()}${scoreText}!\n\nEarn your own for free at https://finlit-zm.org 🇿🇲`
     );
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
@@ -200,8 +200,9 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
           />
         </div>
 
-              {/* Action Buttons */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2">
+        {/* Action Buttons: PDF, Image, LinkedIn, Link, Share */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2">
+          {/* PDF Document Download */}
           <Button
             onClick={handleDownloadPdf}
             disabled={!imageLoaded || downloadingPdf}
@@ -211,10 +212,22 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             <span>PDF</span>
           </Button>
 
+          {/* Direct PNG Image Download */}
+          <Button
+            variant="outline"
+            onClick={handleDownloadImage}
+            disabled={!imageLoaded || !downloadUrl}
+            className="rounded-full gap-2 font-medium border-border/70 hover:bg-muted"
+          >
+            <Download className="w-4 h-4 text-primary" />
+            <span>Image</span>
+          </Button>
+
+          {/* LinkedIn Credential Link */}
           <Button
             variant="outline"
             onClick={() => {
-              const moduleName = `FinLit Zambia: ${cleanSlug.replace(/^module-/, 'Module ').toUpperCase()}`;
+              const moduleName = `FinLit: ${cleanSlug.replace(/^module-/, 'Module ').toUpperCase()}`;
               window.open(getLinkedInCertUrl({ moduleTitle: moduleName, credentialId }), '_blank');
             }}
             className="rounded-full gap-2 font-medium border-border/70 hover:bg-muted"
@@ -223,6 +236,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             <span>LinkedIn</span>
           </Button>
 
+          {/* Copy Verification Link */}
           <Button
             variant="outline"
             onClick={() => {
@@ -236,11 +250,12 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             <span>{copiedLink ? 'Copied' : 'Link'}</span>
           </Button>
 
+          {/* Native Web Share */}
           <Button
             variant="outline"
             onClick={handleShare}
             disabled={!imageLoaded}
-            className="rounded-full gap-2 font-medium border-border/70 hover:bg-muted"
+            className="col-span-2 sm:col-span-1 rounded-full gap-2 font-medium border-border/70 hover:bg-muted"
           >
             <Share2 className="w-4 h-4" />
             <span>Share</span>
