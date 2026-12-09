@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { touchStreak } from '@/lib/streak';
 import Paywall from '@/components/learning/Paywall';
+import { generateCredentialId } from '@/lib/credentials';
 import { getAccess } from '@/lib/access';
 import { freeSlug } from '@/lib/placement';
 import { CertificateDialog } from '@/components/certificates/CertificateDialog';
@@ -455,18 +456,22 @@ if (allMods) {
                 }}
                 onClaimCertificate={async (score: number) => {
                   setCertScore(score);
+                  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'FinLit Scholar';
+                  setCertName(displayName);
+
                   if (user) {
-                    const displayName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'FinLit Scholar';
-                    setCertName(displayName);
+                    const cleanSlug = slug.replace(/^module-/, 'module-');
+                    const credId = generateCredentialId(cleanSlug, displayName);
+
                     await supabase.rpc('claim_module_certificate' as never, {
                       p_slug: slug,
                       p_name: displayName,
+                      p_credential_id: credId,
                     } as never);
-                  } else {
-                    setCertName('FinLit Scholar');
                   }
                   setCertOpen(true);
                 }}
+
                 onContinueNextLesson={() => {
                   if (nextModule) {
                     setSimulationStep('reading');
