@@ -13,11 +13,13 @@ export const StreakCelebrationScreen: React.FC<ScreenProps> = ({ onContinue }) =
   const [streak, setStreak] = useState<Streak | null>(null);
 
   useEffect(() => {
-    haptics.success();
+    // Powerful flame ignition rumble on entry
+    haptics.streakIgnite();
     touchStreak().then((s) => {
       if (s) setStreak(s);
     });
   }, []);
+
 
   const currentCount = streak?.current ?? 1;
 
@@ -74,11 +76,11 @@ export const StreakCelebrationScreen: React.FC<ScreenProps> = ({ onContinue }) =
           </p>
         </motion.div>
 
-        {/* Continue CTA */}
+               {/* Continue CTA */}
         <div className="pt-6">
           <Button
             onClick={() => {
-              haptics.tap();
+              haptics.success(); // Firm, satisfying confirmation thud
               onContinue();
             }}
             size="lg"
