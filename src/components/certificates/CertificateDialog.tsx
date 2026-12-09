@@ -182,7 +182,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   const shareWhatsApp = () => {
     const scoreText = score ? ` with a score of ${score}%` : '';
     const msg = encodeURIComponent(
-      `🎓 I just earned my official FinLit Zambia Certificate for ${cleanSlug.toUpperCase()}${scoreText}!\n\nEarn your own for free at https://finlit-zm.org 🇿🇲`
+      `🎓 I just earned my official FinLit Certificate for ${cleanSlug.toUpperCase()}${scoreText}!\n\nEarn your own for free at https://finlit-zm.org 🇿🇲`
     );
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };
@@ -196,7 +196,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             <span>Official Certificate Earned</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            {score !== undefined ? `Verified Competency Score: ${score}% · FinLit Zambia` : 'Verified financial competency · FinLit Zambia'}
+            {score !== undefined ? `Verified Competency Score: ${score}% · FinLit` : 'Verified financial competency · FinLit Zambia'}
           </DialogDescription>
         </DialogHeader>
         </DialogHeader>
