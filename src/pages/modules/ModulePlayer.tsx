@@ -128,6 +128,14 @@ const ModulePlayer = () => {
       setDilemmaData(resolveModuleScenario(slug, 'employee', 'Protégé'));
     }
   }, [slug, user]);
+  // Preload certificate template as soon as the learner hits streak or debrief
+  useEffect(() => {
+    if (simulationStep === 'streak' || simulationStep === 'debrief') {
+      const clean = slug.replace(/^module-/, 'module-');
+      const img = new Image();
+      img.src = `/certificates/templates/${clean}.png`;
+    }
+  }, [simulationStep, slug]);
 
   // Load module, restore saved progress, build the page
   useEffect(() => {
@@ -454,23 +462,28 @@ if (allMods) {
                 onEnterSimulator={() => {
                   window.location.href = '/sim/index.html';
                 }}
-                onClaimCertificate={async (score: number) => {
+                                             onClaimCertificate={(score: number) => {
                   setCertScore(score);
                   const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'FinLit Scholar';
                   setCertName(displayName);
 
+                  // Open the dialog instantly so the loading skeleton appears right away
+                  setCertOpen(true);
+
+                  // Run database claim concurrently in the background without blocking the UI
                   if (user) {
                     const cleanSlug = slug.replace(/^module-/, 'module-');
                     const credId = generateCredentialId(cleanSlug, displayName);
 
-                    await supabase.rpc('claim_module_certificate' as never, {
+                    supabase.rpc('claim_module_certificate' as never, {
                       p_slug: slug,
                       p_name: displayName,
                       p_credential_id: credId,
-                    } as never);
+                    } as never).catch((err) => console.warn('Background cert claim error:', err));
                   }
-                  setCertOpen(true);
                 }}
+
+
 
                 onContinueNextLesson={() => {
                   if (nextModule) {
