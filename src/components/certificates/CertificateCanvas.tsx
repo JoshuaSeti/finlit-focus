@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
+import { Loader2 } from 'lucide-react';
 
 export interface CertificateCanvasHandle {
   getCanvas: () => HTMLCanvasElement | null;
@@ -28,6 +29,7 @@ export const CertificateCanvas = forwardRef<CertificateCanvasHandle, Certificate
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const cleanSlug = moduleSlug.replace(/^module-/, 'module-');
   const templatePath = `/certificates/templates/${cleanSlug}.png`;
@@ -41,12 +43,24 @@ export const CertificateCanvas = forwardRef<CertificateCanvasHandle, Certificate
 
   useImperativeHandle(ref, () => ({
     getCanvas: () => canvasRef.current,
-    getDataUrl: () => dataUrl,
+    getDataUrl: () => {
+      if (dataUrl) return dataUrl;
+      const canvas = canvasRef.current;
+      if (!canvas) return null;
+      try {
+        const url = canvas.toDataURL('image/png');
+        setDataUrl(url);
+        return url;
+      } catch {
+        return null;
+      }
+    },
     isLoaded: () => loaded,
   }));
 
   useEffect(() => {
     setLoaded(false);
+    setLoadError(false);
     setDataUrl(null);
 
     const img = new Image();
@@ -59,64 +73,77 @@ export const CertificateCanvas = forwardRef<CertificateCanvasHandle, Certificate
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const W = img.naturalWidth || 2000;
-      const H = img.naturalHeight || 1414;
+      const W = 2000;
+      const H = 1414;
       canvas.width = W;
       canvas.height = H;
 
-      // 1. Draw base template PNG
+      // 1. Template
       ctx.drawImage(img, 0, 0, W, H);
+
+      // 2. Learner Name (Deep Emerald)
+      const cleanName = learnerName.trim() || 'FinLit Scholar';
+      let nameFontSize = Math.round(W * 0.038); // ~76px
+      if (cleanName.length > 22) nameFontSize = Math.round(W * 0.030);
+      if (cleanName.length > 32) nameFontSize = Math.round(W * 0.024);
+
+      ctx.font = `bold ${nameFontSize}px "Cinzel", "Playfair Display", Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-
-      // 2. Draw Learner Name (Deep Emerald, POS: yPct 0.34, fontPct 0.056)
-      let fs = Math.round(W * 0.056);
-      ctx.font = `800 ${fs}px "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
-      const cleanName = (learnerName || 'FINLIT SCHOLAR').toUpperCase();
-      while (ctx.measureText(cleanName).width > W * 0.72 && fs > 24) {
-        fs -= 4;
-        ctx.font = `800 ${fs}px "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+      if (!document.fonts.check(`bold ${nameFontSize}px "Cinzel"`)) {
+        ctx.font = `bold ${nameFontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
       }
-      ctx.fillStyle = '#14532D'; // Deep Emerald
+      ctx.fillStyle = '#14532D';
       ctx.fillText(cleanName, W / 2, H * 0.34);
 
-      // 3. Date & Score Line (increased size, crisp slate)
-      const metaFs = Math.round(W * 0.017); // ~34px on 2000px canvas
+      // 3. Date & Score Line
+      const metaFs = Math.round(W * 0.017); // ~34px
       ctx.font = `600 ${metaFs}px "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
       ctx.fillStyle = '#334155';
       ctx.textAlign = 'center';
       const metaLine = `FinLit Score: ${score}%   ·   ${dateStr}`;
       ctx.fillText(metaLine, W / 2, H * 0.435);
 
-      // 4. Verification line below the signature block
-      const credFs = Math.round(W * 0.010); // ~20px micro-type
+      // 4. Verification Line
+      const credFs = Math.round(W * 0.010); // ~20px
       ctx.font = `500 ${credFs}px ui-monospace, "SF Mono", Menlo, monospace`;
       ctx.fillStyle = '#64748B';
       ctx.textAlign = 'center';
       ctx.fillText(`CREDENTIAL ID: ${credentialId}   ·   VERIFY AT FINLIT-ZM.ORG/VERIFY/${credentialId}`, W / 2, H * 0.978);
-
-      try {
-        const exportedUrl = canvas.toDataURL('image/png');
-        setDataUrl(exportedUrl);
-      } catch (err) {
-        console.error('Canvas export error:', err);
-      }
 
       setLoaded(true);
       onLoaded?.();
     };
 
     img.onerror = () => {
+      setLoadError(true);
       console.warn(`Template not found at ${templatePath}`);
     };
   }, [templatePath, learnerName, dateStr, score, credentialId]);
 
   return (
-    <div className={`w-full rounded-2xl overflow-hidden border border-border/70 bg-black/5 shadow-inner ${className || ''}`}>
+    <div className={`relative w-full aspect-[2000/1414] rounded-2xl overflow-hidden border border-border/70 bg-black/5 shadow-inner ${className || ''}`}>
+      {/* Apple-style Frosted Loading State */}
+      {!loaded && !loadError && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-card/60 backdrop-blur-sm z-10 transition-opacity duration-300">
+          <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center animate-pulse">
+            <Loader2 className="w-6 h-6 text-emerald-600 animate-spin" />
+          </div>
+          <p className="text-xs font-medium text-muted-foreground tracking-wide">
+            Rendering your verified credential...
+          </p>
+        </div>
+      )}
+
+      {loadError && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-card/80 text-muted-foreground text-xs">
+          Unable to load certificate template.
+        </div>
+      )}
+
       <canvas
         ref={canvasRef}
-        className="w-full h-auto block"
-        style={{ maxHeight: '52vh', objectFit: 'contain' }}
+        className={`w-full h-full block object-contain transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
       />
     </div>
   );
