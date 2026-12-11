@@ -1,0 +1,335 @@
+[
+ {
+  "id": "p1_numbers",
+  "order": 1,
+  "title": "Know your numbers",
+  "oneLine": "Decide your target, your walk-away and your best alternative before you speak.",
+  "explanation": "Your power in a negotiation comes from what you can do if you do not agree. That is your best alternative. Your walk-away is set by that alternative, not by how much money you have or how much you want the thing.",
+  "zambianExample": "You want a phone. A stall sells it for K950. Two other stalls sell the same model for K800. Your walk-away is K800, even though you have K1,000 in your pocket.",
+  "commonMistake": "Setting a walk-away from your budget, or not setting one at all, and then paying more than your alternative.",
+  "practise": {
+   "drill": "D1",
+   "scenarios": [
+    "s1_market_phone",
+    "s2_flour_supplier"
+   ]
+  },
+  "sources": [
+   {
+    "ref": "Fisher, R., Ury, W. and Patton, B. (2011). Getting to Yes, 3rd ed. Penguin. (BATNA)",
+    "checked": true
+   },
+   {
+    "ref": "Program on Negotiation, Harvard Law School: guidance on BATNA and reservation value",
+    "checked": true
+   }
+  ],
+  "video": {
+   "title": "Your number before your words",
+   "seconds": 75,
+   "script": "You are at the market. A seller says K950 for a phone. What do you say? Stop. Before you speak, you need three numbers. One: what you hope to pay. Two: the point where you will walk away. Three: what you will do if you walk. Here is the trick. Your walk-away is not your budget. If another stall sells the same phone for K800, then K800 is your walk-away, even if you have K1,000 in your pocket. Why? Because paying more than K800 is worse than walking. Write your three numbers down before you start. And never say your walk-away out loud. Today, you will practise this in a short drill and then try it with Ba Kelvin at the market.",
+   "onScreen": [
+    "Phone with K950 tag",
+    "Three boxes: Hope / Walk-away / If I walk",
+    "Two stalls at K800",
+    "Red line: 'Do not say this out loud'"
+   ],
+   "takeaway": "Your walk-away comes from your best alternative, not your budget."
+  },
+  "realWorldChallenge": "Before your next purchase over K200, write your target, walk-away and best alternative in your phone notes.",
+  "reflectionPrompt": "What was my walk-away, and did I stick to it?",
+  "unlocksAfter": "start"
+ },
+ {
+  "id": "p2_interests",
+  "order": 2,
+  "title": "Find what they really want",
+  "oneLine": "Ask what matters. Behind every demand is a reason, and the reason often costs you little.",
+  "explanation": "A position is what someone demands. An interest is why. When you ask what matters, you often find things that cost you very little and mean a lot to them: cash today, a written note for their boss, a quiet end to a complaint.",
+  "zambianExample": "A bursar says 'full payment or no exam.' The interest: she must show the board that fees are being collected. A signed payment plan gives her that.",
+  "commonMistake": "Arguing about the position again and again instead of asking what is behind it.",
+  "practise": {
+   "drill": "D3",
+   "scenarios": [
+    "s4_school_fees",
+    "s3_pay_review",
+    "s2_flour_supplier"
+   ]
+  },
+  "sources": [
+   {
+    "ref": "Fisher, Ury and Patton (2011). Getting to Yes. (Focus on interests, not positions)",
+    "checked": true
+   },
+   {
+    "ref": "Voss, C. and Raz, T. (2016). Never Split the Difference. Random House. (calibrated questions)",
+    "checked": true
+   }
+  ],
+  "video": {
+   "title": "Position or reason?",
+   "seconds": 80,
+   "script": "A bursar says: 'Full payment, or your child cannot sit the exam.' That is a position. It is what she demands. Now ask yourself: why? Maybe she has to show the school board that fees are coming in. That is the interest. If you ask her 'What do you need to show the board?', she might say: 'Something in writing.' A signed payment plan costs you nothing, and she can show it to the board. So you pay less today, and she is covered. Positions are loud. Interests are quiet. Ask, 'What matters most to you here?' and then listen.",
+   "onScreen": [
+    "Bursar speech bubble: 'Full payment'",
+    "Thought bubble: 'I must show the board'",
+    "Signed plan paper"
+   ],
+   "takeaway": "Ask 'what matters most to you here?', then look for something cheap for you that they value."
+  },
+  "realWorldChallenge": "In one conversation this week, ask 'What matters most to you here?' and write down the answer.",
+  "reflectionPrompt": "What did they really want, and did I give it to them?",
+  "unlocksAfter": "p1_numbers"
+ },
+ {
+  "id": "p3_anchor",
+  "order": 3,
+  "title": "The first number",
+  "oneLine": "A reasoned first offer pulls the whole conversation toward it. Do not go first if you do not know the value.",
+  "explanation": "The first number said aloud becomes a reference point. If you have done your homework, an ambitious, reasoned first offer helps you. If you do not know the value, ask questions or gather information first. An offer that is far too generous gets a fast yes. An offer that is insulting damages trust.",
+  "zambianExample": "A seller asks K950. You have seen K800 at two other stalls. You say: 'Two stalls near the bus station have this at K800. I can pay K700 cash today.' You gave a number, a reason and something he values.",
+  "commonMistake": "Opening with your maximum, or with a random low number and no reason.",
+  "practise": {
+   "drill": "D2",
+   "scenarios": [
+    "s1_market_phone",
+    "s7_customer_discount"
+   ]
+  },
+  "sources": [
+   {
+    "ref": "Program on Negotiation, Harvard Law School: articles on first offers and anchoring",
+    "checked": true
+   },
+   {
+    "ref": "Galinsky, A. and Mussweiler, T. (2001). First offers as anchors. Journal of Personality and Social Psychology. (verify in your notebook)",
+    "checked": false
+   },
+   {
+    "ref": "Tversky, A. and Kahneman, D. (1974). Judgment under uncertainty: heuristics and biases. Science. (verify)",
+    "checked": false
+   }
+  ],
+  "video": {
+   "title": "Who says the first number?",
+   "seconds": 70,
+   "script": "There is an old idea in negotiation: never go first. Research on first offers suggests it is not that simple. The first number often pulls the final price toward it. So the question is not 'who goes first?' It is 'do I know the value?' If you have checked prices, go first with a reasoned number. Say: 'Two stalls have it at K800. I can pay K700 cash today.' If you have no idea of the value, do not guess. Ask questions first. And never open with your maximum. If they say yes straight away, you started too high.",
+   "onScreen": [
+    "Anchor weight pulling a scale",
+    "Seller says 'Yes!' too fast - red flag",
+    "Two price tags: K800 and K800"
+   ],
+   "takeaway": "Go first only when you know the value, and always give a reason."
+  },
+  "realWorldChallenge": "Next time someone quotes a price, check the market first, then answer with a reason, not only a number.",
+  "reflectionPrompt": "Did my first number have a reason?",
+  "unlocksAfter": "p1_numbers"
+ },
+ {
+  "id": "p4_evidence",
+  "order": 4,
+  "title": "Use proof, not pressure",
+  "oneLine": "Fair terms come from outside sources: quotes, receipts, price lists, the rules.",
+  "explanation": "Arguments about who is right go nowhere. Proof from outside, such as a written quote, a receipt, a published tariff or a rule, shifts the conversation to what is fair. You can only use proof you have gathered before you start.",
+  "zambianExample": "A fridge stops cooling after two weeks. You show the receipt, a video, and say the law says defective goods must be replaced or refunded.",
+  "commonMistake": "Using opinions, threats or 'my friend said' instead of real evidence.",
+  "practise": {
+   "drill": "D4",
+   "scenarios": [
+    "s8_fridge_refund",
+    "s6_lender_terms",
+    "s1_market_phone"
+   ]
+  },
+  "sources": [
+   {
+    "ref": "Fisher, Ury and Patton (2011). Getting to Yes. (Insist on objective criteria)",
+    "checked": true
+   },
+   {
+    "ref": "Competition and Consumer Protection Act No. 24 of 2010 (as amended), section 49 (see Module 3.5)",
+    "checked": true
+   }
+  ],
+  "video": {
+   "title": "Proof beats pressure",
+   "seconds": 75,
+   "script": "Your fridge stopped cooling. The shop owner points to a sign: No refunds. You could shout. You could threaten to post online. Or you could be calm. Show your receipt. Show a short video of the fridge not cooling. Say: 'I understand your sign, but the law says defective goods must be replaced or refunded.' Proof does the arguing for you. And proof must be in your hand before you walk in. A friend's opinion is not proof. A written quote from another seller is. A receipt is. Gather it first.",
+   "onScreen": [
+    "Receipt",
+    "Phone video",
+    "Law book icon",
+    "Sign: No refunds"
+   ],
+   "takeaway": "Gather real proof before you talk. It does the arguing for you."
+  },
+  "realWorldChallenge": "Gather one piece of proof (a receipt, a price list, a quote) before your next purchase or request.",
+  "reflectionPrompt": "What proof did I bring, and how did they react?",
+  "unlocksAfter": "p2_interests"
+ },
+ {
+  "id": "p5_trade",
+  "order": 5,
+  "title": "Trade, do not cave",
+  "oneLine": "Give what is cheap for you and valuable to them, and always get something back.",
+  "explanation": "Most deals have more than one issue: price, timing, delivery, deposit. People value them differently. Trade what costs you little and means a lot to them for what you value. Make concessions smaller each time and never give without getting.",
+  "zambianExample": "A supplier needs cash this week. You can pay on collection, which costs you little. You ask for a lower price in return.",
+  "commonMistake": "Giving a concession for free, or giving bigger concessions each time.",
+  "practise": {
+   "drill": "D5",
+   "scenarios": [
+    "s2_flour_supplier",
+    "s3_pay_review",
+    "s7_customer_discount",
+    "s4_school_fees"
+   ]
+  },
+  "sources": [
+   {
+    "ref": "Fisher, Ury and Patton (2011). Getting to Yes. (Invent options for mutual gain)",
+    "checked": true
+   },
+   {
+    "ref": "Malhotra, D. and Bazerman, M. (2007). Negotiation Genius. Bantam. (verify)",
+    "checked": false
+   }
+  ],
+  "video": {
+   "title": "Give and get",
+   "seconds": 75,
+   "script": "A supplier says: price K440, cash on collection. You say: 'What if I pay cash on collection and you take K410?' You gave something cheap for you, cash on collection, and asked for something you value, a lower price. That is a trade. Three rules. One: never give without getting. Two: make your concessions smaller and smaller, so they feel you are close to your limit. Three: ask what is cheap for them. Maybe delivery costs them nothing. Maybe a written note costs them nothing. Look for those.",
+   "onScreen": [
+    "Two scales trading",
+    "Concession bars shrinking",
+    "Truck icon marked 'cheap for him'"
+   ],
+   "takeaway": "Never give without getting. Trade what is cheap for you for what you value."
+  },
+  "realWorldChallenge": "In one negotiation, trade something cheap for you (cash today, a bigger order) for something you value.",
+  "reflectionPrompt": "What did I give and what did I get?",
+  "unlocksAfter": "p3_anchor"
+ },
+ {
+  "id": "p6_empathy",
+  "order": 6,
+  "title": "Listen first, calmly",
+  "oneLine": "Open questions and calm labels make people talk. Accusations make them stop.",
+  "explanation": "'What' and 'how' questions invite people to explain, and they feel respected. Naming a feeling calmly, for example 'It sounds like timing is tight for you', often makes the other side relax and share more. Accusing or yes/no questions close the conversation.",
+  "zambianExample": "Instead of 'Why are you overcharging me?', try 'How did you arrive at that price?'",
+  "commonMistake": "Asking 'why' as if you are blaming, or interrupting.",
+  "practise": {
+   "drill": "D6",
+   "scenarios": [
+    "s1_market_phone",
+    "s5_cousin_loan",
+    "s8_fridge_refund"
+   ]
+  },
+  "sources": [
+   {
+    "ref": "Voss, C. and Raz, T. (2016). Never Split the Difference. (tactical empathy, labels, calibrated questions)",
+    "checked": true
+   }
+  ],
+  "video": {
+   "title": "Questions that open doors",
+   "seconds": 75,
+   "script": "There are two ways to ask the same thing. 'Why are you cheating me?' Or: 'How did you arrive at that price?' The first closes the door. The second opens it. Open questions start with 'what' or 'how'. They invite the other person to explain. And there is a second tool. Name the feeling. 'It sounds like timing is tight for you.' You are not agreeing. You are showing you heard. People often relax and tell you more. Try it today. Replace one accusing question with a 'how'.",
+   "onScreen": [
+    "Door closing: 'Why are you cheating me?'",
+    "Door opening: 'How did you arrive at that price?'",
+    "Speech bubble: 'It sounds like...'"
+   ],
+   "takeaway": "Use 'what' and 'how' questions, and name the feeling calmly."
+  },
+  "realWorldChallenge": "Use one 'what' or 'how' question when you disagree with someone this week. Note what happened.",
+  "reflectionPrompt": "How did the question change the answer?",
+  "unlocksAfter": "p2_interests"
+ },
+ {
+  "id": "p7_pressure",
+  "order": 7,
+  "title": "Stay calm under pressure",
+  "oneLine": "Fake deadlines, guilt and \"everyone paid\" are tactics. Test them with a calm question.",
+  "explanation": "Some pressure is real and some is a tactic. The skill is to slow down, test the claim with a calm question, and decide. If the claim collapses, you learn something. If it is real, you can plan around it. Sometimes the right move is to walk away.",
+  "zambianExample": "'Pay K150 in ten minutes or I give the job to someone else.' You ask: 'What happens to my K150 if the job does not start?' and 'Can I see the agreement?'",
+  "commonMistake": "Giving in to the pressure because the silence feels uncomfortable.",
+  "practise": {
+   "drill": "D7",
+   "scenarios": [
+    "s9_contractor_fee",
+    "s2_flour_supplier",
+    "s3_pay_review",
+    "s5_cousin_loan"
+   ]
+  },
+  "sources": [
+   {
+    "ref": "Ury, W. (1991). Getting Past No. Bantam. (verify)",
+    "checked": false
+   },
+   {
+    "ref": "Cialdini, R. (1984/2021). Influence. (scarcity, social proof, commitment; verify)",
+    "checked": false
+   },
+   {
+    "ref": "Voss and Raz (2016). Never Split the Difference. (calibrated questions as a response to pressure)",
+    "checked": true
+   }
+  ],
+  "video": {
+   "title": "The ten-minute trap",
+   "seconds": 80,
+   "script": "'Pay in ten minutes or I give it to someone else.' Your heart speeds up. Stop. A real opportunity can survive a good question. Ask: 'What happens if I decide tomorrow?' Ask: 'Can I see the agreement?' Ask: 'What happens to my money if the job does not start?' If the person gets angry, or cannot answer, you have learned what you need. A fake deadline is a tactic. A real limit comes with reasons. And some deals are not deals at all. Walking away is also winning.",
+   "onScreen": [
+    "Clock: 10:00",
+    "Three question cards",
+    "Walking away arrow turning green"
+   ],
+   "takeaway": "Test pressure with a calm question. Walking away is a good result."
+  },
+  "realWorldChallenge": "When someone says 'only today', ask what changes tomorrow. Note the answer.",
+  "reflectionPrompt": "Was the pressure real? How do I know?",
+  "unlocksAfter": "p4_evidence"
+ },
+ {
+  "id": "p8_boundaries",
+  "order": 8,
+  "title": "Say a kind no",
+  "oneLine": "A good no understands, is clear, gives a short reason and offers another way to help.",
+  "explanation": "Many money problems start with a yes that should have been a no. A kind no has four parts: show you understand, say no clearly, give a short true reason, and offer another way to help if you can. Do not over-explain and do not apologise again and again.",
+  "zambianExample": "'I can see this is hard. I cannot give K500, but I can give K150 and introduce you to someone who is hiring.'",
+  "commonMistake": "Saying yes to avoid conflict, or saying no coldly and breaking the relationship.",
+  "practise": {
+   "drill": "D8",
+   "scenarios": [
+    "s5_cousin_loan",
+    "s9_contractor_fee"
+   ]
+  },
+  "sources": [
+   {
+    "ref": "Ury, W. (2007). The Power of a Positive No. Bantam. (verify)",
+    "checked": false
+   },
+   {
+    "ref": "Voss and Raz (2016). Never Split the Difference. (empathy before 'no')",
+    "checked": true
+   }
+  ],
+  "video": {
+   "title": "Four parts of a kind no",
+   "seconds": 75,
+   "script": "Your cousin asks for K500. You have K300 spare and he did not repay last time. Four parts. One: show you understand. 'I can see this is hard for you.' Two: say no clearly. 'I cannot give K500.' Three: give a short, true reason. 'I have rent due.' Four: offer another way to help. 'I can give K150, and I can introduce you to someone who is hiring.' Do not apologise five times. Do not give a long speech. A kind no protects your money and your relationship.",
+   "onScreen": [
+    "Four stacked cards 1-4",
+    "Cousin's face relaxing",
+    "K150 and handshake icons"
+   ],
+   "takeaway": "Understand, say no clearly, give a short reason, offer another way."
+  },
+  "realWorldChallenge": "Practise one kind no this week using the four parts.",
+  "reflectionPrompt": "Did they feel respected? Did I hold my limit?",
+  "unlocksAfter": "p6_empathy"
+ }
+]

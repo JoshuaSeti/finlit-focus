@@ -1,0 +1,1136 @@
+[
+ {
+  "id": "D1",
+  "title": "Numbers first",
+  "principle": "p1_numbers",
+  "minutes": 3,
+  "passMark": 4,
+  "intro": "Before you talk, decide three things: the price you hope for, the point where you walk away, and what you will do if you walk away. Your walk-away is set by your best alternative, not by your budget.",
+  "items": [
+   {
+    "id": "d1_1",
+    "type": "choice",
+    "prompt": "You need four chairs. The seller asks K1,200. A shop nearby sells the same set for K1,000. You have K1,100 saved. Which pair of numbers is best to write down before you start?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Hope for K900, walk away above K1,100"
+     },
+     {
+      "id": "b",
+      "text": "Hope for K850, walk away above K1,000"
+     },
+     {
+      "id": "c",
+      "text": "Hope for K800, walk away above K800"
+     },
+     {
+      "id": "d",
+      "text": "Hope for K1,000, walk away above K1,200"
+     }
+    ],
+    "correct": "b",
+    "why": "Your walk-away is your best alternative, K1,000, not your budget. Paying K1,100 would be worse than just going to the other shop.",
+    "pool": "core",
+    "context": "Market purchase"
+   },
+   {
+    "id": "d1_2",
+    "type": "choice",
+    "prompt": "You are asking for a raise. A similar job elsewhere pays K300 a month more. Your current pay is K3,290. What is your walk-away?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Any raise at all"
+     },
+     {
+      "id": "b",
+      "text": "About K300 more, because that is your real alternative"
+     },
+     {
+      "id": "c",
+      "text": "Exactly what a colleague earns"
+     },
+     {
+      "id": "d",
+      "text": "Nothing, you cannot leave"
+     }
+    ],
+    "correct": "b",
+    "why": "What you could get elsewhere sets your floor. A colleague's pay is information, not your alternative.",
+    "pool": "core",
+    "context": "Pay"
+   },
+   {
+    "id": "d1_3",
+    "type": "choice",
+    "prompt": "A supplier offers 40 bags of flour at K430 a bag on credit. You have no other supplier. How strong is your position and what should you do first?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Strong, since you are the buyer"
+     },
+     {
+      "id": "b",
+      "text": "Weak. Get another quote before you negotiate"
+     },
+     {
+      "id": "c",
+      "text": "Strong, since he called you"
+     },
+     {
+      "id": "d",
+      "text": "Weak. Accept quickly before he changes his mind"
+     }
+    ],
+    "correct": "b",
+    "why": "Without an alternative you have little power. A second quote costs an afternoon and can save hundreds.",
+    "pool": "core",
+    "context": "Supplier"
+   },
+   {
+    "id": "d1_4",
+    "type": "choice",
+    "prompt": "You are lending your cousin money and know you can only afford to lose K200. What do you write down?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Target K500, walk-away K500"
+     },
+     {
+      "id": "b",
+      "text": "Target K100, walk-away K200 with a repayment date"
+     },
+     {
+      "id": "c",
+      "text": "Target K0, never discuss it"
+     },
+     {
+      "id": "d",
+      "text": "Whatever he asks, since he is family"
+     }
+    ],
+    "correct": "b",
+    "why": "A walk-away is a limit you can live with. Know what you can afford to lose before the conversation.",
+    "pool": "core",
+    "context": "Family"
+   },
+   {
+    "id": "d1_5",
+    "type": "choice",
+    "prompt": "Which of these is NOT part of knowing your numbers?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Your target outcome"
+     },
+     {
+      "id": "b",
+      "text": "The point where you walk away"
+     },
+     {
+      "id": "c",
+      "text": "Telling the other side your walk-away"
+     },
+     {
+      "id": "d",
+      "text": "What you will do if you walk away"
+     }
+    ],
+    "correct": "c",
+    "why": "Keep your walk-away private. Telling it gives the other side the most you will pay.",
+    "pool": "retest"
+   }
+  ]
+ },
+ {
+  "id": "D2",
+  "title": "Who goes first?",
+  "principle": "p3_anchor",
+  "minutes": 3,
+  "passMark": 4,
+  "intro": "The first number said out loud pulls the whole conversation toward it. If you know the market, a reasoned first offer helps you. If you do not, listen first.",
+  "items": [
+   {
+    "id": "d2_1",
+    "type": "choice",
+    "prompt": "A seller says K950 for a phone. You checked: the same model is K800 at two stalls. What is your best reply?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Say OK, it is a good phone"
+     },
+     {
+      "id": "b",
+      "text": "Say K500 and see what happens"
+     },
+     {
+      "id": "c",
+      "text": "Say that two stalls have it at K800, and you can pay K700 cash today"
+     },
+     {
+      "id": "d",
+      "text": "Say nothing and walk away"
+     }
+    ],
+    "correct": "c",
+    "why": "A reasoned counter shifts the range. K500 with no reason sounds like a joke and costs trust.",
+    "pool": "core",
+    "context": "Market"
+   },
+   {
+    "id": "d2_2",
+    "type": "choice",
+    "prompt": "You have no idea what a second-hand fridge should cost. The seller asks you to name your price. What should you do?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Name a very low price"
+     },
+     {
+      "id": "b",
+      "text": "Name a very high price"
+     },
+     {
+      "id": "c",
+      "text": "Ask what he normally sells it for, and check other prices first"
+     },
+     {
+      "id": "d",
+      "text": "Offer half of what you have"
+     }
+    ],
+    "correct": "c",
+    "why": "Without information, the first number is a guess. Collect information first.",
+    "pool": "core",
+    "context": "Unknown price"
+   },
+   {
+    "id": "d2_3",
+    "type": "choice",
+    "prompt": "The other side opens with a huge number. What is the main danger?",
+    "options": [
+     {
+      "id": "a",
+      "text": "They will be rude"
+     },
+     {
+      "id": "b",
+      "text": "You start thinking in their range and settle too high"
+     },
+     {
+      "id": "c",
+      "text": "You will not hear them"
+     },
+     {
+      "id": "d",
+      "text": "Nothing, ignore it"
+     }
+    ],
+    "correct": "b",
+    "why": "Numbers anchor your thinking. Re-anchor with your own number and a reason.",
+    "pool": "core",
+    "context": "Anchoring"
+   },
+   {
+    "id": "d2_4",
+    "type": "choice",
+    "prompt": "You open by offering exactly what you were willing to pay at most, and they accept immediately. What does that tell you?",
+    "options": [
+     {
+      "id": "a",
+      "text": "You did well"
+     },
+     {
+      "id": "b",
+      "text": "You probably started too generously"
+     },
+     {
+      "id": "c",
+      "text": "They are desperate"
+     },
+     {
+      "id": "d",
+      "text": "Nothing"
+     }
+    ],
+    "correct": "b",
+    "why": "A very fast yes means you left value on the table. Open lower, with reasons.",
+    "pool": "core",
+    "context": "Too easy"
+   },
+   {
+    "id": "d2_5",
+    "type": "choice",
+    "prompt": "You open with a number so low it is insulting. What usually happens?",
+    "options": [
+     {
+      "id": "a",
+      "text": "They move toward you"
+     },
+     {
+      "id": "b",
+      "text": "They get angry or stop taking you seriously"
+     },
+     {
+      "id": "c",
+      "text": "They accept"
+     },
+     {
+      "id": "d",
+      "text": "They go quiet and agree later"
+     }
+    ],
+    "correct": "b",
+    "why": "A reasoned, ambitious first number works. A silly one damages trust.",
+    "pool": "retest"
+   }
+  ]
+ },
+ {
+  "id": "D3",
+  "title": "What they really want",
+  "principle": "p2_interests",
+  "minutes": 4,
+  "passMark": 3,
+  "intro": "A position is what someone says they want. An interest is why. Ask 'why' and 'what matters' and you find things that cost you little and mean a lot to them.",
+  "items": [
+   {
+    "id": "d3_1",
+    "type": "match",
+    "prompt": "Match each position to the likely underlying interest.",
+    "pairs": [
+     {
+      "position": "I will not go below K900 for this phone.",
+      "interest": "I need cash today to pay my rent."
+     },
+     {
+      "position": "Pay the whole fee now, or no exam.",
+      "interest": "I have to show the board that fees are being collected."
+     },
+     {
+      "position": "No refunds, check the sign.",
+      "interest": "I do not want a complaint that costs me time and reputation."
+     }
+    ],
+    "why": "Positions are demands. Interests are the reasons. If you ask about the reason you can often meet it a different way.",
+    "pool": "core",
+    "context": "Matching"
+   },
+   {
+    "id": "d3_2",
+    "type": "choice",
+    "prompt": "A supplier will not give credit. What is the best question?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Why are you so difficult?"
+     },
+     {
+      "id": "b",
+      "text": "What would need to happen for you to be comfortable giving me time to pay?"
+     },
+     {
+      "id": "c",
+      "text": "Can I pay later?"
+     },
+     {
+      "id": "d",
+      "text": "Everyone else gives credit"
+     }
+    ],
+    "correct": "b",
+    "why": "A 'what would need to happen' question invites problem-solving and reveals worries.",
+    "pool": "core",
+    "context": "Credit"
+   },
+   {
+    "id": "d3_3",
+    "type": "choice",
+    "prompt": "Your manager says 'There is no budget for raises.' What might the underlying interest be?",
+    "options": [
+     {
+      "id": "a",
+      "text": "He wants to upset you"
+     },
+     {
+      "id": "b",
+      "text": "He worries about setting a precedent for others"
+     },
+     {
+      "id": "c",
+      "text": "He is lying about everything"
+     },
+     {
+      "id": "d",
+      "text": "He wants you to resign"
+     }
+    ],
+    "correct": "b",
+    "why": "Fear of a precedent is very common. If you help him solve it, for example with a clear reason, you open a door.",
+    "pool": "core",
+    "context": "Work"
+   },
+   {
+    "id": "d3_4",
+    "type": "choice",
+    "prompt": "A customer says the price is too high. Which question finds the interest best?",
+    "options": [
+     {
+      "id": "a",
+      "text": "So you want it cheaper?"
+     },
+     {
+      "id": "b",
+      "text": "What is most important to you here: price, speed, or quality?"
+     },
+     {
+      "id": "c",
+      "text": "Where did you find it cheaper?"
+     },
+     {
+      "id": "d",
+      "text": "Do you want it or not?"
+     }
+    ],
+    "correct": "b",
+    "why": "Asking about priorities shows what you can trade.",
+    "pool": "core",
+    "context": "Customer"
+   },
+   {
+    "id": "d3_5",
+    "type": "choice",
+    "prompt": "A landlord refuses to wait for rent. Which could be an interest, not a position?",
+    "options": [
+     {
+      "id": "a",
+      "text": "I will evict you"
+     },
+     {
+      "id": "b",
+      "text": "I need to pay my own loan on Friday"
+     },
+     {
+      "id": "c",
+      "text": "Pay now or leave"
+     },
+     {
+      "id": "d",
+      "text": "No excuses"
+     }
+    ],
+    "correct": "b",
+    "why": "'My loan is due on Friday' is an interest. The other three are positions.",
+    "pool": "retest"
+   }
+  ]
+ },
+ {
+  "id": "D4",
+  "title": "Evidence that works",
+  "principle": "p4_evidence",
+  "minutes": 3,
+  "passMark": 4,
+  "intro": "Fair prices and fair terms come from outside sources: receipts, price lists, quotes, official rules. A friend's opinion is not evidence. Gather it before you talk.",
+  "items": [
+   {
+    "id": "d4_1",
+    "type": "choice",
+    "prompt": "You want a lower price for a bag of flour. Which is the strongest evidence?",
+    "options": [
+     {
+      "id": "a",
+      "text": "My friend said it is cheaper elsewhere"
+     },
+     {
+      "id": "b",
+      "text": "A written quote from another wholesaler"
+     },
+     {
+      "id": "c",
+      "text": "I think it is too much"
+     },
+     {
+      "id": "d",
+      "text": "It was cheaper last year"
+     }
+    ],
+    "correct": "b",
+    "why": "A written quote from a real alternative is hard to argue with.",
+    "pool": "core",
+    "context": "Supplier"
+   },
+   {
+    "id": "d4_2",
+    "type": "choice",
+    "prompt": "Your fridge stopped cooling after two weeks. Which combination is strongest?",
+    "options": [
+     {
+      "id": "a",
+      "text": "I am very upset"
+     },
+     {
+      "id": "b",
+      "text": "Your receipt, photos and video, and the rule that defective goods must be replaced or refunded"
+     },
+     {
+      "id": "c",
+      "text": "I will tell everyone online"
+     },
+     {
+      "id": "d",
+      "text": "The sign says no refunds, so nothing"
+     }
+    ],
+    "correct": "b",
+    "why": "The receipt proves purchase, the video proves the fault, and the law says what you are entitled to. A threat is not evidence.",
+    "pool": "core",
+    "context": "Consumer rights"
+   },
+   {
+    "id": "d4_3",
+    "type": "choice",
+    "prompt": "You ask a lender to cut a fee. Which is the strongest reason?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Another lender offered a lower fee and showed it upfront"
+     },
+     {
+      "id": "b",
+      "text": "Fees are unfair"
+     },
+     {
+      "id": "c",
+      "text": "I am a good person"
+     },
+     {
+      "id": "d",
+      "text": "My friend paid less"
+     }
+    ],
+    "correct": "a",
+    "why": "A competing written offer plus a clean repayment record is the strongest kind of reason.",
+    "pool": "core",
+    "context": "Loan"
+   },
+   {
+    "id": "d4_4",
+    "type": "choice",
+    "prompt": "Which of these is the weakest evidence?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Receipts"
+     },
+     {
+      "id": "b",
+      "text": "Price lists from three stalls"
+     },
+     {
+      "id": "c",
+      "text": "What I heard at church"
+     },
+     {
+      "id": "d",
+      "text": "The tariff sheet"
+     }
+    ],
+    "correct": "c",
+    "why": "Hearsay can be wrong and the other side can dismiss it in one sentence.",
+    "pool": "core",
+    "context": "Weak evidence"
+   },
+   {
+    "id": "d4_5",
+    "type": "choice",
+    "prompt": "You have strong evidence but you did not bring it. What happens?",
+    "options": [
+     {
+      "id": "a",
+      "text": "It still counts"
+     },
+     {
+      "id": "b",
+      "text": "You cannot use it, so gather it before you start"
+     },
+     {
+      "id": "c",
+      "text": "They will take your word"
+     },
+     {
+      "id": "d",
+      "text": "It does not matter"
+     }
+    ],
+    "correct": "b",
+    "why": "Preparation is part of the negotiation. Evidence you do not have in your hand is only a claim.",
+    "pool": "retest"
+   }
+  ]
+ },
+ {
+  "id": "D5",
+  "title": "Give and get",
+  "principle": "p5_trade",
+  "minutes": 4,
+  "passMark": 3,
+  "intro": "Do not just give in. Trade. Concede in small, shrinking steps, give what costs you little and means a lot to them, and always get something back.",
+  "items": [
+   {
+    "id": "d5_1",
+    "type": "order",
+    "prompt": "A customer wants a lower price on five dresses. Put your moves in the smartest order.",
+    "correctOrder": [
+     "Ask why she needs them and by when",
+     "Say your lowest price depends on how soon you deliver",
+     "Offer a small discount if she pays a deposit",
+     "Offer a slightly smaller discount for the next step"
+    ],
+    "why": "First learn what she needs, then link any concession to something you get. Make each concession smaller than the last, so the other side feels you are near your limit.",
+    "pool": "core",
+    "context": "Seller"
+   },
+   {
+    "id": "d5_2",
+    "type": "choice",
+    "prompt": "Which concession pattern is best?",
+    "options": [
+     {
+      "id": "a",
+      "text": "K100, then K100, then K100"
+     },
+     {
+      "id": "b",
+      "text": "K150, then K100, then K50"
+     },
+     {
+      "id": "c",
+      "text": "K50, then K100, then K150"
+     },
+     {
+      "id": "d",
+      "text": "K300 all at once"
+     }
+    ],
+    "correct": "b",
+    "why": "Shrinking concessions signal you are reaching your limit. Growing ones invite more asking.",
+    "pool": "core",
+    "context": "Pattern"
+   },
+   {
+    "id": "d5_3",
+    "type": "choice",
+    "prompt": "You value speed less than they do. What is the best trade?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Give them speed for free"
+     },
+     {
+      "id": "b",
+      "text": "Give them speed in exchange for a lower price or a deposit"
+     },
+     {
+      "id": "c",
+      "text": "Refuse speed"
+     },
+     {
+      "id": "d",
+      "text": "Charge more for nothing"
+     }
+    ],
+    "correct": "b",
+    "why": "Trade what is cheap for you and valuable to them for something you value.",
+    "pool": "core",
+    "context": "Trade"
+   },
+   {
+    "id": "d5_4",
+    "type": "choice",
+    "prompt": "You can pay all cash today, which is easy for you. The seller prefers cash. How do you use that?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Pay cash and say nothing"
+     },
+     {
+      "id": "b",
+      "text": "Offer cash today in exchange for a better price"
+     },
+     {
+      "id": "c",
+      "text": "Demand credit instead"
+     },
+     {
+      "id": "d",
+      "text": "Wait a week"
+     }
+    ],
+    "correct": "b",
+    "why": "Offering something cheap for you but valuable to him is a free trade. Never give it away without asking for something.",
+    "pool": "core",
+    "context": "Cash"
+   },
+   {
+    "id": "d5_5",
+    "type": "choice",
+    "prompt": "The other side asks for something. What is the best first reply?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Yes"
+     },
+     {
+      "id": "b",
+      "text": "No"
+     },
+     {
+      "id": "c",
+      "text": "If I can do that, what can you do for me on...?"
+     },
+     {
+      "id": "d",
+      "text": "Let me think and never reply"
+     }
+    ],
+    "correct": "c",
+    "why": "Link every concession to a gain. Silence or a flat yes wastes it.",
+    "pool": "retest"
+   }
+  ]
+ },
+ {
+  "id": "D6",
+  "title": "Better questions",
+  "principle": "p6_empathy",
+  "minutes": 4,
+  "passMark": 4,
+  "intro": "'How' and 'what' questions get people talking and leave them feeling respected. 'Why' can sound like blame. Yes or no questions give you little. Accusing questions close doors.",
+  "items": [
+   {
+    "id": "d6_1",
+    "type": "choice",
+    "prompt": "A supplier says 'The price is firm.' Which is the best reply?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Why are you so stubborn?"
+     },
+     {
+      "id": "b",
+      "text": "How did you arrive at that price?"
+     },
+     {
+      "id": "c",
+      "text": "Is it firm?"
+     },
+     {
+      "id": "d",
+      "text": "Everyone else is cheaper"
+     }
+    ],
+    "correct": "b",
+    "why": "A calibrated question opens up how the price is built and where there is room.",
+    "pool": "core",
+    "context": "Price"
+   },
+   {
+    "id": "d6_2",
+    "type": "choice",
+    "prompt": "Your manager says 'The budget is frozen.' Which question works best?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Why do you not value me?"
+     },
+     {
+      "id": "b",
+      "text": "What would need to change for this to be possible?"
+     },
+     {
+      "id": "c",
+      "text": "Is the budget really frozen?"
+     },
+     {
+      "id": "d",
+      "text": "I know you are lying"
+     }
+    ],
+    "correct": "b",
+    "why": "It asks the manager to help you solve the problem.",
+    "pool": "core",
+    "context": "Work"
+   },
+   {
+    "id": "d6_3",
+    "type": "choice",
+    "prompt": "Choose the best rewrite of 'Why are you cheating me?'",
+    "options": [
+     {
+      "id": "a",
+      "text": "Are you cheating me?"
+     },
+     {
+      "id": "b",
+      "text": "How can I be sure this is the fair price?"
+     },
+     {
+      "id": "c",
+      "text": "I do not trust you"
+     },
+     {
+      "id": "d",
+      "text": "You are overcharging me"
+     }
+    ],
+    "correct": "b",
+    "why": "It asks for proof without accusing.",
+    "pool": "core",
+    "context": "Rewrite"
+   },
+   {
+    "id": "d6_4",
+    "type": "choice",
+    "prompt": "Someone sounds worried. What is a good way to show you notice?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Do not worry"
+     },
+     {
+      "id": "b",
+      "text": "It sounds like you are worried about the timing."
+     },
+     {
+      "id": "c",
+      "text": "You are overreacting"
+     },
+     {
+      "id": "d",
+      "text": "Why are you worried?"
+     }
+    ],
+    "correct": "b",
+    "why": "Naming the feeling calmly, without judging it, often makes people relax and say more.",
+    "pool": "core",
+    "context": "Label"
+   },
+   {
+    "id": "d6_5",
+    "type": "choice",
+    "prompt": "Which question is most likely to reveal a hidden interest?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Is this your last price?"
+     },
+     {
+      "id": "b",
+      "text": "What matters most to you in a deal like this?"
+     },
+     {
+      "id": "c",
+      "text": "Do you want to sell?"
+     },
+     {
+      "id": "d",
+      "text": "Why will you not budge?"
+     }
+    ],
+    "correct": "b",
+    "why": "Open questions about what matters surface interests.",
+    "pool": "retest"
+   }
+  ]
+ },
+ {
+  "id": "D7",
+  "title": "Spot the pressure",
+  "principle": "p7_pressure",
+  "minutes": 4,
+  "passMark": 4,
+  "intro": "Pressure tactics are common: fake deadlines, 'last price', 'others already paid', guilt, flattery. Some are bluffs, some are real. Test the claim calmly before you decide.",
+  "items": [
+   {
+    "id": "d7_1",
+    "type": "choice",
+    "prompt": "'The price goes up tomorrow, so buy now.' What is the best response?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Buy now"
+     },
+     {
+      "id": "b",
+      "text": "Ask what would change tomorrow, and what the price would be"
+     },
+     {
+      "id": "c",
+      "text": "Shout at him"
+     },
+     {
+      "id": "d",
+      "text": "Hang up"
+     }
+    ],
+    "correct": "b",
+    "why": "A calm question tests the claim. A bluff usually collapses when you ask for details.",
+    "pool": "core",
+    "context": "False deadline"
+   },
+   {
+    "id": "d7_2",
+    "type": "choice",
+    "prompt": "'Others have already paid, only a few places are left.' What is the best move?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Pay immediately"
+     },
+     {
+      "id": "b",
+      "text": "Ask to speak to someone who has been paid, and ask for an agreement in writing"
+     },
+     {
+      "id": "c",
+      "text": "Pay half"
+     },
+     {
+      "id": "d",
+      "text": "Pay later"
+     }
+    ],
+    "correct": "b",
+    "why": "Social proof is easy to fake. Ask for something verifiable.",
+    "pool": "core",
+    "context": "Social proof"
+   },
+   {
+    "id": "d7_3",
+    "type": "choice",
+    "prompt": "'If you say no, you are not really family.' Which is the best response?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Give the full amount"
+     },
+     {
+      "id": "b",
+      "text": "I do care about you. That is why I want to find a way that works for both of us."
+     },
+     {
+      "id": "c",
+      "text": "Then I am not family"
+     },
+     {
+      "id": "d",
+      "text": "Say nothing"
+     }
+    ],
+    "correct": "b",
+    "why": "Acknowledge the relationship, hold your limit, and look for another way to help.",
+    "pool": "core",
+    "context": "Guilt"
+   },
+   {
+    "id": "d7_4",
+    "type": "choice",
+    "prompt": "A seller says 'This is the final price, take it or leave it.' Which is the best response?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Take it quickly"
+     },
+     {
+      "id": "b",
+      "text": "Calmly say what you can pay and why, and be ready to walk away"
+     },
+     {
+      "id": "c",
+      "text": "Insult him"
+     },
+     {
+      "id": "d",
+      "text": "Beg"
+     }
+    ],
+    "correct": "b",
+    "why": "Many 'final' prices move when you are calm and ready to leave.",
+    "pool": "core",
+    "context": "Final price"
+   },
+   {
+    "id": "d7_5",
+    "type": "choice",
+    "prompt": "Which sign most suggests a scam in a job offer?",
+    "options": [
+     {
+      "id": "a",
+      "text": "A written contract"
+     },
+     {
+      "id": "b",
+      "text": "A request for money first, with pressure to pay quickly"
+     },
+     {
+      "id": "c",
+      "text": "A registered business"
+     },
+     {
+      "id": "d",
+      "text": "References"
+     }
+    ],
+    "correct": "b",
+    "why": "Fees upfront plus urgency is the classic combination. Walking away is the right move.",
+    "pool": "retest"
+   }
+  ]
+ },
+ {
+  "id": "D8",
+  "title": "Say no kindly",
+  "principle": "p8_boundaries",
+  "minutes": 4,
+  "passMark": 3,
+  "intro": "A good no has four parts: show you understand, say no clearly, give a short true reason, and offer another way to help if you can. Do not over-explain and do not apologise endlessly.",
+  "items": [
+   {
+    "id": "d8_1",
+    "type": "choice",
+    "prompt": "Your cousin asks for K500 and you only have K300 spare. Which reply is best?",
+    "options": [
+     {
+      "id": "a",
+      "text": "I cannot, sorry, sorry, I really cannot, please do not be angry."
+     },
+     {
+      "id": "b",
+      "text": "I can see this is really hard. I cannot give K500, but I can give K150 as a gift and introduce you to someone who is hiring."
+     },
+     {
+      "id": "c",
+      "text": "No."
+     },
+     {
+      "id": "d",
+      "text": "Okay, here is K500."
+     }
+    ],
+    "correct": "b",
+    "why": "It shows understanding, gives a clear limit, and offers another way to help.",
+    "pool": "core",
+    "context": "Family"
+   },
+   {
+    "id": "d8_2",
+    "type": "choice",
+    "prompt": "A friend pushes you to join an investment 'everyone' is joining. Which reply is best?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Sure"
+     },
+     {
+      "id": "b",
+      "text": "I appreciate you thinking of me. I check anything with a regulator before I put money in, so not this time."
+     },
+     {
+      "id": "c",
+      "text": "You are being scammed"
+     },
+     {
+      "id": "d",
+      "text": "Maybe next month"
+     }
+    ],
+    "correct": "b",
+    "why": "A short reason that is about you, not an accusation, keeps the friendship.",
+    "pool": "core",
+    "context": "Peer pressure"
+   },
+   {
+    "id": "d8_3",
+    "type": "choice",
+    "prompt": "A coworker asks you to lend your PIN to send money quickly. Which reply is best?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Here you go"
+     },
+     {
+      "id": "b",
+      "text": "I do not share my PIN with anyone. I can send it for you now if you tell me the details."
+     },
+     {
+      "id": "c",
+      "text": "Why would you ask that?"
+     },
+     {
+      "id": "d",
+      "text": "Do not ask again"
+     }
+    ],
+    "correct": "b",
+    "why": "Firm on the rule, flexible on how to help.",
+    "pool": "core",
+    "context": "PIN"
+   },
+   {
+    "id": "d8_4",
+    "type": "choice",
+    "prompt": "Which part of a refusal is most often forgotten?",
+    "options": [
+     {
+      "id": "a",
+      "text": "A clear no"
+     },
+     {
+      "id": "b",
+      "text": "Showing you understand their situation"
+     },
+     {
+      "id": "c",
+      "text": "The date"
+     },
+     {
+      "id": "d",
+      "text": "A long speech"
+     }
+    ],
+    "correct": "b",
+    "why": "People often hear a no more easily when they feel understood first.",
+    "pool": "core",
+    "context": "Parts"
+   },
+   {
+    "id": "d8_5",
+    "type": "choice",
+    "prompt": "You said no and the person keeps asking. What is the best next step?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Give in"
+     },
+     {
+      "id": "b",
+      "text": "Repeat your no calmly, in fewer words, and repeat your alternative"
+     },
+     {
+      "id": "c",
+      "text": "Raise your voice"
+     },
+     {
+      "id": "d",
+      "text": "Avoid them forever"
+     }
+    ],
+    "correct": "b",
+    "why": "Stay calm and consistent. A repeated, short no is easier to hold than a long argument.",
+    "pool": "retest"
+   }
+  ]
+ }
+]

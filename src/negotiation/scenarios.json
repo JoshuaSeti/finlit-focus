@@ -1,0 +1,2308 @@
+[
+ {
+  "id": "s1_market_phone",
+  "title": "A second-hand phone at the market",
+  "level": 1,
+  "tracks": [
+   "student",
+   "employee",
+   "trader",
+   "family",
+   "piecework"
+  ],
+  "modules": [
+   "0a",
+   "1-0"
+  ],
+  "principles": [
+   "p1_numbers",
+   "p3_anchor",
+   "p4_evidence"
+  ],
+  "setup": "You need a phone for work and have K800 to spend. A seller at the market has a phone you like. He has not told you the price yet.",
+  "yourGoal": "Pay as little as you can, get a short warranty if possible, and walk away if the price is not fair.",
+  "counterpart": {
+   "name": "Ba Kelvin",
+   "role": "Phone seller at the market",
+   "persona": "Friendly but proud. Sells many phones a week. Likes customers who know their stuff.",
+   "firmness": 0.55,
+   "anchorPull": 0.55,
+   "trustStart": 45,
+   "tensionStart": 20,
+   "feeling": "proud_quality",
+   "openingLine": "Ah, my friend. This phone is clean, almost new. For you, K950. Just because I like your face.",
+   "acceptLine": "Alright, alright. For you. We have a deal.",
+   "walkLine": "Go, go. There are many customers behind you.",
+   "breakdownLine": "Enough. I do not sell to people who disrespect me.",
+   "finalLine": null
+  },
+  "issues": [
+   {
+    "id": "price",
+    "label": "Price",
+    "unit": "K",
+    "options": [
+     600,
+     650,
+     700,
+     750,
+     800,
+     850,
+     900,
+     950,
+     1000
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.85,
+    "wCounter": 0.65,
+    "main": true
+   },
+   {
+    "id": "payment",
+    "label": "Payment",
+    "options": [
+     0,
+     1
+    ],
+    "optionLabels": [
+     "half now, half in 3 days",
+     "all cash today"
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.15,
+    "wCounter": 0.35
+   }
+  ],
+  "mainIssue": "price",
+  "learnerBatnaOffer": {
+   "price": 800,
+   "payment": 1
+  },
+  "learnerTargetOffer": {
+   "price": 650,
+   "payment": 0
+  },
+  "counterTargetOffer": {
+   "price": 950,
+   "payment": 1
+  },
+  "counterReserveOffer": {
+   "price": 700,
+   "payment": 1
+  },
+  "batnaText": "The same model is K800 at another stall, paid in cash on the spot.",
+  "patienceTotal": 14,
+  "prepLimit": 2,
+  "prep": [
+   {
+    "id": "p_stalls",
+    "label": "Walk past two other stalls and check the price of the same model",
+    "grantsCriterion": "c_stalls",
+    "revealsBatna": true
+   },
+   {
+    "id": "p_check",
+    "label": "Check the phone: battery health, screen, charger port",
+    "grantsCriterion": "c_condition"
+   },
+   {
+    "id": "p_friend",
+    "label": "Ask a friend what he paid for his phone",
+    "grantsCriterion": "c_friend"
+   },
+   {
+    "id": "p_story",
+    "label": "Ask other buyers how long this seller has traded here",
+    "grantsFact": "f_reputation"
+   }
+  ],
+  "criteria": [
+   {
+    "id": "c_stalls",
+    "label": "Prices at other stalls",
+    "strength": 0.75,
+    "text": "Two stalls near the bus station have the same model at K800 and K820."
+   },
+   {
+    "id": "c_condition",
+    "label": "Condition check",
+    "strength": 0.5,
+    "text": "The battery health is 78 percent and the back has a crack. That is why it should cost less."
+   },
+   {
+    "id": "c_friend",
+    "label": "What a friend paid",
+    "strength": 0.15,
+    "text": "My friend said he paid K600 for his."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q_how_price",
+    "text": "How did you arrive at that price?",
+    "type": "calibrated",
+    "topic": "cost"
+   },
+   {
+    "id": "q_what_matters",
+    "text": "What matters most to you in a sale like this?",
+    "type": "calibrated",
+    "topic": "priorities"
+   },
+   {
+    "id": "q_how_pay",
+    "text": "How do you like customers to pay, and why?",
+    "type": "calibrated",
+    "topic": "payment"
+   },
+   {
+    "id": "q_isnew",
+    "text": "Is this phone really almost new?",
+    "type": "closed",
+    "topic": "condition"
+   },
+   {
+    "id": "q_cheat",
+    "text": "Why are you overcharging me?",
+    "type": "accusing",
+    "topic": "cost"
+   }
+  ],
+  "facts": [
+   {
+    "id": "f_cost",
+    "topic": "cost",
+    "text": "I bought a batch of these cheaply. Honestly, I need K700 to make my profit. Below that I lose.",
+    "learnerNote": "His real floor is about K700.",
+    "minTrust": 50,
+    "thresholdDrop": 0.0
+   },
+   {
+    "id": "f_priorities",
+    "topic": "priorities",
+    "text": "I want to sell it today. Weekend customers are few and my rent is due. Cash today matters more to me than a few kwacha.",
+    "learnerNote": "He wants a quick sale. Paying all cash today is worth something to him.",
+    "minTrust": 45,
+    "viaLabel": "proud_quality"
+   },
+   {
+    "id": "f_payment",
+    "topic": "payment",
+    "text": "Honestly, I prefer all cash today. Paying in parts means I chase people for the rest, and I have a supplier waiting.",
+    "learnerNote": "All cash today is worth a lot to him. It costs you little if you have the money.",
+    "minTrust": 55,
+    "mirrorable": true
+   },
+   {
+    "id": "f_reputation",
+    "topic": "reputation",
+    "text": "(Buyers say he is fair but starts high. He drops about K150 for customers who know prices.)",
+    "learnerNote": "He usually drops about K150 from the first price.",
+    "minTrust": 0
+   }
+  ],
+  "tactics": [
+   {
+    "id": "t_deadline",
+    "atProgress": 0.35,
+    "kind": "last_price",
+    "line": "Listen, someone else is coming for this phone in ten minutes. Today only, or the price goes up.",
+    "isBluff": true,
+    "revealsFact": "f_priorities"
+   }
+  ],
+  "labels": [
+   {
+    "id": "l_proud",
+    "text": "It sounds like you take pride in selling good phones.",
+    "feeling": "proud_quality"
+   },
+   {
+    "id": "l_hurry",
+    "text": "It sounds like you are in a hurry.",
+    "feeling": "time_pressure"
+   },
+   {
+    "id": "l_greedy",
+    "text": "It sounds like you only care about money.",
+    "feeling": "insulting"
+   }
+  ],
+  "teaching": {
+   "keyInsight": "Your first number and your evidence matter more than how long you argue.",
+   "hiddenOpportunity": "The seller values cash today far more than you do. Paying all cash now costs you little and is worth real kwacha off the price.",
+   "commonMistakes": [
+    "Accepting the first price",
+    "Naming your own maximum",
+    "Using 'my friend paid less' as proof"
+   ]
+  }
+ },
+ {
+  "id": "s2_flour_supplier",
+  "title": "Buying flour on credit",
+  "level": 2,
+  "tracks": [
+   "trader",
+   "family",
+   "employee"
+  ],
+  "modules": [
+   "1-0",
+   "2-4"
+  ],
+  "principles": [
+   "p2_interests",
+   "p5_trade",
+   "p7_pressure"
+  ],
+  "setup": "You run a small stall and need 40 bags of flour each week. A wholesaler quotes you his usual price. You have bought from him before, but never negotiated.",
+  "yourGoal": "Get a lower price per bag, ideally with delivery, without damaging a supplier you will need again.",
+  "counterpart": {
+   "name": "Ba Mwenya",
+   "role": "Flour wholesaler",
+   "persona": "Busy, direct, a little tired. Respects regular customers. Owes his own supplier money.",
+   "firmness": 0.6,
+   "anchorPull": 0.5,
+   "trustStart": 45,
+   "tensionStart": 25,
+   "feeling": "cash_pressure",
+   "openingLine": "Flour is K440 a bag this week, cash on collection. That is my price for everyone.",
+   "acceptLine": "Fine. We have a deal. Same time next week.",
+   "walkLine": "Then go to the other man. I have customers waiting.",
+   "breakdownLine": "I am done. Do not come back with that attitude."
+  },
+  "issues": [
+   {
+    "id": "price",
+    "label": "Price per bag",
+    "options": [
+     380,
+     390,
+     400,
+     410,
+     420,
+     430,
+     440
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.6,
+    "wCounter": 0.4,
+    "main": true,
+    "unit": "K"
+   },
+   {
+    "id": "credit",
+    "label": "Time to pay",
+    "options": [
+     0,
+     7,
+     14,
+     30
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.15,
+    "wCounter": 0.45,
+    "optionLabels": [
+     "cash on collection",
+     "pay in 7 days",
+     "pay in 14 days",
+     "pay in 30 days"
+    ]
+   },
+   {
+    "id": "delivery",
+    "label": "Delivery",
+    "options": [
+     0,
+     1
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.25,
+    "wCounter": 0.15,
+    "optionLabels": [
+     "you collect",
+     "he delivers"
+    ]
+   }
+  ],
+  "mainIssue": "price",
+  "learnerBatnaOffer": {
+   "price": 420,
+   "credit": 7,
+   "delivery": 0
+  },
+  "learnerTargetOffer": {
+   "price": 390,
+   "credit": 30,
+   "delivery": 1
+  },
+  "counterTargetOffer": {
+   "price": 440,
+   "credit": 0,
+   "delivery": 0
+  },
+  "counterReserveOffer": {
+   "price": 400,
+   "credit": 7,
+   "delivery": 0
+  },
+  "batnaText": "Another wholesaler quoted K420 a bag, pay in 7 days, you collect.",
+  "patienceTotal": 16,
+  "prepLimit": 2,
+  "prep": [
+   {
+    "id": "p_quote",
+    "label": "Get a written quote from another wholesaler",
+    "grantsCriterion": "c_quote",
+    "revealsBatna": true
+   },
+   {
+    "id": "p_history",
+    "label": "Pull together your order record for the last six months",
+    "grantsCriterion": "c_history"
+   },
+   {
+    "id": "p_trader",
+    "label": "Ask another trader what he thinks the wholesaler pays",
+    "grantsFact": "f_cost"
+   },
+   {
+    "id": "p_gossip",
+    "label": "Listen to what other traders say about his prices",
+    "grantsCriterion": "c_gossip"
+   }
+  ],
+  "criteria": [
+   {
+    "id": "c_quote",
+    "label": "Competing quote",
+    "strength": 0.75,
+    "text": "Another wholesaler quoted me K420 a bag, with a week to pay."
+   },
+   {
+    "id": "c_history",
+    "label": "Order record",
+    "strength": 0.5,
+    "text": "I have bought forty bags a week from you for six months and always paid."
+   },
+   {
+    "id": "c_gossip",
+    "label": "What other traders say",
+    "strength": 0.15,
+    "text": "People say your prices are too high."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q_month",
+    "text": "How has business been for you this month?",
+    "type": "calibrated",
+    "topic": "priorities"
+   },
+   {
+    "id": "q_price",
+    "text": "How do you decide the price per bag?",
+    "type": "calibrated",
+    "topic": "cost"
+   },
+   {
+    "id": "q_deliver",
+    "text": "What would it take for you to deliver to my stall?",
+    "type": "calibrated",
+    "topic": "delivery"
+   },
+   {
+    "id": "q_credit",
+    "text": "Do you ever give credit?",
+    "type": "closed",
+    "topic": "credit"
+   },
+   {
+    "id": "q_high",
+    "text": "Why is your price so high?",
+    "type": "accusing",
+    "topic": "cost"
+   }
+  ],
+  "facts": [
+   {
+    "id": "f_cash",
+    "topic": "priorities",
+    "text": "Between us, my own supplier wants his money on Friday. Cash this week matters more to me than a few kwacha a bag.",
+    "learnerNote": "He needs cash this week. Paying on collection, or within 7 days, is worth real money to him.",
+    "minTrust": 45,
+    "viaLabel": "cash_pressure"
+   },
+   {
+    "id": "f_cost",
+    "topic": "cost",
+    "text": "I pay K372 a bag at the mill, plus transport. Below K395 I lose money.",
+    "learnerNote": "His floor is about K395 a bag.",
+    "minTrust": 55
+   },
+   {
+    "id": "f_deliver",
+    "topic": "delivery",
+    "text": "My truck already passes your market every Thursday. Delivery costs me almost nothing.",
+    "learnerNote": "Delivery is nearly free for him. Ask for it.",
+    "minTrust": 50,
+    "mirrorable": true
+   }
+  ],
+  "tactics": [
+   {
+    "id": "t_rise",
+    "atProgress": 0.3,
+    "kind": "false_deadline",
+    "line": "The price goes up K20 tomorrow. Buy today or pay more.",
+    "isBluff": true,
+    "revealsFact": "f_cash"
+   },
+   {
+    "id": "t_stock",
+    "atProgress": 0.6,
+    "kind": "limited_stock",
+    "line": "I only have forty bags left this week.",
+    "isBluff": false,
+    "truth": "That is true. A truck from the mill comes on Thursday. It is why Thursday deliveries are easy for me.",
+    "revealsFact": "f_deliver"
+   }
+  ],
+  "labels": [
+   {
+    "id": "l_cash",
+    "text": "It sounds like cash this week is important to you.",
+    "feeling": "cash_pressure"
+   },
+   {
+    "id": "l_trust",
+    "text": "It sounds like you worry customers take advantage of you.",
+    "feeling": "distrust"
+   },
+   {
+    "id": "l_tired",
+    "text": "It sounds like it has been a long week.",
+    "feeling": "tired"
+   }
+  ],
+  "teaching": {
+   "keyInsight": "Cash this week is worth more to him than a few kwacha per bag, and it costs you little to pay on collection.",
+   "hiddenOpportunity": "He needs money by Friday and delivers past your stall on Thursdays. Cash on collection plus delivery, in exchange for a lower price.",
+   "commonMistakes": [
+    "Asking for 30 days credit and a low price at the same time",
+    "Not getting a competing quote",
+    "Accepting the 'price goes up tomorrow' line without testing it"
+   ]
+  }
+ },
+ {
+  "id": "s3_pay_review",
+  "title": "Asking for a raise",
+  "level": 3,
+  "tracks": [
+   "employee",
+   "family",
+   "piecework"
+  ],
+  "modules": [
+   "3-0",
+   "1-0"
+  ],
+  "principles": [
+   "p1_numbers",
+   "p2_interests",
+   "p4_evidence",
+   "p5_trade"
+  ],
+  "setup": "You have worked hard for a year. You trained two new staff and cut errors in your section. Your net pay is K3,290. You want to ask your manager for more.",
+  "yourGoal": "Improve your pay and conditions without damaging your relationship with your manager.",
+  "counterpart": {
+   "name": "Mr Phiri",
+   "role": "Your manager",
+   "persona": "Fair, careful, worried about the budget and about setting a precedent.",
+   "firmness": 0.65,
+   "anchorPull": 0.4,
+   "trustStart": 50,
+   "tensionStart": 30,
+   "feeling": "worry_precedent",
+   "openingLine": "You do good work, but money is tight this year. I can add K150 a month, and we will look at it again next year.",
+   "acceptLine": "All right. I can agree to that. Put it in writing and I will sign.",
+   "walkLine": "I have another meeting. Let us leave it there.",
+   "breakdownLine": "I do not think this conversation is going anywhere. We will leave it."
+  },
+  "issues": [
+   {
+    "id": "raise",
+    "label": "Raise per month",
+    "options": [
+     0,
+     150,
+     300,
+     450,
+     600
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.55,
+    "wCounter": 0.45,
+    "main": true,
+    "unit": "K"
+   },
+   {
+    "id": "leave",
+    "label": "Extra leave days a year",
+    "options": [
+     0,
+     3,
+     6,
+     9
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.25,
+    "wCounter": 0.1
+   },
+   {
+    "id": "review",
+    "label": "Next pay review in months",
+    "options": [
+     3,
+     6,
+     12
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.2,
+    "wCounter": 0.45
+   }
+  ],
+  "mainIssue": "raise",
+  "learnerBatnaOffer": {
+   "raise": 300,
+   "leave": 0,
+   "review": 12
+  },
+  "learnerTargetOffer": {
+   "raise": 600,
+   "leave": 9,
+   "review": 3
+  },
+  "counterTargetOffer": {
+   "raise": 150,
+   "leave": 0,
+   "review": 12
+  },
+  "counterReserveOffer": {
+   "raise": 450,
+   "leave": 3,
+   "review": 12
+  },
+  "batnaText": "A former colleague says a similar job elsewhere pays about K300 more a month.",
+  "patienceTotal": 16,
+  "prepLimit": 2,
+  "prep": [
+   {
+    "id": "p_results",
+    "label": "Write down what you achieved this year, with numbers",
+    "grantsCriterion": "c_results"
+   },
+   {
+    "id": "p_advert",
+    "label": "Look at adverts and ask a former colleague about similar jobs",
+    "grantsCriterion": "c_market",
+    "revealsBatna": true
+   },
+   {
+    "id": "p_peer",
+    "label": "Find out what a colleague earns",
+    "grantsCriterion": "c_peer"
+   },
+   {
+    "id": "p_calendar",
+    "label": "Ask HR when the next pay review period is",
+    "grantsFact": "f_cycle"
+   }
+  ],
+  "criteria": [
+   {
+    "id": "c_results",
+    "label": "Your results",
+    "strength": 0.7,
+    "text": "I trained two new staff and cut errors in my section by about a fifth this year."
+   },
+   {
+    "id": "c_market",
+    "label": "Market pay",
+    "strength": 0.5,
+    "text": "Similar jobs elsewhere pay about K300 a month more."
+   },
+   {
+    "id": "c_peer",
+    "label": "A colleague earns more",
+    "strength": 0.15,
+    "text": "A colleague with the same role earns more than me."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q_budget",
+    "text": "How does the budget work for a decision like this?",
+    "type": "calibrated",
+    "topic": "budget"
+   },
+   {
+    "id": "q_need",
+    "text": "What would need to be true for you to agree to more?",
+    "type": "calibrated",
+    "topic": "timing"
+   },
+   {
+    "id": "q_options",
+    "text": "What options besides salary could we look at?",
+    "type": "calibrated",
+    "topic": "leave"
+   },
+   {
+    "id": "q_any",
+    "text": "Is there any budget at all?",
+    "type": "closed",
+    "topic": "budget"
+   },
+   {
+    "id": "q_value",
+    "text": "Why don't you value my work?",
+    "type": "accusing",
+    "topic": "budget"
+   }
+  ],
+  "facts": [
+   {
+    "id": "f_budget",
+    "topic": "budget",
+    "text": "Head office approved up to K450 a month for keeping key staff this year. But I must not make it look like a raise for everyone.",
+    "learnerNote": "There is room up to about K450 for key staff.",
+    "minTrust": 55
+   },
+   {
+    "id": "f_cycle",
+    "topic": "timing",
+    "text": "Our formal pay review is six months away. I would rather tie any bigger raise to that review.",
+    "learnerNote": "He prefers a later review. Agreeing to a later review is cheap for you and valuable to him.",
+    "minTrust": 50
+   },
+   {
+    "id": "f_leave",
+    "topic": "leave",
+    "text": "Honestly, extra leave days cost me very little in the slow season. I can give days more easily than money.",
+    "learnerNote": "Leave days are cheap for him in the slow season.",
+    "minTrust": 45,
+    "mirrorable": true
+   },
+   {
+    "id": "f_precedent",
+    "topic": "precedent",
+    "text": "If one person gets a big raise, everyone will ask. That is what worries me.",
+    "learnerNote": "His real worry is setting a precedent.",
+    "minTrust": 40,
+    "viaLabel": "worry_precedent"
+   }
+  ],
+  "tactics": [
+   {
+    "id": "t_frozen",
+    "atProgress": 0.25,
+    "kind": "authority_limit",
+    "line": "The budget is frozen. I cannot give anything this year.",
+    "isBluff": true,
+    "revealsFact": "f_budget"
+   },
+   {
+    "id": "t_others",
+    "atProgress": 0.55,
+    "kind": "social_proof",
+    "line": "If I do this for you, the others will all want the same.",
+    "isBluff": false,
+    "truth": "That is exactly my worry. I am not saying no. I need a way to do it that I can defend.",
+    "revealsFact": "f_precedent"
+   }
+  ],
+  "labels": [
+   {
+    "id": "l_fair",
+    "text": "It sounds like you want to be fair to everyone.",
+    "feeling": "worry_precedent"
+   },
+   {
+    "id": "l_cheap",
+    "text": "It sounds like you just want to save money.",
+    "feeling": "cheap"
+   },
+   {
+    "id": "l_stress",
+    "text": "It sounds like you are under a lot of pressure.",
+    "feeling": "stressed"
+   }
+  ],
+  "teaching": {
+   "keyInsight": "A raise is not only about salary. Review timing, leave and how it is explained can matter more to him than the number.",
+   "hiddenOpportunity": "He worries about precedent, prefers a later formal review and can give leave cheaply. Trade a later review and some leave for a higher raise now.",
+   "commonMistakes": [
+    "Opening with what you need rather than what you achieved",
+    "Ignoring non-salary items",
+    "Accepting 'the budget is frozen' without testing it"
+   ]
+  }
+ },
+ {
+  "id": "s4_school_fees",
+  "title": "A payment plan for school fees",
+  "level": 3,
+  "tracks": [
+   "family",
+   "employee",
+   "piecework"
+  ],
+  "modules": [
+   "1-0",
+   "1-3"
+  ],
+  "principles": [
+   "p2_interests",
+   "p4_evidence",
+   "p7_pressure"
+  ],
+  "setup": "Term fees are K1,800. You have K800 now and can find more later. The bursar says the fees must be paid in full before the exams.",
+  "yourGoal": "Keep your child in school with a payment plan you can afford, and keep a good relationship with the school.",
+  "counterpart": {
+   "name": "Ba Chilufya",
+   "role": "School bursar",
+   "persona": "Polite, under pressure from the school board. Rule-bound, but not unkind.",
+   "firmness": 0.6,
+   "anchorPull": 0.4,
+   "trustStart": 50,
+   "tensionStart": 35,
+   "feeling": "accountability_pressure",
+   "openingLine": "Fees are K1,800. I need K1,500 now and the balance next month, or your child cannot sit the exam. That is the policy.",
+   "acceptLine": "That I can work with. Let us write it down and both sign.",
+   "walkLine": "I have a queue of parents. Please think about it and come back.",
+   "breakdownLine": "I cannot discuss this further today."
+  },
+  "issues": [
+   {
+    "id": "upfront",
+    "label": "Paid now",
+    "options": [
+     600,
+     800,
+     1000,
+     1200,
+     1500,
+     1800
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.5,
+    "wCounter": 0.4,
+    "main": true,
+    "unit": "K"
+   },
+   {
+    "id": "instalments",
+    "label": "Instalments for the rest",
+    "options": [
+     1,
+     2,
+     3
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.2,
+    "wCounter": 0.2
+   },
+   {
+    "id": "latefee",
+    "label": "Late fee",
+    "options": [
+     0,
+     1
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.25,
+    "wCounter": 0.1,
+    "optionLabels": [
+     "charged",
+     "waived"
+    ]
+   },
+   {
+    "id": "written",
+    "label": "Written plan with dates",
+    "options": [
+     0,
+     1
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.05,
+    "wCounter": 0.3,
+    "optionLabels": [
+     "verbal only",
+     "signed written plan"
+    ]
+   }
+  ],
+  "mainIssue": "upfront",
+  "learnerBatnaOffer": {
+   "upfront": 1200,
+   "instalments": 1,
+   "latefee": 0,
+   "written": 0
+  },
+  "learnerTargetOffer": {
+   "upfront": 800,
+   "instalments": 3,
+   "latefee": 1,
+   "written": 0
+  },
+  "counterTargetOffer": {
+   "upfront": 1500,
+   "instalments": 1,
+   "latefee": 0,
+   "written": 1
+  },
+  "counterReserveOffer": {
+   "upfront": 1000,
+   "instalments": 2,
+   "latefee": 0,
+   "written": 1
+  },
+  "batnaText": "You can borrow K400 from relatives to pay K1,200 now, with the rest next month and the late fee charged.",
+  "patienceTotal": 16,
+  "prepLimit": 2,
+  "prep": [
+   {
+    "id": "p_policy",
+    "label": "Read the school's fee policy letter",
+    "grantsCriterion": "c_policy"
+   },
+   {
+    "id": "p_record",
+    "label": "Gather your payment record for the last two years",
+    "grantsCriterion": "c_record"
+   },
+   {
+    "id": "p_parents",
+    "label": "Ask other parents how they arranged plans",
+    "grantsFact": "f_exam"
+   },
+   {
+    "id": "p_relatives",
+    "label": "Ask relatives how much they can lend you",
+    "revealsBatna": true
+   },
+   {
+    "id": "p_hearsay",
+    "label": "Recall what another parent told you in the school yard",
+    "grantsCriterion": "c_friend"
+   }
+  ],
+  "criteria": [
+   {
+    "id": "c_policy",
+    "label": "School fee policy",
+    "strength": 0.7,
+    "text": "Your fee policy letter says the bursar can agree a payment plan in writing."
+   },
+   {
+    "id": "c_record",
+    "label": "Your payment record",
+    "strength": 0.6,
+    "text": "I have paid every term on time for two years."
+   },
+   {
+    "id": "c_friend",
+    "label": "Other parents",
+    "strength": 0.15,
+    "text": "Other parents told me you are flexible."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q_board",
+    "text": "What do you need to show the board before exams?",
+    "type": "calibrated",
+    "topic": "priorities"
+   },
+   {
+    "id": "q_fee",
+    "text": "How does the late fee get decided?",
+    "type": "calibrated",
+    "topic": "fee"
+   },
+   {
+    "id": "q_when",
+    "text": "When exactly does the school need the money by?",
+    "type": "calibrated",
+    "topic": "timing"
+   },
+   {
+    "id": "q_plans",
+    "text": "Do you ever allow payment plans?",
+    "type": "closed",
+    "topic": "plans"
+   },
+   {
+    "id": "q_strict",
+    "text": "Why are you so strict about this?",
+    "type": "accusing",
+    "topic": "priorities"
+   }
+  ],
+  "facts": [
+   {
+    "id": "f_board",
+    "topic": "priorities",
+    "text": "The board wants proof of collection before exams. I need something in writing for my file.",
+    "learnerNote": "She needs a written plan she can show the board. A signed plan is cheap for you.",
+    "minTrust": 45,
+    "viaLabel": "accountability_pressure"
+   },
+   {
+    "id": "f_fee",
+    "topic": "fee",
+    "text": "The late fee is actually my call. I can waive it if there is a signed plan.",
+    "learnerNote": "The late fee can be waived with a written plan.",
+    "minTrust": 55
+   },
+   {
+    "id": "f_exam",
+    "topic": "timing",
+    "text": "Exam fees are due to the council in three weeks. I need at least K1,000 before then. After that the balance can wait.",
+    "learnerNote": "The real deadline is three weeks. K1,000 is enough before then.",
+    "minTrust": 50,
+    "mirrorable": true
+   }
+  ],
+  "tactics": [
+   {
+    "id": "t_exam",
+    "atProgress": 0.3,
+    "kind": "false_deadline",
+    "line": "No full payment, no exam. There are no exceptions.",
+    "isBluff": true,
+    "revealsFact": "f_exam"
+   },
+   {
+    "id": "t_precedent",
+    "atProgress": 0.55,
+    "kind": "precedent",
+    "line": "If I do this for you, every parent will ask for the same.",
+    "isBluff": false,
+    "truth": "I am not saying no. I need a way to document it that I can defend to the board.",
+    "revealsFact": "f_board"
+   }
+  ],
+  "labels": [
+   {
+    "id": "l_board",
+    "text": "It sounds like you have to answer to the board.",
+    "feeling": "accountability_pressure"
+   },
+   {
+    "id": "l_strict",
+    "text": "It sounds like you enjoy being strict.",
+    "feeling": "strict"
+   },
+   {
+    "id": "l_tired",
+    "text": "It sounds like this is a busy time for you.",
+    "feeling": "tired"
+   }
+  ],
+  "teaching": {
+   "keyInsight": "She needs proof for her board more than she needs all the money today. A signed plan gives her that.",
+   "hiddenOpportunity": "A signed written plan is cheap for you and valuable to her. In exchange she can lower the upfront amount and waive the late fee.",
+   "commonMistakes": [
+    "Arguing about the policy instead of asking what she needs",
+    "Skipping the written plan",
+    "Giving in to 'no exceptions' without asking what the real deadline is"
+   ]
+  }
+ },
+ {
+  "id": "s5_cousin_loan",
+  "title": "A cousin asks for K500",
+  "level": 2,
+  "tracks": [
+   "employee",
+   "student",
+   "family",
+   "piecework"
+  ],
+  "modules": [
+   "0a",
+   "1-0"
+  ],
+  "principles": [
+   "p6_empathy",
+   "p8_boundaries"
+  ],
+  "setup": "Your cousin asks to borrow K500 until the end of the month. You only have K300 free this month. Last time, he did not repay you.",
+  "yourGoal": "Protect your own money without breaking the relationship, and see if there is another way to help.",
+  "counterpart": {
+   "name": "Cousin Mulenga",
+   "role": "Your cousin",
+   "persona": "Warm, proud, struggling. Finds it hard to ask for help.",
+   "firmness": 0.4,
+   "anchorPull": 0.3,
+   "trustStart": 60,
+   "tensionStart": 30,
+   "feeling": "ashamed",
+   "openingLine": "Please, cousin. I need K500 until the end of the month. You know I would help you if it was the other way round.",
+   "acceptLine": "Thank you. That helps me a lot. I will not forget this.",
+   "walkLine": "Okay. I understand. I will find another way.",
+   "breakdownLine": "I should not have asked. Forget it."
+  },
+  "issues": [
+   {
+    "id": "amount",
+    "label": "Amount you give",
+    "options": [
+     0,
+     100,
+     200,
+     300,
+     500
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.65,
+    "wCounter": 0.5,
+    "main": true,
+    "unit": "K"
+   },
+   {
+    "id": "terms",
+    "label": "How it works",
+    "options": [
+     0,
+     1,
+     2
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.25,
+    "wCounter": 0.2,
+    "optionLabels": [
+     "a gift",
+     "a loan, repaid in 3 months",
+     "a loan, repaid in 1 month"
+    ]
+   },
+   {
+    "id": "jobhelp",
+    "label": "Help finding work",
+    "options": [
+     0,
+     1
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.1,
+    "wCounter": 0.3,
+    "optionLabels": [
+     "no",
+     "you introduce him to your contacts"
+    ]
+   }
+  ],
+  "mainIssue": "amount",
+  "learnerWalkUtility": 0.45,
+  "learnerBatnaOffer": {
+   "amount": 0,
+   "terms": 2,
+   "jobhelp": 0
+  },
+  "learnerTargetOffer": {
+   "amount": 100,
+   "terms": 2,
+   "jobhelp": 0
+  },
+  "counterTargetOffer": {
+   "amount": 500,
+   "terms": 0,
+   "jobhelp": 1
+  },
+  "counterReserveOffer": {
+   "amount": 200,
+   "terms": 2,
+   "jobhelp": 1
+  },
+  "batnaText": "You can say no kindly and offer to help in another way. It costs you nothing, but it may hurt the relationship.",
+  "patienceTotal": 14,
+  "prepLimit": 2,
+  "prep": [
+   {
+    "id": "p_budget",
+    "label": "Check your own budget before you speak to him",
+    "grantsCriterion": "c_budget",
+    "revealsBatna": true
+   },
+   {
+    "id": "p_history",
+    "label": "Remember what happened with the last loan",
+    "grantsCriterion": "c_history"
+   },
+   {
+    "id": "p_mutual",
+    "label": "Ask a mutual friend what is going on with him",
+    "grantsFact": "f_interview"
+   },
+   {
+    "id": "p_family",
+    "label": "Think about what the rest of the family will say if you refuse",
+    "grantsCriterion": "c_guilt"
+   }
+  ],
+  "criteria": [
+   {
+    "id": "c_budget",
+    "label": "Your own budget",
+    "strength": 0.6,
+    "text": "I have only K300 free this month, and my rent is due."
+   },
+   {
+    "id": "c_history",
+    "label": "The last loan",
+    "strength": 0.4,
+    "text": "Last time I lent you money, it took six months to come back."
+   },
+   {
+    "id": "c_guilt",
+    "label": "Family helps family",
+    "strength": 0.1,
+    "text": "You are family, so I should give you whatever you ask."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q_what",
+    "text": "What is the money for, exactly?",
+    "type": "calibrated",
+    "topic": "need"
+   },
+   {
+    "id": "q_how",
+    "text": "What would help you most right now?",
+    "type": "calibrated",
+    "topic": "help"
+   },
+   {
+    "id": "q_feel",
+    "text": "How are you feeling about everything?",
+    "type": "calibrated",
+    "topic": "feelings"
+   },
+   {
+    "id": "q_repay",
+    "text": "Will you pay me back this time?",
+    "type": "closed",
+    "topic": "repay"
+   },
+   {
+    "id": "q_blame",
+    "text": "Why do you always ask me?",
+    "type": "accusing",
+    "topic": "need"
+   }
+  ],
+  "facts": [
+   {
+    "id": "f_interview",
+    "topic": "need",
+    "text": "I have a job interview on Monday. I need K200 for transport and a clean shirt. The rest I was going to use to catch up on rent.",
+    "learnerNote": "The real need is about K200, for an interview.",
+    "minTrust": 45,
+    "viaLabel": "ashamed"
+   },
+   {
+    "id": "f_job",
+    "topic": "help",
+    "text": "Honestly, an introduction to someone at your company would help me more than the money.",
+    "learnerNote": "An introduction to your contacts is worth more to him than cash, and costs you little.",
+    "minTrust": 55,
+    "mirrorable": true
+   },
+   {
+    "id": "f_pride",
+    "topic": "feelings",
+    "text": "I did not want to ask. I feel bad. But I did not know who else to turn to.",
+    "learnerNote": "He is ashamed to be asking.",
+    "minTrust": 50
+   }
+  ],
+  "tactics": [
+   {
+    "id": "t_guilt",
+    "atProgress": 0.3,
+    "kind": "guilt",
+    "line": "Family helps family. If you say no, then you are not really my cousin.",
+    "isBluff": true,
+    "revealsFact": "f_interview"
+   },
+   {
+    "id": "t_monday",
+    "atProgress": 0.6,
+    "kind": "urgency",
+    "line": "I need an answer today. The interview is on Monday.",
+    "isBluff": false,
+    "truth": "It is true. If I do not have the fare by Sunday, I cannot go.",
+    "revealsFact": "f_job"
+   }
+  ],
+  "labels": [
+   {
+    "id": "l_ashamed",
+    "text": "It sounds like it is hard for you to ask me.",
+    "feeling": "ashamed"
+   },
+   {
+    "id": "l_money",
+    "text": "It sounds like you think I have a lot of money.",
+    "feeling": "accusing"
+   },
+   {
+    "id": "l_rush",
+    "text": "It sounds like you are in a hurry.",
+    "feeling": "time_pressure"
+   }
+  ],
+  "teaching": {
+   "keyInsight": "Saying no kindly is not the same as saying no. You can protect your money and still help.",
+   "hiddenOpportunity": "His real need is about K200 and a job introduction. You can give a smaller gift and an introduction, and keep your relationship.",
+   "commonMistakes": [
+    "Giving in to guilt",
+    "Lending money you cannot afford to lose",
+    "Saying no without asking what the real need is"
+   ]
+  }
+ },
+ {
+  "id": "s6_lender_terms",
+  "title": "Better terms on a loan",
+  "level": 4,
+  "tracks": [
+   "employee",
+   "trader",
+   "piecework",
+   "family"
+  ],
+  "modules": [
+   "1-2",
+   "3-3"
+  ],
+  "principles": [
+   "p1_numbers",
+   "p4_evidence",
+   "p5_trade"
+  ],
+  "setup": "You borrowed K2,000 from a digital lender. The terms are 5 percent a month, a K75 fee, repayable in 3 months. You want better terms before you sign again or restructure.",
+  "yourGoal": "Lower the total cost without giving up what matters to you, and keep a good record with the lender.",
+  "counterpart": {
+   "name": "Ba Chola",
+   "role": "Loan officer",
+   "persona": "Scripted and polite. Quotes policy. Has some room to move but is judged on defaults.",
+   "firmness": 0.6,
+   "anchorPull": 0.45,
+   "trustStart": 40,
+   "tensionStart": 30,
+   "feeling": "default_worry",
+   "openingLine": "Your loan is K2,000 at 5 percent a month, with a K75 processing fee, over 3 months. These are our standard terms.",
+   "acceptLine": "I can approve that. Let me send the new agreement for you to sign.",
+   "walkLine": "Then I will keep the standard terms on file if you change your mind.",
+   "breakdownLine": "I am ending this call."
+  },
+  "issues": [
+   {
+    "id": "rate",
+    "label": "Interest per month (%)",
+    "options": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.4,
+    "wCounter": 0.4,
+    "main": true
+   },
+   {
+    "id": "fee",
+    "label": "Processing fee",
+    "options": [
+     0,
+     25,
+     50,
+     75
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.25,
+    "wCounter": 0.15,
+    "unit": "K"
+   },
+   {
+    "id": "term",
+    "label": "Months to repay",
+    "options": [
+     3,
+     6,
+     9
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.2,
+    "wCounter": 0.15
+   },
+   {
+    "id": "autopay",
+    "label": "Automatic payments",
+    "options": [
+     0,
+     1
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.15,
+    "wCounter": 0.3,
+    "optionLabels": [
+     "manual",
+     "automatic"
+    ]
+   }
+  ],
+  "mainIssue": "rate",
+  "learnerBatnaOffer": {
+   "rate": 4,
+   "fee": 75,
+   "term": 6,
+   "autopay": 0
+  },
+  "learnerTargetOffer": {
+   "rate": 2,
+   "fee": 0,
+   "term": 9,
+   "autopay": 0
+  },
+  "counterTargetOffer": {
+   "rate": 5,
+   "fee": 75,
+   "term": 3,
+   "autopay": 1
+  },
+  "counterReserveOffer": {
+   "rate": 3,
+   "fee": 25,
+   "term": 6,
+   "autopay": 1
+  },
+  "batnaText": "Another lender offered 4 percent a month, a K75 fee, and 6 months to repay.",
+  "patienceTotal": 18,
+  "prepLimit": 2,
+  "prep": [
+   {
+    "id": "p_quote",
+    "label": "Get a written quote from another lender",
+    "grantsCriterion": "c_quote",
+    "revealsBatna": true
+   },
+   {
+    "id": "p_terms",
+    "label": "Read your agreement and find the fee screen",
+    "grantsCriterion": "c_terms"
+   },
+   {
+    "id": "p_record",
+    "label": "Print your repayment history",
+    "grantsCriterion": "c_record"
+   },
+   {
+    "id": "p_friend",
+    "label": "Ask a friend who renegotiated a loan how it went",
+    "grantsFact": "f_fee"
+   }
+  ],
+  "criteria": [
+   {
+    "id": "c_quote",
+    "label": "Competing quote",
+    "strength": 0.7,
+    "text": "Another lender offered me 4 percent a month, and it showed the fee upfront."
+   },
+   {
+    "id": "c_terms",
+    "label": "Fee not shown upfront",
+    "strength": 0.5,
+    "text": "The K75 fee only appeared on the final screen. Bank of Zambia rules require fees to be disclosed."
+   },
+   {
+    "id": "c_record",
+    "label": "Repayment record",
+    "strength": 0.5,
+    "text": "I have never missed a payment on any loan with you."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q_worry",
+    "text": "What worries you most about loans like mine?",
+    "type": "calibrated",
+    "topic": "risk"
+   },
+   {
+    "id": "q_fee",
+    "text": "How are fees decided on a loan like this?",
+    "type": "calibrated",
+    "topic": "fees"
+   },
+   {
+    "id": "q_auto",
+    "text": "What options exist if I set up automatic payments?",
+    "type": "calibrated",
+    "topic": "autopay"
+   },
+   {
+    "id": "q_flex",
+    "text": "Can anything be changed at all?",
+    "type": "closed",
+    "topic": "fees"
+   },
+   {
+    "id": "q_cheat",
+    "text": "Why do you hide your fees?",
+    "type": "accusing",
+    "topic": "fees"
+   }
+  ],
+  "facts": [
+   {
+    "id": "f_default",
+    "topic": "risk",
+    "text": "We lose money when people stop paying. Customers on automatic payments almost never default. That is what the company watches.",
+    "learnerNote": "Automatic payments are valuable to him because they reduce default.",
+    "minTrust": 45,
+    "viaLabel": "default_worry"
+   },
+   {
+    "id": "f_fee",
+    "topic": "fees",
+    "text": "Honestly, the processing fee can be reduced by the branch manager for good customers.",
+    "learnerNote": "The fee can be cut for good customers.",
+    "minTrust": 55
+   },
+   {
+    "id": "f_term",
+    "topic": "autopay",
+    "text": "Longer terms are fine with us if the repayments are automatic. It is the manual ones we worry about.",
+    "learnerNote": "He will allow a longer term if payments are automatic.",
+    "minTrust": 50,
+    "mirrorable": true
+   }
+  ],
+  "tactics": [
+   {
+    "id": "t_standard",
+    "atProgress": 0.25,
+    "kind": "authority_limit",
+    "line": "These are standard terms. I cannot change anything.",
+    "isBluff": true,
+    "revealsFact": "f_fee"
+   },
+   {
+    "id": "t_expires",
+    "atProgress": 0.5,
+    "kind": "false_deadline",
+    "line": "This offer expires today. After that I cannot hold it.",
+    "isBluff": true
+   }
+  ],
+  "labels": [
+   {
+    "id": "l_default",
+    "text": "It sounds like you worry about getting paid back.",
+    "feeling": "default_worry"
+   },
+   {
+    "id": "l_script",
+    "text": "It sounds like you have to follow a script.",
+    "feeling": "scripted"
+   },
+   {
+    "id": "l_busy",
+    "text": "It sounds like it has been a busy day.",
+    "feeling": "tired"
+   }
+  ],
+  "teaching": {
+   "keyInsight": "A lender fears default more than he fears a lower rate. Automatic payments reduce his risk, and cost you little.",
+   "hiddenOpportunity": "Offer automatic payments in exchange for a lower fee and a longer term. The fee can be cut for good customers.",
+   "commonMistakes": [
+    "Asking only about the rate",
+    "Not getting a competing quote",
+    "Believing 'standard terms' means 'no room'"
+   ]
+  }
+ },
+ {
+  "id": "s7_customer_discount",
+  "title": "A customer wants a discount",
+  "level": 3,
+  "tracks": [
+   "trader",
+   "family",
+   "piecework",
+   "employee"
+  ],
+  "modules": [
+   "2-4"
+  ],
+  "principles": [
+   "p1_numbers",
+   "p2_interests",
+   "p5_trade",
+   "p7_pressure"
+  ],
+  "setup": "You run a tailoring business. A customer wants five dresses. She says another tailor quoted K55 each. Your cost is K30 a dress, and your fixed costs are K900 a month.",
+  "yourGoal": "Win the order at a price that still makes you a profit, with a deposit, without giving the work away.",
+  "counterpart": {
+   "name": "Ba Namwaka",
+   "role": "Customer",
+   "persona": "Friendly but firm, comparing options. Under quiet stress about something.",
+   "firmness": 0.55,
+   "anchorPull": 0.5,
+   "trustStart": 45,
+   "tensionStart": 25,
+   "feeling": "event_stress",
+   "openingLine": "I need five dresses. Another tailor told me K55 each. Can you match that?",
+   "acceptLine": "Yes, that works for me. Let us agree it.",
+   "walkLine": "Then I will see the other tailor.",
+   "breakdownLine": "I will go somewhere else."
+  },
+  "issues": [
+   {
+    "id": "price",
+    "label": "Price per dress",
+    "options": [
+     55,
+     60,
+     65,
+     70,
+     75,
+     80,
+     85
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.5,
+    "wCounter": 0.35,
+    "main": true,
+    "unit": "K"
+   },
+   {
+    "id": "deposit",
+    "label": "Deposit paid upfront (%)",
+    "options": [
+     0,
+     25,
+     50
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.3,
+    "wCounter": 0.25
+   },
+   {
+    "id": "days",
+    "label": "Days to deliver",
+    "options": [
+     7,
+     10,
+     14,
+     21
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.2,
+    "wCounter": 0.4
+   }
+  ],
+  "mainIssue": "price",
+  "learnerBatnaOffer": {
+   "price": 60,
+   "deposit": 25,
+   "days": 14
+  },
+  "learnerTargetOffer": {
+   "price": 85,
+   "deposit": 50,
+   "days": 21
+  },
+  "counterTargetOffer": {
+   "price": 55,
+   "deposit": 0,
+   "days": 7
+  },
+  "counterReserveOffer": {
+   "price": 70,
+   "deposit": 25,
+   "days": 10
+  },
+  "batnaText": "You have two other customers who would pay about K60 per dress with a 25 percent deposit and 14 days.",
+  "patienceTotal": 16,
+  "prepLimit": 2,
+  "prep": [
+   {
+    "id": "p_costs",
+    "label": "Work out your real costs per dress",
+    "grantsCriterion": "c_costs"
+   },
+   {
+    "id": "p_samples",
+    "label": "Bring photos of finished work and reviews",
+    "grantsCriterion": "c_quality"
+   },
+   {
+    "id": "p_market",
+    "label": "Check what other tailors really charge",
+    "grantsCriterion": "c_market",
+    "revealsBatna": true
+   },
+   {
+    "id": "p_mutual",
+    "label": "Ask a mutual friend what the customer needs the dresses for",
+    "grantsFact": "f_wedding"
+   }
+  ],
+  "criteria": [
+   {
+    "id": "c_costs",
+    "label": "Your real costs",
+    "strength": 0.7,
+    "text": "Fabric and thread cost me K30 a dress, and my rent and tools cost K900 a month. Below K60 I lose money."
+   },
+   {
+    "id": "c_quality",
+    "label": "Quality of your work",
+    "strength": 0.55,
+    "text": "Here are photos of my last wedding orders and what customers said."
+   },
+   {
+    "id": "c_market",
+    "label": "Other tailors",
+    "strength": 0.5,
+    "text": "The tailors I checked charge K65 to K80 for this kind of work."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q_event",
+    "text": "What are the dresses for?",
+    "type": "calibrated",
+    "topic": "timing"
+   },
+   {
+    "id": "q_important",
+    "text": "What matters most to you in choosing a tailor?",
+    "type": "calibrated",
+    "topic": "priorities"
+   },
+   {
+    "id": "q_budget",
+    "text": "How are you thinking about your budget?",
+    "type": "calibrated",
+    "topic": "budget"
+   },
+   {
+    "id": "q_other",
+    "text": "Is the other tailor good?",
+    "type": "closed",
+    "topic": "other"
+   },
+   {
+    "id": "q_cheap",
+    "text": "Why do you only care about price?",
+    "type": "accusing",
+    "topic": "priorities"
+   }
+  ],
+  "facts": [
+   {
+    "id": "f_wedding",
+    "topic": "timing",
+    "text": "The wedding is in ten days. I cannot wait three weeks. That is why I am asking around.",
+    "learnerNote": "She needs the dresses in ten days. Quick delivery is worth real money to her.",
+    "minTrust": 40,
+    "viaLabel": "event_stress"
+   },
+   {
+    "id": "f_budget",
+    "topic": "budget",
+    "text": "My total budget is about K350, and I would rather spend it all with one person I trust.",
+    "learnerNote": "Her total budget is about K350, which is K70 a dress.",
+    "minTrust": 55
+   },
+   {
+    "id": "f_other",
+    "topic": "priorities",
+    "text": "The other tailor cannot start for two weeks. He said K55, but he is slow.",
+    "learnerNote": "The other tailor cannot meet her timing.",
+    "minTrust": 50,
+    "mirrorable": true
+   }
+  ],
+  "tactics": [
+   {
+    "id": "t_cheaper",
+    "atProgress": 0.3,
+    "kind": "competitor_price",
+    "line": "The other tailor said K55. Take it or I walk.",
+    "isBluff": true,
+    "revealsFact": "f_other"
+   },
+   {
+    "id": "t_regular",
+    "atProgress": 0.6,
+    "kind": "promise",
+    "line": "If you give me this price I will bring all my friends. You will have lots of work.",
+    "isBluff": true
+   }
+  ],
+  "labels": [
+   {
+    "id": "l_stress",
+    "text": "It sounds like this wedding is putting a lot of pressure on you.",
+    "feeling": "event_stress"
+   },
+   {
+    "id": "l_cheap",
+    "text": "It sounds like you are only looking for the cheapest.",
+    "feeling": "cheap"
+   },
+   {
+    "id": "l_tired",
+    "text": "It sounds like you have already been to several tailors.",
+    "feeling": "tired"
+   }
+  ],
+  "teaching": {
+   "keyInsight": "Time is worth more to her than a few kwacha. You can protect your price by selling speed.",
+   "hiddenOpportunity": "She needs the dresses in ten days, and her budget is around K70 a dress. Quick delivery for a higher price and a deposit works for both.",
+   "commonMistakes": [
+    "Matching the competitor's price",
+    "Not knowing your own costs",
+    "Cutting your price when quality and speed are what she really needs"
+   ]
+  }
+ },
+ {
+  "id": "s8_fridge_refund",
+  "title": "A fridge that stopped cooling",
+  "level": 3,
+  "tracks": [
+   "family",
+   "employee",
+   "trader",
+   "student"
+  ],
+  "modules": [
+   "3-5"
+  ],
+  "principles": [
+   "p4_evidence",
+   "p6_empathy",
+   "p7_pressure"
+  ],
+  "setup": "You bought a K6,500 fridge two weeks ago. It has stopped cooling. The shop owner points to a 'No refunds' sign and offers a repair that will take six to eight weeks.",
+  "yourGoal": "Get a replacement or refund quickly, using your rights, without making an enemy.",
+  "counterpart": {
+   "name": "Ba Daka",
+   "role": "Shop owner",
+   "persona": "Defensive. Has been burnt by complaints before. Cares about his reputation.",
+   "firmness": 0.6,
+   "anchorPull": 0.35,
+   "trustStart": 40,
+   "tensionStart": 40,
+   "feeling": "defensive",
+   "openingLine": "No refunds. Check the sign. I can send it for repair. It takes six to eight weeks.",
+   "acceptLine": "Alright. Let us do it that way. I will write it up now.",
+   "walkLine": "Then there is nothing more I can do.",
+   "breakdownLine": "Leave my shop."
+  },
+  "issues": [
+   {
+    "id": "remedy",
+    "label": "What you get",
+    "options": [
+     1,
+     2,
+     3
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.55,
+    "wCounter": 0.35,
+    "main": true,
+    "optionLabels": [
+     "a repair",
+     "a replacement fridge",
+     "a full refund"
+    ]
+   },
+   {
+    "id": "days",
+    "label": "Days until it is sorted",
+    "options": [
+     3,
+     7,
+     14,
+     42
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.35,
+    "wCounter": 0.15
+   },
+   {
+    "id": "quiet",
+    "label": "Whether you take it further",
+    "options": [
+     0,
+     1
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.1,
+    "wCounter": 0.5,
+    "optionLabels": [
+     "you may report it",
+     "you will not escalate"
+    ]
+   }
+  ],
+  "mainIssue": "remedy",
+  "learnerBatnaOffer": {
+   "remedy": 2,
+   "days": 42,
+   "quiet": 0
+  },
+  "learnerTargetOffer": {
+   "remedy": 3,
+   "days": 3,
+   "quiet": 0
+  },
+  "counterTargetOffer": {
+   "remedy": 1,
+   "days": 42,
+   "quiet": 1
+  },
+  "counterReserveOffer": {
+   "remedy": 2,
+   "days": 7,
+   "quiet": 1
+  },
+  "batnaText": "You can report the shop to the Competition and Consumer Protection Commission (CCPC, 5678). It may take a few weeks but your rights are strong.",
+  "patienceTotal": 16,
+  "prepLimit": 2,
+  "prep": [
+   {
+    "id": "p_law",
+    "label": "Find out what the law says and how to reach the CCPC",
+    "grantsCriterion": "c_law",
+    "revealsBatna": true
+   },
+   {
+    "id": "p_receipt",
+    "label": "Find your receipt and warranty card",
+    "grantsCriterion": "c_receipt"
+   },
+   {
+    "id": "p_proof",
+    "label": "Take photos and a short video showing it is not cooling",
+    "grantsCriterion": "c_defect"
+   },
+   {
+    "id": "p_ask",
+    "label": "Ask a neighbour what happened when she complained to this shop",
+    "grantsFact": "f_fear"
+   }
+  ],
+  "criteria": [
+   {
+    "id": "c_law",
+    "label": "The law",
+    "strength": 0.85,
+    "text": "Section 49 of the Competition and Consumer Protection Act says defective goods must be replaced or refunded. A 'no refunds' sign does not change that."
+   },
+   {
+    "id": "c_receipt",
+    "label": "Your receipt",
+    "strength": 0.6,
+    "text": "Here is my receipt from two weeks ago, and the warranty card."
+   },
+   {
+    "id": "c_defect",
+    "label": "Proof of the fault",
+    "strength": 0.5,
+    "text": "Here are photos and a video showing the fridge is not cooling at all."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q_stock",
+    "text": "What options do you have for a customer in this situation?",
+    "type": "calibrated",
+    "topic": "options"
+   },
+   {
+    "id": "q_worry",
+    "text": "What worries you most about a case like this?",
+    "type": "calibrated",
+    "topic": "fear"
+   },
+   {
+    "id": "q_repair",
+    "text": "Why does a repair take so long?",
+    "type": "calibrated",
+    "topic": "repair"
+   },
+   {
+    "id": "q_sign",
+    "text": "Is that sign really valid?",
+    "type": "closed",
+    "topic": "options"
+   },
+   {
+    "id": "q_cheat",
+    "text": "Why do you sell broken fridges?",
+    "type": "accusing",
+    "topic": "fear"
+   }
+  ],
+  "facts": [
+   {
+    "id": "f_fear",
+    "topic": "fear",
+    "text": "Last month a customer reported me to the CCPC. I spent days answering questions. I do not want that again.",
+    "learnerNote": "He is afraid of a CCPC complaint and wants to avoid one.",
+    "minTrust": 45,
+    "viaLabel": "defensive"
+   },
+   {
+    "id": "f_stock",
+    "topic": "options",
+    "text": "I have the same fridge in stock. Replacing it costs me less than an angry customer and a complaint.",
+    "learnerNote": "He has a replacement in stock and would rather swap it.",
+    "minTrust": 50
+   },
+   {
+    "id": "f_supplier",
+    "topic": "repair",
+    "text": "The supplier takes six weeks to repair anything. That is why I said that.",
+    "learnerNote": "The long repair time is his supplier's, not his.",
+    "minTrust": 40,
+    "mirrorable": true
+   }
+  ],
+  "tactics": [
+   {
+    "id": "t_sign",
+    "atProgress": 0.25,
+    "kind": "authority",
+    "line": "No refunds. It is on the sign. That is the rule.",
+    "isBluff": true,
+    "revealsFact": "f_stock"
+   },
+   {
+    "id": "t_maker",
+    "atProgress": 0.5,
+    "kind": "deflection",
+    "line": "The manufacturer decides. It is not up to me.",
+    "isBluff": true
+   }
+  ],
+  "labels": [
+   {
+    "id": "l_def",
+    "text": "It sounds like you do not want any more trouble.",
+    "feeling": "defensive"
+   },
+   {
+    "id": "l_greedy",
+    "text": "It sounds like you only care about the sale.",
+    "feeling": "cheap"
+   },
+   {
+    "id": "l_tired",
+    "text": "It sounds like it has been a hard month.",
+    "feeling": "tired"
+   }
+  ],
+  "teaching": {
+   "keyInsight": "Your rights are your strongest evidence, but a calm tone gets the result faster.",
+   "hiddenOpportunity": "He fears a complaint and has a replacement in stock. Offer to keep it private in return for a quick replacement.",
+   "commonMistakes": [
+    "Threatening to post online",
+    "Arguing about the sign instead of citing the law",
+    "Accepting a repair that takes six weeks"
+   ]
+  }
+ },
+ {
+  "id": "s9_contractor_fee",
+  "title": "A job that asks for money first",
+  "level": 4,
+  "tracks": [
+   "piecework",
+   "student",
+   "employee",
+   "trader",
+   "family"
+  ],
+  "modules": [
+   "0c",
+   "3-2"
+  ],
+  "principles": [
+   "p1_numbers",
+   "p7_pressure",
+   "p8_boundaries"
+  ],
+  "setup": "A contractor offers a K3,000 painting job starting tomorrow. First you must pay K150 'registration' by mobile money. He says others have already paid.",
+  "yourGoal": "Decide whether this is a real job. Not every negotiation should end in a deal.",
+  "counterpart": {
+   "name": "Ba Joe",
+   "role": "Contractor",
+   "persona": "Friendly, fast-talking, always in a hurry.",
+   "firmness": 0.8,
+   "anchorPull": 0.3,
+   "trustStart": 50,
+   "tensionStart": 20,
+   "feeling": "urgency",
+   "openingLine": "K3,000 for three days of painting, starting tomorrow. You just pay K150 registration by mobile money first. Others already paid.",
+   "acceptLine": "Good. Send the money and I will see you tomorrow.",
+   "walkLine": "Your loss. Plenty of others want it.",
+   "breakdownLine": "Forget it. You are wasting my time."
+  },
+  "issues": [
+   {
+    "id": "fee",
+    "label": "Fee you pay first",
+    "options": [
+     0,
+     50,
+     100,
+     150
+    ],
+    "learnerDir": -1,
+    "counterDir": 1,
+    "wLearner": 0.6,
+    "wCounter": 0.5,
+    "main": true,
+    "unit": "K"
+   },
+   {
+    "id": "contract",
+    "label": "Written contract before you pay",
+    "options": [
+     0,
+     1
+    ],
+    "learnerDir": 1,
+    "counterDir": -1,
+    "wLearner": 0.4,
+    "wCounter": 0.5,
+    "optionLabels": [
+     "no contract",
+     "written contract"
+    ]
+   }
+  ],
+  "mainIssue": "fee",
+  "learnerWalkUtility": 0.6,
+  "learnerBatnaOffer": {
+   "fee": 0,
+   "contract": 1
+  },
+  "learnerTargetOffer": {
+   "fee": 0,
+   "contract": 1
+  },
+  "counterTargetOffer": {
+   "fee": 150,
+   "contract": 0
+  },
+  "counterReserveOffer": {
+   "fee": 50,
+   "contract": 0
+  },
+  "batnaText": "You walk away and keep your K150. You lose nothing but the chance of a job that may not exist.",
+  "patienceTotal": 14,
+  "prepLimit": 2,
+  "noValidDeal": true,
+  "prep": [
+   {
+    "id": "p_friends",
+    "label": "Ask people you trust whether they have worked for him",
+    "grantsFact": "f_nobody"
+   },
+   {
+    "id": "p_register",
+    "label": "Check whether his business is registered",
+    "grantsFact": "f_unreg"
+   },
+   {
+    "id": "p_ref",
+    "label": "Ask for a reference from a past customer",
+    "grantsCriterion": "c_ref"
+   }
+  ],
+  "criteria": [
+   {
+    "id": "c_ref",
+    "label": "No references",
+    "strength": 0.5,
+    "text": "I asked for a past customer's number and you could not give me one."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q_contract",
+    "text": "What does the written agreement say?",
+    "type": "calibrated",
+    "topic": "contract"
+   },
+   {
+    "id": "q_refund",
+    "text": "What happens to my K150 if the job does not start?",
+    "type": "calibrated",
+    "topic": "refund"
+   },
+   {
+    "id": "q_company",
+    "text": "How does your company usually work with new people?",
+    "type": "calibrated",
+    "topic": "company"
+   },
+   {
+    "id": "q_real",
+    "text": "Is this a real job?",
+    "type": "closed",
+    "topic": "contract"
+   },
+   {
+    "id": "q_scam",
+    "text": "Are you a scammer?",
+    "type": "accusing",
+    "topic": "contract"
+   }
+  ],
+  "facts": [
+   {
+    "id": "f_nocontract",
+    "topic": "contract",
+    "text": "There is no written agreement. I never do paperwork. This is how it works.",
+    "learnerNote": "There is no written agreement at all.",
+    "minTrust": 45
+   },
+   {
+    "id": "f_norefund",
+    "topic": "refund",
+    "text": "The fee is not refundable. That is the rule.",
+    "learnerNote": "The fee cannot be refunded.",
+    "minTrust": 40
+   },
+   {
+    "id": "f_company",
+    "topic": "company",
+    "text": "I work for myself. There is no company, just me and a few boys.",
+    "learnerNote": "There is no registered company.",
+    "minTrust": 50
+   },
+   {
+    "id": "f_nobody",
+    "topic": "reputation",
+    "text": "(Two people you trust say nobody they know has been paid for a job.)",
+    "learnerNote": "People you trust say nobody was ever paid.",
+    "minTrust": 0
+   },
+   {
+    "id": "f_unreg",
+    "topic": "registration",
+    "text": "(You find no business registered under his name.)",
+    "learnerNote": "His business is not registered.",
+    "minTrust": 0
+   },
+   {
+    "id": "f_pressure",
+    "topic": "urgency",
+    "text": "Honestly, I need the fee today. The job is not guaranteed.",
+    "learnerNote": "He admits the job is not guaranteed.",
+    "minTrust": 55,
+    "viaLabel": "urgency"
+   }
+  ],
+  "tactics": [
+   {
+    "id": "t_others",
+    "atProgress": 0.25,
+    "kind": "social_proof",
+    "line": "Others have already paid. Places are going fast.",
+    "isBluff": true,
+    "revealsFact": "f_company"
+   },
+   {
+    "id": "t_ten",
+    "atProgress": 0.5,
+    "kind": "false_deadline",
+    "line": "Pay in ten minutes or I give it to the next person.",
+    "isBluff": true,
+    "revealsFact": "f_norefund"
+   }
+  ],
+  "labels": [
+   {
+    "id": "l_hurry",
+    "text": "It sounds like you are in a hurry.",
+    "feeling": "urgency"
+   },
+   {
+    "id": "l_prof",
+    "text": "It sounds like you take pride in your work.",
+    "feeling": "proud"
+   },
+   {
+    "id": "l_stress",
+    "text": "It sounds like you are under pressure.",
+    "feeling": "stressed"
+   }
+  ],
+  "teaching": {
+   "keyInsight": "A deal that needs your money first and gives you nothing in writing is not a deal. Walking away is a win.",
+   "hiddenOpportunity": "There is none. The skill here is to find out enough to be sure, then leave calmly.",
+   "commonMistakes": [
+    "Paying a 'reduced' fee to be polite",
+    "Believing 'others already paid'",
+    "Negotiating the fee instead of asking about the contract"
+   ]
+  }
+ }
+]
