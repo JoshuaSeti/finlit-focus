@@ -12,6 +12,7 @@ import Index from "./pages/Index";
 import About from "./pages/About";
 import MemberWorld from "./pages/MemberWorld";
 import ResourcesAndBlog from "./pages/ResourcesAndBlog";
+import { NegotiationSimulator } from '@/pages/simulator/NegotiationSimulator';
 import BlogPost from "./pages/BlogPost";
 import Programs from "./pages/Programs";
 import ProgramApply from "./pages/ProgramApply";
@@ -93,7 +94,7 @@ const App = () => (
             <Route path="/learn/*" element={<Navigate to="/modules" replace />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/verify/:id" element={<VerifyCertificate />} />
-            
+            <Route path="/simulator" element={<NegotiationSimulator />} />
             {/* Auth Routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/facilitator/login" element={<FacilitatorLogin />} />
