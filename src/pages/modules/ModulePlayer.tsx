@@ -9,6 +9,8 @@ import { touchStreak } from '@/lib/streak';
 import Paywall from '@/components/learning/Paywall';
 import { generateCredentialId } from '@/lib/credentials';
 import { getAccess } from '@/lib/access';
+import { FinStudyBuddy } from '@/components/study/FinStudyBuddy';
+import { GraduationCap } from 'lucide-react';
 import { freeSlug } from '@/lib/placement';
 import { CertificateDialog } from '@/components/certificates/CertificateDialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -80,6 +82,7 @@ const ModulePlayer = () => {
   const [src, setSrc] = useState<string | null>(null);
   const [certOpen, setCertOpen] = useState(false);
   const [certName, setCertName] = useState('');
+  const [finOpen, setFinOpen] = useState(false);
   const [certScore, setCertScore] = useState<number | undefined>(undefined);
   const [title, setTitle] = useState('');
   const [nextModule, setNextModule] = useState<{ slug: string; title: string } | null>(null);
@@ -306,6 +309,15 @@ if (allMods) {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+  variant="outline"
+  size="sm"
+  onClick={() => setFinOpen(true)}
+  className="text-xs rounded-full h-8 px-3.5 border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary font-medium flex items-center gap-1.5 transition-all shadow-xs"
+>
+  <GraduationCap className="w-3.5 h-3.5 text-primary" />
+  <span>Ask Fin</span>
+</Button>
           {simulationStep === 'reading' && !locked && (
             <Button
               variant="default"
@@ -519,7 +531,17 @@ if (allMods) {
   }}
 />
 
-      
+        {/* Fin Study Buddy Drawer */}
+      <FinStudyBuddy
+        currentModuleSlug={slug}
+        currentModuleName={title}
+        isOpen={finOpen}
+        onClose={() => setFinOpen(false)}
+      />
+    </div>
+  );
+};
+    
   
     </div>
   );
