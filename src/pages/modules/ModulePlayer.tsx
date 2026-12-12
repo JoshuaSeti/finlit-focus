@@ -10,6 +10,7 @@ import Paywall from '@/components/learning/Paywall';
 import { generateCredentialId } from '@/lib/credentials';
 import { getAccess } from '@/lib/access';
 import { FinStudyBuddy } from '@/components/study/FinStudyBuddy';
+import { FinFirstLessonGuide } from '@/components/study/FinFirstLessonGuide';
 import { GraduationCap } from 'lucide-react';
 import { freeSlug } from '@/lib/placement';
 import { CertificateDialog } from '@/components/certificates/CertificateDialog';
@@ -82,7 +83,6 @@ const ModulePlayer = () => {
   const [src, setSrc] = useState<string | null>(null);
   const [certOpen, setCertOpen] = useState(false);
   const [certName, setCertName] = useState('');
-  const [finOpen, setFinOpen] = useState(false);
   const [certScore, setCertScore] = useState<number | undefined>(undefined);
   const [title, setTitle] = useState('');
   const [nextModule, setNextModule] = useState<{ slug: string; title: string } | null>(null);
@@ -92,6 +92,14 @@ const ModulePlayer = () => {
   const userId = user?.id ?? null;
   const loadedKey = useRef('');
   const [locked, setLocked] = useState(false);
+  const [finOpen, setFinOpen] = useState(false);
+const [initialPrompt, setInitialPrompt] = useState<string | undefined>(undefined);
+
+const handleLaunchFin = (prompt?: string) => {
+  if (prompt) setInitialPrompt(prompt);
+  setFinOpen(true);
+};
+
 
   // Simulation flow: 'reading' | 'protege' | 'hotseat' | 'debrief'
  const [simulationStep, setSimulationStep] = useState<'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief'>('reading');
@@ -531,13 +539,24 @@ if (allMods) {
   }}
 />
 
-        {/* Fin Study Buddy Drawer */}
-      <FinStudyBuddy
-        currentModuleSlug={slug}
-        currentModuleName={title}
-        isOpen={finOpen}
-        onClose={() => setFinOpen(false)}
-      />
+ {/* First-Lesson Interactive Tour Card */}
+<FinFirstLessonGuide
+  moduleTitle={title || 'this lesson'}
+  onAskFin={(prompt) => handleLaunchFin(prompt)}
+/>
+
+{/* Fin Study Buddy Drawer */}
+<FinStudyBuddy
+  currentModuleSlug={slug}
+  currentModuleName={title}
+  initialPrompt={initialPrompt}
+  isOpen={finOpen}
+  onClose={() => {
+    setFinOpen(false);
+    setInitialPrompt(undefined);
+  }}
+/>
+
     </div>
   );
 };
