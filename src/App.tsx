@@ -42,6 +42,7 @@ import AdminPrograms from "./pages/admin/AdminPrograms";
 import AdminApplications from "./pages/admin/AdminApplications";
 import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
 import AdminModules from "./pages/admin/AdminModules";
+import AdminFinSources from "./pages/admin/AdminFinSources";
 import AdminLearners from "./pages/admin/AdminLearners";
 import AdminSendEmail from "./pages/admin/AdminSendEmail";
 import AdminInbox from "./pages/admin/AdminInbox";
@@ -117,6 +118,7 @@ const App = () => (
               <Route path="admins" element={<AdminAccounts />} />
               <Route path="team-members" element={<AdminTeamMembers />} />
               <Route path="modules" element={<AdminModules />} />
+              <Route path="fin-sources" element={<AdminFinSources />} />
               <Route path="learners" element={<AdminLearners />} />
               <Route path="send-email" element={<AdminSendEmail />} />
               <Route path="inbox" element={<AdminInbox />} />

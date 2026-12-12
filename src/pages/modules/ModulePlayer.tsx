@@ -499,7 +499,9 @@ if (allMods) {
                       p_slug: slug,
                       p_name: displayName,
                       p_credential_id: credId,
-                    } as never).catch((err) => console.warn('Background cert claim error:', err));
+                    } as never).then(({ error: claimErr }) => {
+                      if (claimErr) console.warn('Background cert claim error:', claimErr);
+                    });
                   }
                 }}
 
@@ -559,13 +561,6 @@ if (allMods) {
 
     </div>
   );
-};
-    
-  
-    </div>
-  );
-
-  
 };
 
 export default ModulePlayer;

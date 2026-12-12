@@ -1,23 +1,32 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { Sparkles, Send, X, Bot, BookOpen, AlertCircle } from 'lucide-react';
+import { Sparkles, Send, X, Bot, BookOpen, FileText, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 interface Message {
   role: 'user' | 'assistant';
   text: string;
-  sources?: any[];
+  sources?: { title?: string; kind?: string; slug?: string; page?: number }[];
+}
+
+interface Usage {
+  tier: 'admin' | 'paid' | 'free';
+  period: 'day' | 'lifetime' | null;
+  limit: number | null;
+  used: number;
+  remaining: number | null;
 }
 
 interface FinStudyBuddyProps {
   currentModuleSlug?: string;
   currentModuleName?: string;
+  initialPrompt?: string;
   isOpen: boolean;
   onClose: () => void;
 }
 
-export function FinStudyBuddy({ currentModuleSlug, currentModuleName, isOpen, onClose }: FinStudyBuddyProps) {
+export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPrompt, isOpen, onClose }: FinStudyBuddyProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
@@ -27,7 +36,9 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, isOpen, on
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [interactionId, setInteractionId] = useState<string | null>(null);
+  const [usage, setUsage] = useState<Usage | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const consumedPromptRef = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -56,23 +67,63 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, isOpen, on
         ...prev,
         {
           role: 'assistant',
-          text: data.reply,
+          text: data?.reply ?? "I couldn't generate a response. Could you rephrase your question?",
           sources: data.sources,
         },
       ]);
       if (data.interactionId) setInteractionId(data.interactionId);
+      if (data.usage) setUsage(data.usage);
     } catch (err: any) {
+      // supabase-js hides the function's JSON error body inside err.context.
+      let body: any = null;
+      try {
+        body = await err?.context?.json?.();
+      } catch { /* body wasn't JSON */ }
+      console.error('fin-buddy failed:', body ?? err?.message);
+
+      // Limit messages are written for learners, so show them as-is; anything else stays generic.
+      const friendly = body?.code === 'limit_reached' || body?.code === 'busy';
+      if (body?.usage) setUsage(body.usage);
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
-          text: "I ran into an issue connecting with Google's API. Please verify that your `GEMINI_API_KEY` secret is set.",
+          text: friendly ? body.error : "Sorry, I couldn't reach my lesson guides just now. Please try again in a moment.",
         },
       ]);
     } finally {
       setLoading(false);
     }
   };
+
+  // Auto-send a prompt handed in by the first-lesson guide ("Ask Fin"), once per opening.
+  useEffect(() => {
+    if (!isOpen) {
+      consumedPromptRef.current = undefined;
+      return;
+    }
+    if (initialPrompt && consumedPromptRef.current !== initialPrompt) {
+      consumedPromptRef.current = initialPrompt;
+      send(initialPrompt);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialPrompt]);
+
+  // Learn how many prompts are left each time the drawer opens (this does not use one up).
+  useEffect(() => {
+    if (!isOpen) return;
+    supabase.functions.invoke('fin-buddy', { body: { action: 'usage' } }).then(({ data }) => {
+      if (data?.usage) setUsage(data.usage);
+    });
+  }, [isOpen]);
+
+  const exhausted = usage?.remaining === 0;
+  const counter =
+    usage?.remaining == null
+      ? null
+      : usage.tier === 'free'
+        ? `${usage.remaining} free question${usage.remaining === 1 ? '' : 's'} left`
+        : `${usage.remaining} of ${usage.limit} questions left today`;
 
   if (!isOpen) return null;
 
@@ -115,7 +166,7 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, isOpen, on
               <div className="mt-1.5 flex flex-wrap gap-1 max-w-[85%]">
                 {m.sources.map((s: any, sIdx: number) => (
                   <span key={sIdx} className="inline-flex items-center gap-1 text-[10px] text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full border border-border/40">
-                    <BookOpen className="w-3 h-3 text-primary" />
+                    {s.kind === 'reference' ? <FileText className="w-3 h-3 text-primary" /> : <BookOpen className="w-3 h-3 text-primary" />}
                     {s.title || `Guide reference ${sIdx + 1}`}
                   </span>
                 ))}
@@ -137,7 +188,8 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, isOpen, on
           <button
             key={p}
             onClick={() => send(p)}
-            className="text-xs whitespace-nowrap px-2.5 py-1 rounded-full bg-background border border-border/70 hover:border-primary/60 text-muted-foreground hover:text-foreground transition-all"
+            disabled={loading || exhausted}
+            className="text-xs whitespace-nowrap px-2.5 py-1 rounded-full bg-background border border-border/70 hover:border-primary/60 text-muted-foreground hover:text-foreground transition-all disabled:opacity-50 disabled:pointer-events-none"
           >
             {p}
           </button>
@@ -149,14 +201,20 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, isOpen, on
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={`Ask Fin about this lesson…`}
-          disabled={loading}
+          placeholder={exhausted ? 'No questions left for now' : 'Ask Fin a question…'}
+          disabled={loading || exhausted}
           className="rounded-full bg-muted/50 border-border/80 focus-visible:ring-primary text-sm"
         />
-        <Button type="submit" size="icon" disabled={!input.trim() || loading} className="rounded-full shrink-0">
+        <Button type="submit" size="icon" disabled={!input.trim() || loading || exhausted} className="rounded-full shrink-0">
           <Send className="w-4 h-4" />
         </Button>
       </form>
+
+      {counter && (
+        <div className={`px-3 py-1 text-center text-[11px] border-t border-border/30 ${exhausted ? 'text-destructive bg-destructive/5' : 'text-muted-foreground bg-muted/20'}`}>
+          {counter}
+        </div>
+      )}
 
       {/* Educational notice */}
       <div className="px-3 py-1.5 text-center text-[10px] text-muted-foreground/75 bg-muted/30 border-t border-border/30 flex items-center justify-center gap-1">

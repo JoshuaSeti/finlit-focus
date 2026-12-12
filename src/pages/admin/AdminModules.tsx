@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Plus, Upload, Code2, ExternalLink, RotateCcw, Trash2, Image as ImageIcon, Users, CheckCircle2, Award, Percent } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -74,6 +73,20 @@ const AdminModules = () => {
     }
   };
 
+  // Keep Fin's lesson index in step with the site: re-sync just this lesson after any change.
+  // Runs in the background; a failure never blocks saving, it just tells the admin to press "Sync to Fin".
+  const syncModuleToFin = (slug: string) => {
+    supabase.functions.invoke('sync-fin-guides', { body: { slug } }).then(({ error }) => {
+      if (error) {
+        toast({
+          title: 'Saved, but Fin was not updated',
+          description: 'Press "Sync to Fin" to refresh Fin with this lesson.',
+          variant: 'destructive',
+        });
+      }
+    });
+  };
+
   const uploadHtml = async (slug: string, body: Blob) => {
     const path = `${slug}/${Date.now()}.html`;
     const { error } = await supabase.storage.from('modules').upload(path, body, { contentType: 'text/html', upsert: true });
@@ -112,6 +125,7 @@ const AdminModules = () => {
 
     if (error) return toast({ title: 'Could not save', description: error.message, variant: 'destructive' });
     toast({ title: 'Module updated' });
+    syncModuleToFin(editing.slug);
     setEditing(null);
     load();
   };
@@ -135,6 +149,7 @@ const AdminModules = () => {
       setNewFile(null);
       load();
       toast({ title: 'Module added' });
+      syncModuleToFin(slug);
     } catch (e: any) {
       toast({ title: 'Could not add module', description: e.message, variant: 'destructive' });
     }
@@ -146,6 +161,7 @@ const AdminModules = () => {
       const path = await uploadHtml(m.slug, f);
       await supabase.from('learning_modules').update({ storage_path: path }).eq('id', m.id);
       toast({ title: 'New version is live' });
+      syncModuleToFin(m.slug);
       load();
     } catch (e: any) {
       toast({ title: 'Upload failed', description: e.message, variant: 'destructive' });
@@ -170,6 +186,7 @@ const AdminModules = () => {
       const path = await uploadHtml(codeFor.slug, new Blob([code], { type: 'text/html' }));
       await supabase.from('learning_modules').update({ storage_path: path }).eq('id', codeFor.id);
       toast({ title: 'Saved — learners now see this version' });
+      syncModuleToFin(codeFor.slug);
       setCodeFor(null);
       load();
     } catch (e: any) {
@@ -182,12 +199,14 @@ const AdminModules = () => {
     if (!m.default_path) return;
     if (!confirm('Go back to the original version of this module?')) return;
     await supabase.from('learning_modules').update({ storage_path: null }).eq('id', m.id);
+    syncModuleToFin(m.slug);
     load();
   };
 
   const remove = async (m: LearningModule) => {
     if (!confirm(`Delete "${m.title}"? Learner progress records are kept.`)) return;
     await supabase.from('learning_modules').delete().eq('id', m.id);
+    syncModuleToFin(m.slug);
     load();
   };
 

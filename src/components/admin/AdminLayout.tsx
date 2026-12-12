@@ -20,8 +20,7 @@ import {
   UserCheck,
   Mail,
   Inbox,
-  MessageCircle
-} from 'lucide-react';
+  MessageCircle, Library } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import finlitLogo from '@/assets/finlit-logo.png';
@@ -44,6 +43,7 @@ const navItems = [
 const learningItems = [
   { name: 'Learners', href: '/admin/learners', icon: UserCheck },
   { name: 'Modules', href: '/admin/modules', icon: GraduationCap },
+  { name: 'Fin Sources', href: '/admin/fin-sources', icon: Library },
   { name: 'Programs', href: '/admin/programs', icon: GraduationCap },
   { name: 'Announcement Bar', href: '/admin/announcements', icon: Megaphone },
   { name: 'Team Members', href: '/admin/team-members', icon: UsersRound },
