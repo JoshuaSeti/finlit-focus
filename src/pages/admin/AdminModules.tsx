@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { Plus, Upload, Code2, ExternalLink, RotateCcw, Trash2, Image as ImageIcon, Users, CheckCircle2, Award, Percent, GraduationCap, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -51,6 +52,27 @@ const AdminModules = () => {
   };
 
   useEffect(() => { load(); }, []);
+  const [syncingFin, setSyncingFin] = useState(false);
+
+  const handleSyncToFin = async () => {
+    setSyncingFin(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('sync-fin-guides');
+      if (error) throw error;
+      toast({
+        title: 'Synced with Fin',
+        description: data?.message || 'Module guides successfully uploaded to Gemini File Store.',
+      });
+    } catch (err: any) {
+      toast({
+        title: 'Sync failed',
+        description: err.message || 'Could not sync guides with Gemini. Please check GEMINI_API_KEY.',
+        variant: 'destructive',
+      });
+    } finally {
+      setSyncingFin(false);
+    }
+  };
 
   const uploadHtml = async (slug: string, body: Blob) => {
     const path = `${slug}/${Date.now()}.html`;
@@ -178,7 +200,22 @@ const AdminModules = () => {
             Customize cover visuals, theme palettes, and track real learner completion metrics.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
+          {/* Sync to Fin Button */}
+          <Button
+            variant="outline"
+            onClick={handleSyncToFin}
+            disabled={syncingFin}
+            className="border-primary/40 text-primary hover:bg-primary/10"
+          >
+            {syncingFin ? (
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            ) : (
+              <GraduationCap className="w-4 h-4 mr-2" />
+            )}
+            {syncingFin ? 'Syncing guides…' : 'Sync to Fin'}
+          </Button>
+
           <Button variant="outline" onClick={() => setShowApi(true)}>
             <Code2 className="w-4 h-4 mr-2" />Module API
           </Button>
@@ -186,6 +223,7 @@ const AdminModules = () => {
             <Plus className="w-4 h-4 mr-2" />New module
           </Button>
         </div>
+
       </div>
 
       <div className="rounded-xl border border-border bg-card divide-y divide-border">
