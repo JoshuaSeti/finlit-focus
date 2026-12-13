@@ -410,55 +410,54 @@ if (allMods) {
             >
 
 
-              <PersonalMirrorHotSeat
+                           <PersonalMirrorHotSeat
                 hotSeat={dilemmaData.hotSeat}
-            onDecision={async (result) => {
-  setPersonalResult(result);
-  setSimulationStep('streak'); // Streak SVG is shown first
+                onDecision={async (result) => {
+                  setPersonalResult(result);
+                  setSimulationStep('streak'); // Streak SVG shown first
 
-  if (userRef.current?.id) {
-    const uId = userRef.current.id;
-    const choice = dilemmaData.hotSeat.choices.find((c) => c.id === result.choiceId);
-    const chosenIdx = dilemmaData.hotSeat.choices.findIndex((c) => c.id === result.choiceId);
+                  if (userRef.current?.id) {
+                    const uId = userRef.current.id;
+                    const choice = dilemmaData.hotSeat.choices.find((c) => c.id === result.choiceId);
+                    const chosenIdx = dilemmaData.hotSeat.choices.findIndex((c) => c.id === result.choiceId);
 
-    try {
-      await supabase.from('sim_personal_decisions').insert({
-        profile_id: uId,
-        event_title: slug,
-        scenario: dilemmaData.hotSeat.incomingAlert,
-        options: dilemmaData.hotSeat.choices.map((c) => c.label),
-        chosen_index: Math.max(0, chosenIdx),
-        wise_index: 0,
-        was_wise: result.alignmentScore >= 70,
-        reflection: choice?.feedback || '',
-      });
+                    try {
+                      await supabase.from('sim_personal_decisions').insert({
+                        profile_id: uId,
+                        event_title: slug,
+                        scenario: dilemmaData.hotSeat.incomingAlert,
+                        options: dilemmaData.hotSeat.choices.map((c) => c.label),
+                        chosen_index: Math.max(0, chosenIdx),
+                        wise_index: 0,
+                        was_wise: result.alignmentScore >= 70,
+                        reflection: choice?.feedback || '',
+                      });
 
-      // 1. Record verified completion & touch the streak
-      await supabase.rpc('record_verified_lesson_completion' as never, {
-        p_slug: slug,
-        p_score: result.alignmentScore,
-      } as never);
+                      // Verified completion RPC & streak touch
+                      await supabase.rpc('record_verified_lesson_completion' as never, {
+                        p_slug: slug,
+                        p_score: result.alignmentScore,
+                      } as never);
 
-      // 2. Trigger simulator progression
-      const cleanLessonId = slug.replace(/^module-/, '');
-      await supabase.rpc('story_fire_lesson' as never, {
-        p_lesson: cleanLessonId,
-      } as never);
+                      const cleanLessonId = slug.replace(/^module-/, '');
+                      await supabase.rpc('story_fire_lesson' as never, {
+                        p_lesson: cleanLessonId,
+                      } as never);
 
-      // 3. Sync client module progress
-      await syncOrQueueProgress(uId, slug, { complete: true, lastSection: '#s0' }, {
-        sections_done: 5,
-        sections_total: 5,
-        quiz_correct: null,
-        quiz_total: null,
-        complete: true,
-      });
-    } catch (err) {
-      console.warn('Hot seat completion error:', err);
-    }
-  }
-}}
+                      await syncOrQueueProgress(uId, slug, { complete: true, lastSection: '#s0' }, {
+                        sections_done: 5,
+                        sections_total: 5,
+                        quiz_correct: null,
+                        quiz_total: null,
+                        complete: true,
+                      });
+                    } catch (err) {
+                      console.warn('Hot seat completion error:', err);
+                    }
+                  }
+                }}
               />
+
 
             </motion.div>
           )}
