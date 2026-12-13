@@ -415,6 +415,27 @@ if (allMods) {
              onDecision={async (result) => {
   setPersonalResult(result);
   setSimulationStep('streak'); // Streak SVG is shown first!
+      await supabase.from('sim_personal_decisions').insert({
+        profile_id: uId,
+        event_title: slug,
+        scenario: dilemmaData.hotSeat.incomingAlert,
+        options: dilemmaData.hotSeat.choices.map((c) => c.label),
+        chosen_index: Math.max(0, chosenIdx),
+        wise_index: 0,
+        was_wise: result.alignmentScore >= 70,
+        reflection: choice?.feedback || '',
+      });
+
+      // Call verified lesson completion RPC to record completed_at and touch the streak
+      await supabase.rpc('record_verified_lesson_completion' as never, {
+        p_slug: slug,
+        p_score: result.alignmentScore,
+      } as never);
+
+      const cleanLessonId = slug.replace(/^module-/, '');
+      await supabase.rpc('story_fire_lesson' as never, {
+        p_lesson: cleanLessonId,
+      } as never);
 
   if (userRef.current?.id) {
     const uId = userRef.current.id;
@@ -496,15 +517,19 @@ if (allMods) {
                 onEnterSimulator={() => {
                   window.location.href = '/sim/index.html';
                 }}
-                                             onClaimCertificate={(score: number) => {
+                                                            onClaimCertificate={(score: number) => {
                   setCertScore(score);
-                  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'FinLit Scholar';
+                  // Use the edited profile name first, then user_metadata, then email prefix
+                  const displayName =
+                    profileName ||
+                    user?.user_metadata?.full_name ||
+                    user?.email?.split('@')[0] ||
+                    'FinLit Scholar';
                   setCertName(displayName);
 
                   // Open the dialog instantly so the loading skeleton appears right away
                   setCertOpen(true);
 
-                  // Run database claim concurrently in the background without blocking the UI
                   if (user) {
                     const cleanSlug = slug.replace(/^module-/, 'module-');
                     const credId = generateCredentialId(cleanSlug, displayName);
@@ -518,6 +543,7 @@ if (allMods) {
                     });
                   }
                 }}
+
 
 
 
