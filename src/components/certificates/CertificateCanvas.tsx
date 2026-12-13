@@ -81,20 +81,31 @@ export const CertificateCanvas = forwardRef<CertificateCanvasHandle, Certificate
       // 1. Template
       ctx.drawImage(img, 0, 0, W, H);
 
-           // 2. Learner Name (Deep Emerald, Apple SF Pro, Larger Hierarchy)
+               // 2. Learner Name (Deep Emerald, Apple SF Pro, Large & Extra Bold)
       const cleanName = learnerName.trim() || 'FinLit Scholar';
       
-      // Scaled up by ~25% for high visibility (base 96px on 2000px width)
-      let nameFontSize = Math.round(W * 0.048); 
-      if (cleanName.length > 20) nameFontSize = Math.round(W * 0.038); // ~76px
-      if (cleanName.length > 28) nameFontSize = Math.round(W * 0.030); // ~60px
+      // Base size: 120px on a 2000px canvas (prominent, high-status hierarchy)
+      let nameFontSize = Math.round(W * 0.060); 
+      if (cleanName.length > 18) nameFontSize = Math.round(W * 0.048); // ~96px
+      if (cleanName.length > 26) nameFontSize = Math.round(W * 0.038); // ~76px
+      if (cleanName.length > 34) nameFontSize = Math.round(W * 0.030); // ~60px
 
-      // Native Apple SF Pro typography stack
-      ctx.font = `700 ${nameFontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Helvetica Neue", Arial, sans-serif`;
+      // Extra Bold (800) Apple SF Pro typography stack
+      ctx.font = `800 ${nameFontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Helvetica Neue", Arial, sans-serif`;
+      
+      // Auto-fit safety: ensure it never exceeds 74% of canvas width (~1480px)
+      const maxWidth = W * 0.74;
+      const measured = ctx.measureText(cleanName).width;
+      if (measured > maxWidth) {
+        nameFontSize = Math.floor(nameFontSize * (maxWidth / measured));
+        ctx.font = `800 ${nameFontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Helvetica Neue", Arial, sans-serif`;
+      }
+
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#14532D';
       ctx.fillText(cleanName, W / 2, H * 0.34);
+
 
 
       // 3. Date & Score Line
