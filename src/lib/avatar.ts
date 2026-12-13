@@ -25,19 +25,42 @@ export function useLearnerAvatarUrl(profileId?: string | null, url?: string | nu
     let active = true;
     let objectUrl: string | null = null;
 
-    supabase.functions
-      .invoke('learner-avatar', { body: { profileId: targetId } })
-      .then(({ data, error }) => {
-        if (!active || error || !(data instanceof Blob) || !data.type.startsWith('image/')) {
+    async function loadAvatar() {
+      try {
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+        const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+
+        const res = await fetch(`${supabaseUrl}/functions/v1/learner-avatar`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': supabaseKey,
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ profileId: targetId }),
+        });
+
+        if (!active || !res.ok) {
           if (active) setSrc(null);
           return;
         }
-        objectUrl = URL.createObjectURL(data);
-        setSrc(objectUrl);
-      })
-      .catch(() => {
+
+        const blob = await res.blob();
+        if (!active || !blob || blob.size === 0 || !blob.type.startsWith('image/')) {
+          if (active) setSrc(null);
+          return;
+        }
+
+        objectUrl = URL.createObjectURL(blob);
+        if (active) setSrc(objectUrl);
+      } catch {
         if (active) setSrc(null);
-      });
+      }
+    }
+
+    loadAvatar();
 
     return () => {
       active = false;
