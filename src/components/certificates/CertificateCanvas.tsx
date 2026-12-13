@@ -81,20 +81,21 @@ export const CertificateCanvas = forwardRef<CertificateCanvasHandle, Certificate
       // 1. Template
       ctx.drawImage(img, 0, 0, W, H);
 
-      // 2. Learner Name (Deep Emerald)
+           // 2. Learner Name (Deep Emerald, Apple SF Pro, Larger Hierarchy)
       const cleanName = learnerName.trim() || 'FinLit Scholar';
-      let nameFontSize = Math.round(W * 0.038); // ~76px
-      if (cleanName.length > 22) nameFontSize = Math.round(W * 0.030);
-      if (cleanName.length > 32) nameFontSize = Math.round(W * 0.024);
+      
+      // Scaled up by ~25% for high visibility (base 96px on 2000px width)
+      let nameFontSize = Math.round(W * 0.048); 
+      if (cleanName.length > 20) nameFontSize = Math.round(W * 0.038); // ~76px
+      if (cleanName.length > 28) nameFontSize = Math.round(W * 0.030); // ~60px
 
-      ctx.font = `bold ${nameFontSize}px "Cinzel", "Playfair Display", Georgia, serif`;
+      // Native Apple SF Pro typography stack
+      ctx.font = `700 ${nameFontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Helvetica Neue", Arial, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      if (!document.fonts.check(`bold ${nameFontSize}px "Cinzel"`)) {
-        ctx.font = `bold ${nameFontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
-      }
       ctx.fillStyle = '#14532D';
       ctx.fillText(cleanName, W / 2, H * 0.34);
+
 
       // 3. Date & Score Line
       const metaFs = Math.round(W * 0.017); // ~34px
