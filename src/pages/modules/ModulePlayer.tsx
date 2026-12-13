@@ -412,30 +412,9 @@ if (allMods) {
 
               <PersonalMirrorHotSeat
                 hotSeat={dilemmaData.hotSeat}
-             onDecision={async (result) => {
+            onDecision={async (result) => {
   setPersonalResult(result);
-  setSimulationStep('streak'); // Streak SVG is shown first!
-      await supabase.from('sim_personal_decisions').insert({
-        profile_id: uId,
-        event_title: slug,
-        scenario: dilemmaData.hotSeat.incomingAlert,
-        options: dilemmaData.hotSeat.choices.map((c) => c.label),
-        chosen_index: Math.max(0, chosenIdx),
-        wise_index: 0,
-        was_wise: result.alignmentScore >= 70,
-        reflection: choice?.feedback || '',
-      });
-
-      // Call verified lesson completion RPC to record completed_at and touch the streak
-      await supabase.rpc('record_verified_lesson_completion' as never, {
-        p_slug: slug,
-        p_score: result.alignmentScore,
-      } as never);
-
-      const cleanLessonId = slug.replace(/^module-/, '');
-      await supabase.rpc('story_fire_lesson' as never, {
-        p_lesson: cleanLessonId,
-      } as never);
+  setSimulationStep('streak'); // Streak SVG is shown first
 
   if (userRef.current?.id) {
     const uId = userRef.current.id;
@@ -454,13 +433,19 @@ if (allMods) {
         reflection: choice?.feedback || '',
       });
 
+      // 1. Record verified completion & touch the streak
+      await supabase.rpc('record_verified_lesson_completion' as never, {
+        p_slug: slug,
+        p_score: result.alignmentScore,
+      } as never);
+
+      // 2. Trigger simulator progression
       const cleanLessonId = slug.replace(/^module-/, '');
       await supabase.rpc('story_fire_lesson' as never, {
         p_lesson: cleanLessonId,
       } as never);
 
-      // CRITICAL: Record verified completion in module_progress so tracking advances!
-           // Record verified completion with #s0 so subsequent visits open at the start
+      // 3. Sync client module progress
       await syncOrQueueProgress(uId, slug, { complete: true, lastSection: '#s0' }, {
         sections_done: 5,
         sections_total: 5,
@@ -468,19 +453,13 @@ if (allMods) {
         quiz_total: null,
         complete: true,
       });
-    } catch {
-      // Silently continue
+    } catch (err) {
+      console.warn('Hot seat completion error:', err);
     }
   }
 }}
-
-
               />
 
-
-
-
-              
             </motion.div>
           )}
 
