@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Shield, Target, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import type { Scenario } from '@/negotiation/types';
+import { supabase } from '@/integrations/supabase/client';
 
 interface PrepRoomProps {
   scenario: Scenario;
@@ -9,6 +10,20 @@ interface PrepRoomProps {
 
 export const PrepRoom: React.FC<PrepRoomProps> = ({ scenario, onComplete }) => {
   const [picks, setPicks] = useState<string[]>([]);
+  const [videoId, setVideoId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const principleId = scenario.principles?.[0] || 'p1_numbers';
+    (supabase as any)
+      .from('skill_stages')
+      .select('youtube_video_id')
+      .eq('principle_id', principleId)
+      .maybeSingle()
+      .then(({ data }: any) => {
+        if (data?.youtube_video_id) setVideoId(data.youtube_video_id);
+      });
+  }, [scenario.id]);
+
   const mainIssue = scenario.issues.find((i) => i.id === scenario.mainIssue);
   const options = mainIssue?.options || [600, 700, 800, 900, 1000];
 
@@ -32,6 +47,26 @@ export const PrepRoom: React.FC<PrepRoomProps> = ({ scenario, onComplete }) => {
         <h1 className="text-2xl font-bold tracking-tight text-foreground">{scenario.title}</h1>
         <p className="text-sm text-muted-foreground leading-relaxed">{scenario.setup}</p>
       </div>
+
+      {videoId && (
+        <div className="bg-card border border-border/60 rounded-2xl p-4 shadow-sm space-y-3">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <h2 className="text-xs font-semibold text-foreground uppercase tracking-wider">
+              Stage Briefing Video
+            </h2>
+          </div>
+          <div className="aspect-video w-full rounded-xl overflow-hidden border border-border/60 bg-black/5 shadow-inner">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${videoId}?rel=0`}
+              title="Stage Briefing"
+              className="w-full h-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      )}
 
       <div className="bg-card border border-border/60 rounded-2xl p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
