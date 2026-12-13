@@ -108,6 +108,20 @@ const handleLaunchFin = (prompt?: string) => {
   const [dilemmaData, setDilemmaData] = useState(() => resolveModuleScenario(slug, 'employee', 'Protégé'));
   const [mentorshipResult, setMentorshipResult] = useState<{ totalScore: number; protectedKwacha: number; habitName?: string } | null>(null);
   const [personalResult, setPersonalResult] = useState<{ alignmentScore: number; verdict: string } | null>(null);
+  const [profileName, setProfileName] = useState<string>('');
+
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase
+      .from('profiles')
+      .select('full_name, display_name')
+      .eq('user_id', user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        const name = (data?.full_name || data?.display_name || '').trim();
+        if (name) setProfileName(name);
+      });
+  }, [user?.id]);
 
   // Sync situation & Protégé character name from simulator profile
   useEffect(() => {
