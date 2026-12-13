@@ -4,6 +4,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
+import AdminSkills from "./pages/admin/AdminSkills";
+
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { GlobalInstallBanner } from "@/components/layout/GlobalInstallBanner";
 import { AppNotifyPrompt } from "@/components/layout/AppNotifyPrompt";
@@ -118,6 +120,10 @@ const App = () => (
               <Route path="admins" element={<AdminAccounts />} />
               <Route path="team-members" element={<AdminTeamMembers />} />
               <Route path="modules" element={<AdminModules />} />
+              <Route path="modules" element={<AdminModules />} />
+<Route path="skills" element={<AdminSkills />} />
+<Route path="fin-sources" element={<AdminFinSources />} />
+
               <Route path="fin-sources" element={<AdminFinSources />} />
               <Route path="learners" element={<AdminLearners />} />
               <Route path="send-email" element={<AdminSendEmail />} />
