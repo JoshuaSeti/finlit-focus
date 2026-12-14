@@ -37,6 +37,7 @@ import { LearningModule } from '@/lib/modules';
 import { getAccess } from '@/lib/access';
 import { YungstaCompanion } from '@/components/learning/YungstaCompanion';
 import { CoinStreak } from '@/components/learning/CoinStreak';
+import { SkillsDrawer } from '@/components/simulator/SkillsDrawer';
 import { InstallPrompt } from '@/components/learning/InstallPrompt';
 import { HowItWorks } from '@/components/learning/HowItWorks';
 import { CalmBoard } from '@/components/learning/CalmBoard';
@@ -343,7 +344,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                   : `You’ve completed ${done} of ${total} lessons. Pick up right here to keep your streak and sharpen your money decisions.`}
               </p>
 
-              {/* Progress Meter */}
+                       {/* Progress Meter */}
               <div className="pt-2 max-w-md">
                 <div className="flex justify-between text-xs text-muted-foreground font-medium mb-1.5">
                   <span>Journey Progress</span>
@@ -357,8 +358,14 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                     transition={{ duration: 1, ease: 'easeOut' }}
                   />
                 </div>
+
+                {/* Subtle Skills Lab Drawer Pill */}
+                <div className="pt-3 flex items-center gap-2">
+                  <SkillsDrawer scores={scores} user={user} />
+                </div>
               </div>
             </div>
+        
 
             {/* Spotlight Card with Corner Cover Image on the Action Button */}
             <div className="lg:col-span-6">
