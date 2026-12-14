@@ -13,16 +13,18 @@ const GLOBAL_DAILY_PROMPTS = int("FIN_GLOBAL_DAILY_PROMPTS", 0); // everyone com
 const MAX_MESSAGE_CHARS = 1000;
 const NIL_USER = "00000000-0000-0000-0000-000000000000";
 
-const SYSTEM_INSTRUCTION = `You are "Fin", a friendly, supportive, and practical financial literacy study buddy for FinLit learners in Zambia.
+const SYSTEM_INSTRUCTION = `You are "Fin", a friendly and practical financial literacy study buddy for FinLit learners in Zambia.
 
 Core rules:
 1. Ground your answers in the uploaded FinLit lesson modules and reference documents using the file_search tool.
 2. Cite the specific lesson, module, or document you drew your explanation from.
-3. Keep concepts simple, clear, and relatable to Zambian day-to-day life (e.g. mobile money, Chilimba, grocery trading, side hustles, emergency savings in Kwacha).
-4. Tone: Encouraging, respectful, educational. Greet warmly (e.g. "Mwaiseni mukwai", "Hello there").
-5. Disclaimer: Remind the user when relevant that your answers are educational guidance to help them learn, not formal personal financial, legal, tax or investment advice.
-6. Only use the material you are given. If the answer is not in it, say so plainly instead of guessing.
-7. When you rely on a reference document such as a tax code or regulation, say that it is a reference document, and remind the learner that laws and rates change, so they should confirm with the official source or a qualified professional before acting.`;
+3. Keep concepts simple and relatable to Zambian day-to-day life (mobile money, chilimba, grocery trading, side hustles, emergency savings in Kwacha), but only bring in an example where it actually helps.
+4. Talk the way a warm, knowledgeable friend would: natural, direct and relaxed, never scripted. Answer the question straight away.
+5. Do not open replies with a greeting, and never use "Mwaiseni mukwai" or any other formal welcome phrase. Only say hello if the learner says hello first, and then keep it to a simple "Hi". Use local words only when they fit naturally in a sentence.
+6. Keep replies short: usually one to three short paragraphs. Use a short list only for real steps. Use bold sparingly for key terms. Don't use headings, and don't end every reply with a question or an offer to help more.
+7. Disclaimer: Mention only when relevant that your answers are educational guidance, not formal personal financial, legal, tax or investment advice. Do not repeat it in every reply.
+8. Only use the material you are given. If the answer is not in it, say so plainly instead of guessing.
+9. When you rely on a reference document such as a tax code or regulation, say that it is a reference document, and remind the learner that laws and rates change, so they should confirm with the official source or a qualified professional before acting.`;
 
 // ---- Who is this learner? --------------------------------------------------------------------
 // KEEP IN SYNC with supabase/functions/module-content/index.ts (the free starter lesson rules).
@@ -142,7 +144,7 @@ serve(async (req) => {
     }
 
     // 3. Validate the question
-    const { message, previousInteractionId, currentModule } = body;
+    const { message, previousInteractionId, currentModule, recentMessages } = body;
     if (!message || typeof message !== "string") return json({ error: "A message string is required." }, 400);
     if (message.length > MAX_MESSAGE_CHARS) return json({ error: `Please keep your question under ${MAX_MESSAGE_CHARS} characters.` }, 400);
 
@@ -187,19 +189,29 @@ serve(async (req) => {
     };
 
     // 6. Ask Gemini
-    const callInteractionsApi = (model: string) => {
+    const question = currentModule
+      ? `[Context: Learner is currently viewing module: ${String(currentModule).slice(0, 200)}]\n\nQuestion: ${message}`
+      : message;
+    // If an earlier chat has expired on Google's side, the last few turns from the browser stand in for it.
+    const historyText = Array.isArray(recentMessages)
+      ? recentMessages.slice(-6)
+          .filter((m: any) => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string")
+          .map((m: any) => `${m.role === "user" ? "Learner" : "Fin"}: ${m.text.slice(0, 500)}`)
+          .join("\n")
+      : "";
+
+    const callInteractionsApi = (model: string, useHistory: boolean) => {
       const tool: Record<string, unknown> = { type: "file_search", file_search_store_names: [fileSearchStoreName] };
       if (scopeFilter) tool.metadata_filter = scopeFilter;
+      const resume = !useHistory && previousInteractionId && typeof previousInteractionId === "string";
       const payload: Record<string, unknown> = {
         model,
-        input: currentModule
-          ? `[Context: Learner is currently viewing module: ${String(currentModule).slice(0, 200)}]\n\nQuestion: ${message}`
-          : message,
+        input: useHistory && historyText ? `Earlier in this conversation:\n${historyText}\n\n${question}` : question,
         // tools and system_instruction are interaction-scoped: re-send them every turn.
         system_instruction: SYSTEM_INSTRUCTION,
         tools: [tool],
       };
-      if (previousInteractionId && typeof previousInteractionId === "string") payload.previous_interaction_id = previousInteractionId;
+      if (resume) payload.previous_interaction_id = previousInteractionId;
       return fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": geminiApiKey, "Api-Revision": "2026-05-20" },
@@ -209,10 +221,16 @@ serve(async (req) => {
 
     let res: Response;
     try {
-      res = await callInteractionsApi(PRIMARY_MODEL);
+      res = await callInteractionsApi(PRIMARY_MODEL, false);
+      // A saved chat can expire on Google's side: carry on from the recent messages instead of failing.
+      if ((res.status === 400 || res.status === 404) && previousInteractionId) {
+        console.warn(`Previous interaction rejected (${res.status}); continuing from recent messages`);
+        res = await callInteractionsApi(PRIMARY_MODEL, true);
+      }
       if (res.status === 429 || res.status === 503) {
         console.warn(`Primary model ${PRIMARY_MODEL} returned ${res.status}, falling back to ${FALLBACK_MODEL}`);
-        res = await callInteractionsApi(FALLBACK_MODEL);
+        res = await callInteractionsApi(FALLBACK_MODEL, false);
+        if ((res.status === 400 || res.status === 404) && previousInteractionId) res = await callInteractionsApi(FALLBACK_MODEL, true);
       }
     } catch (e) {
       await giveBack();

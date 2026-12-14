@@ -11,6 +11,7 @@ import { generateCredentialId } from '@/lib/credentials';
 import { getAccess } from '@/lib/access';
 import { FinStudyBuddy } from '@/components/study/FinStudyBuddy';
 import { FinFirstLessonGuide } from '@/components/study/FinFirstLessonGuide';
+import { FinAskBar } from '@/components/study/FinAskBar';
 import { GraduationCap } from 'lucide-react';
 import { freeSlug } from '@/lib/placement';
 import { CertificateDialog } from '@/components/certificates/CertificateDialog';
@@ -94,9 +95,16 @@ const ModulePlayer = () => {
   const [locked, setLocked] = useState(false);
   const [finOpen, setFinOpen] = useState(false);
 const [initialPrompt, setInitialPrompt] = useState<string | undefined>(undefined);
+const [initialDraft, setInitialDraft] = useState<string | undefined>(undefined);
 
 const handleLaunchFin = (prompt?: string) => {
   if (prompt) setInitialPrompt(prompt);
+  setFinOpen(true);
+};
+
+// A suggestion tapped on the ask bar opens Fin with the question typed in, ready to send.
+const handleOpenFinWithDraft = (draft: string) => {
+  setInitialDraft(draft);
   setFinOpen(true);
 };
 
@@ -239,6 +247,9 @@ if (allMods) {
             payload: { name: d.name, score: d.score }
           });
         }
+      } else if (d.type === 'ask-fin' && typeof d.text === 'string' && d.text.trim()) {
+        // The learner highlighted something in the lesson and tapped "Ask Fin".
+        handleLaunchFin(`Can you explain this in simple terms: \u201C${d.text.trim().slice(0, 300)}\u201D`);
       } else if (d.type === 'enter-protege') {
         if (u) touchStreak().catch(() => {});
         setSimulationStep('protege');
@@ -284,6 +295,11 @@ if (allMods) {
   return (
     <div className="fixed inset-0 flex flex-col bg-background font-apple">
 
+
+      {/* Ask Fin: top of the lesson, above the progress bar */}
+      {!locked && !error && !!src && simulationStep === 'reading' && (
+        <FinAskBar lessonTitle={title} onOpen={handleOpenFinWithDraft} />
+      )}
 
       {/* Apple-Themed Pill Top Bar */}
       <div className="flex items-center justify-between gap-2 px-3 sm:px-6 h-14 border-b border-border/60 bg-card/80 backdrop-blur-xl shrink-0 z-20">
@@ -331,15 +347,7 @@ if (allMods) {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-  variant="outline"
-  size="sm"
-  onClick={() => setFinOpen(true)}
-  className="text-xs rounded-full h-8 px-3.5 border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary font-medium flex items-center gap-1.5 transition-all shadow-xs"
->
-  <GraduationCap className="w-3.5 h-3.5 text-primary" />
-  <span>Ask Fin</span>
-</Button>
+
           {simulationStep === 'reading' && !locked && (
             <Button
               variant="default"
@@ -570,10 +578,12 @@ if (allMods) {
   currentModuleSlug={slug}
   currentModuleName={title}
   initialPrompt={initialPrompt}
+  initialDraft={initialDraft}
   isOpen={finOpen}
   onClose={() => {
     setFinOpen(false);
     setInitialPrompt(undefined);
+    setInitialDraft(undefined);
   }}
 />
 

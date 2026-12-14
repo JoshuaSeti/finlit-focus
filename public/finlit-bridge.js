@@ -970,4 +970,71 @@
   });
       window.addEventListener('pagehide', sync);
   window.addEventListener('beforeunload', sync);
+
+  // ══════════════════════════════════════════════════════════════════════════════
+  // Select-to-ask: highlight anything in the lesson and a small "Ask Fin" pill appears beside it.
+  // ══════════════════════════════════════════════════════════════════════════════
+  (function initAskFin() {
+    var btn = null, timer = null, lastText = '';
+    var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+    function build() {
+      if (btn) return btn;
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-finlit-ask', '1');
+      btn.textContent = 'Ask Fin';
+      btn.style.cssText = [
+        'position:fixed', 'z-index:2147483000', 'display:none', 'align-items:center', 'gap:6px',
+        'padding:9px 15px', 'border:0', 'border-radius:999px', 'cursor:pointer',
+        'background:rgba(24,26,25,.94)', 'color:#fff', 'font:600 14px/1 "DM Sans",-apple-system,system-ui,sans-serif',
+        'letter-spacing:-.01em', 'box-shadow:0 8px 24px -6px rgba(0,0,0,.4)', '-webkit-backdrop-filter:blur(12px)', 'backdrop-filter:blur(12px)',
+        '-webkit-tap-highlight-color:transparent', 'user-select:none', '-webkit-user-select:none'
+      ].join(';');
+      // Keep the highlighted text selected while the pill is pressed.
+      btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      btn.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (lastText) post('ask-fin', { text: lastText });
+        var s = window.getSelection && window.getSelection();
+        if (s && s.removeAllRanges) s.removeAllRanges();
+        hide();
+      });
+      document.body.appendChild(btn);
+      return btn;
+    }
+
+    function hide() { if (btn) btn.style.display = 'none'; lastText = ''; }
+
+    function update() {
+      var sel = window.getSelection && window.getSelection();
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return hide();
+      var text = String(sel.toString()).replace(/\s+/g, ' ').trim();
+      if (text.length < 3 || text.length > 400) return hide();
+      var node = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+      if (node && node.closest && node.closest('input,textarea,select,[contenteditable="true"],[data-finlit-ask]')) return hide();
+
+      var r = sel.getRangeAt(0).getBoundingClientRect();
+      if (!r || (!r.width && !r.height)) return hide();
+
+      lastText = text;
+      var b = build();
+      b.style.display = 'inline-flex';
+      var w = b.offsetWidth || 90, h = b.offsetHeight || 34;
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), vw - w - 8);
+      // Phones show their own copy menu above a selection, so sit below it there.
+      var top = touch ? r.bottom + 12 : r.top - h - 10;
+      if (top < 8) top = r.bottom + 12;
+      if (top > vh - h - 8) top = Math.max(8, r.top - h - 10);
+      b.style.left = left + 'px';
+      b.style.top = top + 'px';
+    }
+
+    function schedule() { clearTimeout(timer); timer = setTimeout(update, touch ? 250 : 120); }
+    document.addEventListener('selectionchange', schedule);
+    window.addEventListener('scroll', function () { if (lastText) schedule(); }, true);
+    window.addEventListener('resize', schedule);
+  })();
 })();
