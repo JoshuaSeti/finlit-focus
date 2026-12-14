@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { NegotiationSession } from '@/negotiation/session';
 import scenarios from '@/negotiation/scenarios.json';
 import type { Scenario, Result } from '@/negotiation/types';
@@ -7,10 +8,32 @@ import { NegotiationTable } from '@/components/simulator/NegotiationTable';
 import { DebriefScorecard } from '@/components/simulator/DebriefScorecard';
 
 export const NegotiationSimulator: React.FC = () => {
-  const [selectedScenario, setSelectedScenario] = useState<Scenario>(scenarios[0] as Scenario);
+  const [searchParams] = useSearchParams();
+  const scenarioId = searchParams.get('scenario');
+
+  const [selectedScenario, setSelectedScenario] = useState<Scenario>(() => {
+    if (scenarioId) {
+      const found = (scenarios as Scenario[]).find((s) => s.id === scenarioId);
+      if (found) return found;
+    }
+    return scenarios[0] as Scenario;
+  });
+
   const [session, setSession] = useState<NegotiationSession | null>(null);
   const [stage, setStage] = useState<'prep' | 'table' | 'debrief'>('prep');
   const [result, setResult] = useState<Result | null>(null);
+
+  useEffect(() => {
+    if (scenarioId) {
+      const match = (scenarios as Scenario[]).find((s) => s.id === scenarioId);
+      if (match) {
+        setSelectedScenario(match);
+        setStage('prep');
+        setSession(null);
+        setResult(null);
+      }
+    }
+  }, [scenarioId]);
 
   const startSession = (picks: string[], walkMain: number, targetMain: number) => {
     const s = new NegotiationSession(selectedScenario, 'coached');
