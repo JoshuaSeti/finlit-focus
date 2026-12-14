@@ -72,10 +72,10 @@ const INK = {
 const L = {
   // Recipient name (the hero). The module title below is ~123px; the name matches or beats it.
   nameCenterY: 470, // optically centred between "This certifies that" and the chip
-  nameMaxSize: 150, // short names get to be big (all caps)
+  nameMaxSize: 136, // short names get to be big (all caps)
   nameMaxSizeTitle: 150, // title case has ascenders + lowercase, so the same visual weight needs less size
   nameMinSize: 40,
-  nameMaxWidth: 1640, // x ≈ 180 → 1820; the right side is clear, the left crosses the swirl (see halo)
+  nameMaxWidth: 1500, // x ≈ 180 → 1820; the right side is clear, the left crosses the swirl (see halo)
   nameHalo: 0, // 0 = no white knockout; the swirl runs naturally behind the letters
 
   // Verification QR (drawn per learner; replaces the static QR baked into the template)
