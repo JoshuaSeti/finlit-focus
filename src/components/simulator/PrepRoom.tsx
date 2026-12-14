@@ -56,15 +56,18 @@ export const PrepRoom: React.FC<PrepRoomProps> = ({ scenario, onComplete }) => {
               Stage Briefing Video
             </h2>
           </div>
-          <div className="aspect-video w-full rounded-xl overflow-hidden border border-border/60 bg-black/5 shadow-inner">
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${videoId}?rel=0`}
-              title="Stage Briefing"
-              className="w-full h-full"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-          </div>
+<div className="flex justify-center w-full py-2">
+  <div className="aspect-[9/16] w-full max-w-[320px] rounded-2xl overflow-hidden border border-border/70 bg-black shadow-md ring-1 ring-black/5">
+    <iframe
+      src={`https://www.youtube-nocookie.com/embed/${videoId}?rel=0&playsinline=1`}
+      title="Stage Briefing"
+      className="w-full h-full border-0"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowFullScreen
+    />
+  </div>
+</div>
+
         </div>
       )}
 
