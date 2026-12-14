@@ -30,9 +30,11 @@ function extractYouTubeId(urlOrId: string): string | null {
   if (!urlOrId) return null;
   const trimmed = urlOrId.trim();
   if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-  const match = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+  // Added shorts/ pattern:
+  const match = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|shorts\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
   return match ? match[1] : null;
 }
+
 
 export const AdminSkills: React.FC = () => {
   const [stages, setStages] = useState<SkillStage[]>(DEFAULT_STAGES);
@@ -152,7 +154,7 @@ export const AdminSkills: React.FC = () => {
             </div>
 
             {/* Live Video Preview or Placeholder */}
-            <div className="relative aspect-video rounded-xl overflow-hidden bg-black/5 border border-border/60 flex items-center justify-center">
+            <div className="relative aspect-[9/16] max-w-[220px] mx-auto w-full rounded-2xl overflow-hidden bg-black/5 border border-border/60 flex items-center justify-center shadow-inner">
               {stage.youtube_video_id ? (
                 <iframe
                   src={`https://www.youtube-nocookie.com/embed/${stage.youtube_video_id}?rel=0`}
