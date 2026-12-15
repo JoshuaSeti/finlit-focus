@@ -1860,6 +1860,7 @@ export type Database = {
           certificate_name: string | null
           completed_at: string | null
           created_at: string
+          credential_id: string | null
           id: string
           module_slug: string
           progress: NonNullable<Json>
@@ -1876,6 +1877,7 @@ export type Database = {
           certificate_name?: string | null
           completed_at?: string | null
           created_at?: string
+          credential_id?: string | null
           id?: string
           module_slug: string
           progress?: NonNullable<Json>
@@ -1891,6 +1893,7 @@ export type Database = {
           certificate_name?: string | null
           completed_at?: string | null
           created_at?: string
+          credential_id?: string | null
           id?: string
           module_slug?: string
           progress?: NonNullable<Json>
@@ -3620,10 +3623,12 @@ export type Database = {
         Args: { p_name: string; p_token: string }
         Returns: boolean
       }
-      claim_module_certificate: {
-        Args: { p_name?: string; p_slug: string }
-        Returns: Json
-      }
+      claim_module_certificate:
+        | { Args: { p_name?: string; p_slug: string }; Returns: Json }
+        | {
+            Args: { p_credential_id?: string; p_name?: string; p_slug: string }
+            Returns: Json
+          }
       debt_apply_payment: {
         Args: { p: string; p_amount: number; p_debt_id: number }
         Returns: Json
@@ -3659,6 +3664,10 @@ export type Database = {
         Returns: Json
       }
       debt_tick: { Args: { p: string }; Returns: undefined }
+      get_verified_certificate: {
+        Args: { p_credential_id: string }
+        Returns: Json
+      }
       initialize_simulator: {
         Args: { p_backstory?: string; p_situation: string }
         Returns: Json
