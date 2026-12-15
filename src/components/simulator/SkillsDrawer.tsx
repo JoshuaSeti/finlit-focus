@@ -4,6 +4,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Lock, Play, Flame, ExternalLink, CheckCircle2, Zap, ChevronRight } from 'lucide-react';
 import { Sparkles, Lock, Play, Flame, ExternalLink, CheckCircle2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { roadmap, SITUATIONS, type Scores } from '@/lib/placement';
@@ -88,17 +89,16 @@ export const SkillsDrawer: React.FC<SkillsDrawerProps> = ({ scores, user }) => {
 
   return (
     <>
-      {/* Quiet Apple-Style Trigger Pill */}
+          {/* Quiet Apple-Style Accessory Button */}
       <button
         onClick={() => setOpen(true)}
-        className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-all shadow-sm active:scale-95"
+        className="group inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-muted-foreground bg-muted/40 border border-border/50 hover:bg-muted/80 hover:text-foreground transition-all active:scale-95"
       >
-        <Sparkles className="w-3.5 h-3.5 transition-transform group-hover:rotate-12" />
+        <Zap className="w-3.5 h-3.5 text-primary/80 transition-transform group-hover:scale-110" />
         <span>Skills Lab</span>
-        <span className="px-1.5 py-0.2 text-[10px] rounded-full bg-primary text-primary-foreground font-bold">
-          {unlockedCount}/8
-        </span>
+        <ChevronRight className="w-3 h-3 opacity-50 transition-transform group-hover:translate-x-0.5" />
       </button>
+
 
       {/* Slide-out Right Sheet */}
       <Sheet open={open} onOpenChange={setOpen}>
