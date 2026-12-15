@@ -44,6 +44,7 @@ const prettify = (k: string) => k.replace(/_/g, ' ').replace(/^./, (c) => c.toUp
 const AdminSendEmail = () => {
   const { toast } = useToast();
   const [params] = useSearchParams();
+  // The visible addresses are authoritative; a stale contact URL must not override them.
   const contactId = params.get('contact');
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -213,7 +214,7 @@ const AdminSendEmail = () => {
   };
 
   const send = async (dryRun: boolean, test = false) =>
-    invoke({ audience, emails, contactId: contactId || undefined, from: fromEmail || undefined, dryRun, test, ...content() });
+    invoke({ audience, emails, from: fromEmail || undefined, dryRun, test, ...content() });
 
   const handleTest = async () => {
     setIsSending(true);
@@ -236,7 +237,9 @@ const AdminSendEmail = () => {
     setIsSending(true);
     try {
       const preview = await send(true);
-      const ok = window.confirm(`Send this email to ${preview.count} ${preview.count === 1 ? 'person' : 'people'}?`);
+      const recipientDetails = audience === 'custom' && preview.recipients?.length
+        ? `\n\n${preview.recipients.join('\n')}` : '';
+      const ok = window.confirm(`Send this email to ${preview.count} ${preview.count === 1 ? 'person' : 'people'}?${recipientDetails}`);
       if (!ok) return;
       const result = await send(false);
       if (result.failed?.length) {
@@ -247,8 +250,12 @@ const AdminSendEmail = () => {
         });
       } else {
         toast({ title: `Email sent to ${result.sent} ${result.sent === 1 ? 'person' : 'people'}` });
-        if (contactId) {
-          await supabase.from('contact_submissions').update({ status: 'contacted' }).eq('id', contactId);
+        if (contactId && audience === 'custom' && result.sent > 0) {
+          const recipients = preview.recipients ?? [];
+          if (recipients.length) {
+            await supabase.from('contact_submissions').update({ status: 'contacted' })
+              .eq('id', contactId).eq('status', 'new').in('email', recipients);
+          }
         }
         setSubject('');
         setMessage('');

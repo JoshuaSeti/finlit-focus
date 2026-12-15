@@ -4,6 +4,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
+import { explicitRecipients } from './recipients.ts';
 
 const MAX_RECIPIENTS = 200; // safety cap per send
 const MAX_HTML = 300000;
@@ -335,14 +336,14 @@ Deno.serve(async (req) => {
       list = [callerEmail.trim().toLowerCase()];
     } else if (audience === 'custom') {
       const [{ data: contactRows }, { data: appRows }] = await Promise.all([
-        db.from('contact_submissions').select('id, email, name').limit(5000),
+        db.from('contact_submissions').select('id, email, contact_name').limit(5000),
         db.from('program_applications').select('applicant_email, applicant_name').limit(5000),
       ]);
       (contactRows ?? []).forEach((c) => {
         if (!c.email) return;
         const norm = c.email.trim().toLowerCase();
         knownCommunityEmails.set(norm, norm);
-        if (!nameByEmail.has(norm) && c.name) nameByEmail.set(norm, firstNameOf(c.name));
+        if (!nameByEmail.has(norm) && c.contact_name) nameByEmail.set(norm, firstNameOf(c.contact_name));
       });
       (appRows ?? []).forEach((a) => {
         if (!a.applicant_email) return;
@@ -350,18 +351,24 @@ Deno.serve(async (req) => {
         knownCommunityEmails.set(norm, norm);
         if (!nameByEmail.has(norm) && a.applicant_name) nameByEmail.set(norm, firstNameOf(a.applicant_name));
       });
-         if (contactId) {
-        const matchedContact = (contactRows ?? []).find((c) => c.id === contactId);
-        if (!matchedContact?.email) return json({ error: 'Contact submission not found.' }, 404);
-        list = [matchedContact.email.trim().toLowerCase()];
-      } else {
+      if (contactId) {
+        const { data: matchedContact, error: contactError } = await db.from('contact_submissions')
+          .select('id, email, contact_name').eq('id', contactId).maybeSingle();
+        if (contactError) return json({ error: 'Could not look up the contact. Please try again.' }, 500);
+        if (matchedContact?.email) {
+          list = [matchedContact.email.trim().toLowerCase()];
+          nameByEmail.set(list[0], firstNameOf(matchedContact.contact_name));
+        } else if (!(emails ?? '').trim()) {
+          return json({ error: 'This contact is no longer available. Enter an email address to send directly.' }, 404);
+        }
+      }
+      if (!list.length) {
         const emailCheck = z.string().email();
-        const requested = (emails ?? '').split(/[\s,;]+/).map((e) => e.trim()).filter(Boolean);
-        const bad = requested.filter((e) => !emailCheck.safeParse(e).success);
+        const { invalid: bad, recipients } = explicitRecipients(emails ?? '', (email) => emailCheck.safeParse(email).success);
         if (bad.length) return json({ error: `These don't look like valid email addresses: ${bad.slice(0, 5).join(', ')}` });
         
         // Allow any valid email for admins (cap 200)
-        list = requested.map((e) => e.toLowerCase());
+        list = recipients;
       }
 
 
@@ -380,7 +387,7 @@ Deno.serve(async (req) => {
     if (list.length > MAX_RECIPIENTS) {
       return json({ error: `That is ${list.length} people, and the limit per send is ${MAX_RECIPIENTS}. Please send in smaller groups.` });
     }
-    if (dryRun) return json({ ok: true, count: list.length });
+    if (dryRun) return json({ ok: true, count: list.length, recipients: list });
 
     const apiKey = Deno.env.get('BIRD_API_KEY');
     if (!apiKey) return json({ error: 'Email is not set up yet: BIRD_API_KEY is missing.' });
