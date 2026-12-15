@@ -13,6 +13,18 @@ interface NegotiationTableProps {
   onFinish: () => void;
 }
 
+const COUNTERPART_AVATARS: Record<string, { face: string; icon: string }> = {
+  s1_market_phone: { face: '👨🏾', icon: '📱' },       // Ba Kelvin (Market phone seller)
+  s2_flour_supplier: { face: '👨🏾‍🌾', icon: '🌾' },     // Ba Mwenya (Flour wholesaler)
+  s3_pay_review: { face: '👨🏾‍💼', icon: '📊' },         // Mr Phiri (Manager)
+  s4_school_fees: { face: '👨🏾‍🏫', icon: '🏫' },       // Ba Chilufya (School bursar)
+  s5_cousin_loan: { face: '🧑🏾', icon: '🤝' },         // Cousin Mulenga (Family)
+  s6_lender_terms: { face: '👨🏾‍💼', icon: '🏦' },        // Ba Chola (Loan officer)
+  s7_customer_discount: { face: '👩🏾‍💼', icon: '🛍️' },  // Ba Namwaka (Customer)
+  s8_fridge_refund: { face: '👨🏾', icon: '🏬' },        // Ba Daka (Shop owner)
+  s9_contractor_fee: { face: '👨🏾‍🔧', icon: '🔨' },     // Ba Joe (Contractor)
+};
+
 const TOTAL_SECONDS = 120;
 
 export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onFinish }) => {
@@ -124,11 +136,20 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
     ? state.outcome.deal[mainIssueId] 
     : (typeof state.position[mainIssueId] === 'number' ? state.position[mainIssueId] : null);
 
-  const renderAvatar = () => (
-    <span className="w-8 h-8 shrink-0 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center font-black text-emerald-700 dark:text-emerald-300 text-xs">
-      {sc.counterpart.name.substring(0, 2).toUpperCase()}
-    </span>
-  );
+   const renderAvatar = () => {
+    const avatar = COUNTERPART_AVATARS[sc.id] || { face: '👤', icon: '💼' };
+    return (
+      <div className="relative w-8 h-8 shrink-0 select-none">
+        <span className="w-8 h-8 rounded-full bg-muted border border-border/60 flex items-center justify-center text-lg shadow-xs">
+          {avatar.face}
+        </span>
+        <span className="absolute -bottom-1 -right-1 text-[10px] w-4 h-4 rounded-full bg-background border border-border/80 flex items-center justify-center shadow-xs">
+          {avatar.icon}
+        </span>
+      </div>
+    );
+  };
+
 
   return (
     <div className="flex flex-col h-[calc(100vh-3.5rem)] max-w-xl mx-auto bg-background border-x border-border/40 shadow-sm relative">
