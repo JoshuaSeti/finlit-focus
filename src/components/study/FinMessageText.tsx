@@ -17,7 +17,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
     const tok = m[0];
     const key = `${keyPrefix}-${i++}`;
     if (tok.startsWith('**')) out.push(<strong key={key} className="font-semibold text-foreground">{tok.slice(2, -2)}</strong>);
-    else if (tok.startsWith('`')) out.push(<code key={key} className="px-1.5 py-0.5 rounded-md bg-muted text-[0.92em] font-mono">{tok.slice(1, -1)}</code>);
+    else if (tok.startsWith('`')) out.push(<code key={key} className="px-1.5 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-[0.92em] font-mono">{tok.slice(1, -1)}</code>);
     else out.push(<em key={key}>{tok.slice(1, -1)}</em>);
     last = m.index + tok.length;
   }
@@ -25,7 +25,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   return out;
 }
 
-export function FinMessageText({ text }: { text: string }) {
+export function FinMessageText({ text, className = 'space-y-3' }: { text: string; className?: string }) {
   const lines = text.replace(/\r/g, '').split('\n');
   const blocks: React.ReactNode[] = [];
   let para: string[] = [];
@@ -75,5 +75,5 @@ export function FinMessageText({ text }: { text: string }) {
   flushPara();
   flushList();
 
-  return <div className="space-y-3">{blocks}</div>;
+  return <div className={className}>{blocks}</div>;
 }
