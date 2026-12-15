@@ -179,11 +179,12 @@ Deno.serve(async (req) => {
     if (action === 'message_save') {
       const v = z.object({
         id: z.string().uuid().optional(),
-        kind: z.enum(['learning', 'streak', 'subscribe', 'keepalive', 'footer']),
-        text: z.string().trim().min(3).max(500),
+        kind: z.enum(['learning', 'streak', 'subscribe', 'keepalive', 'comeback', 'lapsed', 'footer']),
+        // WhatsApp allows 4096 characters in one message; leave room for the link and the reply line that get added.
+        text: z.string().transform((t) => t.replace(/\r\n/g, '\n').trim()).pipe(z.string().min(3).max(3000)),
         enabled: z.boolean(),
       }).safeParse(raw);
-      if (!v.success) return json({ error: 'Write the message (3 to 500 characters).' });
+      if (!v.success) return json({ error: 'Write the message (3 to 3,000 characters).' });
       const row = { kind: v.data.kind, text: v.data.text, enabled: v.data.enabled, updated_at: new Date().toISOString() };
       const result = v.data.id
         ? await db.from('whatsapp_message_variants').update(row).eq('id', v.data.id).select('id').maybeSingle()

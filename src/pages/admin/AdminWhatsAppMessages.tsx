@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, Save, Trash2 } from 'lucide-react';
+import { ClipboardPaste, Plus, Save, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-type Kind = 'learning' | 'streak' | 'subscribe' | 'keepalive' | 'footer';
+type Kind = 'learning' | 'comeback' | 'lapsed' | 'streak' | 'subscribe' | 'keepalive' | 'footer';
 
 interface Variant {
   id: string; // 'new-…' until it is saved
@@ -16,22 +16,52 @@ interface Variant {
   enabled: boolean;
 }
 
+const MAX_LENGTH = 3000; // WhatsApp allows 4,096 characters in one message; the link and reply line are added on top
+
+const PERSONAL = ' Details you can use: {module}, {percent}, {sections_left}, {last_module}, {score}, {days_away}, {best_streak}, {part_of_day}. A message that uses one is skipped for anyone we don\'t have it for.';
+const PLACING = ' {link} puts the link exactly where you type it, and {footer} does the same for the reply line. Leave them out and both are added at the end.';
+
 const sections: { kind: Kind; title: string; help: string }[] = [
-  { kind: 'learning', title: 'Daily reminder to learn', help: 'Sent at the hour they usually study, if they have no streak yet. You can use {first_name}.' },
-  { kind: 'streak', title: 'Streak reminder', help: 'Same, for people on a streak. You can use {first_name} and {streak_days}.' },
-  { kind: 'subscribe', title: 'Reminder to unlock FinLit', help: 'For people with an account who have not paid yet. You can use {first_name}.' },
-  { kind: 'keepalive', title: 'Well-done message', help: 'Sent when they already studied that day. You can use {first_name} and {streak_days}.' },
-  { kind: 'footer', title: 'Ending line (asks for a reply)', help: 'Added to the end of every message. Keep asking for a reply: it keeps their reminders going.' },
+  { kind: 'learning', title: 'Daily reminder to learn', help: 'The usual nudge, at the hour they normally study, for people with no streak who were here recently. You can use {first_name}.' + PERSONAL + PLACING },
+  { kind: 'comeback', title: 'Gone a few days (3 to 6 days)', help: 'Instead of the daily reminder when someone has been away 3 to 6 days. If you switch every one of these off, they get the daily reminder instead. You can use {first_name} and {days_away}.' + PERSONAL },
+  { kind: 'lapsed', title: 'Gone a week or more', help: 'Instead of the daily reminder when someone has been away 7 days or more. If you switch every one of these off, they get the daily reminder instead. You can use {first_name} and {days_away}.' + PERSONAL },
+  { kind: 'streak', title: 'Streak reminder', help: 'For people on a streak who haven\'t studied yet today. You can use {first_name} and {streak_days} (write it as "{streak_days}-day streak" so it reads right for a 1-day streak).' + PERSONAL },
+  { kind: 'subscribe', title: 'Reminder to unlock FinLit', help: 'For people with an account who have not paid yet. You can use {first_name}.' + PERSONAL },
+  { kind: 'keepalive', title: 'Well-done message', help: 'Sent when they already studied that day. You can use {first_name}, and {streak_days} (only used once they\'re on 2 or more days).' + PERSONAL },
+  { kind: 'footer', title: 'Ending line (asks for a reply)', help: 'Added to every message. Keep asking for a 👍 and mention STOP: the 👍 keeps their reminders going.' },
 ];
 
-const preview = (t: string) =>
-  t.replace(/\{first_name\}/g, 'Chanda').replace(/\{streak_days\}/g, '5').replace(/\{link\}/g, 'https://www.finlit-zm.org/modules');
+const KNOWN = new Set(['first_name', 'streak_days', 'link', 'footer', 'module', 'percent', 'sections_left', 'last_module', 'score', 'days_away', 'best_streak', 'part_of_day']);
+const unknownPlaceholders = (t: string) => Array.from(new Set(Array.from(t.matchAll(/\{(\w+)\}/g)).map((m) => m[1]).filter((k) => !KNOWN.has(k))));
+
+const SAMPLE: Record<string, string> = {
+  first_name: 'Chanda', streak_days: '5', link: 'https://www.finlit-zm.org/modules', module: 'Mobile Money in Practice', percent: '60',
+  sections_left: '2 sections', last_module: 'Saving Basics', score: '85', days_away: '4', best_streak: '9', part_of_day: 'evening',
+};
+const SAMPLE_FOOTER = "Reply 👍 and I'll keep the reminders coming. STOP if you've had enough.";
+const fillSample = (t: string, extra: Record<string, string> = {}) => t.replace(/\{(\w+)\}/g, (_m, k: string) => ({ ...SAMPLE, ...extra })[k] ?? '');
+
+/** Exactly what a learner would get: the message, then the link (if not placed), then the reply line (if not placed). */
+function fullPreview(kind: Kind, text: string) {
+  if (kind === 'footer') return fillSample(text);
+  let out = fillSample(text, { footer: SAMPLE_FOOTER });
+  if (kind !== 'keepalive' && !text.includes('{link}')) out += `\n${SAMPLE.link}`;
+  if (!text.includes('{footer}')) out += `\n\n${SAMPLE_FOOTER}`;
+  return out;
+}
+
+/** Several messages pasted in one go: separate them with a line containing only --- */
+const splitBulk = (raw: string) =>
+  raw.replace(/\r\n/g, '\n').split(/\n\s*-{3,}\s*\n/).map((t) => t.trim()).filter((t) => t.length >= 3);
 
 export function AdminWhatsAppMessages() {
   const { toast } = useToast();
   const [variants, setVariants] = useState<Variant[]>([]);
   const [graceDays, setGraceDays] = useState('1');
   const [loading, setLoading] = useState(true);
+  const [bulkKind, setBulkKind] = useState<Kind | null>(null);
+  const [bulkText, setBulkText] = useState('');
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const invoke = async (body: Record<string, unknown>) => {
     const { data, error } = await supabase.functions.invoke('admin-whatsapp', { body });
@@ -87,6 +117,28 @@ export function AdminWhatsAppMessages() {
     }
   };
 
+  const saveBulk = async () => {
+    if (!bulkKind) return;
+    const messages = splitBulk(bulkText);
+    if (!messages.length) return;
+    setBulkBusy(true);
+    let saved = 0;
+    try {
+      for (const text of messages) {
+        await invoke({ action: 'message_save', kind: bulkKind, text, enabled: true });
+        saved++;
+      }
+      toast({ title: `Added ${saved} message${saved === 1 ? '' : 's'}` });
+      setBulkKind(null);
+      setBulkText('');
+    } catch (e) {
+      toast({ title: `${saved} added, then it stopped: ${(e as Error).message}`, variant: 'destructive' });
+    } finally {
+      setBulkBusy(false);
+      await load();
+    }
+  };
+
   const saveGrace = async () => {
     try {
       await invoke({ action: 'settings_save', graceDays: Number(graceDays) });
@@ -120,8 +172,9 @@ export function AdminWhatsAppMessages() {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Reminders rotate through the messages below, one a day per person, so they never sound the same two days running. Turn a
-        message off to stop using it, or add your own. Changes apply to the next reminder.
+        Reminders rotate through the messages below, one a day per person, so they never sound the same two days running. Paste in
+        whole messages, with line breaks and emojis, up to {MAX_LENGTH.toLocaleString()} characters each. The preview shows exactly
+        what a learner receives. Turn a message off to stop using it. Changes apply to the next reminder.
       </p>
 
       {sections.map((sec) => {
@@ -132,29 +185,83 @@ export function AdminWhatsAppMessages() {
               <h2 className="text-lg font-semibold text-foreground">{sec.title}</h2>
               <p className="text-xs text-muted-foreground">{sec.help}</p>
             </div>
-            {rows.map((v) => (
-              <div key={v.id} className="bg-card rounded-xl p-4 shadow-soft space-y-2">
-                <Textarea rows={2} maxLength={500} value={v.text} onChange={(e) => update(v.id, { text: e.target.value })} />
-                {v.text.trim() && <p className="text-xs text-muted-foreground">Preview: {preview(v.text)}</p>}
+
+            {rows.map((v) => {
+              const unknown = unknownPlaceholders(v.text);
+              return (
+                <div key={v.id} className="bg-card rounded-xl p-4 shadow-soft space-y-3">
+                  <Textarea
+                    rows={Math.min(16, Math.max(5, v.text.split('\n').length + 2))}
+                    maxLength={MAX_LENGTH}
+                    value={v.text}
+                    placeholder="Paste or write the whole message here"
+                    className="resize-y leading-relaxed"
+                    onChange={(e) => update(v.id, { text: e.target.value })}
+                  />
+                  <div className="flex justify-between text-xs text-muted-foreground">
+                    <span>{v.text.length.toLocaleString()} / {MAX_LENGTH.toLocaleString()} characters</span>
+                  </div>
+                  {unknown.length > 0 && (
+                    <p className="text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2">
+                      {unknown.map((k) => `{${k}}`).join(', ')} isn't something we can fill in, so this message would never be sent. Remove it or fix the spelling.
+                    </p>
+                  )}
+                  {v.text.trim() && (
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">What a learner receives</p>
+                      <div className="text-sm text-foreground whitespace-pre-wrap break-words bg-muted rounded-2xl rounded-tl-md px-4 py-3 max-w-[34rem]">
+                        {fullPreview(v.kind, v.text)}
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex items-center gap-2 text-sm text-foreground">
+                      <Switch checked={v.enabled} onCheckedChange={(on) => update(v.id, { enabled: on })} />
+                      {v.enabled ? 'In use' : 'Off'}
+                    </label>
+                    <Button size="sm" onClick={() => save(v)} disabled={v.text.trim().length < 3 || unknown.length > 0}>
+                      <Save size={14} className="mr-2" />
+                      Save
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => remove(v)} aria-label="Delete message">
+                      <Trash2 size={14} />
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+
+            {bulkKind === sec.kind ? (
+              <div className="bg-card rounded-xl p-4 shadow-soft space-y-3">
+                <p className="text-sm text-foreground">
+                  Paste several messages at once. Put a line with just <code className="px-1 rounded bg-muted">---</code> between them.
+                </p>
+                <Textarea
+                  rows={12}
+                  value={bulkText}
+                  placeholder={'First whole message…\n\n---\n\nSecond whole message…'}
+                  className="resize-y leading-relaxed"
+                  onChange={(e) => setBulkText(e.target.value)}
+                />
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="flex items-center gap-2 text-sm text-foreground">
-                    <Switch checked={v.enabled} onCheckedChange={(on) => update(v.id, { enabled: on })} />
-                    {v.enabled ? 'In use' : 'Off'}
-                  </label>
-                  <Button size="sm" onClick={() => save(v)} disabled={v.text.trim().length < 3}>
-                    <Save size={14} className="mr-2" />
-                    Save
+                  <Button size="sm" onClick={saveBulk} disabled={bulkBusy || splitBulk(bulkText).length === 0}>
+                    {bulkBusy ? 'Adding…' : `Add ${splitBulk(bulkText).length || ''} message${splitBulk(bulkText).length === 1 ? '' : 's'}`}
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => remove(v)} aria-label="Delete message">
-                    <Trash2 size={14} />
-                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => { setBulkKind(null); setBulkText(''); }} disabled={bulkBusy}>Cancel</Button>
                 </div>
               </div>
-            ))}
-            <Button size="sm" variant="outline" onClick={() => add(sec.kind)}>
-              <Plus size={14} className="mr-2" />
-              Add a message
-            </Button>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="outline" onClick={() => add(sec.kind)}>
+                  <Plus size={14} className="mr-2" />
+                  Add a message
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => { setBulkKind(sec.kind); setBulkText(''); }}>
+                  <ClipboardPaste size={14} className="mr-2" />
+                  Paste several
+                </Button>
+              </div>
+            )}
           </div>
         );
       })}

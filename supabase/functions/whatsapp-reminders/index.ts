@@ -5,6 +5,7 @@
 // At most ONE message per person per day. Only the scheduled job (holding the job token) may run it.
 // This runs entirely in the backend (cron + edge function): it never calls Lovable or any AI.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { compose, personalVars, type Variants, type ProgressRow } from '../_shared/whatsapp-personal.ts';
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-job-token' };
 
@@ -57,32 +58,6 @@ const sendTemplate = (to: string, name: string, params: Record<string, string>, 
 
 const sendText = (to: string, body: string) => graph({ to, type: 'text', text: { body, preview_url: true } });
 
-// Built-in wording, used only if every wording of a kind has been switched off or deleted in the admin panel.
-const FALLBACK: Record<string, string[]> = {
-  learning: ['Hi {first_name}, today could be Day 1. Learn one money skill in 3 minutes.'],
-  streak: ['{first_name}, your {streak_days}-day streak is in danger! 3 minutes saves it.'],
-  subscribe: ['Hi {first_name}, your FinLit lessons are waiting. Unlock every lesson for K20 a month.'],
-  keepalive: ['Nice work today, {first_name}! ✅'],
-  footer: ["Reply 👍 to get tomorrow's reminder, or STOP to stop."],
-};
-type Variants = Record<string, string[]>;
-
-// Rotate through the wordings day by day (a different one each day for the same person).
-function pick(variants: Variants, kind: string, phone: string, dayNumber: number): string {
-  const list = variants[kind]?.length ? variants[kind] : FALLBACK[kind];
-  let h = 0;
-  for (const ch of phone) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return list[(dayNumber + h) % list.length];
-}
-
-const fill = (t: string, v: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_m, k: string) => v[k] ?? '');
-
-function compose(variants: Variants, kind: 'learning' | 'streak' | 'subscribe' | 'keepalive', phone: string, dayNumber: number, vars: Record<string, string>): string {
-  let body = fill(pick(variants, kind, phone, dayNumber), { ...vars, link: LINK });
-  const withLink = kind !== 'keepalive' && !pick(variants, kind, phone, dayNumber).includes('{link}');
-  if (withLink) body += `\n${LINK}`;
-  return `${body}\n\n${fill(pick(variants, 'footer', phone, dayNumber), vars)}`;
-}
 const REMINDER_BUTTONS = ['KEEP_REMINDERS', 'STOP_REMINDERS'];
 
 Deno.serve(async (req) => {
@@ -103,14 +78,24 @@ Deno.serve(async (req) => {
   const since = new Date(Date.now() - DAY).toISOString();
   const [{ data: access }, { data: streaks }, { data: recent }] = await Promise.all([
     db.from('lesson_access').select('user_id').in('user_id', ids),
-    db.from('learner_streaks').select('user_id,current_streak,last_active_date,usual_hour').in('user_id', ids),
+    db.from('learner_streaks').select('user_id,current_streak,longest_streak,last_active_date,usual_hour').in('user_id', ids),
     // Template messages in the last 24h: these count against Meta's "unique people per day" cap.
     db.from('whatsapp_outbound').select('phone').not('template', 'is', null).is('error', null).gte('created_at', since),
   ]);
-  const [{ data: variantRows }, { data: settingRows }] = await Promise.all([
+  const [{ data: variantRows }, { data: settingRows }, { data: progressRows }, { data: moduleRows }] = await Promise.all([
     db.from('whatsapp_message_variants').select('kind,text').eq('enabled', true).order('created_at').order('id'),
     db.from('whatsapp_settings').select('key,value'),
+    // Where each person is up to, newest first, so messages can mention the lesson they are actually in the middle of.
+    db.from('module_progress').select('user_id,module_slug,progress,sections_done,sections_total,quiz_correct,quiz_total,completed_at')
+      .in('user_id', ids).order('updated_at', { ascending: false }).limit(5000),
+    db.from('learning_modules').select('slug,title'),
   ]);
+  const titleOf = new Map<string, string>((moduleRows ?? []).map((m: any) => [m.slug, m.title]));
+  const progressOf = new Map<string, ProgressRow[]>();
+  for (const r of (progressRows ?? []) as any[]) {
+    if (!progressOf.has(r.user_id)) progressOf.set(r.user_id, []);
+    progressOf.get(r.user_id)!.push(r);
+  }
   const variants: Variants = {};
   (variantRows ?? []).forEach((v) => (variants[v.kind] ??= []).push(v.text));
   const graceAllowed = Math.max(0, Math.min(3, Number((settingRows ?? []).find((r) => r.key === 'grace_days_per_week')?.value ?? 1)));
@@ -141,6 +126,7 @@ Deno.serve(async (req) => {
     const studiedToday = s?.last_active_date === date;
     const studyHour = s?.usual_hour ?? 18; // the hour they learned at last time
     const first = c.name || 'there';
+    const pv = personalVars(progressOf.get(c.user_id) ?? [], titleOf, s as any, studyHour, date);
 
     // Pause learning reminders for people who haven't studied or replied in two weeks (protects the number's quality).
     const ts = (v: string | null | undefined) => (v ? Date.parse(v) : 0);
@@ -154,15 +140,18 @@ Deno.serve(async (req) => {
 
     if (c.remind_learning && !dormant && hour === studyHour && !studiedToday && c.last_learning_sent_date !== date) {
       const streak = s?.current_streak ?? 0;
+      // People who have been away get a different voice: a light nudge after a few days, an open door after a week.
+      const awayDays = Number(pv.days_away || 0);
+      const learningKind = awayDays >= 7 && variants.lapsed?.length ? 'lapsed' : awayDays >= 3 && variants.comeback?.length ? 'comeback' : 'learning';
       plan = streak > 0
         ? {
             kind: 'streak_reminder', template: 'finlit_streak_reminder', params: { first_name: first, streak_days: String(streak) }, buttons: REMINDER_BUTTONS,
-            text: compose(variants, 'streak', c.phone, dayNumber, { first_name: first, streak_days: String(streak) }),
+            text: compose(variants, 'streak', c.phone, dayNumber, { ...pv, first_name: first, streak_days: String(streak) }, LINK),
             patch: { last_learning_sent_date: date },
           }
         : {
             kind: 'learning_reminder', template: 'finlit_learning_reminder', params: { first_name: first }, buttons: REMINDER_BUTTONS,
-            text: compose(variants, 'learning', c.phone, dayNumber, { first_name: first }),
+            text: compose(variants, learningKind, c.phone, dayNumber, { ...pv, first_name: first }, LINK),
             patch: { last_learning_sent_date: date },
           };
     } else if (c.remind_learning && !dormant && hour === studyHour && studiedToday && c.last_learning_sent_date !== date) {
@@ -170,7 +159,7 @@ Deno.serve(async (req) => {
       const streak = s?.current_streak ?? 0;
       plan = {
         kind: 'keepalive', template: '', params: {}, buttons: [],
-        text: compose(variants, 'keepalive', c.phone, dayNumber, { first_name: first, streak_days: String(streak) }),
+        text: compose(variants, 'keepalive', c.phone, dayNumber, { ...pv, first_name: first, streak_days: streak >= 2 ? String(streak) : '' }, LINK),
         patch: { last_learning_sent_date: date },
       };
     } else if (hour === SUBSCRIBE_HOUR && c.last_subscribe_sent_date !== date && c.last_learning_sent_date !== date) {
@@ -178,7 +167,7 @@ Deno.serve(async (req) => {
       if (c.remind_subscribe && !isPaid && (c.subscribe_nudges_sent ?? 0) < MAX_SUBSCRIBE_NUDGES) {
         plan = {
           kind: 'subscribe_reminder', template: 'finlit_subscribe_reminder', params: { first_name: first }, buttons: REMINDER_BUTTONS,
-          text: compose(variants, 'subscribe', c.phone, dayNumber, { first_name: first }),
+          text: compose(variants, 'subscribe', c.phone, dayNumber, { ...pv, first_name: first }, LINK),
           patch: { last_subscribe_sent_date: date, subscribe_nudges_sent: (c.subscribe_nudges_sent ?? 0) + 1 },
         };
       } else if (ALLOW_TEMPLATES && !c.remind_learning && !c.asked_learning_at && c.confirmed_at && c.confirmed_at.slice(0, 10) < date) {

@@ -65,7 +65,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
 
   if (m.type === 'text' && /^(stop|unsubscribe|cancel|end|quit)\W*$/i.test(text)) {
     patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
-    reply = "You're unsubscribed from FinLit reminders and won't get more messages. Reply START any time to come back.";
+    reply = "Done, no more FinLit reminders from us. If you want them back, just send START.";
  
     } else if (m.type === 'text' && /^start\b/i.test(text)) {
     // Check if a learner code is included: e.g. "START a1b2c3d4"
@@ -85,31 +85,31 @@ async function handleInbound(db: any, m: any, name: string | null) {
       ...(linkedUserId ? { user_id: linkedUserId } : {}),
     };
 
-    reply = "You're all set! 🪙 We'll send you a daily reminder around this time so you keep your learning streak going.\n\nTap here to jump right back to your lessons:\nhttps://finlit-zm.org/modules\n\n(Reply STOP anytime if you ever want to pause.)";
+    reply = "You're in. We'll message you around the time you usually study, so your streak stays safe.\n\nYour lessons: https://finlit-zm.org/modules\n\nSend STOP any time to pause.";
 
   
     } else if (m.type === 'text' && /^(👍|yes|yep|ok|okay|sure|y)\W*$/i.test(text)) {
     const { data: c } = await db.from('whatsapp_contacts').select('paused_at').eq('phone', phone).maybeSingle();
     reply = c?.paused_at
-      ? "Your FinLit reminders are paused because a day passed without a reply. Send START to restart them."
-      : "Great, see you tomorrow! 💪 Remember, you can tap https://finlit-zm.org/modules anytime to continue learning today.";
+      ? "Your reminders were paused after a day without a reply. Send START and we'll switch them back on."
+      : "Good, we'll message you tomorrow. Your lessons are here whenever you want them: https://finlit-zm.org/modules";
   } else if (payload === 'CONFIRM_OPTIN') {
     patch = { confirmed_at: now, opted_out_at: null };
-    reply = "Thanks, you're confirmed! We'll send your FinLit reminders here. Reply STOP any time to stop them.";
+    reply = "Thanks, you're confirmed. Your FinLit reminders will come here. Send STOP any time to end them.";
   } else if (payload === 'STOP_REMINDERS') {
     patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
-    reply = "Done, we've stopped your FinLit reminders. Reply START any time to turn messaging back on.";
+    reply = "Done, reminders stopped. Send START whenever you want them back.";
   } else if (payload === 'KEEP_REMINDERS') {
-    reply = 'Great, see you tomorrow! 💪';
+    reply = 'See you tomorrow.';
   } else if (payload === 'DECLINE_OPTIN') {
     patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
     reply = "No problem, we won't send you reminders.";
   } else if (payload === 'REMIND_DAILY') {
     patch = { remind_learning: true, confirmed_at: now, opted_out_at: null, asked_learning_at: now };
-    reply = "Great! We'll remind you each day around the time you usually learn. Reply STOP any time to stop.";
+    reply = "Done. We'll message you each day around the time you usually learn. Send STOP any time to end it.";
   } else if (payload === 'NOT_NOW') {
     patch = { remind_learning: false, asked_learning_at: now };
-    reply = 'No problem. You can turn daily reminders on any time in your FinLit account.';
+    reply = 'No problem. You can switch daily reminders on any time in your FinLit account.';
   }
 
   if (patch) await db.from('whatsapp_contacts').update({ ...patch, updated_at: now }).eq('phone', phone);
