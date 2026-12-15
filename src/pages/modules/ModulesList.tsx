@@ -315,9 +315,13 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
           {/* Hero Content: Personalized Greeting & Spotlight */}
         <div className="grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6 space-y-3">
-              <p className="text-xs font-bold uppercase tracking-widest text-primary flex items-center gap-1.5">
-                FinLit Path
-              </p>
+                          <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-bold uppercase tracking-widest text-primary flex items-center gap-1.5">
+                  FinLit Path
+                </p>
+                <SkillsDrawer scores={scores} user={user} />
+              </div>
+
 
               <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground leading-[1.15]">
                 {user && userName ? (
@@ -358,11 +362,11 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                     transition={{ duration: 1, ease: 'easeOut' }}
                   />
                 </div>
-
-                {/* Subtle Skills Lab Drawer Pill */}
+                            {/* Subtle Skills Lab Drawer Pill */}
                 <div className="pt-3 flex items-center gap-2">
                   <SkillsDrawer scores={scores} user={user} />
                 </div>
+
               </div>
             </div>
         
