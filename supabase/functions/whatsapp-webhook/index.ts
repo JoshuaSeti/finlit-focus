@@ -85,14 +85,14 @@ async function handleInbound(db: any, m: any, name: string | null) {
       ...(linkedUserId ? { user_id: linkedUserId } : {}),
     };
 
-    reply = "You're in. We'll message you around the time you usually study, so your streak stays safe.\n\nYour lessons: https://finlit-zm.org/modules\n\nSend STOP any time to pause.";
+    reply = "You're in. We'll message you around the time you usually study, so your streak stays safe.\n\nYour lessons: finlit-zm.org\n\nSend STOP any time to pause.";
 
   
     } else if (m.type === 'text' && /^(👍|yes|yep|ok|okay|sure|y)\W*$/i.test(text)) {
     const { data: c } = await db.from('whatsapp_contacts').select('paused_at').eq('phone', phone).maybeSingle();
     reply = c?.paused_at
       ? "Your reminders were paused after a day without a reply. Send START and we'll switch them back on."
-      : "Good, we'll message you tomorrow. Your lessons are here whenever you want them: https://finlit-zm.org/modules";
+      : "Good, we'll message you tomorrow. Your lessons are here whenever you want them: finlit-zm.org";
   } else if (payload === 'CONFIRM_OPTIN') {
     patch = { confirmed_at: now, opted_out_at: null };
     reply = "Thanks, you're confirmed. Your FinLit reminders will come here. Send STOP any time to end them.";

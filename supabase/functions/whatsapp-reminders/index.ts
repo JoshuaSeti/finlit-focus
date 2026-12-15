@@ -18,7 +18,7 @@ const MAX_PER_RUN = 300;
 // Free mode (default): reminders are plain messages sent only while WhatsApp's free 24-hour window is open, i.e. the person
 // wrote to us in the last day. Set WHATSAPP_ALLOW_TEMPLATES=true to also send paid template messages to everyone else.
 const ALLOW_TEMPLATES = Deno.env.get('WHATSAPP_ALLOW_TEMPLATES') === 'true';
-const LINK = 'https://www.finlit-zm.org/modules';
+const LINK = 'finlit-zm.org';
 const DAY = 86400_000;
 
 function lusakaNow() {

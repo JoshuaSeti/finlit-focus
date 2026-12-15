@@ -8,14 +8,14 @@ export type Vars = Record<string, string>;
 const DAY = 86400_000;
 
 // Built-in wording, used only if every wording of a kind has been switched off or deleted in the admin panel.
+// Each one is a complete message: what you see here is exactly what gets sent.
 export const FALLBACK: Record<string, string[]> = {
-  learning: ['Hi {first_name}, got 3 minutes? One lesson and you are done for today.'],
-  streak: ['{first_name}, your {streak_days}-day streak needs today\'s lesson. It takes about 3 minutes.'],
-  subscribe: ['Hi {first_name}, the free lessons are just the start. All of FinLit is K20 a month.'],
-  keepalive: ['Nice one today, {first_name}.'],
-  comeback: ['{first_name}, it\'s been a few days. One short lesson gets you back in.'],
-  lapsed: ['{first_name}, no guilt. One tiny lesson and you\'re back whenever you\'re ready.'],
-  footer: ["Reply 👍 to get tomorrow's reminder, or STOP to stop."],
+  learning: ['Hi {first_name}, got 3 minutes? One lesson and you\'re done for today.\n\nfinlit-zm.org\n\nSend a 👍 and I\'ll nudge you again tomorrow. STOP to opt out.'],
+  streak: ['{first_name}, your {streak_days}-day streak needs today\'s lesson. About 3 minutes.\n\nfinlit-zm.org\n\nSend a 👍 to keep these coming. STOP to opt out.'],
+  subscribe: ['Hi {first_name}, the free lessons are just the start. All of FinLit is K20 a month.\n\nfinlit-zm.org\n\nSend a 👍 to keep hearing from me. STOP to opt out.'],
+  keepalive: ['Nice one today, {first_name}.\n\nSend a 👍 and I\'ll see you tomorrow.'],
+  comeback: ['{first_name}, it\'s been a few days. One short lesson gets you back in.\n\nfinlit-zm.org\n\nSend a 👍 and I\'ll check in tomorrow. STOP to opt out.'],
+  lapsed: ['{first_name}, no guilt. One tiny lesson and you\'re back whenever you\'re ready.\n\nfinlit-zm.org\n\nReply and I\'ll keep checking in. STOP to opt out.'],
 };
 
 // Placeholders that come from the learner's own activity. A wording that uses one is only sent to people we have it for.
@@ -37,7 +37,7 @@ const hashOf = (s: string) => {
  * Personality comes from how the messages are written, not from reading out numbers, so nothing is favoured for using data.
  */
 export function pick(variants: Variants, kind: string, phone: string, dayNumber: number, vars: Vars): string {
-  const canUse = (t: string) => placeholders(t).every((k) => k === 'link' || k === 'footer' || (vars[k] ?? '') !== '');
+  const canUse = (t: string) => placeholders(t).every((k) => k === 'link' || (vars[k] ?? '') !== '');
   const configured = variants[kind]?.length ? variants[kind] : FALLBACK[kind];
   let usable = configured.filter(canUse);
   if (!usable.length) usable = FALLBACK[kind].filter(canUse);
@@ -48,16 +48,11 @@ export function pick(variants: Variants, kind: string, phone: string, dayNumber:
 export type MessageKind = 'learning' | 'streak' | 'subscribe' | 'keepalive' | 'comeback' | 'lapsed';
 
 /**
- * Build the full text. {link} and {footer} can be placed anywhere in a message; whichever is left out is added at the end
- * (the link first, then the "reply 👍 / STOP" line, which every message must carry).
+ * The message is sent exactly as written, with {first_name} and the other details filled in.
+ * Nothing is added to the end: the link and the "reply 👍 / STOP" line are part of each message, written by you, so every message can differ.
  */
 export function compose(variants: Variants, kind: MessageKind, phone: string, dayNumber: number, vars: Vars, link: string): string {
-  const chosen = pick(variants, kind, phone, dayNumber, vars);
-  const footer = fill(pick(variants, 'footer', phone, dayNumber, vars), vars);
-  let body = fill(chosen, { ...vars, link, footer });
-  if (kind !== 'keepalive' && !chosen.includes('{link}')) body += `\n${link}`;
-  if (!chosen.includes('{footer}')) body += `\n\n${footer}`;
-  return body;
+  return fill(pick(variants, kind, phone, dayNumber, vars), { ...vars, link }).trim();
 }
 
 export interface ProgressRow {
