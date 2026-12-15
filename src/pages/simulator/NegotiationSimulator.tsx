@@ -58,13 +58,16 @@ export const NegotiationSimulator: React.FC = () => {
       {stage === 'table' && session && (
         <NegotiationTable session={session} onFinish={finishNegotiation} />
       )}
-      {stage === 'debrief' && result && (
+         {stage === 'debrief' && result && (
         <DebriefScorecard
           result={result}
+          scenario={selectedScenario}
+          session={session}
           onRestart={() => setStage('prep')}
           onNext={() => setStage('prep')}
         />
       )}
+
     </div>
   );
 };
