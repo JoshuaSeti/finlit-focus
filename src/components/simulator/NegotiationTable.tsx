@@ -2,9 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { NegotiationSession } from '@/negotiation/session';
 import type { GameEvent, Move } from '@/negotiation/types';
 import { 
-  HelpCircle, ShieldCheck, Tag, XOctagon, Clock, BookOpen, 
+  HelpCircle, ShieldCheck, Tag, BookOpen, 
   ArrowRight, CheckCircle2, TrendingDown, Timer, Volume2, VolumeX,
-  Sparkles, Minus, Plus
+  Minus, Plus, HeartHandshake
 } from 'lucide-react';
 import { isSoundOn, setSoundOn, primeSound, playSend, playReceive } from '@/lib/fin-sounds';
 
@@ -28,26 +28,40 @@ const COUNTERPART_AVATARS: Record<string, { face: string; icon: string }> = {
 const TOTAL_SECONDS = 120;
 
 export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onFinish }) => {
-  const [events, setEvents] = useState<GameEvent[]>(session.events);
+  const sc = session.scenario;
+  const state = session.state;
+  const notes = session.notes();
+
+  // Seller speaks first: start with the counterpart's opening line if no events exist yet
+  const [events, setEvents] = useState<GameEvent[]>(() => {
+    if (session.events.length > 0) return session.events;
+    return [{ speaker: 'counterpart', text: sc.counterpart.openingLine, tag: 'open' }];
+  });
+
   const [activeStep, setActiveStep] = useState<'discover' | 'ground' | 'deal'>('discover');
   const [showNotes, setShowNotes] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number>(TOTAL_SECONDS);
   const [soundOn, setSoundOnState] = useState(() => isSoundOn());
 
-  const mainIssueId = session.scenario.mainIssue;
-  const mainIssue = session.scenario.issues.find(i => i.id === mainIssueId);
+  const mainIssueId = sc.mainIssue;
+  const mainIssue = sc.issues.find(i => i.id === mainIssueId);
   const priceOptions = mainIssue?.options || [600, 700, 800, 900, 1000];
+
+  const openingAsk = sc.counterpart.openingLine.match(/K\s?(\d+)/i) 
+    ? Number(sc.counterpart.openingLine.match(/K\s?(\d+)/i)![1]) 
+    : Math.max(...priceOptions);
+
+  const currentTheirAsk = typeof state.position[mainIssueId] === 'number' 
+    ? state.position[mainIssueId] 
+    : openingAsk;
 
   const [offerPrice, setOfferPrice] = useState<number>(() => {
     return priceOptions[Math.floor(priceOptions.length / 2)] || 700;
   });
 
   const chatEndRef = useRef<HTMLDivElement>(null);
-  const sc = session.scenario;
   const available = session.moves_available();
-  const state = session.state;
-  const notes = session.notes();
 
   const toggleSound = () => {
     const next = !soundOn;
@@ -60,7 +74,7 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [events, isTyping]);
 
-  // Active timer
+  // Countdown timer
   useEffect(() => {
     if (session.finished) return;
 
@@ -70,7 +84,7 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
           clearInterval(timer);
           session.play({ t: 'walk_away' });
           playReceive();
-          setEvents([...session.events, {
+          setEvents(prevEv => [...prevEv, {
             speaker: 'system',
             text: `⏱️ Time expired: ${sc.counterpart.name} had to attend to another customer.`
           }]);
@@ -89,7 +103,19 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  // Move handler with Fin sounds and typing cadence
+  // Helper to deduplicate repeated opening lines if engine emits them
+  const sanitizeEvents = (raw: GameEvent[]): GameEvent[] => {
+    const seenOpen = new Set<string>();
+    return raw.filter(ev => {
+      if (ev.tag === 'open') {
+        if (seenOpen.has(ev.text)) return false;
+        seenOpen.add(ev.text);
+      }
+      return true;
+    });
+  };
+
+  // Move handler with realistic human typing delay
   const handleMove = (m: Move) => {
     if (isTyping || session.finished || secondsLeft <= 0) return;
 
@@ -97,7 +123,7 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
     playSend();
 
     session.play(m);
-    const updatedEvents = [...session.events];
+    const updatedEvents = sanitizeEvents([...session.events]);
 
     const lastEvent = updatedEvents[updatedEvents.length - 1];
     if (lastEvent && lastEvent.speaker === 'counterpart') {
@@ -105,30 +131,19 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
       setEvents(userAndSystemEvents);
       setIsTyping(true);
 
+      // Realistic human typing cadence: ~35ms per character, between 1.8s and 3.5s
+      const textLength = lastEvent.text?.length || 40;
+      const realisticDelay = Math.min(3500, Math.max(1800, textLength * 35));
+
       setTimeout(() => {
         setIsTyping(false);
         setEvents(updatedEvents);
         playReceive();
-
-        // Auto-advance guide: if learner asked questions, suggest moving to Ground or Deal
-        if (state.questionsAsked.length >= 2 && activeStep === 'discover') {
-          setActiveStep('ground');
-        } else if (state.criteriaCited.length >= 1 && activeStep === 'ground') {
-          setActiveStep('deal');
-        }
-      }, 950);
+      }, realisticDelay);
     } else {
       setEvents(updatedEvents);
     }
   };
-
-  const openingAsk = sc.counterpart.openingLine.match(/K\s?(\d+)/i) 
-    ? Number(sc.counterpart.openingLine.match(/K\s?(\d+)/i)![1]) 
-    : Math.max(...priceOptions);
-
-  const currentTheirAsk = typeof state.position[mainIssueId] === 'number' 
-    ? state.position[mainIssueId] 
-    : openingAsk;
 
   const currentSaved = Math.max(0, openingAsk - currentTheirAsk);
   const walkLimit = state.limits?.walkMain || Math.max(...priceOptions);
@@ -136,7 +151,7 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
     ? state.outcome.deal[mainIssueId] 
     : (typeof state.position[mainIssueId] === 'number' ? state.position[mainIssueId] : null);
 
-   const renderAvatar = () => {
+  const renderAvatar = () => {
     const avatar = COUNTERPART_AVATARS[sc.id] || { face: '👤', icon: '💼' };
     return (
       <div className="relative w-8 h-8 shrink-0 select-none">
@@ -150,7 +165,6 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
     );
   };
 
-
   return (
     <div className="flex flex-col h-[calc(100vh-3.5rem)] max-w-xl mx-auto bg-background border-x border-border/40 shadow-sm relative">
       <style>{`
@@ -159,7 +173,7 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
         @media (prefers-reduced-motion: reduce) { .fin-dot { animation: none; opacity: .7; } }
       `}</style>
 
-      {/* 1. Minimal Apple-Style Header */}
+      {/* 1. Apple-Style Header */}
       <header className="px-4 py-3 border-b border-border/50 bg-card/80 backdrop-blur-xl flex items-center justify-between gap-3 sticky top-0 z-20">
         <div className="flex items-center gap-2.5 min-w-0">
           {renderAvatar()}
@@ -168,12 +182,12 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
             <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground pt-0.5">
               <span>Ask: <strong className="text-foreground">K{currentTheirAsk}</strong></span>
               <span>➔</span>
-              <span>Ceiling: <strong className="text-rose-600 dark:text-rose-400">K{walkLimit}</strong></span>
+              <span>Limit: <strong className="text-rose-600 dark:text-rose-400">K{walkLimit}</strong></span>
             </div>
           </div>
         </div>
 
-        {/* Right side: Savings Pill + Timer Pill + Controls */}
+        {/* Right side: Savings + Timer + Audio + Notes */}
         <div className="flex items-center gap-2 shrink-0">
           {currentSaved > 0 && (
             <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
@@ -212,12 +226,12 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
         <div className="p-4 bg-muted/40 border-b border-border text-xs space-y-1.5 animate-in fade-in duration-200">
           <div className="font-bold text-foreground">Discovered Constraints:</div>
           <div className="text-muted-foreground leading-relaxed">
-            {notes.whatYouLearned.length ? notes.whatYouLearned.join(' • ') : 'Ask open questions to uncover what matters to them.'}
+            {notes.whatYouLearned.length ? notes.whatYouLearned.join(' • ') : 'Ask open questions or use empathy to uncover what matters to them.'}
           </div>
         </div>
       )}
 
-      {/* 2. Conversation Thread (Clean, Spacious, Vibrant Bubbles) */}
+      {/* 2. Conversation Stream */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {events.map((e, idx) => {
           if (e.speaker === 'coach') {
@@ -299,7 +313,7 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
         <div ref={chatEndRef} />
       </div>
 
-      {/* 3. Apple-Style Guided 3-Step Action Tray */}
+      {/* 3. Apple-Style Guided Action Tray */}
       {!session.finished && (
         <div className="border-t border-border/50 bg-card/95 backdrop-blur-xl p-3.5 space-y-3 shadow-lg">
           {/* Step Segmented Control */}
@@ -337,16 +351,16 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
               }`}
             >
               <Tag className="w-3.5 h-3.5" />
-              <span>3. Propose Deal</span>
+              <span>3. Deal</span>
             </button>
           </div>
 
-          {/* Clean Options (Max 2-3 per step) */}
-          <div className="space-y-2">
-            {/* STEP 1: DISCOVER */}
+          {/* Action Content */}
+          <div className="space-y-2 max-h-[160px] overflow-y-auto pr-0.5">
+            {/* STEP 1: DISCOVER (Questions & Empathy Labels) */}
             {activeStep === 'discover' && (
               <div className="space-y-2 animate-in fade-in duration-200">
-                {available.questions.slice(0, 3).map((q) => (
+                {available.questions.map((q) => (
                   <button
                     key={q.id}
                     disabled={isTyping}
@@ -357,10 +371,29 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
                     <span className="text-[10px] font-bold text-sky-600 shrink-0 ml-2">Ask</span>
                   </button>
                 ))}
+
+                {/* Emotional Labels to de-escalate tension and build trust */}
+                {available.labels.map((l) => (
+                  <button
+                    key={l.id}
+                    disabled={isTyping}
+                    onClick={() => handleMove({ t: 'label', id: l.id })}
+                    className="w-full text-left p-3 rounded-2xl border border-sky-500/20 bg-sky-500/5 hover:bg-sky-500/10 text-xs font-medium text-foreground transition-all flex items-center justify-between active:scale-[0.99]"
+                  >
+                    <span>Empathy: "{l.text}"</span>
+                    <span className="text-[10px] font-bold text-sky-600 shrink-0 ml-2">Calm</span>
+                  </button>
+                ))}
+
+                {available.questions.length === 0 && available.labels.length === 0 && (
+                  <div className="p-3 text-center text-xs text-muted-foreground">
+                    You've gathered key insights! Head to <strong>2. Ground</strong> or <strong>3. Deal</strong>.
+                  </div>
+                )}
               </div>
             )}
 
-            {/* STEP 2: GROUND */}
+            {/* STEP 2: GROUND (Evidence & Benchmarks) */}
             {activeStep === 'ground' && (
               <div className="space-y-2 animate-in fade-in duration-200">
                 {available.criteria.map((c) => (
@@ -385,28 +418,53 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
                     <span className="text-[10px] shrink-0 ml-2">Alternative</span>
                   </button>
                 )}
+
+                {available.criteria.length === 0 && !state.batnaKnown && (
+                  <div className="p-3 text-center text-xs text-muted-foreground">
+                    No remaining evidence to cite. Ready to make your offer in <strong>3. Deal</strong>.
+                  </div>
+                )}
               </div>
             )}
 
-            {/* STEP 3: DEAL */}
+            {/* STEP 3: DEAL (Accept Terms, Counter-Offer, Walk Away) */}
             {activeStep === 'deal' && (
-              <div className="space-y-3 p-1 animate-in fade-in duration-200">
-                {/* Stepper Control */}
-                <div className="flex items-center justify-between p-2.5 rounded-2xl bg-muted/40 border border-border/50">
-                  <span className="text-xs font-bold text-foreground">Counter-Offer:</span>
-                  <div className="flex items-center gap-3">
+              <div className="space-y-2.5 animate-in fade-in duration-200">
+                {/* 1. Primary Action: Accept Their Current Ask */}
+                <button
+                  disabled={isTyping}
+                  onClick={() => handleMove({ t: 'accept' })}
+                  className={`w-full py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-between shadow-md transition-all active:scale-[0.98] ${
+                    currentTheirAsk <= walkLimit
+                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/20'
+                      : 'bg-card border border-emerald-500/50 hover:bg-emerald-500/10 text-foreground'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <HeartHandshake className="w-4 h-4 text-emerald-500" />
+                    <span>Accept {sc.counterpart.name}'s Offer: <strong>K{currentTheirAsk}</strong></span>
+                  </span>
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300">
+                    {currentTheirAsk <= walkLimit ? 'Within Budget' : 'Accept Terms'}
+                  </span>
+                </button>
+
+                {/* 2. Counter-Offer Stepper */}
+                <div className="p-2.5 rounded-2xl bg-muted/40 border border-border/50 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-muted-foreground">Or counter-propose:</span>
+                  <div className="flex items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => {
                         const idx = priceOptions.indexOf(offerPrice);
                         if (idx > 0) setOfferPrice(priceOptions[idx - 1]);
                       }}
-                      className="w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center font-bold text-foreground hover:bg-muted active:scale-95"
+                      className="w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center font-bold text-foreground hover:bg-muted active:scale-95"
                     >
-                      <Minus className="w-3.5 h-3.5" />
+                      <Minus className="w-3 h-3" />
                     </button>
 
-                    <span className="text-base font-black text-foreground min-w-[60px] text-center">
+                    <span className="text-sm font-black text-foreground min-w-[54px] text-center">
                       K{offerPrice}
                     </span>
 
@@ -416,30 +474,28 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
                         const idx = priceOptions.indexOf(offerPrice);
                         if (idx < priceOptions.length - 1) setOfferPrice(priceOptions[idx + 1]);
                       }}
-                      className="w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center font-bold text-foreground hover:bg-muted active:scale-95"
+                      className="w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center font-bold text-foreground hover:bg-muted active:scale-95"
                     >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Plus className="w-3 h-3" />
+                    </button>
+
+                    <button
+                      disabled={isTyping}
+                      onClick={() => handleMove({ t: 'offer', offer: { [mainIssueId]: offerPrice } })}
+                      className="py-1.5 px-3 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs active:scale-95"
+                    >
+                      Offer
                     </button>
                   </div>
                 </div>
 
-                {/* Primary Action Button */}
-                <button
-                  disabled={isTyping}
-                  onClick={() => handleMove({ t: 'offer', offer: { [mainIssueId]: offerPrice } })}
-                  className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 active:scale-[0.98]"
-                >
-                  <Tag className="w-4 h-4" />
-                  <span>Propose K{offerPrice} Deal</span>
-                </button>
-
-                {/* Walk Away Ghost Button */}
+                {/* 3. Walk Away Boundary */}
                 <button
                   disabled={isTyping}
                   onClick={() => handleMove({ t: 'walk_away' })}
-                  className="w-full py-2 text-center text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline"
+                  className="w-full py-1 text-center text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline"
                 >
-                  Cannot agree? Walk away to protect K{walkLimit} ceiling
+                  Walk away to protect K{walkLimit} ceiling
                 </button>
               </div>
             )}
