@@ -1,6 +1,5 @@
 // @ts-expect-error bun test runtime module
 import { describe, expect, it } from 'bun:test';
-// @ts-expect-error node built-in available in bun
 import { readFileSync } from 'node:fs';
 
 const ALLOWED_PUSH_HOST =

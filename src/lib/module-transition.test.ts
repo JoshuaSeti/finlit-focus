@@ -1,6 +1,5 @@
 // @ts-expect-error bun test runtime module
 import { describe, expect, it } from 'bun:test';
-// @ts-expect-error node runtime in bun tests
 import { readFileSync } from 'node:fs';
 
 describe('Module end-of-lesson transition bridge', () => {
