@@ -32,12 +32,17 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
   const state = session.state;
   const notes = session.notes();
 
-  // Seller speaks first: start with the counterpart's opening line if no events exist yet
-  const [events, setEvents] = useState<GameEvent[]>(() => {
-    if (session.events.length > 0) return session.events;
-    return [{ speaker: 'counterpart', text: sc.counterpart.openingLine, tag: 'open' }];
-  });
+  // Helper: ensures counterpart opening line is always the first message, and filters out internal prep tags
+  const getVisibleEvents = (raw: GameEvent[]): GameEvent[] => {
+    const filtered = raw.filter(ev => ev.tag !== 'prep');
+    const hasOpen = filtered.some(ev => ev.tag === 'open' || ev.text === sc.counterpart.openingLine);
+    if (!hasOpen) {
+      return [{ speaker: 'counterpart', text: sc.counterpart.openingLine, tag: 'open' }, ...filtered];
+    }
+    return filtered;
+  };
 
+  const [events, setEvents] = useState<GameEvent[]>(() => getVisibleEvents(session.events));
   const [activeStep, setActiveStep] = useState<'discover' | 'ground' | 'deal'>('discover');
   const [showNotes, setShowNotes] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
@@ -103,19 +108,7 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  // Helper to deduplicate repeated opening lines if engine emits them
-  const sanitizeEvents = (raw: GameEvent[]): GameEvent[] => {
-    const seenOpen = new Set<string>();
-    return raw.filter(ev => {
-      if (ev.tag === 'open') {
-        if (seenOpen.has(ev.text)) return false;
-        seenOpen.add(ev.text);
-      }
-      return true;
-    });
-  };
-
-  // Move handler with realistic human typing delay
+  // Move handler with typing cadence and full offer payload
   const handleMove = (m: Move) => {
     if (isTyping || session.finished || secondsLeft <= 0) return;
 
@@ -123,17 +116,20 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
     playSend();
 
     session.play(m);
-    const updatedEvents = sanitizeEvents([...session.events]);
+    const updatedEvents = getVisibleEvents([...session.events]);
 
-    const lastEvent = updatedEvents[updatedEvents.length - 1];
-    if (lastEvent && lastEvent.speaker === 'counterpart') {
-      const userAndSystemEvents = updatedEvents.slice(0, updatedEvents.length - 1);
-      setEvents(userAndSystemEvents);
+    // Find the latest counterpart message to animate
+    const lastCpIdx = updatedEvents.map(e => e.speaker).lastIndexOf('counterpart');
+
+    if (lastCpIdx > 0 && lastCpIdx >= updatedEvents.length - 2) {
+      // Reveal the learner's move immediately, then show typing dots
+      const intermediateEvents = updatedEvents.slice(0, lastCpIdx);
+      setEvents(intermediateEvents);
       setIsTyping(true);
 
-      // Realistic human typing cadence: ~35ms per character, between 1.8s and 3.5s
-      const textLength = lastEvent.text?.length || 40;
-      const realisticDelay = Math.min(3500, Math.max(1800, textLength * 35));
+      const cpMsg = updatedEvents[lastCpIdx];
+      const textLength = cpMsg?.text?.length || 40;
+      const realisticDelay = Math.min(3200, Math.max(1600, textLength * 35));
 
       setTimeout(() => {
         setIsTyping(false);
@@ -262,6 +258,11 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
               >
                 {e.text}
               </div>
+              {isUser && (
+                <span className="w-8 h-8 shrink-0 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-base shadow-xs select-none">
+                  🧑🏾
+                </span>
+              )}
             </div>
           );
         })}
@@ -357,7 +358,7 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
 
           {/* Action Content */}
           <div className="space-y-2 max-h-[160px] overflow-y-auto pr-0.5">
-            {/* STEP 1: DISCOVER (Questions & Empathy Labels) */}
+            {/* STEP 1: DISCOVER */}
             {activeStep === 'discover' && (
               <div className="space-y-2 animate-in fade-in duration-200">
                 {available.questions.map((q) => (
@@ -372,7 +373,6 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
                   </button>
                 ))}
 
-                {/* Emotional Labels to de-escalate tension and build trust */}
                 {available.labels.map((l) => (
                   <button
                     key={l.id}
@@ -393,7 +393,7 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
               </div>
             )}
 
-            {/* STEP 2: GROUND (Evidence & Benchmarks) */}
+            {/* STEP 2: GROUND */}
             {activeStep === 'ground' && (
               <div className="space-y-2 animate-in fade-in duration-200">
                 {available.criteria.map((c) => (
@@ -427,10 +427,10 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
               </div>
             )}
 
-            {/* STEP 3: DEAL (Accept Terms, Counter-Offer, Walk Away) */}
+            {/* STEP 3: DEAL */}
             {activeStep === 'deal' && (
               <div className="space-y-2.5 animate-in fade-in duration-200">
-                {/* 1. Primary Action: Accept Their Current Ask */}
+                {/* 1. Accept Current Offer */}
                 <button
                   disabled={isTyping}
                   onClick={() => handleMove({ t: 'accept' })}
@@ -449,7 +449,7 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
                   </span>
                 </button>
 
-                {/* 2. Counter-Offer Stepper */}
+                {/* 2. Full Counter-Offer */}
                 <div className="p-2.5 rounded-2xl bg-muted/40 border border-border/50 flex items-center justify-between">
                   <span className="text-xs font-semibold text-muted-foreground">Or counter-propose:</span>
                   <div className="flex items-center gap-2.5">
@@ -481,7 +481,11 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
 
                     <button
                       disabled={isTyping}
-                      onClick={() => handleMove({ t: 'offer', offer: { [mainIssueId]: offerPrice } })}
+                      onClick={() => {
+                        // Pass complete state position to ensure all issues are satisfied
+                        const fullOffer = { ...state.position, [mainIssueId]: offerPrice };
+                        handleMove({ t: 'offer', offer: fullOffer });
+                      }}
                       className="py-1.5 px-3 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs active:scale-95"
                     >
                       Offer
@@ -489,7 +493,7 @@ export const NegotiationTable: React.FC<NegotiationTableProps> = ({ session, onF
                   </div>
                 </div>
 
-                {/* 3. Walk Away Boundary */}
+                {/* 3. Walk Away */}
                 <button
                   disabled={isTyping}
                   onClick={() => handleMove({ t: 'walk_away' })}
