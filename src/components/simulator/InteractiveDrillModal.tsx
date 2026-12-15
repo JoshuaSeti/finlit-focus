@@ -5,26 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Clock, CheckCircle2, XCircle, ArrowRight, RotateCcw, Award } from 'lucide-react';
 import drillsData from '@/negotiation/drills.json';
-
-interface DrillItem {
-  id: string;
-  type: string;
-  prompt: string;
-  options: { id: string; text: string }[];
-  correct: string;
-  why: string;
-  context: string;
-}
-
-interface Drill {
-  id: string;
-  title: string;
-  principle: string;
-  minutes: number;
-  passMark: number;
-  intro: string;
-  items: DrillItem[];
-}
+import { isDrillAnswerCorrect, type Drill } from '@/negotiation/drills';
 
 interface InteractiveDrillModalProps {
   drillId: string | null;
@@ -43,6 +24,7 @@ export const InteractiveDrillModal: React.FC<InteractiveDrillModalProps> = ({
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [activityAnswers, setActivityAnswers] = useState<string[]>([]);
   const [isAnswered, setIsAnswered] = useState(false);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(180); // 3 minutes
@@ -52,11 +34,12 @@ export const InteractiveDrillModal: React.FC<InteractiveDrillModalProps> = ({
     if (!drillId) return;
     setCurrentIndex(0);
     setSelectedOption(null);
+    setActivityAnswers([]);
     setIsAnswered(false);
     setScore(0);
-    setTimeLeft(180);
+    setTimeLeft(drill?.minutes * 60 || 180);
     setFinished(false);
-  }, [drillId]);
+  }, [drillId, drill?.minutes]);
 
   // Countdown timer
   useEffect(() => {
@@ -85,15 +68,22 @@ export const InteractiveDrillModal: React.FC<InteractiveDrillModalProps> = ({
     if (isAnswered) return;
     setSelectedOption(optionId);
     setIsAnswered(true);
-    if (optionId === currentItem.correct) {
+    if (isDrillAnswerCorrect(currentItem, optionId)) {
       setScore((s) => s + 1);
     }
+  };
+
+  const handleCheckActivity = () => {
+    if (isAnswered) return;
+    setIsAnswered(true);
+    if (isDrillAnswerCorrect(currentItem, activityAnswers)) setScore((s) => s + 1);
   };
 
   const handleNext = () => {
     if (currentIndex < drill.items.length - 1) {
       setCurrentIndex((i) => i + 1);
       setSelectedOption(null);
+      setActivityAnswers([]);
       setIsAnswered(false);
     } else {
       setFinished(true);
@@ -104,9 +94,10 @@ export const InteractiveDrillModal: React.FC<InteractiveDrillModalProps> = ({
   const handleRestart = () => {
     setCurrentIndex(0);
     setSelectedOption(null);
+    setActivityAnswers([]);
     setIsAnswered(false);
     setScore(0);
-    setTimeLeft(180);
+    setTimeLeft(drill.minutes * 60);
     setFinished(false);
   };
 
@@ -147,7 +138,7 @@ export const InteractiveDrillModal: React.FC<InteractiveDrillModalProps> = ({
 
             {/* Options */}
             <div className="space-y-2.5">
-              {currentItem.options.map((opt) => {
+              {currentItem.type === 'choice' && currentItem.options.map((opt) => {
                 const isSelected = selectedOption === opt.id;
                 const isCorrect = opt.id === currentItem.correct;
 
@@ -175,6 +166,50 @@ export const InteractiveDrillModal: React.FC<InteractiveDrillModalProps> = ({
                   </button>
                 );
               })}
+
+              {currentItem.type === 'match' && (
+                <div className="space-y-3">
+                  <p className="text-xs text-muted-foreground">Choose the underlying interest for each position.</p>
+                  {currentItem.pairs.map((pair, index) => (
+                    <label key={pair.position} className="block space-y-2 text-sm">
+                      <span className="font-medium">{pair.position}</span>
+                      <select
+                        aria-label={pair.position}
+                        className="w-full rounded-xl border border-border bg-background p-3 text-sm"
+                        value={activityAnswers[index] || ''}
+                        disabled={isAnswered}
+                        onChange={(event) => setActivityAnswers((previous) => {
+                          const next = [...previous];
+                          next[index] = event.target.value;
+                          return next;
+                        })}
+                      >
+                        <option value="">Choose an interest</option>
+                        {[...currentItem.pairs].reverse().map((option) => (
+                          <option key={option.interest} value={option.interest}>{option.interest}</option>
+                        ))}
+                      </select>
+                      {isAnswered && <span className="block text-xs text-primary">Correct interest: {pair.interest}</span>}
+                    </label>
+                  ))}
+                  {!isAnswered && <Button onClick={handleCheckActivity} disabled={!currentItem.pairs.every((_, index) => !!activityAnswers[index])} className="w-full">Check Answer</Button>}
+                </div>
+              )}
+
+              {currentItem.type === 'order' && (
+                <div className="space-y-3">
+                  <p className="text-xs text-muted-foreground">Tap the moves in the order you would make them.</p>
+                  {activityAnswers.length > 0 && <ol className="list-decimal pl-5 space-y-2 text-sm">{activityAnswers.map((move) => <li key={move}>{move}</li>)}</ol>}
+                  {!isAnswered && [...currentItem.correctOrder].reverse().filter((move) => !activityAnswers.includes(move)).map((move) => (
+                    <button key={move} onClick={() => setActivityAnswers((previous) => [...previous, move])} className="w-full text-left p-3.5 rounded-xl border border-border bg-background text-sm">{move}</button>
+                  ))}
+                  {!isAnswered && <div className="flex gap-2">
+                    <Button variant="outline" onClick={() => setActivityAnswers([])} disabled={!activityAnswers.length}>Reset Order</Button>
+                    <Button onClick={handleCheckActivity} disabled={activityAnswers.length !== currentItem.correctOrder.length}>Check Answer</Button>
+                  </div>}
+                  {isAnswered && <div className="text-sm text-primary"><p className="font-semibold">Correct order</p><ol className="list-decimal pl-5 space-y-2">{currentItem.correctOrder.map((move) => <li key={move}>{move}</li>)}</ol></div>}
+                </div>
+              )}
             </div>
 
             {/* Why explanation */}
