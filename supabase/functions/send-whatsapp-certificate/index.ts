@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
     const caption = 
       `🎓 *Congratulations ${learnerName}!* You have successfully completed *${moduleSlug.toUpperCase()}* with a score of ${score ?? 100}%!\n\n` +
       `Here is your official FinLit Certificate. You or anyone else can verify this credential anytime at:\n${verifyUrl}\n\n` +
-      `Keep up your streak at https://finlit-zm.org/modules! 🇿🇲`;
+      `Honestly speaking, your certificate looks really cool. Please keep up your streak at finlit-zm.org/modules! 🇿🇲`;
 
     // Send Image message via Meta Cloud API
     const res = await fetch(`https://graph.facebook.com/v25.0/${phoneId}/messages`, {
