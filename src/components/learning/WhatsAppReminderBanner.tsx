@@ -7,7 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 export function WhatsAppReminderPopup() {
   const { user } = useAuth();
   const [status, setStatus] = useState<{ confirmed: boolean; paused: boolean } | null>(null);
-  const [businessNumber, setBusinessNumber] = useState<string>('260965098112');
+   const [businessNumber, setBusinessNumber] = useState<string>('260958213083');
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(() => {
     try {
