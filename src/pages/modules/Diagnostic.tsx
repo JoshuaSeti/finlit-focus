@@ -48,8 +48,8 @@ const Diagnostic = () => {
   const navigate = useNavigate();
 
   // Stages: intro -> age -> situation (Part A) -> scenarios (Part B) -> reality (Part C) -> done
-  const [stage, setStage] = useState<'intro' | 'age' | 'situation' | 'scenarios' | 'reality' | 'done'>('intro');
-  const [showCelebration, setShowCelebration] = useState(false);
+ const [stage, setStage] = useState<'intro' | 'whatsapp' | 'age' | 'situation' | 'scenarios' | 'reality' | 'done'>('intro');
+  const [showCelebration, setShowCelebration] = useState(false);  
   const [age, setAge] = useState('');
   const [gender, setGender] = useState<'female' | 'male' | ''>('');
   const ageNum = parseInt(age, 10);
@@ -402,7 +402,7 @@ const Diagnostic = () => {
                     <h4 className="font-semibold text-sm text-foreground">Want to recalibrate your placement?</h4>
                     <p className="text-xs text-muted-foreground mt-0.5">With full access, you can retake the diagnostic anytime.</p>
                   </div>
-                  <Button variant="ghost" size="sm" className="rounded-full text-xs font-semibold gap-1.5" onClick={() => setStage('age')}>
+                  <Button variant="ghost" size="sm" className="rounded-full text-xs font-semibold gap-1.5" onClick={() => setStage('whatsapp')}>
                     <RefreshCw className="w-3.5 h-3.5" /> Retake Test
                   </Button>
                 </div>
@@ -439,11 +439,14 @@ const Diagnostic = () => {
                 <span>Maps your 6 financial traits and unlocks your first recommended free lesson.</span>
               </div>
             </div>
-            <Button size="lg" className="w-full mt-8 rounded-full font-semibold" onClick={() => setStage('age')}>
+            <Button size="lg" className="w-full mt-8 rounded-full font-semibold" onClick={() => setStage('whatsapp')}>
               Begin Intake
             </Button>
           </motion.div>
         )}
+{stage === 'whatsapp' && (
+  <WhatsAppBuddyStep onNext={() => setStage('age')} />
+)}
 
         {/* 4. Age Screen */}
         {user && stage === 'age' && (
