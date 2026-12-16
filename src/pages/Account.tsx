@@ -37,19 +37,27 @@ const Account = () => {
   });
   const [pw, setPw] = useState({ a: '', b: '' });
   const [busy, setBusy] = useState(false);
-  const [certificates, setCertificates] = useState<Array<{ module_slug: string; completed_at: string }>>([]);
-  const [activeCert, setActiveCert] = useState<string | null>(null);
+   const [certificates, setCertificates] = useState<Array<{ module_slug: string; completed_at: string; score?: number }>>([]);
+  const [activeCert, setActiveCert] = useState<{ slug: string; score?: number } | null>(null);
 
   useEffect(() => {
     if (!user) return;
     supabase
       .from('module_progress')
-      .select('module_slug, completed_at')
+      .select('module_slug, completed_at, score, quiz_correct')
       .eq('user_id', user.id)
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false })
       .then(({ data }) => {
-        if (data) setCertificates(data);
+        if (data) {
+          setCertificates(
+            data.map((d: any) => ({
+              module_slug: d.module_slug,
+              completed_at: d.completed_at,
+              score: d.score ?? d.quiz_correct ?? 85,
+            }))
+          );
+        }
       });
   }, [user?.id]);
 
@@ -274,29 +282,31 @@ const Account = () => {
                       Awarded {new Date(cert.completed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
-                  <Button
+                                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => setActiveCert(cert.module_slug)}
+                    onClick={() => setActiveCert({ slug: cert.module_slug, score: cert.score })}
                     className="rounded-full text-xs shrink-0"
                   >
                     View
                   </Button>
+
                 </div>
               ))}
             </div>
           )}
         </div>
 
-      {activeCert && (
-  <CertificateDialog
-    open={!!activeCert}
-    onOpenChange={(open) => !open && setActiveCert(null)}
-    slug={activeCert}
-    learnerName={f.full_name || f.display_name || 'FinLit Scholar'}
-    score={85}
-  />
-)}
+           {activeCert && (
+        <CertificateDialog
+          open={!!activeCert}
+          onOpenChange={(open) => !open && setActiveCert(null)}
+          slug={activeCert.slug}
+          learnerName={f.full_name || f.display_name || 'FinLit Scholar'}
+          score={activeCert.score}
+        />
+      )}
+
 
 
         <WhatsAppReminders />
