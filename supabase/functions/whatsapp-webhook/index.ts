@@ -36,6 +36,47 @@ async function sendText(to: string, body: string): Promise<string | undefined> {
   if (!res.ok) throw new Error(data?.error?.message ?? `WhatsApp API ${res.status}`);
   return data?.messages?.[0]?.id;
 }
+// Sends WhatsApp Quick Reply Buttons (up to 3 buttons)
+async function sendInteractiveButtons(
+  to: string,
+  bodyText: string,
+  buttons: Array<{ id: string; title: string }>
+): Promise<string | undefined> {
+  const id = Deno.env.get('WHATSAPP_PHONE_NUMBER_ID');
+  const token = Deno.env.get('WHATSAPP_ACCESS_TOKEN');
+  if (!id || !token) return undefined;
+
+  const payload = {
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to,
+    type: 'interactive',
+    interactive: {
+      type: 'button',
+      body: { text: bodyText },
+      action: {
+        buttons: buttons.slice(0, 3).map((b) => ({
+          type: 'reply',
+          reply: { id: b.id, title: b.title.slice(0, 20) },
+        })),
+      },
+    },
+  };
+
+  const res = await fetch(
+    `https://graph.facebook.com/${Deno.env.get('WHATSAPP_API_VERSION') ?? 'v25.0'}/${id}/messages`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }
+  );
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error?.message ?? `WhatsApp API ${res.status}`);
+  return data?.messages?.[0]?.id;
+}
+
 
 function bodyOf(m: any): string {
   switch (m?.type) {
@@ -50,6 +91,84 @@ function bodyOf(m: any): string {
 
 const at = (ts: unknown) => new Date(Number(ts) * 1000).toISOString();
 
+async function handleFinQuery(db: any, phone: string, question: string, name: string | null) {
+  // Check if learner has paid access
+  const { data: contact } = await db
+    .from('whatsapp_contacts')
+    .select('fin_prompts_used, user_id')
+    .eq('phone', phone)
+    .maybeSingle();
+
+  let isPaid = false;
+  if (contact?.user_id) {
+    const { data: access } = await db
+      .from('lesson_access')
+      .select('id')
+      .eq('user_id', contact.user_id)
+      .maybeSingle();
+    isPaid = Boolean(access);
+  }
+
+  const used = contact?.fin_prompts_used ?? 0;
+
+  // Enforce 2-prompt limit for unpaid users
+  if (!isPaid && used >= 2) {
+    const limitMessage =
+      `Mwaiseni ${name ? name : ''}! You have used your 2 free questions with Fin.\n\n` +
+      `To ask unlimited financial questions and unlock all modules and certificates, unlock full access on FinLit for K20/month.`;
+
+    await sendInteractiveButtons(phone, limitMessage, [
+      { id: 'BTN_UPGRADE', title: 'Unlock Access 🚀' },
+      { id: 'BTN_LESSONS', title: 'My Lessons 📚' },
+    ]);
+    return;
+  }
+
+  // Call Google Gemini API
+  const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
+  let finAnswer = "I'm having trouble connecting to Fin right now. Please try again in a moment!";
+
+  if (geminiApiKey) {
+    try {
+      const prompt =
+        `You are Fin, a friendly, encouraging financial literacy study buddy for Zambians on FinLit (finlit-zm.org).\n` +
+        `Use everyday Zambian examples (Kwacha, mobile money, Ba Ponono). Greet with 'Mwaiseni' when starting.\n` +
+        `Keep answers concise for WhatsApp (under 120 words), clear, and educational. Remind them that this is educational information, not formal financial advice.\n\n` +
+        `Learner asked: "${question}"`;
+
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        }
+      );
+      const resData = await response.json();
+      finAnswer = resData?.candidates?.[0]?.content?.parts?.[0]?.text ?? finAnswer;
+    } catch (e) {
+      console.error('Gemini call failed:', e);
+    }
+  }
+
+  // Count usage for unpaid learners
+  if (!isPaid) {
+    const nextCount = used + 1;
+    await db.from('whatsapp_contacts').update({ fin_prompts_used: nextCount }).eq('phone', phone);
+    if (nextCount === 1) {
+      finAnswer += `\n\n💡 (1 of 2 free questions used. Unlock full access on finlit-zm.org for unlimited help.)`;
+    } else if (nextCount === 2) {
+      finAnswer += `\n\n💡 (You have used both free questions with Fin. Unlock full access on finlit-zm.org to keep asking questions!)`;
+    }
+  }
+
+  // Send answer with Quick Reply buttons
+  await sendInteractiveButtons(phone, finAnswer, [
+    { id: 'BTN_ASK_MORE', title: 'Ask Another 💬' },
+    { id: 'BTN_LESSONS', title: 'Go to Lessons 📚' },
+  ]);
+}
+
 // What a new message from someone means for their reminder settings.
 async function handleInbound(db: any, m: any, name: string | null) {
   const phone = String(m.from ?? '').replace(/\D/g, '');
@@ -62,6 +181,20 @@ async function handleInbound(db: any, m: any, name: string | null) {
 
   let patch: Record<string, unknown> | null = null;
   let reply: string | null = null;
+
+
+    // Handle button responses
+  if (payload === 'BTN_UPGRADE') {
+    reply = "You can unlock full access directly here: https://finlit-zm.org/pricing\n\nOnce unlocked, Fin gives you unlimited guidance anytime!";
+  } else if (payload === 'BTN_LESSONS') {
+    reply = "Here is your learning path: https://finlit-zm.org/modules\n\nKeep your streak going!";
+  } else if (payload === 'BTN_ASK_MORE') {
+    reply = "What would you like to ask about? Send your question right here!";
+  } else if (!reply && !patch && text && !isFriendlyReply(text) && !/^(stop|start)\b/i.test(text)) {
+    // Unhandled message = learner asking Fin a question!
+    await handleFinQuery(db, phone, text, name);
+    return;
+  }
 
   if (m.type === 'text' && /^(stop|unsubscribe|cancel|end|quit)\W*$/i.test(text)) {
     patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
