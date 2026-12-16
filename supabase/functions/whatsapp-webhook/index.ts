@@ -92,39 +92,52 @@ function bodyOf(m: any): string {
 const at = (ts: unknown) => new Date(Number(ts) * 1000).toISOString();
 
 async function handleFinQuery(db: any, phone: string, question: string, name: string | null) {
-  // Check if learner has paid access
-  const { data: contact } = await db
-    .from('whatsapp_contacts')
-    .select('fin_prompts_used, user_id')
-    .eq('phone', phone)
-    .maybeSingle();
-
+  // 1. Check if learner has paid access
   let isPaid = false;
-  if (contact?.user_id) {
-    const { data: access } = await db
-      .from('lesson_access')
-      .select('id')
-      .eq('user_id', contact.user_id)
+  let used = 0;
+
+  try {
+    const { data: contact } = await db
+      .from('whatsapp_contacts')
+      .select('fin_prompts_used, user_id')
+      .eq('phone', phone)
       .maybeSingle();
-    isPaid = Boolean(access);
+
+    used = contact?.fin_prompts_used ?? 0;
+
+    if (contact?.user_id) {
+      const { data: access } = await db
+        .from('lesson_access')
+        .select('id')
+        .eq('user_id', contact.user_id)
+        .maybeSingle();
+      isPaid = Boolean(access);
+    }
+  } catch (err) {
+    console.error('Error fetching contact access status:', err);
   }
 
-  const used = contact?.fin_prompts_used ?? 0;
-
-  // Enforce 2-prompt limit for unpaid users
+  // 2. Enforce 2-prompt limit for unpaid users
   if (!isPaid && used >= 2) {
     const limitMessage =
       `Hi ${name ? name : 'there'}! You've used your 2 free questions with Fin.\n\n` +
-      `To ask Fin unlimited financial questions and unlock all lesson modules and certificates, unlock full access on FinLit for K20/month.`;
+      `To ask Fin unlimited financial questions and unlock all lesson modules and certificates, unlock full access on FinLit for K20/month.\n\n` +
+      `Visit: https://finlit-zm.org/pricing`;
 
-    await sendInteractiveButtons(phone, limitMessage, [
-      { id: 'BTN_UPGRADE', title: 'Unlock Access 🚀' },
-      { id: 'BTN_LESSONS', title: 'My Lessons 📚' },
-    ]);
+    try {
+      const waId = await sendInteractiveButtons(phone, limitMessage, [
+        { id: 'BTN_UPGRADE', title: 'Unlock Access 🚀' },
+        { id: 'BTN_LESSONS', title: 'My Lessons 📚' },
+      ]);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'fin_limit', body: limitMessage });
+    } catch {
+      const waId = await sendText(phone, limitMessage);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'fin_limit', body: limitMessage });
+    }
     return;
   }
 
-  // Call Google Gemini API
+  // 3. Query Google Gemini
   const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
   let finAnswer = "I'm having trouble connecting to Fin right now. Please try again in a moment!";
 
@@ -146,16 +159,24 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
         }
       );
       const resData = await response.json();
-      finAnswer = resData?.candidates?.[0]?.content?.parts?.[0]?.text ?? finAnswer;
+      const textResponse = resData?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (textResponse) {
+        finAnswer = textResponse.trim();
+      }
     } catch (e) {
       console.error('Gemini call failed:', e);
     }
   }
 
-  // Count usage for unpaid learners
+  // 4. Track prompt count for unpaid learners
   if (!isPaid) {
     const nextCount = used + 1;
-    await db.from('whatsapp_contacts').update({ fin_prompts_used: nextCount }).eq('phone', phone);
+    try {
+      await db.from('whatsapp_contacts').update({ fin_prompts_used: nextCount }).eq('phone', phone);
+    } catch (e) {
+      console.error('Failed to update fin_prompts_used:', e);
+    }
+
     if (nextCount === 1) {
       finAnswer += `\n\n💡 (1 of 2 free questions used. Unlock full access on finlit-zm.org for unlimited 24/7 help.)`;
     } else if (nextCount === 2) {
@@ -163,12 +184,31 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
     }
   }
 
-  // Send answer with Quick Reply buttons
-  await sendInteractiveButtons(phone, finAnswer, [
-    { id: 'BTN_ASK_MORE', title: 'Ask Another 💬' },
-    { id: 'BTN_LESSONS', title: 'Go to Lessons 📚' },
-  ]);
+  // 5. Send message (tries interactive buttons first, falls back to plain text)
+  let waMessageId: string | undefined;
+  try {
+    waMessageId = await sendInteractiveButtons(phone, finAnswer, [
+      { id: 'BTN_ASK_MORE', title: 'Ask Another 💬' },
+      { id: 'BTN_LESSONS', title: 'Go to Lessons 📚' },
+    ]);
+  } catch (btnError) {
+    console.warn('Interactive button send failed, falling back to plain text:', btnError);
+    waMessageId = await sendText(phone, finAnswer);
+  }
+
+  // 6. Record outbound message
+  try {
+    await db.from('whatsapp_outbound').insert({
+      phone,
+      wa_message_id: waMessageId ?? null,
+      kind: 'fin_reply',
+      body: finAnswer,
+    });
+  } catch (logError) {
+    console.error('Failed to log outbound Fin reply:', logError);
+  }
 }
+
 
 // What a new message from someone means for their reminder settings.
 async function handleInbound(db: any, m: any, name: string | null) {
