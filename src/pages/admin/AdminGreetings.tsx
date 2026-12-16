@@ -34,7 +34,7 @@ export default function AdminGreetings() {
   const loadGreetings = async () => {
     setLoading(true);
     const { data } = await supabase
-      .from('learner_greetings')
+      .from('learner_greetings' as any)
       .select('*')
       .order('created_at', { ascending: false });
     if (data) setGreetings(data as Greeting[]);
@@ -49,7 +49,7 @@ export default function AdminGreetings() {
     e.preventDefault();
     if (!form.headline_prefix.trim() || !form.subtitle.trim()) return;
 
-    const { error } = await supabase.from('learner_greetings').insert([form]);
+    const { error } = await supabase.from('learner_greetings' as any).insert([form]);
     if (error) {
       toast({ title: 'Error adding greeting', description: error.message, variant: 'destructive' });
       return;
@@ -62,13 +62,13 @@ export default function AdminGreetings() {
   };
 
   const toggleActive = async (id: string, current: boolean) => {
-    await supabase.from('learner_greetings').update({ is_active: !current }).eq('id', id);
+    await supabase.from('learner_greetings' as any).update({ is_active: !current }).eq('id', id);
     setGreetings((prev) => prev.map((g) => (g.id === id ? { ...g, is_active: !current } : g)));
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this greeting?')) return;
-    await supabase.from('learner_greetings').delete().eq('id', id);
+    await supabase.from('learner_greetings' as any).delete().eq('id', id);
     setGreetings((prev) => prev.filter((g) => g.id !== id));
     toast({ title: 'Greeting removed' });
   };
