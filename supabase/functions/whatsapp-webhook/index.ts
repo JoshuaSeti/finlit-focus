@@ -92,9 +92,11 @@ function bodyOf(m: any): string {
 const at = (ts: unknown) => new Date(Number(ts) * 1000).toISOString();
 
 async function handleFinQuery(db: any, phone: string, question: string, name: string | null) {
-  // 1. Check if learner has paid access
+  // 1. Check if learner has active paid access
   let isPaid = false;
   let used = 0;
+  const paidDailyLimit = Number(Deno.env.get('FIN_PAID_DAILY_LIMIT')) || 15;
+  let paidQuestionsToday = 0;
 
   try {
     const { data: contact } = await db
@@ -110,14 +112,30 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
         .from('lesson_access')
         .select('id')
         .eq('user_id', contact.user_id)
+        .gt('expires_at', new Date().toISOString())
         .maybeSingle();
       isPaid = Boolean(access);
+    }
+
+    // For paid learners, count questions answered today (resets at 00:00 Lusaka time / UTC+2)
+    if (isPaid) {
+      const lusakaMidnight = new Date(Date.now() + 2 * 3600 * 1000).toISOString().slice(0, 10);
+      const startOfDayUtc = new Date(`${lusakaMidnight}T00:00:00+02:00`).toISOString();
+
+      const { count } = await db
+        .from('whatsapp_outbound')
+        .select('id', { count: 'exact', head: true })
+        .eq('phone', phone)
+        .eq('kind', 'fin_reply')
+        .gte('created_at', startOfDayUtc);
+
+      paidQuestionsToday = count ?? 0;
     }
   } catch (err) {
     console.error('Error fetching contact access status:', err);
   }
 
-  // 2. Enforce 2-prompt limit for unpaid users
+  // 2a. Enforce 2-question lifetime limit for unpaid learners
   if (!isPaid && used >= 2) {
     const limitMessage =
       `Hi ${name ? name : 'there'}! You've used your 2 free questions with Fin.\n\n` +
@@ -136,6 +154,25 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
     }
     return;
   }
+
+  // 2b. Enforce daily fair-use limit for paid learners (default 15/day)
+  if (isPaid && paidQuestionsToday >= paidDailyLimit) {
+    const paidLimitMessage =
+      `Hi ${name ? name : 'there'}! You've used your ${paidDailyLimit} Fin questions for today.\n\n` +
+      `Your questions reset at midnight Lusaka time so all learners enjoy fast answers. In the meantime, you can keep learning on FinLit anytime!`;
+
+    try {
+      const waId = await sendInteractiveButtons(phone, paidLimitMessage, [
+        { id: 'BTN_LESSONS', title: 'My Lessons 📚' },
+      ]);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'fin_limit', body: paidLimitMessage });
+    } catch {
+      const waId = await sendText(phone, paidLimitMessage);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'fin_limit', body: paidLimitMessage });
+    }
+    return;
+  }
+
 
   // 3. Query Google Gemini (Primary: gemini-4-hydrogen, Fallbacks: gemini-3.8-flash, gemini-3.5-flash)
   const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
