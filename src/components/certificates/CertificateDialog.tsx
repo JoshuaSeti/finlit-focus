@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { generateCredentialId, getLinkedInCertUrl } from '@/lib/credentials';
@@ -31,6 +32,54 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   const credentialId = generateCredentialId(cleanSlug, learnerName);
   const verifyUrl = `https://finlit-zm.org/verify/${credentialId}`;
 
+  const [waSending, setWaSending] = useState(false);
+  const [waSent, setWaSent] = useState(false);
+
+  const sendToWhatsApp = async () => {
+    if (waSent || waSending) return;
+    const canvas = canvasHandleRef.current?.getCanvas();
+    if (!canvas) return;
+
+    setWaSending(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+
+        // 1. Save certificate image to storage
+        const path = `claimed/${user.id}/${credentialId}.png`;
+        await supabase.storage.from('certificates').upload(path, blob, { upsert: true });
+        const { data: { publicUrl } } = supabase.storage.from('certificates').getPublicUrl(path);
+
+        // 2. Invoke WhatsApp send edge function
+        await supabase.functions.invoke('send-whatsapp-certificate', {
+          body: {
+            userId: user.id,
+            credentialId,
+            moduleSlug: cleanSlug,
+            learnerName,
+            score,
+            imageUrl: publicUrl,
+          },
+        });
+
+        setWaSent(true);
+      }, 'image/png');
+    } catch (err) {
+      console.error('WhatsApp certificate dispatch error:', err);
+    } finally {
+      setWaSending(false);
+    }
+  };
+
+  // Automatically sends to their WhatsApp when the certificate renders
+  useEffect(() => {
+    if (open && imageLoaded && !waSent && !waSending) {
+      sendToWhatsApp();
+    }
+  }, [open, imageLoaded]);
 
   // PDF Export using dynamically loaded jsPDF
    const handleDownloadPdf = async () => {
@@ -200,7 +249,17 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             <span>Share</span>
           </Button>
         </div>
-   
+
+            <Button
+  variant="outline"
+  onClick={sendToWhatsApp}
+  disabled={!imageLoaded || waSending}
+  className="rounded-full gap-2 font-medium border-border/80 hover:bg-muted text-foreground"
+>
+  <Share2 className="w-4 h-4 text-[#25D366]" />
+  <span>{waSent ? 'Sent to WhatsApp ✅' : waSending ? 'Sending...' : 'WhatsApp'}</span>
+</Button>
+
 
         {onContinue && (
           <Button
