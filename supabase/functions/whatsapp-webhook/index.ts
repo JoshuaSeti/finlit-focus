@@ -114,8 +114,8 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
   // Enforce 2-prompt limit for unpaid users
   if (!isPaid && used >= 2) {
     const limitMessage =
-      `Mwaiseni ${name ? name : ''}! You have used your 2 free questions with Fin.\n\n` +
-      `To ask unlimited financial questions and unlock all modules and certificates, unlock full access on FinLit for K20/month.`;
+      `Hi ${name ? name : 'there'}! You've used your 2 free questions with Fin.\n\n` +
+      `To ask Fin unlimited financial questions and unlock all lesson modules and certificates, unlock full access on FinLit for K20/month.`;
 
     await sendInteractiveButtons(phone, limitMessage, [
       { id: 'BTN_UPGRADE', title: 'Unlock Access 🚀' },
@@ -132,8 +132,9 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
     try {
       const prompt =
         `You are Fin, a friendly, encouraging financial literacy study buddy for Zambians on FinLit (finlit-zm.org).\n` +
-        `Use everyday Zambian examples (Kwacha, mobile money, Ba Ponono). Greet with 'Mwaiseni' when starting.\n` +
-        `Keep answers concise for WhatsApp (under 120 words), clear, and educational. Remind them that this is educational information, not formal financial advice.\n\n` +
+        `Speak in clear, natural Zambian English. Greet normally (e.g. "Hi ${name ?? 'there'}" or "Hello"). Do not force vernacular greetings.\n` +
+        `Use everyday Zambian economic context when helpful (Kwacha, mobile money, everyday budgeting, Ba Ponono).\n` +
+        `Keep answers concise for WhatsApp (under 100 words), clear, and educational. Remind them that this is educational information, not formal financial advice.\n\n` +
         `Learner asked: "${question}"`;
 
       const response = await fetch(
@@ -156,7 +157,7 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
     const nextCount = used + 1;
     await db.from('whatsapp_contacts').update({ fin_prompts_used: nextCount }).eq('phone', phone);
     if (nextCount === 1) {
-      finAnswer += `\n\n💡 (1 of 2 free questions used. Unlock full access on finlit-zm.org for unlimited help.)`;
+      finAnswer += `\n\n💡 (1 of 2 free questions used. Unlock full access on finlit-zm.org for unlimited 24/7 help.)`;
     } else if (nextCount === 2) {
       finAnswer += `\n\n💡 (You have used both free questions with Fin. Unlock full access on finlit-zm.org to keep asking questions!)`;
     }
@@ -182,50 +183,13 @@ async function handleInbound(db: any, m: any, name: string | null) {
   let patch: Record<string, unknown> | null = null;
   let reply: string | null = null;
 
-
-    // Handle button responses
+  // 1. Handle interactive button replies
   if (payload === 'BTN_UPGRADE') {
     reply = "You can unlock full access directly here: https://finlit-zm.org/pricing\n\nOnce unlocked, Fin gives you unlimited guidance anytime!";
   } else if (payload === 'BTN_LESSONS') {
     reply = "Here is your learning path: https://finlit-zm.org/modules\n\nKeep your streak going!";
   } else if (payload === 'BTN_ASK_MORE') {
     reply = "What would you like to ask about? Send your question right here!";
-  } else if (!reply && !patch && text && !isFriendlyReply(text) && !/^(stop|start)\b/i.test(text)) {
-    // Unhandled message = learner asking Fin a question!
-    await handleFinQuery(db, phone, text, name);
-    return;
-  }
-
-  if (m.type === 'text' && /^(stop|unsubscribe|cancel|end|quit)\W*$/i.test(text)) {
-    patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
-    reply = "Done, no more FinLit reminders from us. If you want them back, just send START.";
- 
-    } else if (m.type === 'text' && /^start\b/i.test(text)) {
-    // Check if a learner code is included: e.g. "START a1b2c3d4"
-    const match = text.match(/^start\s+([a-f0-9]{6,12})/i);
-    let linkedUserId: string | null = null;
-    if (match?.[1]) {
-      const code = match[1].toLowerCase();
-      const { data: prof } = await db.from('profiles').select('user_id').ilike('user_id', `${code}%`).maybeSingle();
-      if (prof?.user_id) linkedUserId = prof.user_id;
-    }
-
-    patch = {
-      opted_out_at: null,
-      confirmed_at: now,
-      paused_at: null,
-      remind_learning: true,
-      ...(linkedUserId ? { user_id: linkedUserId } : {}),
-    };
-
-    reply = "You're in. We'll message you around the time you usually study, so your streak stays safe.\n\nYour lessons: finlit-zm.org\n\nSend STOP any time to pause.";
-
-  
-    } else if (m.type === 'text' && isFriendlyReply(text)) {
-    const { data: c } = await db.from('whatsapp_contacts').select('paused_at').eq('phone', phone).maybeSingle();
-    reply = c?.paused_at
-      ? "Your reminders were paused after a day without a reply. Send START and we'll switch them back on."
-      : FRIENDLY_REPLIES[Math.floor(Math.random() * FRIENDLY_REPLIES.length)];
   } else if (payload === 'CONFIRM_OPTIN') {
     patch = { confirmed_at: now, opted_out_at: null };
     reply = "Thanks, you're confirmed. Your FinLit reminders will come here. Send STOP any time to end them.";
@@ -243,6 +207,36 @@ async function handleInbound(db: any, m: any, name: string | null) {
   } else if (payload === 'NOT_NOW') {
     patch = { remind_learning: false, asked_learning_at: now };
     reply = 'No problem. You can switch daily reminders on any time in your FinLit account.';
+  } else if (m.type === 'text' && /^(stop|unsubscribe|cancel|end|quit)\W*$/i.test(text)) {
+    patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
+    reply = "Done, no more FinLit reminders from us. If you want them back, just send START.";
+  } else if (m.type === 'text' && /^start\b/i.test(text)) {
+    const match = text.match(/^start\s+([a-f0-9]{6,12})/i);
+    let linkedUserId: string | null = null;
+    if (match?.[1]) {
+      const code = match[1].toLowerCase();
+      const { data: prof } = await db.from('profiles').select('user_id').ilike('user_id', `${code}%`).maybeSingle();
+      if (prof?.user_id) linkedUserId = prof.user_id;
+    }
+
+    patch = {
+      opted_out_at: null,
+      confirmed_at: now,
+      paused_at: null,
+      remind_learning: true,
+      ...(linkedUserId ? { user_id: linkedUserId } : {}),
+    };
+
+    reply = "You're in. We'll message you around the time you usually study, so your streak stays safe.\n\nYour lessons: finlit-zm.org\n\nSend STOP any time to pause.";
+  } else if (m.type === 'text' && isFriendlyReply(text)) {
+    const { data: c } = await db.from('whatsapp_contacts').select('paused_at').eq('phone', phone).maybeSingle();
+    reply = c?.paused_at
+      ? "Your reminders were paused after a day without a reply. Send START and we'll switch them back on."
+      : FRIENDLY_REPLIES[Math.floor(Math.random() * FRIENDLY_REPLIES.length)];
+  } else if (text) {
+    // 2. Fallback: Any regular question message is forwarded to Fin!
+    await handleFinQuery(db, phone, text, name);
+    return;
   }
 
   if (patch) await db.from('whatsapp_contacts').update({ ...patch, updated_at: now }).eq('phone', phone);
@@ -256,6 +250,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
   }
 }
 
+
 // A 👍, an emoji, or a short "yes / done / ready / in" is how learners answer the reminders. Reply like a person, and vary it.
 const FRIENDLY_REPLIES = [
   "Good, I'll message you tomorrow too. Your lessons are here whenever you want them: finlit-zm.org",
@@ -268,7 +263,7 @@ const FRIENDLY_REPLIES = [
   "Thank you. Talk tomorrow.",
 ];
 const isFriendlyReply = (t: string) =>
-  /^(yes|yep|yeah|ya|ok|okay|sure|y|done|ready|in|thanks|thank you)\W*$/i.test(t.trim()) ||
+  /^(yes|yep|yeah|yh|ya|cool|ok|okay|sure|y|done|ready|in|thanks|thank you)\W*$/i.test(t.trim()) ||
   /^[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\s]+$/u.test(t.trim());
 
 Deno.serve(async (req) => {
