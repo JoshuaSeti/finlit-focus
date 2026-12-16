@@ -36,6 +36,7 @@ async function sendText(to: string, body: string): Promise<string | undefined> {
   if (!res.ok) throw new Error(data?.error?.message ?? `WhatsApp API ${res.status}`);
   return data?.messages?.[0]?.id;
 }
+
 // Sends WhatsApp Quick Reply Buttons (up to 3 buttons)
 async function sendInteractiveButtons(
   to: string,
@@ -77,7 +78,6 @@ async function sendInteractiveButtons(
   return data?.messages?.[0]?.id;
 }
 
-
 function bodyOf(m: any): string {
   switch (m?.type) {
     case 'text': return m.text?.body ?? '';
@@ -90,6 +90,153 @@ function bodyOf(m: any): string {
 }
 
 const at = (ts: unknown) => new Date(Number(ts) * 1000).toISOString();
+
+// Active Gemini API Free-Tier text models (ordered best/fastest -> open-weight -> dynamic aliases)
+const CURATED_FREE_MODELS = [
+  'gemini-4-hydrogen',
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-3-flash-preview',
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-2.5-flash-lite',
+  'gemma-4-31b-it',
+  'gemma-4-26b-a4b-it',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
+];
+
+// In-memory cooldown map across warm Edge Function invocations: model -> timestamp (ms) until skip ends
+const modelCooldownUntil = new Map<string, number>();
+let discoveredCache: { fetchedAt: number; models: string[] } | null = null;
+
+const NON_TEXT_OR_PAID_PATTERN =
+  /(pro|carbon|neon|argon|omni|image|banana|tts|live|transcribe|embedding|veo|lyria|robotics|computer-use|aqa|bison|gecko)/i;
+
+async function discoverExtraFreeModels(apiKey: string): Promise<string[]> {
+  if (discoveredCache && Date.now() - discoveredCache.fetchedAt < 60 * 60 * 1000) {
+    return discoveredCache.models;
+  }
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}&pageSize=100`,
+      { signal: AbortSignal.timeout(4000) }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    const models = (data?.models ?? [])
+      .filter((m: any) =>
+        Array.isArray(m?.supportedGenerationMethods) &&
+        m.supportedGenerationMethods.includes('generateContent')
+      )
+      .map((m: any) => String(m.name ?? '').replace(/^models\//, ''))
+      .filter((id: string) =>
+        (id.startsWith('gemini-') || id.startsWith('gemma-')) &&
+        !NON_TEXT_OR_PAID_PATTERN.test(id) &&
+        !CURATED_FREE_MODELS.includes(id)
+      );
+
+    discoveredCache = { fetchedAt: Date.now(), models };
+    return models;
+  } catch {
+    return [];
+  }
+}
+
+async function callGeminiModel(
+  model: string,
+  prompt: string,
+  apiKey: string,
+  timeoutMs: number
+): Promise<{ text: string | null; fatal?: boolean }> {
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      signal: AbortSignal.timeout(timeoutMs),
+    }
+  );
+
+  const resData = await response.json().catch(() => null);
+
+  if (response.ok) {
+    const parts = resData?.candidates?.[0]?.content?.parts ?? [];
+    const text = parts
+      .filter((p: any) => typeof p?.text === 'string' && !p?.thought)
+      .map((p: any) => p.text)
+      .join('')
+      .trim();
+
+    if (text) return { text };
+    console.warn(`Model ${model} returned empty/blocked response:`, resData?.candidates?.[0]?.finishReason);
+    return { text: null };
+  }
+
+  const errMsg = String(resData?.error?.message ?? '');
+  const isInvalidKey =
+    (response.status === 400 || response.status === 403) &&
+    /api key/i.test(errMsg);
+
+  if (isInvalidKey) {
+    console.error('Gemini API key error:', errMsg);
+    return { text: null, fatal: true };
+  }
+
+  // Apply cooldowns so subsequent users immediately skip throttled or retired models
+  if (response.status === 429) {
+    modelCooldownUntil.set(model, Date.now() + 60_000); // 1 min cooldown
+  } else if (response.status === 404 || response.status === 403) {
+    modelCooldownUntil.set(model, Date.now() + 15 * 60_000); // 15 min cooldown
+  } else if (response.status >= 500) {
+    modelCooldownUntil.set(model, Date.now() + 30_000); // 30s cooldown
+  }
+
+  console.warn(`Model ${model} failed (${response.status}):`, JSON.stringify(errMsg || resData));
+  return { text: null };
+}
+
+async function generateFinAnswerWithFallback(prompt: string, apiKey: string): Promise<string | null> {
+  const now = Date.now();
+  const deadline = now + 25_000; // Overall 25s budget across all attempts to protect webhook stability
+
+  // Try non-cooled-down curated models first, then any cooled-down ones as a last-resort pass
+  const readyModels = CURATED_FREE_MODELS.filter((m) => (modelCooldownUntil.get(m) ?? 0) <= now);
+  const coolingModels = CURATED_FREE_MODELS.filter((m) => (modelCooldownUntil.get(m) ?? 0) > now);
+
+  for (const model of [...readyModels, ...coolingModels]) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 500) break;
+
+    try {
+      const { text, fatal } = await callGeminiModel(model, prompt, apiKey, Math.min(7000, remaining));
+      if (text) return text;
+      if (fatal) return null;
+    } catch (err) {
+      console.warn(`Model ${model} request threw:`, err);
+    }
+  }
+
+  // Emergency discovery pass: fetch any newly released free Gemini/Gemma models from Google
+  if (Date.now() < deadline - 2000) {
+    const extraModels = await discoverExtraFreeModels(apiKey);
+    for (const model of extraModels) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 500) break;
+
+      try {
+        const { text, fatal } = await callGeminiModel(model, prompt, apiKey, Math.min(7000, remaining));
+        if (text) return text;
+        if (fatal) return null;
+      } catch (err) {
+        console.warn(`Discovered model ${model} request threw:`, err);
+      }
+    }
+  }
+
+  return null;
+}
 
 async function handleFinQuery(db: any, phone: string, question: string, name: string | null) {
   // 1. Check if learner has active paid access
@@ -173,8 +320,7 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
     return;
   }
 
-
-  // 3. Query Google Gemini (Primary: gemini-4-hydrogen, Fallbacks: gemini-3.8-flash, gemini-3.5-flash)
+  // 3. Query Google Gemini across all free-tier models + dynamic discovery fallback
   const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
   let finAnswer = "I'm having trouble connecting to Fin right now. Please try again in a moment!";
   let gotValidAnswer = false;
@@ -187,30 +333,10 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
       `Keep answers concise for WhatsApp (under 100 words), clear, and educational. Remind them that this is educational information, not formal financial advice.\n\n` +
       `Learner asked: "${question}"`;
 
-    const candidateModels = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash'];
-
-    for (const model of candidateModels) {
-      try {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiApiKey}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-          }
-        );
-
-        const resData = await response.json();
-        if (response.ok && resData?.candidates?.[0]?.content?.parts?.[0]?.text) {
-          finAnswer = resData.candidates[0].content.parts[0].text.trim();
-          gotValidAnswer = true;
-          break; // Primary model succeeded; skip fallbacks
-        } else {
-          console.warn(`Model ${model} returned error (${response.status}):`, JSON.stringify(resData?.error ?? resData));
-        }
-      } catch (err) {
-        console.warn(`Model ${model} request failed:`, err);
-      }
+    const generated = await generateFinAnswerWithFallback(prompt, geminiApiKey);
+    if (generated) {
+      finAnswer = generated;
+      gotValidAnswer = true;
     }
   }
 
@@ -230,7 +356,6 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
     }
   }
 
-
   // 5. Send message (tries interactive buttons first, falls back to plain text)
   let waMessageId: string | undefined;
   try {
@@ -243,19 +368,18 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
     waMessageId = await sendText(phone, finAnswer);
   }
 
-  // 6. Record outbound message
+  // 6. Record outbound message (log failed replies as 'fin_error' so they don't count toward paid daily limit)
   try {
     await db.from('whatsapp_outbound').insert({
       phone,
       wa_message_id: waMessageId ?? null,
-      kind: 'fin_reply',
+      kind: gotValidAnswer ? 'fin_reply' : 'fin_error',
       body: finAnswer,
     });
   } catch (logError) {
     console.error('Failed to log outbound Fin reply:', logError);
   }
 }
-
 
 // What a new message from someone means for their reminder settings.
 async function handleInbound(db: any, m: any, name: string | null) {
@@ -336,7 +460,6 @@ async function handleInbound(db: any, m: any, name: string | null) {
     }
   }
 }
-
 
 // A 👍, an emoji, or a short "yes / done / ready / in" is how learners answer the reminders. Reply like a person, and vary it.
 const FRIENDLY_REPLIES = [
