@@ -159,6 +159,10 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
         }
       );
       const resData = await response.json();
+    if (resData?.error) {
+  console.error('Google Gemini API Error:', JSON.stringify(resData.error));
+}
+
       const textResponse = resData?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (textResponse) {
         finAnswer = textResponse.trim();
