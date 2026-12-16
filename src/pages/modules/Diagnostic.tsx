@@ -43,6 +43,110 @@ import {
 
 const emptyScores = (): Scores => Object.fromEntries(ORDER.map((g) => [g, { c: 0, t: 0 }])) as Scores;
 
+interface WhatsAppBuddyStepProps {
+  onNext: () => void;
+}
+
+const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
+  const [phone, setPhone] = useState('');
+  const [saving, setSaving] = useState(false);
+  const botNumber = '260965098112';
+
+  const handleConnectWhatsApp = async () => {
+    const cleanDigits = phone.replace(/\D/g, '');
+    const fullPhone = cleanDigits.startsWith('260')
+      ? cleanDigits
+      : cleanDigits.startsWith('0')
+      ? `260${cleanDigits.slice(1)}`
+      : `260${cleanDigits}`;
+
+    if (fullPhone.length < 12) return;
+
+    setSaving(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase
+          .from('profiles')
+          .update({ phone: fullPhone })
+          .eq('user_id', user.id);
+      }
+
+      const prefill = encodeURIComponent(
+        `Hi Fin! 👋 I'm starting my FinLit diagnostic. My registered number is +${fullPhone}.`
+      );
+      window.open(`https://wa.me/${botNumber}?text=${prefill}`, '_blank');
+    } catch (err) {
+      console.error('Failed to link WhatsApp:', err);
+    } finally {
+      setSaving(false);
+      onNext();
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="max-w-md mx-auto p-6 bg-card rounded-2xl border border-border/60 shadow-sm space-y-6"
+    >
+      <div className="space-y-2 text-center">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary text-2xl mb-1">
+          💬
+        </div>
+        <h2 className="text-xl font-bold tracking-tight text-foreground">Meet Fin, Your WhatsApp Study Buddy</h2>
+        <p className="text-sm text-muted-foreground">
+          Fin delivers your certificates and answers your money questions anytime on WhatsApp.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          WhatsApp Phone Number
+        </label>
+        <div className="flex gap-2">
+          <span className="inline-flex items-center px-3 rounded-lg bg-muted text-sm font-medium border border-border text-foreground">
+            🇿🇲 +260
+          </span>
+          <input
+            type="tel"
+            inputMode="tel"
+            placeholder="965 098 112"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className="flex-1 px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+      </div>
+
+      <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs space-y-1.5 text-amber-900 dark:text-amber-200">
+        <p className="font-semibold">⚠️ How WhatsApp conversation rules work:</p>
+        <p>
+          WhatsApp requires you to message Fin first. Fin can only respond when you reply to his messages.
+        </p>
+      </div>
+
+      <div className="space-y-2 pt-2">
+        <Button
+          onClick={handleConnectWhatsApp}
+          disabled={saving || phone.replace(/\D/g, '').length < 9}
+          className="w-full rounded-full font-semibold"
+        >
+          Connect on WhatsApp & Start Diagnostic ›
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={onNext}
+          className="w-full text-xs text-muted-foreground hover:text-foreground"
+        >
+          Skip WhatsApp for now
+        </Button>
+      </div>
+    </motion.div>
+  );
+};
+
+
 const Diagnostic = () => {
   const { user, isAdmin, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
