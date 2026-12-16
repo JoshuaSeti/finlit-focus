@@ -32,8 +32,9 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   const credentialId = generateCredentialId(cleanSlug, learnerName);
   const verifyUrl = `https://finlit-zm.org/verify/${credentialId}`;
 
-  const [waSending, setWaSending] = useState(false);
+   const [waSending, setWaSending] = useState(false);
   const [waSent, setWaSent] = useState(false);
+  const [waError, setWaError] = useState<string | null>(null);
 
   const sendToWhatsApp = async () => {
     if (waSent || waSending) return;
@@ -41,6 +42,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
     if (!canvas) return;
 
     setWaSending(true);
+    setWaError(null);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
@@ -54,7 +56,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
       const { data: { publicUrl } } = supabase.storage.from('certificates').getPublicUrl(path);
 
       // 2. Invoke WhatsApp send edge function
-      await supabase.functions.invoke('send-whatsapp-certificate', {
+      const { data: fnData, error: fnErr } = await supabase.functions.invoke('send-whatsapp-certificate', {
         body: {
           userId: user.id,
           credentialId,
@@ -65,13 +67,19 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
         },
       });
 
-      setWaSent(true);
+      if (fnErr || fnData?.ok === false) {
+        setWaError(fnData?.reason || 'Delivery failed');
+      } else {
+        setWaSent(true);
+      }
     } catch (err) {
       console.error('WhatsApp certificate dispatch error:', err);
+      setWaError('Delivery failed');
     } finally {
       setWaSending(false);
     }
   };
+
 
 
   // Automatically sends to their WhatsApp when the certificate renders
@@ -250,15 +258,31 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
           </Button>
         </div>
 
+                {/* WhatsApp Delivery Status Pill / Retry fallback */}
+        <div className="flex justify-center pt-1">
+          {waSent ? (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Sent to your WhatsApp!</span>
+            </div>
+          ) : waSending ? (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/60 text-muted-foreground text-xs font-medium">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>Sending copy to WhatsApp...</span>
+            </div>
+          ) : waError ? (
             <Button
-  variant="outline"
-  onClick={sendToWhatsApp}
-  disabled={!imageLoaded || waSending}
-  className="rounded-full gap-2 font-medium border-border/80 hover:bg-muted text-foreground"
->
-  <Share2 className="w-4 h-4 text-[#25D366]" />
-  <span>{waSent ? 'Sent to WhatsApp ✅' : waSending ? 'Sending...' : 'WhatsApp'}</span>
-</Button>
+              variant="outline"
+              size="sm"
+              onClick={sendToWhatsApp}
+              className="rounded-full gap-1.5 text-xs font-medium border-border/80 hover:bg-muted text-foreground"
+            >
+              <Share2 className="w-3.5 h-3.5 text-[#25D366]" />
+              <span>Retry sending to WhatsApp</span>
+            </Button>
+          ) : null}
+        </div>
+
 
 
         {onContinue && (
