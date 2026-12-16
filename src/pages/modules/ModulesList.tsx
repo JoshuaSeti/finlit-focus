@@ -362,10 +362,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                     transition={{ duration: 1, ease: 'easeOut' }}
                   />
                 </div>
-                            {/* Subtle Skills Lab Drawer Pill */}
-                <div className="pt-3 flex items-center gap-2">
-                  <SkillsDrawer scores={scores} user={user} />
-                </div>
+                           
 
               </div>
             </div>
