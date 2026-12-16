@@ -185,8 +185,8 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
           });
 
         // 2. Paste the new snippet right here:
-        supabase
-          .from('learner_greetings')
+              supabase
+          .from('learner_greetings' as any)
           .select('headline_prefix, subtitle, time_of_day, gender, tone')
           .eq('is_active', true)
           .then(({ data }: any) => {
