@@ -50,7 +50,8 @@ interface WhatsAppBuddyStepProps {
 const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
   const [phone, setPhone] = useState('');
   const [saving, setSaving] = useState(false);
-  const botNumber = '260965098112';
+ const botNumber = '260958213083';
+
 
   const handleConnectWhatsApp = async () => {
     const cleanDigits = phone.replace(/\D/g, '');
@@ -64,13 +65,14 @@ const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
 
     setSaving(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+           const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase
-          .from('profiles')
-          .update({ phone: fullPhone })
-          .eq('user_id', user.id);
+        await supabase.from('whatsapp_contacts').upsert(
+          { phone: fullPhone, user_id: user.id },
+          { onConflict: 'phone' }
+        );
       }
+
 
       const prefill = encodeURIComponent(
         `Hi Fin! 👋 I'm starting my FinLit diagnostic. My registered number is +${fullPhone}.`
