@@ -137,43 +137,48 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
     return;
   }
 
-  // 3. Query Google Gemini
+  // 3. Query Google Gemini (Primary: gemini-4-hydrogen, Fallbacks: gemini-3.8-flash, gemini-3.5-flash)
   const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
   let finAnswer = "I'm having trouble connecting to Fin right now. Please try again in a moment!";
+  let gotValidAnswer = false;
 
   if (geminiApiKey) {
-    try {
-      const prompt =
-        `You are Fin, a friendly, encouraging financial literacy study buddy for Zambians on FinLit (finlit-zm.org).\n` +
-        `Speak in clear, natural Zambian English. Greet normally (e.g. "Hi ${name ?? 'there'}" or "Hello"). Do not force vernacular greetings.\n` +
-        `Use everyday Zambian economic context when helpful (Kwacha, mobile money, everyday budgeting, Ba Ponono).\n` +
-        `Keep answers concise for WhatsApp (under 100 words), clear, and educational. Remind them that this is educational information, not formal financial advice.\n\n` +
-        `Learner asked: "${question}"`;
+    const prompt =
+      `You are Fin, a friendly, encouraging financial literacy study buddy for Zambians on FinLit (finlit-zm.org).\n` +
+      `Speak in clear, natural Zambian English. Greet normally (e.g. "Hi ${name ?? 'there'}" or "Hello"). Do not force vernacular greetings.\n` +
+      `Use everyday Zambian economic context when helpful (Kwacha, mobile money, everyday budgeting, Ba Ponono).\n` +
+      `Keep answers concise for WhatsApp (under 100 words), clear, and educational. Remind them that this is educational information, not formal financial advice.\n\n` +
+      `Learner asked: "${question}"`;
 
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+    const candidateModels = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash'];
+
+    for (const model of candidateModels) {
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiApiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+          }
+        );
+
+        const resData = await response.json();
+        if (response.ok && resData?.candidates?.[0]?.content?.parts?.[0]?.text) {
+          finAnswer = resData.candidates[0].content.parts[0].text.trim();
+          gotValidAnswer = true;
+          break; // Primary model succeeded; skip fallbacks
+        } else {
+          console.warn(`Model ${model} returned error (${response.status}):`, JSON.stringify(resData?.error ?? resData));
         }
-      );
-      const resData = await response.json();
-    if (resData?.error) {
-  console.error('Google Gemini API Error:', JSON.stringify(resData.error));
-}
-
-      const textResponse = resData?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (textResponse) {
-        finAnswer = textResponse.trim();
+      } catch (err) {
+        console.warn(`Model ${model} request failed:`, err);
       }
-    } catch (e) {
-      console.error('Gemini call failed:', e);
     }
   }
 
-  // 4. Track prompt count for unpaid learners
-  if (!isPaid) {
+  // 4. Track prompt count for unpaid learners ONLY on successful replies
+  if (!isPaid && gotValidAnswer) {
     const nextCount = used + 1;
     try {
       await db.from('whatsapp_contacts').update({ fin_prompts_used: nextCount }).eq('phone', phone);
@@ -187,6 +192,7 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
       finAnswer += `\n\n💡 (You have used both free questions with Fin. Unlock full access on finlit-zm.org to keep asking questions!)`;
     }
   }
+
 
   // 5. Send message (tries interactive buttons first, falls back to plain text)
   let waMessageId: string | undefined;
