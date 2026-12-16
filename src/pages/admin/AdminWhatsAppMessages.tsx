@@ -19,10 +19,11 @@ interface Variant {
 const MAX_LENGTH = 3000; // WhatsApp allows 4,096 characters in one message
 
 const PERSONAL = ' Details you can use: {module}, {percent}, {sections_left}, {last_module}, {score}, {days_away}, {best_streak}, {part_of_day}. A message that uses one is skipped for anyone we don\'t have it for.';
+const TIMING = ' Timing switches (they print nothing, they just limit the message to those days): {only_monday}, {only_friday}, {only_sunday}, {only_weekend}, {only_month_end} (25th onwards), {only_month_start} (first 5 days). {weekday} prints the day name.';
 const WHOLE = ' This is the whole message: write the greeting, the link (just type finlit-zm.org) and how it ends. Nothing is added after it.';
 
 const sections: { kind: Kind; title: string; help: string }[] = [
-  { kind: 'learning', title: 'Daily reminder to learn', help: 'The usual nudge, at the hour they normally study, for people with no streak who were here recently. You can use {first_name}.' + PERSONAL + WHOLE },
+  { kind: 'learning', title: 'Daily reminder to learn', help: 'The usual nudge, at the hour they normally study, for people with no streak who were here recently. You can use {first_name}.' + PERSONAL + TIMING + WHOLE },
   { kind: 'comeback', title: 'Gone a few days (3 to 6 days)', help: 'Instead of the daily reminder when someone has been away 3 to 6 days. If you switch every one of these off, they get the daily reminder instead. You can use {first_name} and {days_away}.' + PERSONAL },
   { kind: 'lapsed', title: 'Gone a week or more', help: 'Instead of the daily reminder when someone has been away 7 days or more. If you switch every one of these off, they get the daily reminder instead. You can use {first_name} and {days_away}.' + PERSONAL },
   { kind: 'streak', title: 'Streak reminder', help: 'For people on a streak who haven\'t studied yet today. You can use {first_name} and {streak_days} (write it as "{streak_days}-day streak" so it reads right for a 1-day streak).' + PERSONAL },
@@ -30,20 +31,21 @@ const sections: { kind: Kind; title: string; help: string }[] = [
   { kind: 'keepalive', title: 'Well-done message', help: 'Sent when they already studied that day. You can use {first_name}, and {streak_days} (only used once they\'re on 2 or more days).' + PERSONAL },
 ];
 
-const KNOWN = new Set(['first_name', 'streak_days', 'link', 'module', 'percent', 'sections_left', 'last_module', 'score', 'days_away', 'best_streak', 'part_of_day']);
+const KNOWN = new Set(['first_name', 'streak_days', 'link', 'weekday', 'only_monday', 'only_friday', 'only_sunday', 'only_weekend', 'only_month_end', 'only_month_start', 'module', 'percent', 'sections_left', 'last_module', 'score', 'days_away', 'best_streak', 'part_of_day']);
 const unknownPlaceholders = (t: string) => Array.from(new Set(Array.from(t.matchAll(/\{(\w+)\}/g)).map((m) => m[1]).filter((k) => !KNOWN.has(k))));
 
 const SAMPLE: Record<string, string> = {
+  weekday: 'Friday',
   first_name: 'Chanda', streak_days: '5', link: 'finlit-zm.org', module: 'Mobile Money in Practice', percent: '60',
   sections_left: '2 sections', last_module: 'Saving Basics', score: '85', days_away: '4', best_streak: '9', part_of_day: 'evening',
 };
-const fillSample = (t: string) => t.replace(/\{(\w+)\}/g, (_m, k: string) => SAMPLE[k] ?? '');
+const fillSample = (t: string) => t.replace(/\{(\w+)\}/g, (_m, k: string) => (k.startsWith('only_') ? '' : SAMPLE[k] ?? ''));
 
 /** Soft reminders only: a message can be saved without them. */
 function hints(kind: Kind, text: string) {
   const out: string[] = [];
   if (kind !== 'keepalive' && !/finlit-zm\.org|\{link\}/i.test(text)) out.push('No link in this message.');
-  if (!/👍|\breply\b|\btell me\b|\bsend me\b|\bsay something\b|\bshout\b|\bdrop a\b|\bwrite back\b|\?\s*$/i.test(text))
+  if (!/👍|🔥|✅|🙌|\breply\b|\bsend\b|\btell me\b|\bsay something\b|\bshout\b|\bdrop a\b|\bwrite back\b|\?\s*$/i.test(text))
     out.push('It doesn\'t ask for a reply. Reminders only reach people who have written to you in the last 24 hours, so a few of these in a row can pause someone.');
   return out;
 }

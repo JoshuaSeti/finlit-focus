@@ -5,7 +5,7 @@
 // At most ONE message per person per day. Only the scheduled job (holding the job token) may run it.
 // This runs entirely in the backend (cron + edge function): it never calls Lovable or any AI.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { compose, personalVars, type Variants, type ProgressRow } from '../_shared/whatsapp-personal.ts';
+import { compose, fingerprint, personalVars, type Variants, type ProgressRow } from '../_shared/whatsapp-personal.ts';
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-job-token' };
 
@@ -96,6 +96,14 @@ Deno.serve(async (req) => {
     if (!progressOf.has(r.user_id)) progressOf.set(r.user_id, []);
     progressOf.get(r.user_id)!.push(r);
   }
+  // What each person was sent in the last two weeks, so nobody gets the same message twice in a short stretch.
+  const { data: sentRows } = await db.from('whatsapp_outbound').select('phone,body').is('error', null).not('body', 'is', null)
+    .gte('created_at', new Date(Date.now() - 14 * 86400_000).toISOString()).limit(20000);
+  const recentOf = new Map<string, Set<string>>();
+  for (const r of (sentRows ?? []) as any[]) {
+    if (!recentOf.has(r.phone)) recentOf.set(r.phone, new Set());
+    recentOf.get(r.phone)!.add(fingerprint(r.body));
+  }
   const variants: Variants = {};
   (variantRows ?? []).forEach((v) => (variants[v.kind] ??= []).push(v.text));
   const graceAllowed = Math.max(0, Math.min(3, Number((settingRows ?? []).find((r) => r.key === 'grace_days_per_week')?.value ?? 1)));
@@ -146,12 +154,12 @@ Deno.serve(async (req) => {
       plan = streak > 0
         ? {
             kind: 'streak_reminder', template: 'finlit_streak_reminder', params: { first_name: first, streak_days: String(streak) }, buttons: REMINDER_BUTTONS,
-            text: compose(variants, 'streak', c.phone, dayNumber, { ...pv, first_name: first, streak_days: String(streak) }, LINK),
+            text: compose(variants, 'streak', c.phone, dayNumber, { ...pv, first_name: first, streak_days: String(streak) }, LINK, recentOf.get(c.phone)),
             patch: { last_learning_sent_date: date },
           }
         : {
             kind: 'learning_reminder', template: 'finlit_learning_reminder', params: { first_name: first }, buttons: REMINDER_BUTTONS,
-            text: compose(variants, learningKind, c.phone, dayNumber, { ...pv, first_name: first }, LINK),
+            text: compose(variants, learningKind, c.phone, dayNumber, { ...pv, first_name: first }, LINK, recentOf.get(c.phone)),
             patch: { last_learning_sent_date: date },
           };
     } else if (c.remind_learning && !dormant && hour === studyHour && studiedToday && c.last_learning_sent_date !== date) {
@@ -159,7 +167,7 @@ Deno.serve(async (req) => {
       const streak = s?.current_streak ?? 0;
       plan = {
         kind: 'keepalive', template: '', params: {}, buttons: [],
-        text: compose(variants, 'keepalive', c.phone, dayNumber, { ...pv, first_name: first, streak_days: streak >= 2 ? String(streak) : '' }, LINK),
+        text: compose(variants, 'keepalive', c.phone, dayNumber, { ...pv, first_name: first, streak_days: streak >= 2 ? String(streak) : '' }, LINK, recentOf.get(c.phone)),
         patch: { last_learning_sent_date: date },
       };
     } else if (hour === SUBSCRIBE_HOUR && c.last_subscribe_sent_date !== date && c.last_learning_sent_date !== date) {
@@ -167,7 +175,7 @@ Deno.serve(async (req) => {
       if (c.remind_subscribe && !isPaid && (c.subscribe_nudges_sent ?? 0) < MAX_SUBSCRIBE_NUDGES) {
         plan = {
           kind: 'subscribe_reminder', template: 'finlit_subscribe_reminder', params: { first_name: first }, buttons: REMINDER_BUTTONS,
-          text: compose(variants, 'subscribe', c.phone, dayNumber, { ...pv, first_name: first }, LINK),
+          text: compose(variants, 'subscribe', c.phone, dayNumber, { ...pv, first_name: first }, LINK, recentOf.get(c.phone)),
           patch: { last_subscribe_sent_date: date, subscribe_nudges_sent: (c.subscribe_nudges_sent ?? 0) + 1 },
         };
       } else if (ALLOW_TEMPLATES && !c.remind_learning && !c.asked_learning_at && c.confirmed_at && c.confirmed_at.slice(0, 10) < date) {

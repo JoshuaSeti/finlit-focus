@@ -88,11 +88,11 @@ async function handleInbound(db: any, m: any, name: string | null) {
     reply = "You're in. We'll message you around the time you usually study, so your streak stays safe.\n\nYour lessons: finlit-zm.org\n\nSend STOP any time to pause.";
 
   
-    } else if (m.type === 'text' && /^(👍|yes|yep|ok|okay|sure|y)\W*$/i.test(text)) {
+    } else if (m.type === 'text' && isFriendlyReply(text)) {
     const { data: c } = await db.from('whatsapp_contacts').select('paused_at').eq('phone', phone).maybeSingle();
     reply = c?.paused_at
       ? "Your reminders were paused after a day without a reply. Send START and we'll switch them back on."
-      : "Good, we'll message you tomorrow. Your lessons are here whenever you want them: finlit-zm.org";
+      : FRIENDLY_REPLIES[Math.floor(Math.random() * FRIENDLY_REPLIES.length)];
   } else if (payload === 'CONFIRM_OPTIN') {
     patch = { confirmed_at: now, opted_out_at: null };
     reply = "Thanks, you're confirmed. Your FinLit reminders will come here. Send STOP any time to end them.";
@@ -122,6 +122,21 @@ async function handleInbound(db: any, m: any, name: string | null) {
     }
   }
 }
+
+// A 👍, an emoji, or a short "yes / done / ready / in" is how learners answer the reminders. Reply like a person, and vary it.
+const FRIENDLY_REPLIES = [
+  "Good, I'll message you tomorrow too. Your lessons are here whenever you want them: finlit-zm.org",
+  "That's what I like to see. Same time tomorrow. finlit-zm.org",
+  "Noted. I'll keep the reminders coming.",
+  "Perfect. See you tomorrow.",
+  "Love it. Go enjoy your day, the lessons will wait: finlit-zm.org",
+  "Deal. Same time tomorrow.",
+  "Great. Lesson whenever you're ready: finlit-zm.org",
+  "Thank you. Talk tomorrow.",
+];
+const isFriendlyReply = (t: string) =>
+  /^(yes|yep|yeah|ya|ok|okay|sure|y|done|ready|in|thanks|thank you)\W*$/i.test(t.trim()) ||
+  /^[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\s]+$/u.test(t.trim());
 
 Deno.serve(async (req) => {
   if (req.method === 'GET') {

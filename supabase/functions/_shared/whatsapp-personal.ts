@@ -22,7 +22,12 @@ export const FALLBACK: Record<string, string[]> = {
 export const PERSONAL_KEYS = ['module', 'percent', 'sections_left', 'last_module', 'score', 'days_away', 'best_streak', 'part_of_day'];
 
 const placeholders = (t: string) => Array.from(t.matchAll(/\{(\w+)\}/g)).map((m) => m[1]);
-export const fill = (t: string, v: Vars) => t.replace(/\{(\w+)\}/g, (_m, k: string) => v[k] ?? '');
+// {only_monday}, {only_friday}, {only_sunday}, {only_weekend}, {only_month_end}, {only_month_start} are switches, not text:
+// they print nothing, but a message that contains one is only sent on the days it fits (like a "Monday-only" message).
+export const fill = (t: string, v: Vars) => t.replace(/\{(\w+)\}/g, (_m, k: string) => (k.startsWith('only_') ? '' : v[k] ?? ''));
+
+/** What a message "is", ignoring the numbers in it, so '5-day streak' and '6-day streak' count as the same message. */
+export const fingerprint = (t: string) => t.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ' ').trim();
 
 const hashOf = (s: string) => {
   let h = 0;
@@ -31,18 +36,32 @@ const hashOf = (s: string) => {
 };
 
 /**
- * Choose today's wording for this person.
- *  1. Drop wordings that need something we don't know about them (no module in progress -> no "{module}" lines).
- *  2. Rotate through what's left day by day, offset per person so neighbours don't all get the same line.
+ * Choose today's wording for this person, borrowing Duolingo's finding that a message loses its pull when you see it too often.
+ *  1. Every person walks through the whole list in their own order, one step a day, so nothing repeats until the list is used up.
+ *  2. A message is skipped if it doesn't apply to them (it needs a lesson in progress, or it's a Monday-only message) or if they
+ *     were already sent it recently (`recent` holds fingerprints of what we sent them in the last couple of weeks).
+ *  3. In that case a different eligible one is picked for that person and day, avoiding yesterday's.
  * Personality comes from how the messages are written, not from reading out numbers, so nothing is favoured for using data.
  */
-export function pick(variants: Variants, kind: string, phone: string, dayNumber: number, vars: Vars): string {
-  const canUse = (t: string) => placeholders(t).every((k) => k === 'link' || (vars[k] ?? '') !== '');
+export function pick(variants: Variants, kind: string, phone: string, dayNumber: number, vars: Vars, recent?: Set<string>): string {
+  const canUse = (t: string) => placeholders(t).every((k) => (k === 'link' ? true : k.startsWith('only_') ? vars[k] === 'yes' : (vars[k] ?? '') !== ''));
+  const isFresh = (t: string) => !recent || !recent.has(fingerprint(fill(t, vars).trim()));
   const configured = variants[kind]?.length ? variants[kind] : FALLBACK[kind];
+  const target = configured[(dayNumber + hashOf(phone)) % configured.length];
+  if (canUse(target) && isFresh(target)) return target;
+
   let usable = configured.filter(canUse);
   if (!usable.length) usable = FALLBACK[kind].filter(canUse);
   if (!usable.length) usable = FALLBACK[kind];
-  return usable[(dayNumber + hashOf(phone)) % usable.length];
+  const fresh = usable.filter(isFresh);
+  const base = fresh.length ? fresh : usable;
+
+  // Steer clear of what they most likely got yesterday: yesterday's scheduled message, or yesterday's random stand-in.
+  const yesterdayScheduled = configured[(dayNumber - 1 + hashOf(phone)) % configured.length];
+  const yesterdayStandIn = base[hashOf(`${phone}:${dayNumber - 1}`) % base.length];
+  const pool = base.filter((t) => t !== yesterdayScheduled && t !== yesterdayStandIn);
+  const from = pool.length ? pool : base;
+  return from[hashOf(`${phone}:${dayNumber}`) % from.length];
 }
 
 export type MessageKind = 'learning' | 'streak' | 'subscribe' | 'keepalive' | 'comeback' | 'lapsed';
@@ -51,8 +70,27 @@ export type MessageKind = 'learning' | 'streak' | 'subscribe' | 'keepalive' | 'c
  * The message is sent exactly as written, with {first_name} and the other details filled in.
  * Nothing is added to the end: the link and the "reply 👍 / STOP" line are part of each message, written by you, so every message can differ.
  */
-export function compose(variants: Variants, kind: MessageKind, phone: string, dayNumber: number, vars: Vars, link: string): string {
-  return fill(pick(variants, kind, phone, dayNumber, vars), { ...vars, link }).trim();
+export function compose(variants: Variants, kind: MessageKind, phone: string, dayNumber: number, vars: Vars, link: string, recent?: Set<string>): string {
+  const all = { ...vars, link };
+  return fill(pick(variants, kind, phone, dayNumber, all, recent), all).trim();
+}
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** `today` is the Lusaka date as YYYY-MM-DD. Month-end means the 25th or later (payday week); month-start is the first 5 days. */
+export function dayVars(today: string): Vars {
+  const d = new Date(`${today}T12:00:00Z`);
+  const dow = d.getUTCDay();
+  const dom = d.getUTCDate();
+  return {
+    weekday: WEEKDAYS[dow],
+    only_monday: dow === 1 ? 'yes' : '',
+    only_friday: dow === 5 ? 'yes' : '',
+    only_sunday: dow === 0 ? 'yes' : '',
+    only_weekend: dow === 0 || dow === 6 ? 'yes' : '',
+    only_month_end: dom >= 25 ? 'yes' : '',
+    only_month_start: dom <= 5 ? 'yes' : '',
+  };
 }
 
 export interface ProgressRow {
@@ -90,6 +128,7 @@ export function personalVars(progressRows: ProgressRow[], titleOf: Map<string, s
   const cur = s?.current_streak ?? 0;
 
   return {
+    ...dayVars(today),
     module: current ? titleOf.get(current.module_slug) ?? '' : '',
     percent: current ? String(pct(current)) : '',
     sections_left: left > 0 ? `${left} ${left === 1 ? 'section' : 'sections'}` : '',
