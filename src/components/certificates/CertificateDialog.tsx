@@ -45,34 +45,34 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      canvas.toBlob(async (blob) => {
-        if (!blob) return;
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) return;
 
-        // 1. Save certificate image to storage
-        const path = `claimed/${user.id}/${credentialId}.png`;
-        await supabase.storage.from('certificates').upload(path, blob, { upsert: true });
-        const { data: { publicUrl } } = supabase.storage.from('certificates').getPublicUrl(path);
+      // 1. Save certificate image to storage
+      const path = `claimed/${user.id}/${credentialId}.png`;
+      await supabase.storage.from('certificates').upload(path, blob, { upsert: true });
+      const { data: { publicUrl } } = supabase.storage.from('certificates').getPublicUrl(path);
 
-        // 2. Invoke WhatsApp send edge function
-        await supabase.functions.invoke('send-whatsapp-certificate', {
-          body: {
-            userId: user.id,
-            credentialId,
-            moduleSlug: cleanSlug,
-            learnerName,
-            score,
-            imageUrl: publicUrl,
-          },
-        });
+      // 2. Invoke WhatsApp send edge function
+      await supabase.functions.invoke('send-whatsapp-certificate', {
+        body: {
+          userId: user.id,
+          credentialId,
+          moduleSlug: cleanSlug,
+          learnerName,
+          score,
+          imageUrl: publicUrl,
+        },
+      });
 
-        setWaSent(true);
-      }, 'image/png');
+      setWaSent(true);
     } catch (err) {
       console.error('WhatsApp certificate dispatch error:', err);
     } finally {
       setWaSending(false);
     }
   };
+
 
   // Automatically sends to their WhatsApp when the certificate renders
   useEffect(() => {
