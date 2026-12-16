@@ -35,12 +35,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { LearningModule } from '@/lib/modules';
 import { getAccess } from '@/lib/access';
-import { YungstaCompanion } from '@/components/learning/YungstaCompanion';
 import { CoinStreak } from '@/components/learning/CoinStreak';
 import { SkillsDrawer } from '@/components/simulator/SkillsDrawer';
 import { InstallPrompt } from '@/components/learning/InstallPrompt';
 import { HowItWorks } from '@/components/learning/HowItWorks';
-import { CalmBoard } from '@/components/learning/CalmBoard';
 import { FriendsCircle } from '@/components/community/FriendsCircle';
 
 type ModuleWithCover = LearningModule & { cover_image_url?: string | null };
@@ -831,11 +829,10 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
             </div>
           )}
 
-          {/* Daily Momentum & Companion */}
-          <CoinStreak signedIn={!!user} />
-          <YungstaCompanion signedIn={!!user} />
-          <CalmBoard signedIn={!!user} />
-          <InstallPrompt />
+         {/* Daily Momentum */}
+<CoinStreak signedIn={!!user} />
+<InstallPrompt />
+
         </aside>
       </section>
 
@@ -915,12 +912,11 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                 </div>
               )}
 
-              {/* Momentum widgets */}
-              <CoinStreak signedIn={!!user} />
-              <YungstaCompanion signedIn={!!user} />
-              <CalmBoard signedIn={!!user} />
-              <HowItWorks />
-              <InstallPrompt />
+   {/* Momentum widgets */}
+<CoinStreak signedIn={!!user} />
+<HowItWorks />
+<InstallPrompt />
+
             </div>
           </DrawerContent>
         </Drawer>
