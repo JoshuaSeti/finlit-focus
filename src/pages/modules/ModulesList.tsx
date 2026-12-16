@@ -150,6 +150,7 @@ export default function ModulesList() {
 const [studyCircleOpen, setStudyCircleOpen] = useState(false); // Closed by default
 const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
  // Closed by default
+  const [customGreeting, setCustomGreeting] = useState<{ prefix: string; subtitle: string } | null>(null);
 
   const greetingData = useMemo(() => {
     return getLearnerGreeting(userName, gender, greetingTone);
@@ -170,6 +171,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
         const initialName = (user.user_metadata?.full_name || user.user_metadata?.name || '').trim();
         if (initialName) setUserName(initialName.split(' ')[0]);
 
+               // 1. Keep this existing block (loads learner's name, gender, tone):
         supabase
           .from('profiles')
           .select('display_name, full_name, gender, greeting_tone')
@@ -181,6 +183,33 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
             if (data?.gender) setGender(data.gender);
             if (data?.greeting_tone) setGreetingTone(data.greeting_tone);
           });
+
+        // 2. Paste the new snippet right here:
+        supabase
+          .from('learner_greetings')
+          .select('headline_prefix, subtitle, time_of_day, gender, tone')
+          .eq('is_active', true)
+          .then(({ data }: any) => {
+            if (!data || data.length === 0) return;
+            const hour = new Date().getHours();
+            const timeWord = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+
+            const matching = data.filter((g: any) => {
+              const timeMatch = g.time_of_day === 'any' || g.time_of_day === timeWord;
+              const genderMatch = g.gender === 'all' || (gender && g.gender === gender);
+              const toneMatch = g.tone === 'both' || g.tone === greetingTone;
+              return timeMatch && genderMatch && toneMatch;
+            });
+
+            if (matching.length > 0) {
+              const picked = matching[Math.floor(Math.random() * matching.length)];
+              setCustomGreeting({
+                prefix: picked.headline_prefix,
+                subtitle: picked.subtitle,
+              });
+            }
+          });
+
 
         const { data: p } = await supabase
           .from('module_progress')
@@ -321,16 +350,16 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
               </div>
 
 
-              <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground leading-[1.15]">
+                    <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground leading-[1.15]">
                 {user && userName ? (
                   <>
-                    {greetingData.headlinePrefix}, <span className="text-primary">{greetingData.learnerName}</span>{greetingData.punctuation}
+                    {customGreeting ? customGreeting.prefix : greetingData.headlinePrefix}, <span className="text-primary">{greetingData.learnerName}</span>{greetingData.punctuation}
                     <span className="block text-2xl md:text-3xl font-semibold text-muted-foreground mt-1">
                       {done === 0 
                         ? 'Welcome to your path.' 
                         : done === total 
-                        ? 'You have finished every lesson!' 
-                        : greetingData.subtitle}
+                        ? 'Zambia Ku Chalo!!!' 
+                        : (customGreeting ? customGreeting.subtitle : greetingData.subtitle)}
                     </span>
                   </>
                 ) : (
@@ -339,6 +368,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                   </>
                 )}
               </h1>
+
 
               <p className="text-muted-foreground text-sm md:text-base max-w-lg leading-relaxed">
                 {done === 0
