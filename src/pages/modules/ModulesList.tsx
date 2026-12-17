@@ -579,9 +579,9 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                       <h2 className={`font-black tracking-tight text-white ${isFeatured ? 'text-2xl md:text-3xl' : 'text-xl md:text-2xl'}`}>
                         {g.cat}
                       </h2>
-                      <p className="text-xs md:text-sm text-white/70 max-w-md">
-                        {g.list.length} curated lessons to build instincts and advise your Protégé.
-                      </p>
+                       <p className="text-xs md:text-sm text-white/70 max-w-md">
+    {getCategoryDescription(g.cat)}
+  </p>
                     </div>
 
                     {/* Jumbled Cover Art Deck (BibleProject Style) */}
@@ -595,7 +595,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                           {g.list.slice(0, 5).map((m, mIdx) => {
                             const offset = JUMBLE_OFFSETS[mIdx % JUMBLE_OFFSETS.length];
                             const isNext = m.slug === nextSlug;
-                            const isDone = !!prog[m.slug]?.completed_at;
+                         const isDone = isModuleDone(m.slug);
 
                             // When hovered, the stack separates into an ordered fan
                             const hoverSpreadX = (mIdx - (Math.min(g.list.length, 5) - 1) / 2) * 44;
@@ -700,27 +700,28 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                                     </span>
 
                                     <div>
-                                      {st === 'done' ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white bg-emerald-600/90 border border-emerald-400/30 px-2 py-0.5 rounded-full">
-                                          <Check className="w-2.5 h-2.5 stroke-[3]" /> Done
-                                        </span>
-                                      ) : !paid && m.slug === free ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-primary/90 border border-primary/30 px-2 py-0.5 rounded-full">
-                                          <Unlock className="w-2.5 h-2.5" /> Free
-                                        </span>
-                                      ) : locked ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-white/90 bg-black/60 border border-white/15 px-2 py-0.5 rounded-full">
-                                          <Lock className="w-2.5 h-2.5" /> Locked
-                                        </span>
-                                      ) : st === 'next' ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-emerald-600 border border-emerald-400/40 px-2 py-0.5 rounded-full">
-                                          Resume
-                                        </span>
-                                      ) : st === 'progress' ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white bg-white/20 border border-white/15 px-2 py-0.5 rounded-full">
-                                          {pct}%
-                                        </span>
-                                      ) : null}
+                                       ) : st === 'done' ? (
+    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white bg-emerald-600/90 border border-emerald-400/30 px-2 py-0.5 rounded-full">
+      <Check className="w-2.5 h-2.5 stroke-[3]" /> Done
+    </span>
+  ) : !paid && m.slug === free ? (
+    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-primary/90 border border-primary/30 px-2 py-0.5 rounded-full">
+      Free
+    </span>
+  ) : locked ? (
+    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-white/90 bg-black/60 border border-white/15 px-2 py-0.5 rounded-full">
+      <Lock className="w-2.5 h-2.5" /> Locked
+    </span>
+  ) : pct > 0 ? (
+    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-emerald-600/80 border border-emerald-400/40 px-2.5 py-0.5 rounded-full shadow-xs">
+      {st === 'next' ? `Resume · ${pct}%` : `${pct}%`}
+    </span>
+  ) : st === 'next' ? (
+    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-emerald-600 border border-emerald-400/40 px-2 py-0.5 rounded-full">
+      Start
+    </span>
+  ) : null}
+
                                     </div>
                                   </div>
 
