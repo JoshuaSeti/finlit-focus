@@ -65,9 +65,10 @@ export const StreakCelebrationScreen: React.FC<ScreenProps> = ({ onContinue }) =
           transition={{ delay: 0.25 }}
           className="space-y-1.5 mt-2"
         >
-          <div className="text-4xl sm:text-5xl font-black text-foreground font-mono tabular-nums tracking-tight">
-            {currentCount} <span className="text-primary font-sans text-2xl sm:text-3xl">DAYS</span>
+                           <div className="text-4xl sm:text-5xl font-black text-foreground font-mono tabular-nums tracking-tight">
+            {currentCount} <span className="text-primary font-sans text-2xl sm:text-3xl">{currentCount === 1 ? 'DAY' : 'DAYS'}</span>
           </div>
+
           <p className="text-sm font-semibold text-foreground">
             Your money discipline is burning bright!
           </p>
