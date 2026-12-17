@@ -906,18 +906,48 @@
       }
     }
 
-    window.addEventListener('load', transformQuizAndTerms);
-     window.addEventListener('hashchange', function () {
-    var h = location.hash;
-    if (h && h !== '#cover' && h !== '#completed' && document.querySelector(h)) {
-      var raw = null; try { raw = localStorage.getItem(key()); } catch (e) {}
-      var p = raw ? JSON.parse(raw) : {};
-      p.lastSection = h;
-      try { localStorage.setItem(key(), JSON.stringify(p)); } catch (e) {}
-      setTimeout(sync, 100);
+    // Auto-detect sections from DOM or fallback
+    function resolveSections() {
+      var c = window.FINLIT_MODULE || {};
+      if (Array.isArray(c.sections) && c.sections.length) return c.sections;
+      var secEls = document.querySelectorAll('.section[id], section[id]');
+      if (secEls.length) {
+        var ids = [];
+        secEls.forEach(function (el) {
+          if (el.id && el.id !== 'cover' && el.id !== 'completed') ids.push(el.id);
+        });
+        if (ids.length) return ids;
+      }
+      return ['s0', 's1', 's2', 's3', 's4'];
     }
-  });
-  setInterval(transformQuizAndTerms, 400);
+
+    window.addEventListener('hashchange', function () {
+      var h = location.hash;
+      if (h && h !== '#cover' && h !== '#completed' && document.querySelector(h)) {
+        var raw = null; try { raw = localStorage.getItem(key()); } catch (e) {}
+        var p = raw ? JSON.parse(raw) : {};
+        p.lastSection = h;
+        
+        // Track visited sections accurately based on position
+        var secId = h.replace(/^#/, '');
+        p.visited = p.visited || {};
+        p.done = p.done || {};
+        var allSections = resolveSections();
+        var currentIdx = allSections.indexOf(secId);
+        
+        if (currentIdx >= 0) {
+          for (var i = 0; i <= currentIdx; i++) {
+            p.visited[allSections[i]] = true;
+          }
+        } else {
+          p.visited[secId] = true;
+        }
+
+        try { localStorage.setItem(key(), JSON.stringify(p)); } catch (e) {}
+        setTimeout(sync, 100);
+      }
+    });
+    setInterval(transformQuizAndTerms, 400);
 
     document.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('#fin-finish, .fin-protege-btn') : null;
@@ -932,42 +962,24 @@
   // ══════════════════════════════════════════════════════════════════════════════
   // 4. HASH ROUTING & PROGRESS SYNC
   // ══════════════════════════════════════════════════════════════════════════════
-  document.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if (!a) return;
-    var href = a.getAttribute('href') || '';
-    if (href.charAt(0) === '#') {
-      if (a.getAttribute('onclick') && e.defaultPrevented) return;
-      e.preventDefault();
-      if (href.length > 1) { location.hash = href; } else { window.scrollTo(0, 0); }
-      return;
-    }
-    var m = href.match(/^(?:\.\/)?(index\.html|module-[\w-]+?)(?:-full)?\.html?(#.*)?$/) || href.match(/^(?:\.\/)?index\.html(#.*)?$/);
-    if (m) {
-      e.preventDefault();
-      if (/^index/.test(href.replace('./', ''))) B.home(); else B.open(m[1]);
-    }
-  }, true);
-
   function key() { var c = window.FINLIT_MODULE || {}; return 'finlit-progress-' + (c.moduleId || CFG.slug); }
   function sync() {
     var raw = null; try { raw = localStorage.getItem(key()); } catch (e) {}
     if (!raw) return;
     var p = null; try { p = JSON.parse(raw); } catch (e) { return; }
-    var c = window.FINLIT_MODULE || {};
-    post('progress', { progress: p, sections: c.sections || [] });
+    
+    // Resolve dynamic sections so sections_total is always accurate
+    var secEls = document.querySelectorAll('.section[id], section[id]');
+    var secList = [];
+    secEls.forEach(function (el) {
+      if (el.id && el.id !== 'cover' && el.id !== 'completed') secList.push(el.id);
+    });
+    if (!secList.length) secList = ['s0', 's1', 's2', 's3', 's4'];
+
+    post('progress', { progress: p, sections: secList });
   }
   setInterval(sync, 2000);
-   window.addEventListener('hashchange', function () {
-    var h = location.hash;
-    if (h && h !== '#cover') {
-      var raw = null; try { raw = localStorage.getItem(key()); } catch (e) {}
-      var p = raw ? JSON.parse(raw) : {};
-      p.lastSection = h;
-      try { localStorage.setItem(key(), JSON.stringify(p)); } catch (e) {}
-      setTimeout(sync, 100);
-    }
-  });
+
       window.addEventListener('pagehide', sync);
   window.addEventListener('beforeunload', sync);
 
