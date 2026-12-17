@@ -3,6 +3,7 @@
 //  - POST : incoming messages and delivery updates, signed by Meta with your App Secret.
 // Everything is saved in whatsapp_events. Replies like STOP, START and the confirmation buttons update whatsapp_contacts.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { findStore } from '../_shared/fin-store.ts';
 
 const enc = new TextEncoder();
 
@@ -198,7 +199,7 @@ async function callGeminiModel(
     contents: [{ parts: [{ text: prompt }] }],
   };
 
-  // Turn on live Google Search Grounding for real-time exchange rates & news
+  // Live Google Search Grounding for real-time exchange rates, fuel, & BoZ rates
   if (enableSearch) {
     payload.tools = [{ googleSearch: {} }];
   }
@@ -215,7 +216,7 @@ async function callGeminiModel(
 
   const resData = await response.json().catch(() => null);
 
-  // If a model rejects tools or googleSearch, retry once without tools
+  // If a model doesn't support search tools, retry once cleanly without tools
   if (!response.ok && enableSearch && response.status === 400) {
     return callGeminiModel(model, prompt, apiKey, timeoutMs, false);
   }
@@ -243,17 +244,13 @@ async function callGeminiModel(
     return { text: null, fatal: true };
   }
 
-  return { text: null };
-}
-
-
-  // Apply cooldowns so subsequent users immediately skip throttled or retired models
+  // Apply cooldowns so subsequent requests skip throttled models
   if (response.status === 429) {
-    modelCooldownUntil.set(model, Date.now() + 60_000); // 1 min cooldown
+    modelCooldownUntil.set(model, Date.now() + 60_000);
   } else if (response.status === 404 || response.status === 403) {
-    modelCooldownUntil.set(model, Date.now() + 15 * 60_000); // 15 min cooldown
+    modelCooldownUntil.set(model, Date.now() + 15 * 60_000);
   } else if (response.status >= 500) {
-    modelCooldownUntil.set(model, Date.now() + 30_000); // 30s cooldown
+    modelCooldownUntil.set(model, Date.now() + 30_000);
   }
 
   console.warn(`Model ${model} failed (${response.status}):`, JSON.stringify(errMsg || resData));
@@ -452,28 +449,69 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
     console.warn('Could not send holding acknowledgment, proceeding to Fin answer:', ackErr);
   }
 
-  // 3. Query Google Gemini across all free-tier models + dynamic discovery fallback
+  // 3. Query Google Gemini: Lesson Store first, then Live Search Grounding
   const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
   let finAnswer = "I'm having trouble connecting to Fin right now. Please try again in a moment!";
   let gotValidAnswer = false;
 
   if (geminiApiKey) {
-        const prompt =
+    const prompt =
       `You are Fin, a friendly, encouraging financial literacy study buddy for Zambians on FinLit (finlit-zm.org).\n` +
       `Speak in clear, natural Zambian English. Greet normally (e.g. "Hi ${name ?? 'there'}" or "Hello"). Do not force vernacular greetings.\n` +
-      `You have real-time access to live exchange rates (USD/ZMW, ZAR/ZMW), fuel pump prices, Bank of Zambia rates, and Zambian tax regulations (ZRA PAYE, Turnover Tax, PACRA).\n` +
-      `Always state Kwacha amounts clearly and explain everyday local context (mobile money, chilimba, side hustles etc.).\n` +
+      `You have access to FinLit lesson modules, Zambian reference guides, and live market rates (USD/ZMW, ZAR/ZMW, fuel prices, BoZ rates, ZRA PAYE).\n` +
+      `Always state Kwacha amounts clearly and explain everyday local context (mobile money, chilimba, side hustles, Ba Ponono).\n` +
       `Keep answers concise for WhatsApp (under 120 words), direct, and easy to read on a mobile screen.\n` +
-      `Remind the learner that your answer is educational information, not formal financial advice.\n\n` +
+      `Remind the learner that this is educational information, not formal financial advice.\n\n` +
       `Learner asked: "${question}"`;
 
+    // Try Gemini Interactions API with File Search Store (same store as web)
+    try {
+      const storeName = Deno.env.get('FILE_SEARCH_STORE_NAME') ?? await findStore(geminiApiKey);
+      if (storeName) {
+        const storeRes = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': geminiApiKey,
+            'Api-Revision': '2026-05-20',
+          },
+          body: JSON.stringify({
+            model: 'gemini-3.5-flash',
+            input: prompt,
+            tools: [{ type: 'file_search', file_search_store_names: [storeName] }],
+          }),
+          signal: AbortSignal.timeout(9000),
+        });
 
-    const generated = await generateFinAnswerWithFallback(prompt, geminiApiKey);
-    if (generated) {
-      finAnswer = generated;
-      gotValidAnswer = true;
+        if (storeRes.ok) {
+          const storeData = await storeRes.json();
+          let storeText = '';
+          for (const step of storeData?.steps ?? []) {
+            if (step?.type !== 'model_output') continue;
+            for (const block of step.content ?? []) {
+              if (block?.type === 'text') storeText += block.text ?? '';
+            }
+          }
+          if (storeText.trim()) {
+            finAnswer = storeText.trim();
+            gotValidAnswer = true;
+          }
+        }
+      }
+    } catch (storeErr) {
+      console.warn('File store query skipped or timed out, using search-grounded model:', storeErr);
+    }
+
+    // Fall back to live Google Search grounding if store had no direct match or timed out
+    if (!gotValidAnswer) {
+      const generated = await generateFinAnswerWithFallback(prompt, geminiApiKey);
+      if (generated) {
+        finAnswer = generated;
+        gotValidAnswer = true;
+      }
     }
   }
+
 
   // 4. Track prompt count for unpaid learners ONLY on successful replies
   if (!isPaid && gotValidAnswer) {
