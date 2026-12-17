@@ -553,17 +553,27 @@ if (allMods) {
       )}
 
       {/* Unified In-Place Certificate Modal */}
-<CertificateDialog
-  open={certOpen}
-  onOpenChange={setCertOpen}
-  slug={slug}
-  learnerName={certName}
-  score={certScore ?? (mentorshipResult && personalResult ? Math.round((mentorshipResult.totalScore + personalResult.alignmentScore) / 2) : 85)}
-  onContinue={() => {
-    setCertOpen(false);
-    navigate('/modules');
-  }}
-/>
+      <CertificateDialog
+        open={certOpen}
+        onOpenChange={setCertOpen}
+        slug={slug}
+        learnerName={certName}
+        score={certScore ?? (mentorshipResult && personalResult ? Math.round((mentorshipResult.totalScore + personalResult.alignmentScore) / 2) : 85)}
+        nextModule={nextModule}
+        onContinue={() => {
+          setCertOpen(false);
+          if (nextModule) {
+            setSimulationStep('reading');
+            setMentorshipResult(null);
+            setPersonalResult(null);
+            setSrc(null);
+            navigate(`/modules/${nextModule.slug}`);
+          } else {
+            navigate('/modules');
+          }
+        }}
+      />
+
 
  {/* First-Lesson Interactive Tour Card */}
 <FinFirstLessonGuide
