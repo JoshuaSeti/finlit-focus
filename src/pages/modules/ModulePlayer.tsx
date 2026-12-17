@@ -109,9 +109,24 @@ const handleOpenFinWithDraft = (draft: string) => {
 };
 
 
-  // Simulation flow: 'reading' | 'protege' | 'hotseat' | 'debrief'
- const [simulationStep, setSimulationStep] = useState<'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief'>('reading');
-  const [userSituation, setUserSituation] = useState<string>('employee');
+    // Simulation flow: 'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief'
+  const [simulationStep, _setSimulationStep] = useState<'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief'>(() => {
+    try {
+      const saved = localStorage.getItem(`finlit-stage-${slug}`);
+      if (saved === 'protege' || saved === 'hotseat' || saved === 'streak' || saved === 'debrief') {
+        return saved as any;
+      }
+    } catch (_) {}
+    return 'reading';
+  });
+
+  const setSimulationStep = (step: 'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief') => {
+    _setSimulationStep(step);
+    try {
+      localStorage.setItem(`finlit-stage-${slug}`, step);
+    } catch (_) {}
+  };
+ const [userSituation, setUserSituation] = useState<string>('employee');
   const [protegeCharacterName, setProtegeCharacterName] = useState<string>('Protégé');
   const [dilemmaData, setDilemmaData] = useState(() => resolveModuleScenario(slug, 'employee', 'Protégé'));
   const [mentorshipResult, setMentorshipResult] = useState<{ totalScore: number; protectedKwacha: number; habitName?: string } | null>(null);
@@ -131,14 +146,23 @@ const handleOpenFinWithDraft = (draft: string) => {
       });
   }, [user?.id]);
 
-  // Sync situation & Protégé character name from simulator profile
+  // Restore stage when opening a lesson or switching slugs
   useEffect(() => {
-  setSimulationStep('reading');
-  setMentorshipResult(null);
-  setPersonalResult(null);
-  setSrc(null);
-  window.scrollTo({ top: 0, behavior: 'instant' });
-}, [slug]);
+    let restoredStep: 'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief' = 'reading';
+    try {
+      const saved = localStorage.getItem(`finlit-stage-${slug}`);
+      if (saved === 'protege' || saved === 'hotseat' || saved === 'streak' || saved === 'debrief') {
+        restoredStep = saved as any;
+      }
+    } catch (_) {}
+
+    _setSimulationStep(restoredStep);
+    setMentorshipResult(null);
+    setPersonalResult(null);
+    setSrc(null);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [slug]);
+
 
   useEffect(() => {
     let situation = 'employee';
