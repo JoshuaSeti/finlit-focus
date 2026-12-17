@@ -153,6 +153,19 @@ const getCategoryDescription = (cat: string) => {
   }
   return 'Curated lessons to build financial instincts and advise your Protégé.';
 };
+const getEstimatedMinutes = (slug: string): number => {
+  const norm = slug.toLowerCase();
+  if (norm.includes('foundation') || norm.includes('1-1') || norm.includes('1-2')) return 7;
+  if (norm.includes('budget') || norm.includes('saving') || norm.includes('mobile-money')) return 8;
+  if (norm.includes('business') || norm.includes('pricing') || norm.includes('capital')) return 11;
+  if (norm.includes('invest') || norm.includes('tax') || norm.includes('estate') || norm.includes('pension')) return 13;
+  if (norm.includes('debt') || norm.includes('kaloba') || norm.includes('risk') || norm.includes('emergency')) return 9;
+  
+  // Deterministic fallback between 8 and 12 minutes based on slug character code
+  let hash = 0;
+  for (let i = 0; i < slug.length; i++) hash += slug.charCodeAt(i);
+  return 8 + (hash % 5);
+};
 
 export default function ModulesList() {
   const { user, isAdmin, isLoading: authLoading } = useAuth();
@@ -269,12 +282,11 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   }, [user, authLoading]);
 
   // Helper to determine if a module is finished
-  const isModuleDone = (slug: string) => {
-    const p = prog[slug];
-    if (!p) return false;
-    if (p.completed_at) return true;
-    return p.sections_total > 0 && p.sections_done >= p.sections_total;
-  };
+ const isModuleDone = (slug: string) => {
+  const p = prog[slug];
+  if (!p) return false;
+  return Boolean(p.completed_at || p.certificate_claimed_at);
+};
 
   // Base grouping & ordering based on placement roadmap or default syllabus
   const rawGroups = useMemo(() => {
@@ -431,9 +443,10 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-3 py-1 rounded-full">
                       <Play className="w-3 h-3 fill-current" /> Up Next
                     </span>
-                    <span className="text-xs text-muted-foreground flex items-center gap-1 font-medium">
-                      <Clock className="w-3.5 h-3.5" /> ~ 10 min
-                    </span>
+                  <span className="text-xs text-muted-foreground flex items-center gap-1 font-medium">
+  <Clock className="w-3.5 h-3.5" /> ~ {getEstimatedMinutes(nextMod.slug)} min
+</span>
+
                   </div>
 
                   <h2 className="text-xl md:text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
@@ -730,7 +743,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                                       {m.title}
                                     </h3>
                                     <div className="pt-2 flex items-center justify-between text-[10px] text-white/70">
-                                      <span>~ 10 min</span>
+                                    <span>~ {getEstimatedMinutes(m.slug)} min</span>
                                       <span className="font-semibold text-white group-hover/mod:translate-x-0.5 transition-transform flex items-center gap-0.5">
                                         {st === 'done' ? 'Review' : st === 'next' ? 'Continue' : locked ? 'Unlock' : 'Start'}
                                         <ArrowRight className="w-3 h-3" />
