@@ -325,6 +325,39 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
   } catch (err) {
     console.error('Error fetching contact access status:', err);
   }
+  // 1b. If number is not linked to an active FinLit learner account,
+  // guide them to the diagnostic without burning any free tries.
+  if (!contact?.user_id) {
+    const unlinkedMessage =
+      `Heyyy! 👋 I'm Fin, your FinLit study buddy on WhatsApp.\n\n` +
+      `I don't see an account linked to this number on record yet, so I can't assist you here just yet.\n\n` +
+      `Tap below to create your account, take our quick placement test, and link your number:`;
+
+    try {
+      const waId = await sendCtaUrlButton(
+        phone,
+        unlinkedMessage,
+        'Get Started 📝',
+        'https://finlit-zm.org/diagnostic'
+      );
+      await db.from('whatsapp_outbound').insert({
+        phone,
+        wa_message_id: waId ?? null,
+        kind: 'auto_reply',
+        body: unlinkedMessage,
+      });
+    } catch {
+      const fallback = `${unlinkedMessage}\n\n👉 https://finlit-zm.org/diagnostic`;
+      const waId = await sendText(phone, fallback);
+      await db.from('whatsapp_outbound').insert({
+        phone,
+        wa_message_id: waId ?? null,
+        kind: 'auto_reply',
+        body: fallback,
+      });
+    }
+    return;
+  }
 
   // 2a. Enforce 2-question lifetime limit for unpaid learners
   if (!isPaid && used >= 2) {
