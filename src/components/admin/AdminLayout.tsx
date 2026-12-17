@@ -21,7 +21,7 @@ import {
   Mail,
   Video,
   Inbox,
-  MessageCircle, Library, MessageSquare } from 'lucide-react';
+  MessageCircle, Library } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import finlitLogo from '@/assets/finlit-logo.png';
