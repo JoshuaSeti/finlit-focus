@@ -200,16 +200,19 @@ serve(async (req) => {
           .join("\n")
       : "";
 
-    const callInteractionsApi = (model: string, useHistory: boolean) => {
-      const tool: Record<string, unknown> = { type: "file_search", file_search_store_names: [fileSearchStoreName] };
-      if (scopeFilter) tool.metadata_filter = scopeFilter;
+      const callInteractionsApi = (model: string, useHistory: boolean) => {
+      const fileTool: Record<string, unknown> = { type: "file_search", file_search_store_names: [fileSearchStoreName] };
+      if (scopeFilter) fileTool.metadata_filter = scopeFilter;
+      
+      // Both FinLit file search AND live web search grounding
+      const tools: Record<string, unknown>[] = [fileTool, { type: "web_search" }];
+
       const resume = !useHistory && previousInteractionId && typeof previousInteractionId === "string";
       const payload: Record<string, unknown> = {
         model,
         input: useHistory && historyText ? `Earlier in this conversation:\n${historyText}\n\n${question}` : question,
-        // tools and system_instruction are interaction-scoped: re-send them every turn.
         system_instruction: SYSTEM_INSTRUCTION,
-        tools: [tool],
+        tools,
       };
       if (resume) payload.previous_interaction_id = previousInteractionId;
       return fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
@@ -218,6 +221,7 @@ serve(async (req) => {
         body: JSON.stringify(payload),
       });
     };
+
 
     let res: Response;
     try {
