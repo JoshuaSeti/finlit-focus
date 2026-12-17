@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { MessageCircle, Copy, MapPin, Sparkles } from 'lucide-react';
+import { MessageCircle, Copy, MapPin, Sparkles, GraduationCap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
