@@ -24,7 +24,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import Paywall from '@/components/learning/Paywall';
 import { getAccess } from '@/lib/access';
-import { WhatsAppReminders } from '@/components/account/WhatsAppReminders';
 import {
   GROUPS,
   ORDER,
@@ -862,8 +861,7 @@ const Diagnostic = () => {
         {/* 8. Done / Results Dashboard */}
         {stage === 'done' && characterResult && (
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-            <WhatsAppReminders variant="prompt" />
-
+      
             {/* Archetype Card */}
             <div className="rounded-3xl bg-gradient-to-br from-primary to-green-800 text-primary-foreground p-7 shadow-xl">
               <div className="flex items-center justify-between mb-4">
