@@ -4,7 +4,7 @@ import type { Result, Scenario } from '@/negotiation/types';
 import { NegotiationSession } from '@/negotiation/session';
 import { 
   Star, Award, RotateCcw, ArrowRight, CheckCircle2, 
-  XCircle, Wallet, TrendingDown, ShieldAlert, Sparkles, BookOpen 
+  XCircle, Wallet, TrendingDown, ShieldAlert, Lightbulb, BookOpen 
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -166,7 +166,7 @@ export const DebriefScorecard: React.FC<DebriefScorecardProps> = ({
       {result.unlearnedFacts.length > 0 && (
         <div className="p-4 sm:p-5 bg-muted/30 border border-border/60 rounded-3xl space-y-2">
           <h2 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
             <span>Information Left on the Table</span>
           </h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
