@@ -393,8 +393,9 @@ export const AlignmentScorecard: React.FC<Props> = ({
               <Gamepad2 className="w-3.5 h-3.5 text-primary" />
               <span>Practice in Simulator</span>
             </Button>
-          </motion.div>
+                   </motion.div>
         </div>
-
+      </motion.div>
+    </div>
   );
 };
