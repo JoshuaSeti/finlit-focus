@@ -64,14 +64,48 @@ async function sendInteractiveButtons(
     },
   };
 
-  const res = await fetch(
-    `https://graph.facebook.com/${Deno.env.get('WHATSAPP_API_VERSION') ?? 'v25.0'}/${id}/messages`,
-    {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }
-  );
+// Sends a native WhatsApp Call-to-Action button that directly opens a URL on tap
+async function sendCtaUrlButton(
+  to: string,
+  bodyText: string,
+  buttonTitle: string,
+  url: string,
+  footerText?: string
+): Promise<string | undefined> {
+  const id = Deno.env.get('WHATSAPP_PHONE_NUMBER_ID');
+  const token = Deno.env.get('WHATSAPP_ACCESS_TOKEN');
+  if (!id || !token) return undefined;
+
+  const payload = {
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to,
+    type: 'interactive',
+    interactive: {
+      type: 'cta_url',
+      body: { text: bodyText },
+      ...(footerText ? { footer: { text: footerText } } : {}),
+      action: {
+        name: 'cta_url',
+        parameters: {
+          display_text: buttonTitle.slice(0, 20),
+          url,
+        },
+      },
+    },
+  };
+
+  const apiVersion = Deno.env.get('WHATSAPP_API_VERSION') ?? 'v21.0';
+  const res = await fetch(`https://graph.facebook.com/${apiVersion}/${id}/messages`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error?.message ?? `WhatsApp API ${res.status}`);
+  return data?.messages?.[0]?.id;
+}
 
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new Error(data?.error?.message ?? `WhatsApp API ${res.status}`);
@@ -444,7 +478,48 @@ async function handleInbound(db: any, m: any, name: string | null) {
     reply = c?.paused_at
       ? "Your reminders were paused after a day without a reply. Send START and we'll switch them back on."
       : FRIENDLY_REPLIES[Math.floor(Math.random() * FRIENDLY_REPLIES.length)];
-  } else if (text) {
+  }
+
+     } else if (m.type === 'text' && /starting my FinLit diagnostic/i.test(text)) {
+    // 1. Confirm contact without consuming any free Fin prompts
+    patch = { confirmed_at: now, opted_out_at: null, remind_learning: true };
+
+    const welcome =
+      `Mwaiseni! 👋 I'm Fin, your FinLit study buddy on WhatsApp.\n\n` +
+      `Your number is linked! Whenever you complete a module, I'll send your certificate right here. You can also ask me any money question anytime.\n\n` +
+      `Tap the button below to continue your placement test and unlock your roadmap!`;
+
+    // 2. Send direct CTA button that opens the diagnostic in the learner's browser
+    try {
+      const waId = await sendCtaUrlButton(
+        phone,
+        welcome,
+        'Continue Test 📝',
+        'https://finlit-zm.org/diagnostic'
+      );
+      await db.from('whatsapp_outbound').insert({
+        phone,
+        wa_message_id: waId ?? null,
+        kind: 'auto_reply',
+        body: welcome,
+      });
+    } catch (btnErr) {
+      console.warn('CTA button send failed, sending fallback text link:', btnErr);
+      const fallbackText = `${welcome}\n\n👉 Continue here: https://finlit-zm.org/diagnostic`;
+      const waId = await sendText(phone, fallbackText);
+      await db.from('whatsapp_outbound').insert({
+        phone,
+        wa_message_id: waId ?? null,
+        kind: 'auto_reply',
+        body: fallbackText,
+      });
+    }
+
+    if (patch) await db.from('whatsapp_contacts').update({ ...patch, updated_at: now }).eq('phone', phone);
+    return;
+ 
+    
+  else if (text) {
     // 2. Fallback: Any regular question message is forwarded to Fin!
     await handleFinQuery(db, phone, text, name);
     return;
