@@ -335,9 +335,9 @@ export const AlignmentScorecard: React.FC<Props> = ({
           </p>
         </motion.div>
 
-        {/* Button Hierarchy */}
-        <div className="w-full space-y-3 pt-1">
-          {/* 1. HERO ACTION: Claim Official Certificate */}
+         {/* Button Hierarchy — Focused Hero Action */}
+        <div className="w-full space-y-3 pt-2">
+          {/* HERO ACTION: Claim Official Certificate */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -351,17 +351,17 @@ export const AlignmentScorecard: React.FC<Props> = ({
                 onClaimCertificate(aggregateScore);
               }}
               size="lg"
-              className="relative w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-2xl min-h-[4rem] h-auto p-4 shadow-lg shadow-primary/25 hover:shadow-xl transition-all duration-200 border border-primary-foreground/20 flex items-center justify-between gap-3 text-left group overflow-hidden"
+              className="relative w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-2xl min-h-[4.25rem] h-auto p-4 shadow-lg shadow-primary/20 hover:shadow-xl transition-all duration-200 border border-primary-foreground/15 flex items-center justify-between gap-3 text-left group overflow-hidden active:scale-[0.98]"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-primary-foreground/15 flex items-center justify-center shrink-0 border border-primary-foreground/20">
+                <div className="w-11 h-11 rounded-xl bg-primary-foreground/15 flex items-center justify-center shrink-0 border border-primary-foreground/20">
                   <Award className="w-5 h-5 text-primary-foreground stroke-[2.5]" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-base sm:text-lg font-extrabold tracking-tight leading-tight text-primary-foreground truncate">
                     Claim Official Certificate
                   </div>
-                  <div className="text-xs font-semibold text-primary-foreground/80 flex items-center gap-1.5 mt-0.5">
+                  <div className="text-xs font-medium text-primary-foreground/85 flex items-center gap-1.5 mt-0.5">
                     <span>FinLit Verified</span>
                     <span>•</span>
                     <span>{aggregateScore}% Score</span>
@@ -369,72 +369,32 @@ export const AlignmentScorecard: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="w-8 h-8 rounded-full bg-primary-foreground/15 flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
+              <div className="w-9 h-9 rounded-full bg-primary-foreground/15 flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
                 <ArrowRight className="w-4 h-4 text-primary-foreground" />
               </div>
             </Button>
           </motion.div>
 
-          {/* 2. SECONDARY: Continue to Next Lesson */}
-          {nextModule ? (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
-              <Button
-                onClick={() => {
-                  haptics.tap();
-                  onContinueNextLesson();
-                }}
-                variant="outline"
-                size="lg"
-                className="w-full rounded-2xl min-h-[3.5rem] h-auto py-3 px-4 border-border/80 hover:bg-secondary/70 flex items-center justify-between gap-3 text-left transition-all active:scale-[0.98]"
-              >
-                <div className="min-w-0 flex-1">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Next Lesson
-                  </span>
-                  <span className="block text-sm font-semibold text-foreground truncate mt-0.5">
-                    {nextModule.title}
-                  </span>
-                </div>
-                <div className="w-7 h-7 rounded-full bg-muted/60 flex items-center justify-center shrink-0">
-                  <ArrowRight className="w-3.5 h-3.5 text-foreground" />
-                </div>
-              </Button>
-            </motion.div>
-          ) : null}
-
-          {/* 3. TERTIARY UTILITIES */}
+          {/* Optional practice playground utility */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.45 }}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"
+            transition={{ delay: 0.35 }}
+            className="flex justify-center pt-1"
           >
             <Button
               onClick={() => {
                 haptics.tap();
                 onEnterSimulator();
               }}
-              variant="outline"
-              className="rounded-xl h-12 border-border/70 font-medium text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.98]"
-            >
-              <Gamepad2 className="w-4 h-4 text-primary" />
-              <span>Enter Simulator</span>
-            </Button>
-
-            <Button
-              onClick={() => {
-                haptics.tap();
-                onReturnToLessons();
-              }}
               variant="ghost"
-              className="rounded-xl h-12 font-medium text-xs sm:text-sm text-muted-foreground hover:text-foreground flex items-center justify-center gap-1 active:scale-[0.98]"
+              className="rounded-full h-10 px-4 font-medium text-xs text-muted-foreground hover:text-foreground flex items-center gap-2 active:scale-[0.98]"
             >
-              <span>All Lessons</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <Gamepad2 className="w-3.5 h-3.5 text-primary" />
+              <span>Practice in Simulator</span>
             </Button>
           </motion.div>
         </div>
-      </motion.div>
-    </div>
+
   );
 };
