@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Link, useNavigate } from 'react-router-dom';
-import { Award } from 'lucide-react';
+import { Award, Phone, ExternalLink } from 'lucide-react';
 import { CertificateDialog } from '@/components/certificates/CertificateDialog';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { LearnerAvatar } from '@/components/community/LearnerAvatar';
 import { whatsappInvite } from '@/lib/invite';
-import { WhatsAppReminders } from '@/components/account/WhatsAppReminders';
 
 export const AVATARS = ['🦁', '🐘', '🦒', '🦓', '🐆', '🦅', '🐊', '🦬', '🌍', '🌻', '⚡', '🚀', '💡', '🎯', '🌳', '🪙'];
 
@@ -38,6 +37,83 @@ const Account = () => {
   const [pw, setPw] = useState({ a: '', b: '' });
   const [busy, setBusy] = useState(false);
    const [certificates, setCertificates] = useState<Array<{ module_slug: string; completed_at: string; score?: number }>>([]);
+    const [waPhone, setWaPhone] = useState('');
+  const [waLoading, setWaLoading] = useState(false);
+  const [waSaved, setWaSaved] = useState(false);
+
+  // Load existing linked WhatsApp number
+  useEffect(() => {
+    if (!user?.id) return;
+    const fetchWaContact = async () => {
+      const { data } = await supabase
+        .from('whatsapp_contacts')
+        .select('phone')
+        .eq('user_id', user.id)
+        .order('confirmed_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (data?.phone) {
+        setWaPhone(data.phone.startsWith('260') ? `+${data.phone}` : data.phone);
+      }
+    };
+    fetchWaContact();
+  }, [user?.id]);
+
+  const handleUpdateWaPhone = async () => {
+    if (!user?.id) return;
+    const cleanDigits = waPhone.replace(/\D/g, '');
+    let fullPhone = cleanDigits;
+
+    if (cleanDigits.startsWith('260')) {
+      fullPhone = cleanDigits;
+    } else if (cleanDigits.startsWith('0')) {
+      fullPhone = `260${cleanDigits.slice(1)}`;
+    } else if (cleanDigits.length === 9) {
+      fullPhone = `260${cleanDigits}`;
+    }
+
+    if (fullPhone.length < 12) {
+      toast({
+        title: 'Invalid phone number',
+        description: 'Please enter a valid 10-digit Zambian number (e.g. 097... or 076...).',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setWaLoading(true);
+    try {
+      // 1. Upsert into whatsapp_contacts
+      const { error } = await supabase.from('whatsapp_contacts').upsert(
+        { phone: fullPhone, user_id: user.id },
+        { onConflict: 'phone' }
+      );
+      if (error) throw error;
+
+      setWaSaved(true);
+      toast({
+        title: 'Number updated!',
+        description: 'Opening WhatsApp to confirm with Fin...',
+      });
+
+      // 2. Open WhatsApp to establish the connection
+      const botNumber = '260958213083';
+      const prefill = encodeURIComponent(
+        `Hi Fin! 👋 I just updated my WhatsApp number on my FinLit account. My registered number is +${fullPhone}.`
+      );
+      window.open(`https://wa.me/${botNumber}?text=${prefill}`, '_blank');
+    } catch (err: any) {
+      toast({
+        title: 'Failed to update number',
+        description: err.message || 'Please try again later.',
+        variant: 'destructive',
+      });
+    } finally {
+      setWaLoading(false);
+    }
+  };
+
   const [activeCert, setActiveCert] = useState<{ slug: string; score?: number } | null>(null);
 
   useEffect(() => {
@@ -309,7 +385,47 @@ const Account = () => {
 
 
 
-        <WhatsAppReminders />
+              {/* WhatsApp Fin Study Buddy Card */}
+        <div className="bg-card rounded-2xl p-6 shadow-soft space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+              <Phone className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="font-semibold text-foreground">WhatsApp Study Buddy</h2>
+              <p className="text-xs text-muted-foreground">Receive certificates and message Fin directly on WhatsApp</p>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="wa-phone">Your WhatsApp Number</Label>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Input
+                id="wa-phone"
+                type="tel"
+                placeholder="e.g. 097 123 4567 or +260..."
+                value={waPhone}
+                onChange={(e) => {
+                  setWaPhone(e.target.value);
+                  setWaSaved(false);
+                }}
+                className="max-w-md"
+              />
+              <Button
+                onClick={handleUpdateWaPhone}
+                disabled={waLoading || !waPhone.trim()}
+                className="gap-1.5 shrink-0"
+              >
+                {waLoading ? 'Saving...' : 'Update & Open WhatsApp'}
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Updating your number opens WhatsApp with a prefilled greeting to Fin so your new number is verified.
+            </p>
+          </div>
+        </div>
+
 
         <div className="bg-card rounded-2xl p-6 shadow-soft space-y-4">
           <h2 className="font-semibold text-foreground">Change password</h2>
