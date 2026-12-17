@@ -399,6 +399,39 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
     }
     return;
   }
+  // 2c. Send an immediate holding acknowledgment to reassure the learner
+  const HOLDING_MESSAGES = [
+    "Got your question! Looking into this for you right now—give me just a moment and I’ll send you the details. No need to text again! ⏳",
+    "On it! Pulling up the right FinLit guide for you now. Hold tight for just a few seconds, I'll reply right here! 📚",
+    "Good question! Let me check on this for you. I'm on it—no need to message again, I'll be right back! ✍️",
+    "I'm working on your answer right now. Sit tight for just a moment and I'll send it through shortly! ⏱️",
+    "Checking on this for you as we speak! It will take just a few moments—hang tight, I'll reply directly here. 🔍",
+  ];
+
+  try {
+    // Avoid spamming duplicate holding notes if the learner texts twice within 15 seconds
+    const fifteenSecsAgo = new Date(Date.now() - 15 * 1000).toISOString();
+    const { data: recentAck } = await db
+      .from('whatsapp_outbound')
+      .select('id')
+      .eq('phone', phone)
+      .eq('kind', 'holding_ack')
+      .gte('created_at', fifteenSecsAgo)
+      .maybeSingle();
+
+    if (!recentAck) {
+      const holdingNote = HOLDING_MESSAGES[Math.floor(Math.random() * HOLDING_MESSAGES.length)];
+      const ackId = await sendText(phone, holdingNote);
+      await db.from('whatsapp_outbound').insert({
+        phone,
+        wa_message_id: ackId ?? null,
+        kind: 'holding_ack',
+        body: holdingNote,
+      });
+    }
+  } catch (ackErr) {
+    console.warn('Could not send holding acknowledgment, proceeding to Fin answer:', ackErr);
+  }
 
   // 3. Query Google Gemini across all free-tier models + dynamic discovery fallback
   const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
@@ -525,7 +558,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
       ? "Your reminders were paused after a day without a reply. Send START and we'll switch them back on."
       : FRIENDLY_REPLIES[Math.floor(Math.random() * FRIENDLY_REPLIES.length)];
   } else if (m.type === 'text' && /starting my FinLit diagnostic/i.test(text)) {
-    // 1. Confirm contact without consuming any free Fin prompts
+    // 1. Handshake from the placement diagnostic -> returns learner to finish test
     patch = { confirmed_at: now, opted_out_at: null, remind_learning: true };
 
     const welcome =
@@ -533,7 +566,6 @@ async function handleInbound(db: any, m: any, name: string | null) {
       `Your number is linked! Whenever you complete a module, I'll send your certificate right here. You can also ask me any money question anytime.\n\n` +
       `Tap the button below to continue your placement test and unlock your roadmap!`;
 
-    // 2. Send direct CTA button that opens the diagnostic in the learner's browser
     try {
       const waId = await sendCtaUrlButton(
         phone,
@@ -548,7 +580,6 @@ async function handleInbound(db: any, m: any, name: string | null) {
         body: welcome,
       });
     } catch (btnErr) {
-      console.warn('CTA button send failed, sending fallback text link:', btnErr);
       const fallbackText = `${welcome}\n\n👉 Continue here: https://finlit-zm.org/diagnostic`;
       const waId = await sendText(phone, fallbackText);
       await db.from('whatsapp_outbound').insert({
@@ -561,10 +592,42 @@ async function handleInbound(db: any, m: any, name: string | null) {
 
     if (patch) await db.from('whatsapp_contacts').update({ ...patch, updated_at: now }).eq('phone', phone);
     return;
-  } else if (text) {
-    // 2. Fallback: Any regular question message is forwarded to Fin!
-    await handleFinQuery(db, phone, text, name);
+  } else if (m.type === 'text' && /updated my WhatsApp number on my FinLit account/i.test(text)) {
+    // 2. Handshake from Account settings -> confirms new phone & sends to lessons
+    patch = { confirmed_at: now, opted_out_at: null, remind_learning: true };
+
+    const welcome =
+      `Mwaiseni! 👋 I'm Fin, your FinLit study buddy on WhatsApp.\n\n` +
+      `Your new number is now verified and active! Whenever you complete a lesson module, I'll send your official certificate right here.\n\n` +
+      `Feel free to ask me any money or business question whenever you want to learn!`;
+
+    try {
+      const waId = await sendCtaUrlButton(
+        phone,
+        welcome,
+        'Go to FinLit 📚',
+        'https://finlit-zm.org/modules'
+      );
+      await db.from('whatsapp_outbound').insert({
+        phone,
+        wa_message_id: waId ?? null,
+        kind: 'auto_reply',
+        body: welcome,
+      });
+    } catch (btnErr) {
+      const fallbackText = `${welcome}\n\n👉 Continue: https://finlit-zm.org/modules`;
+      const waId = await sendText(phone, fallbackText);
+      await db.from('whatsapp_outbound').insert({
+        phone,
+        wa_message_id: waId ?? null,
+        kind: 'auto_reply',
+        body: fallbackText,
+      });
+    }
+
+    if (patch) await db.from('whatsapp_contacts').update({ ...patch, updated_at: now }).eq('phone', phone);
     return;
+
   }
 
   if (patch) await db.from('whatsapp_contacts').update({ ...patch, updated_at: now }).eq('phone', phone);
