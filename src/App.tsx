@@ -53,6 +53,7 @@ import AdminWhatsApp from "./pages/admin/AdminWhatsApp";
 // Learner pages
 import ModulesList from "./pages/modules/ModulesList";
 import ModulePlayer from "./pages/modules/ModulePlayer";
+import Pricing from "./pages/Pricing";
 import LearnerAuth from "./pages/modules/LearnerAuth";
 import Account from "./pages/Account";
 import LearnerCard from "./pages/LearnerCard";
@@ -90,6 +91,7 @@ const App = () => (
             <Route path="/diagnostic" element={<Diagnostic />} />
             <Route path="/modules" element={<ModulesList />} />
             <Route path="/modules/:slug" element={<ModulePlayer />} />
+            <Route path="/pricing" element={<Pricing />} />
             <Route path="/login" element={<LearnerAuth />} />
             <Route path="/account" element={<Account />} />
             <Route path="/u/:id" element={<LearnerCard />} />
