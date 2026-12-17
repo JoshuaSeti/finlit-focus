@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import Paywall from '@/components/learning/Paywall';
 import { Layout } from '@/components/layout/Layout';
-import { CheckCircle2, Sparkles, BookOpen, Award, MessageCircle } from 'lucide-react';
+import { CheckCircle2, Sparkles, BookOpen, Award, MessageCircle, GraduationCap } from 'lucide-react';
 
 export default function Pricing() {
   const { user } = useAuth();
@@ -14,7 +14,7 @@ export default function Pricing() {
       <main className="flex-1 max-w-4xl mx-auto px-4 py-12 md:py-16 w-full">
         <div className="text-center space-y-3 mb-10">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" />
+            <GraduationCap className="w-3.5 h-3.5" />
             Full Access Pass
           </div>
           <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
