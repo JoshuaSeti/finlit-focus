@@ -520,7 +520,7 @@ if (allMods) {
                     const cleanSlug = slug.replace(/^module-/, 'module-');
                     const credId = generateCredentialId(cleanSlug, displayName);
 
-                                      supabase.rpc('claim_module_certificate' as never, {
+                                                      supabase.rpc('claim_module_certificate' as never, {
                       p_slug: slug,
                       p_name: displayName,
                       p_credential_id: credId,
@@ -528,12 +528,10 @@ if (allMods) {
                     } as never).then(({ error: claimErr }) => {
                       if (claimErr) console.warn('Background cert claim error:', claimErr);
                     });
-
-
-
-
-
+                  }
+                }}
                 onContinueNextLesson={() => {
+
                   if (nextModule) {
                     setSimulationStep('reading');
                     setMentorshipResult(null);
