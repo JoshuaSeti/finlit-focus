@@ -54,7 +54,6 @@ export function WhatsNewSection({ onEnter }: { onEnter?: () => void }) {
               <div className="flex h-12 w-12 items-center justify-center rounded-xl text-primary-foreground" style={{ background: 'var(--gradient-primary)' }}>
                 <f.icon className="h-6 w-6" />
               </div>
-              <Sparkles className="absolute right-5 top-5 h-5 w-5 text-primary opacity-60 transition group-hover:rotate-12 group-hover:opacity-100" />
               <h3 className="mt-4 text-xl font-semibold text-foreground">{f.title}</h3>
               <p className="mt-2 text-muted-foreground">{f.text}</p>
               <Link to={f.to} className="mt-4 inline-flex items-center gap-1 font-semibold text-green-700 hover:gap-2 transition-all">
