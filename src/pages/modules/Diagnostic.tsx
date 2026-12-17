@@ -8,7 +8,7 @@ import {
   Compass, 
   Clock, 
   ArrowRight, 
-  Sparkles, 
+Sparkles, 
   Gamepad2, 
   Wallet, 
   CheckCircle2, 
@@ -524,7 +524,7 @@ const Diagnostic = () => {
         {!authLoading && !accessLoading && user && stage === 'intro' && !hadPrev && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="text-center py-4">
             <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-5">
-              <Sparkles className="w-8 h-8 text-primary" />
+              <Compass className="w-8 h-8 text-primary" />
             </div>
             <h1 className="text-3xl font-extrabold text-foreground">Financial Intake & Placement</h1>
             <p className="text-muted-foreground mt-3 text-base">
