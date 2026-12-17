@@ -1,8 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import Paywall from '@/components/learning/Paywall';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
+import { Layout } from '@/components/layout/Layout';
 import { CheckCircle2, Sparkles, BookOpen, Award, MessageCircle } from 'lucide-react';
 
 export default function Pricing() {
@@ -10,8 +9,8 @@ export default function Pricing() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Navbar />
+    <Layout>
+      <div className="max-w-4xl mx-auto px-4 py-12 md:py-16 w-full">
       <main className="flex-1 max-w-4xl mx-auto px-4 py-12 md:py-16 w-full">
         <div className="text-center space-y-3 mb-10">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wider">
@@ -64,7 +63,7 @@ export default function Pricing() {
           </div>
         </div>
       </main>
-      <Footer />
-    </div>
+       </div>
+    </Layout>
   );
 }
