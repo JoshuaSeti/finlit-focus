@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, MessageCircle, Copy, Check, Sparkles } from 'lucide-react';
+import { Users, MessageCircle, Copy, Check, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { LearnerAvatar } from './LearnerAvatar';
@@ -53,7 +53,7 @@ export function FriendsCircle({ userId }: { userId: string }) {
       {me && !me.show_publicly && (
         <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-2">
           <div className="flex items-center gap-2 text-primary font-semibold text-xs uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" /> Friends of FinLit
+            <Users className="w-3.5 h-3.5" /> Friends of FinLit
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed">
             Showcase your progress on the About page alongside other learners across Zambia.
