@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, MessageCircle, Copy, Check, Users } from 'lucide-react';
+import { Users, MessageCircle, Copy, Check} from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { LearnerAvatar } from './LearnerAvatar';
