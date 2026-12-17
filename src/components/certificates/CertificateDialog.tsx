@@ -12,8 +12,10 @@ interface CertificateDialogProps {
   slug: string;
   learnerName: string;
   score?: number;
+  nextModule?: { slug: string; title: string } | null;
   onContinue?: () => void;
 }
+
 
 export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   open,
@@ -21,6 +23,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   slug,
   learnerName,
   score,
+  nextModule,
   onContinue,
 }) => {
   const canvasHandleRef = useRef<CertificateCanvasHandle | null>(null);
@@ -285,16 +288,19 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
 
 
 
-        {onContinue && (
-          <Button
-            variant="ghost"
-            onClick={onContinue}
-            className="w-full rounded-full gap-2 text-muted-foreground hover:text-foreground pt-1"
-          >
-            <span>Continue to Lessons</span>
-            <ArrowRight className="w-4 h-4" />
-          </Button>
+            {onContinue && (
+          <div className="pt-2">
+            <Button
+              onClick={onContinue}
+              size="lg"
+              className="w-full rounded-2xl h-13 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm shadow-md shadow-primary/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+            >
+              <span>{nextModule ? `Continue to ${nextModule.title}` : 'Return to FinLit Path'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </div>
         )}
+
       </DialogContent>
     </Dialog>
   );
