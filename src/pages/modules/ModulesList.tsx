@@ -133,6 +133,26 @@ const JUMBLE_OFFSETS = [
   { rotate: 9, x: 24, y: 4 },
   { rotate: -5, x: -10, y: -6 },
 ];
+const CATEGORY_DESCRIPTIONS: Record<string, string> = {
+  'Foundations': 'Essential money habits, cash flow fundamentals, and a practical introduction to mobile money and daily budgeting.',
+  'Level 1': 'Income streams, disciplined budgeting, separating needs from wants, and setting actionable financial goals.',
+  'Level 2': 'Risk management, emergency reserves, insurance essentials, and shielding your household from financial shocks.',
+  'Level 3': 'Taxation, formal financial planning, responsible borrowing, and navigating investment avenues.',
+  'Level 4': 'Retirement readiness, estate planning, intergenerational wealth transfer, and long-term independence.',
+  'Business': 'Separating personal and business cash, managing working capital, cash flow forecasting, and pricing.',
+  'Explainers': 'Bite-sized breakdowns of modern financial systems, regulatory bodies, and economic principles.',
+  'Advanced': 'Sophisticated wealth strategies, hedging against inflation, and strategic asset allocation.',
+};
+
+const getCategoryDescription = (cat: string) => {
+  const norm = cat.trim().toLowerCase();
+  for (const [key, desc] of Object.entries(CATEGORY_DESCRIPTIONS)) {
+    if (norm.includes(key.toLowerCase()) || key.toLowerCase().includes(norm)) {
+      return desc;
+    }
+  }
+  return 'Curated lessons to build financial instincts and advise your Protégé.';
+};
 
 export default function ModulesList() {
   const { user, isAdmin, isLoading: authLoading } = useAuth();
@@ -315,13 +335,14 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const nextMod = mods.find((m) => m.slug === nextSlug);
   const nextIsLocked = nextMod ? isLocked(nextMod.slug) : false;
 
-  const stateOf = (m: LearningModule): NodeState => {
-    const p = prog[m.slug];
-    if (p?.completed_at) return 'done';
+   const stateOf = (m: LearningModule): NodeState => {
+    if (isModuleDone(m.slug)) return 'done';
     if (m.slug === nextSlug) return 'next';
+    const p = prog[m.slug];
     if (p && p.sections_done > 0) return 'progress';
     return 'upcoming';
   };
+
 
   const getLessonTag = (slug: string, idx: number) => {
     const match = slug.match(/module-(.*)/);
@@ -504,7 +525,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
               {groups.map((g) => {
                 const isExpanded = !!expandedPhases[g.cat];
                 const isHovered = hoveredPhase === g.cat;
-                const gDone = g.list.filter((m) => prog[m.slug]?.completed_at).length;
+                const gDone = g.list.filter((m) => isModuleDone(m.slug)).length;
                 const isChapterComplete = gDone === g.list.length && g.list.length > 0;
                 const hasActiveNext = g.list.some((m) => m.slug === nextSlug);
                 const theme = getThemeForCategory(g.cat);
