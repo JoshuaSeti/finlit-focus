@@ -25,7 +25,8 @@ import {
   ChevronDown,
   ChevronUp,
   Layers,
-  BookOpen
+  BookOpen,
+  Unlock
 } from 'lucide-react';
 import { getLearnerGreeting, Gender, GreetingTone } from '@/lib/greetings';
 import { GROUPS, roadmap, freeSlug, saveLocal, type Scores, type GroupId } from '@/lib/placement';
@@ -684,7 +685,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                                         </span>
                                       ) : !paid && m.slug === free ? (
                                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-primary/90 border border-primary/30 px-2 py-0.5 rounded-full">
-                                          <Sparkles className="w-2.5 h-2.5" /> Free
+                                          <Unlock className="w-2.5 h-2.5" /> Free
                                         </span>
                                       ) : locked ? (
                                         <span className="inline-flex items-center gap-1 text-[10px] font-medium text-white/90 bg-black/60 border border-white/15 px-2 py-0.5 rounded-full">
