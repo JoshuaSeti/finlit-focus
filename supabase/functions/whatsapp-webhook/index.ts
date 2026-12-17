@@ -64,6 +64,20 @@ async function sendInteractiveButtons(
     },
   };
 
+  const res = await fetch(
+    `https://graph.facebook.com/${Deno.env.get('WHATSAPP_API_VERSION') ?? 'v21.0'}/${id}/messages`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }
+  );
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error?.message ?? `WhatsApp API ${res.status}`);
+  return data?.messages?.[0]?.id;
+}
+
 // Sends a native WhatsApp Call-to-Action button that directly opens a URL on tap
 async function sendCtaUrlButton(
   to: string,
@@ -107,10 +121,6 @@ async function sendCtaUrlButton(
   return data?.messages?.[0]?.id;
 }
 
-  const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.error?.message ?? `WhatsApp API ${res.status}`);
-  return data?.messages?.[0]?.id;
-}
 
 function bodyOf(m: any): string {
   switch (m?.type) {
@@ -478,9 +488,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
     reply = c?.paused_at
       ? "Your reminders were paused after a day without a reply. Send START and we'll switch them back on."
       : FRIENDLY_REPLIES[Math.floor(Math.random() * FRIENDLY_REPLIES.length)];
-  }
-
-     } else if (m.type === 'text' && /starting my FinLit diagnostic/i.test(text)) {
+  } else if (m.type === 'text' && /starting my FinLit diagnostic/i.test(text)) {
     // 1. Confirm contact without consuming any free Fin prompts
     patch = { confirmed_at: now, opted_out_at: null, remind_learning: true };
 
@@ -517,9 +525,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
 
     if (patch) await db.from('whatsapp_contacts').update({ ...patch, updated_at: now }).eq('phone', phone);
     return;
- 
-    
-  else if (text) {
+  } else if (text) {
     // 2. Fallback: Any regular question message is forwarded to Fin!
     await handleFinQuery(db, phone, text, name);
     return;
