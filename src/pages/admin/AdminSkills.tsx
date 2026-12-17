@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { Save, ExternalLink, CheckCircle2, Play, Sparkles } from 'lucide-react';
+import { Save, ExternalLink, CheckCircle2, Play, Compass } from 'lucide-react';
 
 interface SkillStage {
   id?: string;
@@ -108,7 +108,7 @@ export const AdminSkills: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 mb-2">
-            <Sparkles className="w-3.5 h-3.5" /> Skill Curriculum
+            <Compass className="w-3.5 h-3.5" /> Skill Curriculum
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
             Negotiation Skill Videos (8 Stages)
