@@ -288,15 +288,18 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
   let used = 0;
   const paidDailyLimit = Number(Deno.env.get('FIN_PAID_DAILY_LIMIT')) || 15;
   let paidQuestionsToday = 0;
+  let contact: any = null; // <-- declared in function scope
 
   try {
-    const { data: contact } = await db
+    const { data } = await db
       .from('whatsapp_contacts')
       .select('fin_prompts_used, user_id')
       .eq('phone', phone)
       .maybeSingle();
 
+    contact = data;
     used = contact?.fin_prompts_used ?? 0;
+
 
     if (contact?.user_id) {
       const { data: access } = await db
