@@ -712,11 +712,12 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                                       {lessonCode}
                                     </span>
 
-                                    <div>
-                                       ) : st === 'done' ? (
+                               <div>
+  {st === 'done' ? (
     <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white bg-emerald-600/90 border border-emerald-400/30 px-2 py-0.5 rounded-full">
       <Check className="w-2.5 h-2.5 stroke-[3]" /> Done
     </span>
+
   ) : !paid && m.slug === free ? (
     <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-primary/90 border border-primary/30 px-2 py-0.5 rounded-full">
       Free
