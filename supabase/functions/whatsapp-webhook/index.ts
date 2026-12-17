@@ -191,19 +191,34 @@ async function callGeminiModel(
   model: string,
   prompt: string,
   apiKey: string,
-  timeoutMs: number
+  timeoutMs: number,
+  enableSearch = true
 ): Promise<{ text: string | null; fatal?: boolean }> {
+  const payload: Record<string, unknown> = {
+    contents: [{ parts: [{ text: prompt }] }],
+  };
+
+  // Turn on live Google Search Grounding for real-time exchange rates & news
+  if (enableSearch) {
+    payload.tools = [{ googleSearch: {} }];
+  }
+
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(timeoutMs),
     }
   );
 
   const resData = await response.json().catch(() => null);
+
+  // If a model rejects tools or googleSearch, retry once without tools
+  if (!response.ok && enableSearch && response.status === 400) {
+    return callGeminiModel(model, prompt, apiKey, timeoutMs, false);
+  }
 
   if (response.ok) {
     const parts = resData?.candidates?.[0]?.content?.parts ?? [];
@@ -227,6 +242,10 @@ async function callGeminiModel(
     console.error('Gemini API key error:', errMsg);
     return { text: null, fatal: true };
   }
+
+  return { text: null };
+}
+
 
   // Apply cooldowns so subsequent users immediately skip throttled or retired models
   if (response.status === 429) {
@@ -439,12 +458,15 @@ async function handleFinQuery(db: any, phone: string, question: string, name: st
   let gotValidAnswer = false;
 
   if (geminiApiKey) {
-    const prompt =
+        const prompt =
       `You are Fin, a friendly, encouraging financial literacy study buddy for Zambians on FinLit (finlit-zm.org).\n` +
       `Speak in clear, natural Zambian English. Greet normally (e.g. "Hi ${name ?? 'there'}" or "Hello"). Do not force vernacular greetings.\n` +
-      `Use everyday Zambian economic context when helpful (Kwacha, mobile money, everyday budgeting, Ba Ponono).\n` +
-      `Keep answers concise for WhatsApp (under 100 words), clear, and educational. Remind them that this is educational information, not formal financial advice.\n\n` +
+      `You have real-time access to live exchange rates (USD/ZMW, ZAR/ZMW), fuel pump prices, Bank of Zambia rates, and Zambian tax regulations (ZRA PAYE, Turnover Tax, PACRA).\n` +
+      `Always state Kwacha amounts clearly and explain everyday local context (mobile money, chilimba, side hustles etc.).\n` +
+      `Keep answers concise for WhatsApp (under 120 words), direct, and easy to read on a mobile screen.\n` +
+      `Remind the learner that your answer is educational information, not formal financial advice.\n\n` +
       `Learner asked: "${question}"`;
+
 
     const generated = await generateFinAnswerWithFallback(prompt, geminiApiKey);
     if (generated) {
