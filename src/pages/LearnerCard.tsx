@@ -125,7 +125,7 @@ const LearnerCard = () => {
 
             <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
               <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider rounded-full px-3 py-1 bg-primary/15 text-primary">
-                <Sparkles className="w-3 h-3" /> FinLit Learner
+                <GraduationCap className="w-3 h-3" /> FinLit Learner
               </span>
               {c.town && (
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground bg-muted/60 rounded-full px-2.5 py-1">
