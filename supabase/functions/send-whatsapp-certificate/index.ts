@@ -38,7 +38,8 @@ Deno.serve(async (req) => {
       `Honestly speaking, your certificate looks really cool. Please keep up your streak at finlit-zm.org/modules! 🇿🇲`;
 
     // Send Image message via Meta Cloud API
-    const res = await fetch(`https://graph.facebook.com/v25.0/${phoneId}/messages`, {
+    const res = await fetch(`https://graph.facebook.com/${Deno.env.get('WHATSAPP_API_VERSION') ?? 'v21.0'}/${phoneId}/messages
+`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
