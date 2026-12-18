@@ -4,10 +4,10 @@ import { toast } from 'sonner';
 
 
 /** Builds the link that shows a rich preview card in WhatsApp and other apps, then opens the page. */
-const SHARE = 'https://finlit-share.finlitzambia.workers.dev';
+const SHARE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/share`;
 
 export function shareLink(kind: 'blog' | 'team', key: string) {
-  return `${SHARE}/${kind}/${encodeURIComponent(key)}`;
+  return `${SHARE}?t=${kind}&${kind === 'team' ? 'slug' : 'id'}=${encodeURIComponent(key)}`;
 }
 
 function WhatsAppIcon({ className }: { className?: string }) {
