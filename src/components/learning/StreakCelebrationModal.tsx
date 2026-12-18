@@ -74,9 +74,10 @@ export const StreakCelebrationScreen: React.FC<ScreenProps> = ({ onContinue }) =
               ? "Today's daily streak is locked in!"
               : `${currentCount}-day money streak burning bright!`}
           </p>
-          <p className="text-xs text-muted-foreground max-w-xs mx-auto pt-1 leading-relaxed">
-            You practiced today in Lusaka time. Complete a lesson tomorrow to extend your streak to Day {currentCount + 1}.
+                <p className="text-xs text-muted-foreground max-w-xs mx-auto pt-1 leading-relaxed">
+            Complete a lesson tomorrow to extend to your {currentCount + 1} day streak!!!
           </p>
+
         </motion.div>
 
                {/* Continue CTA */}
