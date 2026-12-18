@@ -85,11 +85,11 @@ const Account = () => {
     setWaLoading(true);
     try {
       // 1. Upsert into whatsapp_contacts
-      const { error } = await supabase.from('whatsapp_contacts').upsert(
+      const { error: upsertErr } = await supabase.from('whatsapp_contacts').upsert(
         { phone: fullPhone, user_id: user.id },
         { onConflict: 'phone' }
       );
-      if (error) throw error;
+      if (upsertErr) throw upsertErr;
 
       setWaSaved(true);
       toast({
@@ -97,14 +97,29 @@ const Account = () => {
         description: 'Opening WhatsApp to confirm with Fin...',
       });
 
-      // 2. Open WhatsApp to establish the connection
-    const { data, error } = await supabase.functions.invoke("whatsapp-link", {
-  body: {
-    phone: phoneInput,
-    purpose: isDiagnostic ? "diagnostic" : "change_number",
-  },
-});
-if (data?.waUrl) window.open(data.waUrl, "_blank", "noopener,noreferrer");
+      // 2. Request 1-tap WhatsApp link token
+      const { data: linkData } = await supabase.functions.invoke('whatsapp-link', {
+        body: {
+          phone: fullPhone,
+          purpose: 'change_number',
+        },
+      });
+
+      const waUrl = linkData?.waUrl || `https://wa.me/260958213083?text=${encodeURIComponent(
+        `Hi Fin! 👋 I'm confirming my WhatsApp number on FinLit! [Ref: FL-UPDATE]`
+      )}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    } catch (err: any) {
+      toast({
+        title: 'Failed to update number',
+        description: err.message || 'Please try again later.',
+        variant: 'destructive',
+      });
+    } finally {
+      setWaLoading(false);
+    }
+  };
+
 
   const [activeCert, setActiveCert] = useState<{ slug: string; score?: number } | null>(null);
 
