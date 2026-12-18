@@ -40,8 +40,12 @@ serve(async (req) => {
     const phone = normalizeZmPhone(String(body?.phone ?? ""));
     if (!phone) return json({ error: "Please enter a valid WhatsApp phone number." }, 400);
 
-    const purpose = body?.purpose === "diagnostic" ? "diagnostic" : "change_number";
-    const botNumber = (Deno.env.get("WHATSAPP_BOT_NUMBER") ?? "").replace(/\D/g, "");
+      const purpose = body?.purpose === "diagnostic" ? "diagnostic" : "change_number";
+    const botNumber = (
+      Deno.env.get("WHATSAPP_BOT_NUMBER") ??
+      Deno.env.get("WHATSAPP_BUSINESS_NUMBER") ??
+      "260958213083"
+    ).replace(/\D/g, "");
     if (!botNumber) return json({ error: "WHATSAPP_BOT_NUMBER secret is not configured." }, 500);
 
     const code = randomCode(8);
