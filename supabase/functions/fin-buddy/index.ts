@@ -13,13 +13,34 @@ serve(async (req) => {
       global: { headers: { Authorization: auth } },
     });
 
-    const { data: { user } } = await userClient.auth.getUser(auth.replace("Bearer ", ""));
-    if (!user) return json({ error: "Please sign in first." }, 401);
+      const body = await req.json().catch(() => ({}));
+    const { data: { user } } = auth
+      ? await userClient.auth.getUser(auth.replace("Bearer ", ""))
+      : { data: { user: null } };
 
-    const body = await req.json().catch(() => ({}));
+    const guestIdRaw = typeof body?.guestId === "string" ? body.guestId.trim() : null;
+
+    if (!user && !guestIdRaw) {
+      return json({ error: "Please sign in first." }, 401);
+    }
+
+    // Assign user UUID or map guest ID to a valid UUID format for PostgreSQL
+    let effectiveUserId = user?.id;
+    if (!effectiveUserId && guestIdRaw) {
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(guestIdRaw);
+      if (isUuid) {
+        effectiveUserId = guestIdRaw;
+      } else {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(guestIdRaw));
+        const hex = Array.from(new Uint8Array(buf)).slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+        effectiveUserId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+      }
+    }
+
     const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
     if (body?.action === "usage") {
+      if (!user) return json({ usage: null });
       const { tier } = await getUserTierAndScope(db, user.id);
       const usage = await getUsageSummary(db, user.id, tier);
       return json({ usage });
@@ -27,13 +48,14 @@ serve(async (req) => {
 
     const result = await askFin({
       db,
-      userId: user.id,
+      userId: effectiveUserId!,
       message: body?.message,
       channel: "web",
       currentModule: body?.currentModule,
       previousInteractionId: body?.previousInteractionId,
       recentMessages: body?.recentMessages,
     });
+ 
 
     if (!result.ok) {
       return json(
