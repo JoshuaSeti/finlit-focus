@@ -119,6 +119,10 @@ const handleOpenFinWithDraft = (draft: string) => {
     } catch (_) {}
     return 'reading';
   });
+const [existingProgress, setExistingProgress] = useState<{
+  completedAt: string | null;
+  score: number | null;
+} | null>(null);
 
   const setSimulationStep = (step: 'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief') => {
     _setSimulationStep(step);
