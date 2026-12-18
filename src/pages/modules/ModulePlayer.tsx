@@ -235,11 +235,25 @@ if (allMods) {
 
       if (user) {
         await shareSessionWithSimulator();
-        const { data: p } = await supabase.from('module_progress').select('progress').eq('user_id', user.id).eq('module_slug', slug).maybeSingle();
+        const { data: p } = await supabase
+          .from('module_progress')
+          .select('progress, completed_at, score, quiz_correct')
+          .eq('user_id', user.id)
+          .eq('module_slug', slug)
+          .maybeSingle();
+
+        if (p?.completed_at) {
+          setExistingProgress({
+            completedAt: p.completed_at,
+            score: p.score ?? p.quiz_correct ?? null,
+          });
+        }
         if (p?.progress && Object.keys(p.progress as object).length) {
           localStorage.setItem(progressKey(slug), JSON.stringify(p.progress));
         }
       }
+
+      
            try {
         const html = prepareModuleHtml(await loadModuleHtml(m as LearningModule), slug, user, m as LearningModule);
         sessionStorage.setItem(`finlit-module-html:${slug}`, html);
@@ -407,13 +421,36 @@ if (allMods) {
         <Paywall signedIn={!!user} onUnlocked={() => { loadedKey.current = ''; setLocked(false); window.location.reload(); }} />
       ) : error ? (
         <div className="p-8 text-center text-muted-foreground">{error}</div>
-      ) : simulationStep === 'reading' ? (
-        src ? (
-          <iframe key={src} src={src} title={title} className="flex-1 w-full border-0" allow="fullscreen; clipboard-write" />
-        ) : (
-          <div className="p-8 text-center text-muted-foreground">Loading lesson…</div>
-        )
+        ) : simulationStep === 'reading' ? (
+        <div className="flex-1 flex flex-col w-full">
+          {existingProgress?.completedAt && (
+            <div className="mx-4 mt-3 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 backdrop-blur-md flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
+                <span>
+                  <strong>Review Mode:</strong> You completed this lesson on{' '}
+                  {new Date(existingProgress.completedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {existingProgress.score ? ` (${existingProgress.score}% score)` : ''}. Your verified credential remains safe.
+                </span>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setCertOpen(true)}
+                className="shrink-0 h-7 text-[11px] rounded-full border-emerald-500/30 hover:bg-emerald-500/15 text-emerald-800 dark:text-emerald-200"
+              >
+                View Certificate
+              </Button>
+            </div>
+          )}
+          {src ? (
+            <iframe key={src} src={src} title={title} className="flex-1 w-full border-0" allow="fullscreen; clipboard-write" />
+          ) : (
+            <div className="p-8 text-center text-muted-foreground">Loading lesson…</div>
+          )}
+        </div>
       ) : (
+
         <AnimatePresence mode="wait">
           {simulationStep === 'protege' && (
             <motion.div
@@ -548,19 +585,23 @@ if (allMods) {
                   // Open the dialog instantly so the loading skeleton appears right away
                   setCertOpen(true);
 
-                  if (user) {
+                                    if (user) {
                     const cleanSlug = slug.replace(/^module-/, 'module-');
                     const credId = generateCredentialId(cleanSlug, displayName);
+                    const bestScore = existingProgress?.score 
+                      ? Math.max(existingProgress.score, score) 
+                      : score;
 
-                                                      supabase.rpc('claim_module_certificate' as never, {
+                    supabase.rpc('claim_module_certificate' as never, {
                       p_slug: slug,
                       p_name: displayName,
                       p_credential_id: credId,
-                      p_score: score,
+                      p_score: bestScore,
                     } as never).then(({ error: claimErr }) => {
                       if (claimErr) console.warn('Background cert claim error:', claimErr);
                     });
                   }
+
                 }}
                 onContinueNextLesson={() => {
 
