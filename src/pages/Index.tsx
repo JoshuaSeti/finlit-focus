@@ -55,8 +55,7 @@ const Index = () => {
       <FinHomeAskSection />
 
       {/* 3. Primary Priority: Interactive Digital Learning Showcase */}
-      <section className="relative py-20 md:py-28 overflow-hidden bg-background border-b border-border/40">
-      <section className="relative py-20 md:py-28 overflow-hidden bg-background border-b border-border/40">
+       <section className="relative py-20 md:py-28 overflow-hidden bg-background border-b border-border/40">
         {/* Subtle background ambient glow */}
         <div 
           className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[450px] bg-primary/10 rounded-full blur-[130px] -z-10" 
