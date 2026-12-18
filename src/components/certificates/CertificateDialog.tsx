@@ -272,9 +272,8 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             <Share2 className="w-4 h-4" />
             <span>Share</span>
           </Button>
-        </div>
+               </div>
 
-             // ❌ Replace lines 264–302 with this perfectly aligned, dual-action layout:
         {/* Unambiguous WhatsApp Delivery Status */}
         <div className="pt-2">
           {waSent ? (
@@ -329,30 +328,21 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
           ) : null}
         </div>
 
-        {/* Navigation Action Buttons: Next Lesson AND All Lessons */}
-        <div className="space-y-2 pt-2">
-          {nextModule && onContinue && (
-            <Button
-              onClick={onContinue}
-              size="lg"
-              className="w-full rounded-2xl min-h-[3.25rem] h-13 sm:h-14 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm shadow-md shadow-primary/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
-            >
-              <span>Continue to Next: {nextModule.title}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          )}
-
+        {/* Primary Action Button: Return to All Lessons */}
+        <div className="pt-2">
           <Button
             onClick={() => {
               onOpenChange(false);
               window.location.href = '/modules';
             }}
-            variant="outline"
-            className="w-full rounded-2xl min-h-[3rem] h-12 border-border/70 hover:bg-muted font-semibold text-xs text-muted-foreground hover:text-foreground flex items-center justify-center gap-2 transition-all"
+            size="lg"
+            className="w-full rounded-2xl min-h-[3.25rem] h-12 sm:h-14 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm shadow-md shadow-primary/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
           >
-            <span>{nextModule ? '← Back to All Lessons' : 'Return to FinLit Path ›'}</span>
+            <span>Return to All Lessons</span>
+            <ArrowRight className="w-4 h-4" />
           </Button>
         </div>
+
  
       </DialogContent>
     </Dialog>
