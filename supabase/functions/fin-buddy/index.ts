@@ -13,7 +13,7 @@ serve(async (req) => {
       global: { headers: { Authorization: auth } },
     });
 
-      const body = await req.json().catch(() => ({}));
+    const body = await req.json().catch(() => ({}));
     const { data: { user } } = auth
       ? await userClient.auth.getUser(auth.replace("Bearer ", ""))
       : { data: { user: null } };
@@ -54,8 +54,8 @@ serve(async (req) => {
       currentModule: body?.currentModule,
       previousInteractionId: body?.previousInteractionId,
       recentMessages: body?.recentMessages,
+      timeoutBudgetMs: 95_000,
     });
- 
 
     if (!result.ok) {
       return json(
