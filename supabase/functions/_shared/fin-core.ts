@@ -108,7 +108,7 @@ async function discoverExtraFreeModels(apiKey: string): Promise<string[]> {
   try {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}&pageSize=100`,
-      { signal: AbortSignal.timeout(3500) }
+      { signal: AbortSignal.timeout(4000) }
     );
     if (!res.ok) return [];
     const data = await res.json();
@@ -265,6 +265,10 @@ export async function getUsageSummary(db: SupabaseClient, userId: string, tier: 
   };
 }
 
+function supportsThinkingLevel(model: string): boolean {
+  return model.startsWith("gemini-4") || model.startsWith("gemini-3");
+}
+
 async function callInteractions(opts: {
   apiKey: string;
   model: string;
@@ -294,6 +298,11 @@ async function callInteractions(opts: {
     input: opts.input,
     system_instruction: opts.systemInstruction,
   };
+  if (supportsThinkingLevel(opts.model)) {
+    payload.generation_config = {
+      thinking_level: "high",
+    };
+  }
   if (tools.length) payload.tools = tools;
   if (opts.previousInteractionId) payload.previous_interaction_id = opts.previousInteractionId;
 
@@ -552,8 +561,8 @@ export async function askFin(params: {
   const marketContext = await getLiveMarketContext(db);
   const systemInstruction = buildSystemInstruction(channel, marketContext);
 
-  // 4. Multi-tier resilient model cascade
-  const deadline = Date.now() + (params.timeoutBudgetMs ?? 24_000);
+  // 4. Multi-tier resilient model cascade (95s default budget so HIGH thinking + file_search completes)
+  const deadline = Date.now() + (params.timeoutBudgetMs ?? 95_000);
   const now = Date.now();
   const ready = FREE_GEMINI_MODELS.filter((m) => (modelCooldownUntil.get(m) ?? 0) <= now);
   const cooling = FREE_GEMINI_MODELS.filter((m) => (modelCooldownUntil.get(m) ?? 0) > now);
@@ -563,10 +572,13 @@ export async function askFin(params: {
   let newInteractionId: string | null = null;
   let fatalKeyError = false;
 
-  // Tier A: Interactions API WITH file_search (+ scopeFilter)
+  // Tier A: Interactions API WITH file_search (+ scopeFilter) & HIGH thinking
   for (const model of [...ready, ...cooling]) {
     const remaining = deadline - Date.now();
-    if (remaining <= 1000) break;
+    if (remaining <= 2000) break;
+
+    // Give primary/high-thinking models a generous 45s window; lighter fallbacks get 18s
+    const modelTimeout = model === FREE_GEMINI_MODELS[0] ? Math.min(45_000, remaining) : Math.min(18_000, remaining);
 
     try {
       let res = await callInteractions({
@@ -578,22 +590,25 @@ export async function askFin(params: {
         scopeFilter,
         previousInteractionId: lastInteractionId,
         enableSearch: ENABLE_GOOGLE_SEARCH,
-        timeoutMs: Math.min(8500, remaining),
+        timeoutMs: modelTimeout,
       });
 
       // Retry same model cleanly if interaction ID expired or search tool was rejected
       if (!res.ok && !res.fatal && (res.status === 400 || res.status === 403 || res.status === 404)) {
-        res = await callInteractions({
-          apiKey: geminiApiKey,
-          model,
-          input: fullPromptWithHistory,
-          systemInstruction,
-          storeName,
-          scopeFilter,
-          previousInteractionId: null,
-          enableSearch: false,
-          timeoutMs: Math.min(8000, Math.max(1000, deadline - Date.now())),
-        });
+        const retryRemaining = deadline - Date.now();
+        if (retryRemaining > 2000) {
+          res = await callInteractions({
+            apiKey: geminiApiKey,
+            model,
+            input: fullPromptWithHistory,
+            systemInstruction,
+            storeName,
+            scopeFilter,
+            previousInteractionId: null,
+            enableSearch: false,
+            timeoutMs: Math.min(modelTimeout, retryRemaining),
+          });
+        }
       }
 
       if (res.fatal) {
@@ -616,20 +631,20 @@ export async function askFin(params: {
   }
 
   // Tier B: Emergency text fallback (discovered free models + Gemma)
-  if (!answerText && !fatalKeyError && Date.now() < deadline - 1500) {
+  if (!answerText && !fatalKeyError && Date.now() < deadline - 2000) {
     const discovered = await discoverExtraFreeModels(geminiApiKey);
     const emergencyPool = [...ready.slice(0, 2), ...EMERGENCY_TEXT_MODELS, ...discovered];
 
     for (const model of emergencyPool) {
       const remaining = deadline - Date.now();
-      if (remaining <= 1000) break;
+      if (remaining <= 1500) break;
       try {
         const res = await callGenerateContentFallback({
           apiKey: geminiApiKey,
           model,
           prompt: fullPromptWithHistory,
           systemInstruction,
-          timeoutMs: Math.min(7000, remaining),
+          timeoutMs: Math.min(12_000, remaining),
         });
         if (res.fatal) break;
         if (res.text) {
@@ -642,7 +657,7 @@ export async function askFin(params: {
     }
   }
 
-  // Tier C: Guaranteed refund + clear user message (never silent!)
+  // Tier C: Guaranteed refund + clear user message (HTTP 503, not 502)
   if (!answerText) {
     await giveBack();
     return {
@@ -654,7 +669,7 @@ export async function askFin(params: {
       sources: [],
       grounded: false,
       usage: usageOf(Math.max(used - 1, 0)),
-      httpStatus: 502,
+      httpStatus: 503,
     };
   }
 
