@@ -527,6 +527,10 @@ if (allMods) {
                 onEnterSimulator={() => {
                   window.location.href = '/sim/index.html';
                 }}
+                  onAskFin={(query) => {
+    handleLaunchFin(query || `Can you summarize the key takeaways from ${title} so I can revise?`);
+  }}
+
                                                             onClaimCertificate={(score: number) => {
                   setCertScore(score);
                   // Use the edited profile name first, then user_metadata, then email prefix
