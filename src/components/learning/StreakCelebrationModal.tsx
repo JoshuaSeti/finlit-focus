@@ -65,15 +65,17 @@ export const StreakCelebrationScreen: React.FC<ScreenProps> = ({ onContinue }) =
           transition={{ delay: 0.25 }}
           className="space-y-1.5 mt-2"
         >
-                           <div className="text-4xl sm:text-5xl font-black text-foreground font-mono tabular-nums tracking-tight">
+                             <div className="text-4xl sm:text-5xl font-black text-foreground font-mono tabular-nums tracking-tight">
             {currentCount} <span className="text-primary font-sans text-2xl sm:text-3xl">{currentCount === 1 ? 'DAY' : 'DAYS'}</span>
           </div>
 
           <p className="text-sm font-semibold text-foreground">
-            Your money discipline is burning bright!
+            {currentCount === 1
+              ? "Today's daily streak is locked in!"
+              : `${currentCount}-day money streak burning bright!`}
           </p>
           <p className="text-xs text-muted-foreground max-w-xs mx-auto pt-1 leading-relaxed">
-            You practiced today in Lusaka time. Keep the habit alive tomorrow to extend your streak.
+            You practiced today in Lusaka time. Complete a lesson tomorrow to extend your streak to Day {currentCount + 1}.
           </p>
         </motion.div>
 
