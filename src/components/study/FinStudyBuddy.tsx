@@ -29,7 +29,6 @@ interface FinStudyBuddyProps {
   onClose: () => void;
 }
 
-/** One visible chat bubble. A single reply from Fin can become several, like a person sending a few short texts. */
 interface Bubble {
   key: string;
   role: 'user' | 'assistant';
@@ -39,7 +38,6 @@ interface Bubble {
   isLastOfMessage: boolean;
 }
 
-// Chat history is kept on this device, per learner, so it survives refreshes and moving between lessons.
 const STORAGE_PREFIX = 'finlit:fin-chat:v1:';
 const MAX_STORED_MESSAGES = 60;
 const MAX_BUBBLES_PER_REPLY = 4;
@@ -52,7 +50,6 @@ function dayLabel(ts: number) {
   return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 }
 
-/** Paragraph breaks become separate bubbles; a lead-in ending in ":" stays with the list that follows it. */
 function splitIntoBubbles(text: string): string[] {
   const blocks = text.replace(/\r/g, '').split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
   if (blocks.length <= 1) return [blocks[0] ?? text];
@@ -76,11 +73,11 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [waitPhase, setWaitPhase] = useState<0 | 1 | 2>(0); // 0: typing, 1: 4s+ reading guides, 2: 12s+ thorough answer
   const [interactionId, setInteractionId] = useState<string | null>(null);
   const [usage, setUsage] = useState<Usage | null>(null);
   const [hydratedKey, setHydratedKey] = useState<string | null>(null);
   const [soundOn, setSoundOnState] = useState(() => isSoundOn());
-  // While Fin's reply is being "texted" bubble by bubble: which message, how many bubbles exist, how many are showing.
   const [pending, setPending] = useState<{ idx: number; total: number; shown: number } | null>(null);
   const [read, setRead] = useState(false);
 
@@ -90,14 +87,12 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
   const consumedDraftRef = useRef<string | undefined>(undefined);
   const openedAtRef = useRef(0);
 
-  // Only bubbles created after the panel opened animate in; old history just appears.
   if (isOpen && openedAtRef.current === 0) openedAtRef.current = Date.now();
   useEffect(() => { if (!isOpen) openedAtRef.current = 0; }, [isOpen]);
 
   const ready = !storageKey || hydratedKey === storageKey;
   const moduleLabel = currentModuleName || 'this lesson';
 
-  // ── Load saved history for this learner ───────────────────────────────────
   useEffect(() => {
     if (!storageKey) return;
     try {
@@ -112,7 +107,6 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
     setHydratedKey(storageKey);
   }, [storageKey]);
 
-  // ── Save after every change (only once the saved copy has been loaded) ────
   useEffect(() => {
     if (!storageKey || hydratedKey !== storageKey) return;
     try {
@@ -120,10 +114,9 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
         storageKey,
         JSON.stringify({ messages: messages.slice(-MAX_STORED_MESSAGES), interactionId, updatedAt: Date.now() }),
       );
-    } catch { /* storage full or blocked: the chat still works, it just won't be remembered */ }
+    } catch { /* storage full or blocked */ }
   }, [messages, interactionId, storageKey, hydratedKey]);
 
-  // ── Reveal a multi-bubble reply one short text at a time ──────────────────
   useEffect(() => {
     if (!pending) return;
     if (!isOpen) { setPending(null); return; }
@@ -139,20 +132,28 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
     return () => window.clearTimeout(t);
   }, [pending, messages, isOpen]);
 
-  // "Delivered" turns into "Read" a moment after Fin starts replying.
+  // "Delivered" -> "Read", plus calm reassurance if HIGH thinking takes a few seconds
   useEffect(() => {
-    if (!loading) { setRead(false); return; }
-    const t = window.setTimeout(() => setRead(true), 650);
-    return () => window.clearTimeout(t);
+    if (!loading) {
+      setRead(false);
+      setWaitPhase(0);
+      return;
+    }
+    const tRead = window.setTimeout(() => setRead(true), 650);
+    const tPhase1 = window.setTimeout(() => setWaitPhase(1), 4000);
+    const tPhase2 = window.setTimeout(() => setWaitPhase(2), 12000);
+    return () => {
+      window.clearTimeout(tRead);
+      window.clearTimeout(tPhase1);
+      window.clearTimeout(tPhase2);
+    };
   }, [loading]);
 
-  // ── Focus, Escape ─────────────────────────────────────────────────────────
   useEffect(() => {
     if (!isOpen) return;
     const t = window.setTimeout(() => {
       const el = scrollRef.current;
       if (el) el.scrollTo({ top: el.scrollHeight });
-      // Only auto-focus on larger screens so phones don't throw the keyboard up immediately.
       if (window.matchMedia('(min-width: 640px)').matches) inputRef.current?.focus();
     }, 60);
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -168,18 +169,16 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
   };
   useEffect(resizeInput, [input]);
 
-  // ── Sending ───────────────────────────────────────────────────────────────
   const send = async (textToSend?: string) => {
     const text = (textToSend || input).trim();
     if (!text || loading || !ready) return;
 
     primeSound();
     playSend();
-    setPending(null); // if Fin was mid-reply, show the rest right away
+    setPending(null);
 
-    // The last few turns go along too, so Fin can pick the thread back up even if an old chat has expired on the server.
     const recentMessages = messages.slice(-6).map((m) => ({ role: m.role, text: m.text.slice(0, 500) }));
-    const replyIdx = messages.length + 1; // user message goes at messages.length, Fin's reply right after it
+    const replyIdx = messages.length + 1;
 
     setInput('');
     setMessages((prev) => [...prev, { role: 'user', text, ts: Date.now() }]);
@@ -208,15 +207,13 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
       if (data?.interactionId) setInteractionId(data.interactionId);
       if (data?.usage) setUsage(data.usage);
     } catch (err: any) {
-      // supabase-js hides the function's JSON error body inside err.context.
       let body: any = null;
       try {
         body = await err?.context?.json?.();
       } catch { /* body wasn't JSON */ }
       console.error('fin-buddy failed:', body ?? err?.message);
 
-      // Limit messages are written for learners, so show them as-is; anything else stays generic.
-      const friendly = body?.code === 'limit_reached' || body?.code === 'busy';
+      const friendly = body?.code === 'limit_reached' || body?.code === 'busy' || body?.code === 'unavailable';
       if (body?.usage) setUsage(body.usage);
       deliver(friendly ? body.error : "I couldn't connect just now. Check your connection and try again in a moment.");
     } finally {
@@ -239,7 +236,6 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
     if (next) { primeSound(); playReceive(); }
   };
 
-  // A suggestion tapped on the ask bar arrives as a draft: it lands in the box, ready to send or edit.
   useEffect(() => {
     if (!isOpen) {
       consumedDraftRef.current = undefined;
@@ -251,7 +247,6 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
     }
   }, [isOpen, initialDraft]);
 
-  // Auto-send a prompt handed in by the first-lesson guide or "Ask Fin" on highlighted text, once per opening.
   useEffect(() => {
     if (!isOpen) {
       consumedPromptRef.current = undefined;
@@ -264,7 +259,6 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialPrompt, ready]);
 
-  // Learn how many prompts are left each time the drawer opens (this does not use one up).
   useEffect(() => {
     if (!isOpen) return;
     supabase.functions.invoke('fin-buddy', { body: { action: 'usage' } }).then(({ data }) => {
@@ -272,7 +266,6 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
     });
   }, [isOpen]);
 
-  // ── Turn messages into bubbles ────────────────────────────────────────────
   const bubbles: Bubble[] = [];
   messages.forEach((m, idx) => {
     if (m.role === 'user') {
@@ -299,7 +292,7 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
-  }, [bubbles.length, showTyping]);
+  }, [bubbles.length, showTyping, waitPhase]);
 
   const exhausted = usage?.remaining === 0;
   const counter =
@@ -317,12 +310,18 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
     { label: 'Why does this matter?', prompt: `Why does ${moduleLabel} matter in real life?` },
   ];
 
-  // A plain function (not a component) so the avatar isn't remounted on every keystroke.
   const renderAvatar = () => (
     <span className="w-7 h-7 shrink-0 rounded-full bg-primary/15 flex items-center justify-center">
       <img src="/finlit-logo.png" alt="" className="w-4 h-4 object-contain" />
     </span>
   );
+
+  const waitMessage =
+    waitPhase === 1
+      ? 'Checking FinLit guides…'
+      : waitPhase === 2
+        ? 'Thinking deeply on a thorough answer…'
+        : null;
 
   return (
     <>
@@ -344,7 +343,6 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
         aria-label="Fin, your study buddy"
         className="fixed z-50 inset-x-0 bottom-0 h-[92dvh] rounded-t-[28px] sm:inset-x-auto sm:right-3 sm:top-3 sm:bottom-3 sm:h-auto sm:w-[420px] sm:rounded-[28px] bg-background/85 backdrop-blur-2xl border border-border/60 shadow-[0_24px_80px_-12px_rgba(0,0,0,0.35)] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-10 sm:slide-in-from-bottom-0 sm:slide-in-from-right-10 duration-300"
       >
-        {/* Header */}
         <header className="grid grid-cols-[72px_1fr_72px] items-center px-3 h-14 shrink-0 border-b border-border/40">
           <div className="flex items-center">
             {messages.length > 0 && (
@@ -381,7 +379,6 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
           </div>
         </header>
 
-        {/* Conversation */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain px-4 py-5">
           {messages.length === 0 && !loading ? (
             <div className="min-h-full flex flex-col justify-center pb-6 px-1">
@@ -456,20 +453,26 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
               })}
 
               {showTyping && (
-                <div className={`${lastBubble?.role === 'assistant' ? 'mt-1' : 'mt-4'} flex items-end gap-2 animate-in fade-in zoom-in-90 slide-in-from-bottom-2 origin-bottom-left duration-300 motion-reduce:animate-none`}>
-                  {renderAvatar()}
-                  <div className="bg-muted rounded-[20px] rounded-bl-[6px] px-4 py-3.5 flex items-center gap-1" aria-label="Fin is typing">
-                    {[0, 1, 2].map((d) => (
-                      <span key={d} className="fin-dot w-2 h-2 rounded-full bg-muted-foreground" style={{ animationDelay: `${d * 160}ms` }} />
-                    ))}
+                <div className={`${lastBubble?.role === 'assistant' ? 'mt-1' : 'mt-4'} space-y-1.5`}>
+                  <div className="flex items-end gap-2 animate-in fade-in zoom-in-90 slide-in-from-bottom-2 origin-bottom-left duration-300 motion-reduce:animate-none">
+                    {renderAvatar()}
+                    <div className="bg-muted rounded-[20px] rounded-bl-[6px] px-4 py-3.5 flex items-center gap-1" aria-label="Fin is typing">
+                      {[0, 1, 2].map((d) => (
+                        <span key={d} className="fin-dot w-2 h-2 rounded-full bg-muted-foreground" style={{ animationDelay: `${d * 160}ms` }} />
+                      ))}
+                    </div>
                   </div>
+                  {loading && waitMessage && (
+                    <p className="pl-9 text-[11px] text-muted-foreground/85 animate-in fade-in duration-300">
+                      {waitMessage}
+                    </p>
+                  )}
                 </div>
               )}
             </div>
           )}
         </div>
 
-        {/* Composer */}
         <div className="shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <form
             onSubmit={(e) => { e.preventDefault(); send(); }}
