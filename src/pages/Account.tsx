@@ -59,14 +59,26 @@ const Account = () => {
     fetchWaContact();
   }, [user?.id]);
 
-   const handleUpdateWaPhone = async () => {
+    const generateLinkCode = () => {
+    const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    const bytes = new Uint8Array(8);
+    crypto.getRandomValues(bytes);
+    return "FL-" + Array.from(bytes).map((b) => chars[b % chars.length]).join("");
+  };
+
+  const sha256Hex = async (str: string) => {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  };
+
+  const handleUpdateWaPhone = async () => {
     if (!user?.id) return;
-    const cleanDigits = waPhone.replace(/\D/g, '');
+    const cleanDigits = waPhone.replace(/\D/g, "");
     let fullPhone = cleanDigits;
 
-    if (cleanDigits.startsWith('260')) {
+    if (cleanDigits.startsWith("260")) {
       fullPhone = cleanDigits;
-    } else if (cleanDigits.startsWith('0')) {
+    } else if (cleanDigits.startsWith("0")) {
       fullPhone = `260${cleanDigits.slice(1)}`;
     } else if (cleanDigits.length === 9) {
       fullPhone = `260${cleanDigits}`;
@@ -74,52 +86,55 @@ const Account = () => {
 
     if (fullPhone.length < 12) {
       toast({
-        title: 'Invalid phone number',
-        description: 'Please enter a valid 10-digit Zambian number (e.g. 097... or 076...).',
-        variant: 'destructive',
+        title: "Invalid phone number",
+        description: "Please enter a valid 10-digit Zambian number (e.g. 097... or 076...).",
+        variant: "destructive",
       });
       return;
     }
 
     setWaLoading(true);
     try {
-      // 1. Try upserting; ignore RLS conflict so 1-tap linking can still verify it
-      await supabase.from('whatsapp_contacts').upsert(
-        { phone: fullPhone, user_id: user.id },
-        { onConflict: 'phone' }
-      );
+      // 1. Generate live 1-tap verification token directly in browser
+      const code = generateLinkCode();
+      const tokenHash = await sha256Hex(code);
+      const expiresAt = new Date(Date.now() + 15 * 60_000).toISOString();
+
+      // 2. Store directly in whatsapp_link_tokens
+      const { error: tokenErr } = await supabase.from("whatsapp_link_tokens" as any).insert({
+        user_id: user.id,
+        token_hash: tokenHash,
+        expected_phone: fullPhone,
+        purpose: "change_number",
+        expires_at: expiresAt,
+      });
+
+      if (tokenErr) {
+        console.error("Token save error:", tokenErr);
+      }
 
       setWaSaved(true);
       toast({
-        title: 'Number updated!',
-        description: 'Opening WhatsApp to confirm with Fin...',
+        title: "Opening WhatsApp...",
+        description: "Send the prefilled message to confirm your number!",
       });
 
-           // 2. Request 1-tap WhatsApp link token
-      const { data: linkData } = await supabase.functions.invoke('whatsapp-link', {
-        body: {
-          phone: fullPhone,
-          purpose: 'change_number',
-        },
-      });
-
-      const waUrl =
-        linkData?.waUrl ||
-        `https://wa.me/260958213083?text=${encodeURIComponent(
-          `Hi Fin! 👋 I'm confirming my WhatsApp number on FinLit!`
-        )}`;
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      // 3. Open WhatsApp with the fresh live Ref code
+      const prefill = `Hi Fin, I'm confirming my WhatsApp number on FinLit! [Ref: ${code}]`;
+      const waUrl = `https://wa.me/260958213083?text=${encodeURIComponent(prefill)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
 
     } catch (err: any) {
       toast({
-        title: 'Failed to update number',
-        description: err.message || 'Please try again later.',
-        variant: 'destructive',
+        title: "Failed to update number",
+        description: err.message || "Please try again later.",
+        variant: "destructive",
       });
     } finally {
       setWaLoading(false);
     }
   };
+
 
 
   const [activeCert, setActiveCert] = useState<{ slug: string; score?: number } | null>(null);
