@@ -81,7 +81,7 @@ const Index = () => {
             </h2>
             <p className="text-muted-foreground text-base md:text-lg max-w-2xl leading-relaxed">
               Skip generic advice. FinLit tests where you stand, guides you through practical local modules, 
-              and lets you run life decisions through our interactive Yungsta character simulator.
+              and lets you run life decisions through our interactive Protégé character simulator.
             </p>
           </motion.div>
 
@@ -119,7 +119,7 @@ const Index = () => {
                     }`}
                   >
                     <Gamepad2 className="w-4 h-4 text-primary" />
-                    Yungsta Simulator
+                    Protégé Simulator
                   </button>
                 </div>
 
@@ -272,7 +272,7 @@ const Index = () => {
                         </span>
                         <Link to="/sim">
                           <Button variant="secondary" className="rounded-full font-semibold">
-                            Enter Yungsta Simulator <ArrowRight className="w-4 h-4 ml-1.5" />
+                            Enter Protégé Simulator <ArrowRight className="w-4 h-4 ml-1.5" />
                           </Button>
                         </Link>
                       </div>
@@ -313,7 +313,7 @@ const Index = () => {
                   <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-mono font-bold text-sm">
                     3
                   </div>
-                  <h3 className="font-bold text-foreground text-base">Yungsta Life Simulator</h3>
+                  <h3 className="font-bold text-foreground text-base">Protégé Life Simulator</h3>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed pl-11">
                   Test your decision-making in a dynamic character simulator where decisions compound, emergencies happen, and good habits unlock ventures.
