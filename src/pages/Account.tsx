@@ -96,7 +96,7 @@ const Account = () => {
         description: 'Opening WhatsApp to confirm with Fin...',
       });
 
-         // 2. Request 1-tap WhatsApp link token
+           // 2. Request 1-tap WhatsApp link token
       const { data: linkData } = await supabase.functions.invoke('whatsapp-link', {
         body: {
           phone: fullPhone,
@@ -104,10 +104,13 @@ const Account = () => {
         },
       });
 
-      const waUrl = linkData?.waUrl || `https://wa.me/260958213083?text=${encodeURIComponent(
-        `Hi Fin! 👋 I'm confirming my WhatsApp number on FinLit!`
-      )}`;
+      const waUrl =
+        linkData?.waUrl ||
+        `https://wa.me/260958213083?text=${encodeURIComponent(
+          `Hi Fin! 👋 I'm confirming my WhatsApp number on FinLit!`
+        )}`;
       window.open(waUrl, '_blank', 'noopener,noreferrer');
+
     } catch (err: any) {
       toast({
         title: 'Failed to update number',
