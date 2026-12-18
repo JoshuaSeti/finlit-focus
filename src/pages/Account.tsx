@@ -44,19 +44,18 @@ const Account = () => {
   // Load existing linked WhatsApp number
   useEffect(() => {
     if (!user?.id) return;
-    const fetchWaContact = async () => {
+       const fetchWaContact = async () => {
       const { data } = await supabase
         .from('whatsapp_contacts')
         .select('phone')
         .eq('user_id', user.id)
-        .order('confirmed_at', { ascending: false })
-        .limit(1)
         .maybeSingle();
 
       if (data?.phone) {
         setWaPhone(data.phone.startsWith('260') ? `+${data.phone}` : data.phone);
       }
     };
+
     fetchWaContact();
   }, [user?.id]);
 
