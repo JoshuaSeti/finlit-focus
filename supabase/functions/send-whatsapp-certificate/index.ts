@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
 
     const { userId, credentialId, moduleSlug, learnerName, score, imageUrl } = await req.json();
 
-    // Look up learner's WhatsApp number
+    // 1. Look up learner's WhatsApp number
     const { data: contact } = await db
       .from('whatsapp_contacts')
       .select('phone')
@@ -23,29 +23,56 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (!contact?.phone) {
-      return new Response(JSON.stringify({ ok: false, reason: 'No linked WhatsApp number' }), {
+      return new Response(JSON.stringify({
+        ok: false,
+        reason: 'no_number',
+        message: 'No WhatsApp number linked to this account.',
+      }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const cleanPhone = contact.phone.replace(/\D/g, '');
+
+    // 2. Check if this certificate was ALREADY successfully sent
+    const { data: existing } = await db
+      .from('whatsapp_outbound')
+      .select('id, wa_message_id, created_at')
+      .eq('user_id', userId)
+      .eq('kind', 'certificate')
+      .is('error', null)
+      .ilike('body', `%${credentialId}%`)
+      .maybeSingle();
+
+    if (existing) {
+      return new Response(JSON.stringify({
+        ok: true,
+        alreadySent: true,
+        phone: cleanPhone,
+        message: `Certificate already delivered to +${cleanPhone}`,
+      }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
     const token = Deno.env.get('WHATSAPP_ACCESS_TOKEN');
     const phoneId = Deno.env.get('WHATSAPP_PHONE_NUMBER_ID');
+    const apiVersion = Deno.env.get('WHATSAPP_API_VERSION') ?? 'v21.0';
     const verifyUrl = `https://finlit-zm.org/verify/${credentialId}`;
 
     const caption = 
       `🎓 *Congratulations ${learnerName}!* You have successfully completed *${moduleSlug.toUpperCase()}* with a score of ${score ?? 100}%!\n\n` +
-      `Here is your official FinLit Certificate. You or anyone else can verify this credential anytime at:\n${verifyUrl}\n\n` +
-      `Honestly speaking, your certificate looks really cool. Please keep up your streak at finlit-zm.org/modules! 🇿🇲`;
+      `Here is your official FinLit Certificate. You can verify this credential anytime at:\n${verifyUrl}\n\n` +
+      `Keep up your learning streak at finlit-zm.org/modules! 🇿🇲`;
 
-    // Send Image message via Meta Cloud API
-    const res = await fetch(`https://graph.facebook.com/${Deno.env.get('WHATSAPP_API_VERSION') ?? 'v21.0'}/${phoneId}/messages
-`, {
+    // 3. Send Image message via Meta Cloud API (clean URL, no newlines)
+    const res = await fetch(`https://graph.facebook.com/${apiVersion}/${phoneId}/messages`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         messaging_product: 'whatsapp',
         recipient_type: 'individual',
-        to: contact.phone,
+        to: cleanPhone,
         type: 'image',
         image: {
           link: imageUrl,
@@ -55,21 +82,47 @@ Deno.serve(async (req) => {
     });
 
     const metaData = await res.json();
+    const isOk = res.ok && Boolean(metaData?.messages?.[0]?.id);
 
+    // 4. Determine failure reasons
+    let reasonCode = 'unknown';
+    let humanMessage = 'Message could not be delivered.';
+    const metaErrorCode = metaData?.error?.code;
+
+    if (!isOk) {
+      if (metaErrorCode === 131047) {
+        reasonCode = 'window_expired';
+        humanMessage = 'WhatsApp 24-hour window expired. Send Fin a quick message on WhatsApp first to receive media.';
+      } else if (metaErrorCode === 131026) {
+        reasonCode = 'undeliverable';
+        humanMessage = `The number +${cleanPhone} could not be reached on WhatsApp.`;
+      } else {
+        humanMessage = metaData?.error?.message ?? 'WhatsApp service temporarily unavailable.';
+      }
+    }
+
+    // 5. Log to whatsapp_outbound
     await db.from('whatsapp_outbound').insert({
-      phone: contact.phone,
+      phone: cleanPhone,
       user_id: userId,
       kind: 'certificate',
       body: caption,
       wa_message_id: metaData?.messages?.[0]?.id ?? null,
-      error: res.ok ? null : JSON.stringify(metaData),
+      status: isOk ? 'sent' : 'failed',
+      error: isOk ? null : JSON.stringify(metaData),
+      error_code: isOk ? null : metaErrorCode ?? 500,
     });
 
-    return new Response(JSON.stringify({ ok: res.ok }), {
+    return new Response(JSON.stringify({
+      ok: isOk,
+      phone: cleanPhone,
+      reason: isOk ? undefined : reasonCode,
+      message: isOk ? `Delivered to +${cleanPhone}` : humanMessage,
+    }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: String(err) }), {
+    return new Response(JSON.stringify({ ok: false, reason: 'error', message: String(err) }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
