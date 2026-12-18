@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Award, Gamepad2, ArrowRight } from 'lucide-react';
+import { Award, Gamepad2, ArrowRight, Search, Compass } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { haptics } from '@/lib/haptics';
 
@@ -12,6 +12,7 @@ interface Props {
   onEnterSimulator: () => void;
   onContinueNextLesson: () => void;
   onReturnToLessons: () => void;
+  onAskFin?: (query: string) => void;
 }
 
 const FINLIT_COLORS = [
@@ -337,6 +338,45 @@ export const AlignmentScorecard: React.FC<Props> = ({
 
          {/* Button Hierarchy — Focused Hero Action */}
         <div className="w-full space-y-3 pt-2">
+
+
+          {/* Apple-Style Fin Revision Bar */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.18 }}
+            className="relative"
+          >
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const input = (e.currentTarget.elements.namedItem('finQuery') as HTMLInputElement)?.value;
+                if (onAskFin) onAskFin(input || `Can you summarize the key principles from this lesson so I can revise?`);
+              }}
+              className="group relative flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-card/70 dark:bg-card/40 backdrop-blur-xl border border-border/80 shadow-sm hover:border-primary/40 focus-within:border-primary/60 transition-all"
+            >
+              <div className="w-7 h-7 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                <Compass className="w-4 h-4" />
+              </div>
+
+              <input
+                type="text"
+                name="finQuery"
+                placeholder={`Ask Fin anything to revise this lesson...`}
+                className="flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/80 focus:outline-none"
+              />
+
+              <button
+                type="submit"
+                className="px-2.5 py-1 rounded-full bg-muted/80 hover:bg-primary hover:text-primary-foreground text-[11px] font-semibold text-muted-foreground transition-all flex items-center gap-1 active:scale-95"
+              >
+                <span>Revise</span>
+                <span className="text-[10px] opacity-70">↵</span>
+              </button>
+            </form>
+          </motion.div>
+
+          
           {/* HERO ACTION: Claim Official Certificate */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
