@@ -9,8 +9,7 @@ export async function touchStreak(): Promise<Streak | null> {
   const { data: u } = await supabase.auth.getSession();
   if (!u.session) return null;
   const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Africa/Lusaka' }).format(new Date()));
-  const rpc = supabase.rpc as unknown as (fn: string, a?: object) => Promise<{ data: unknown; error: unknown }>;
-  const { data, error } = await rpc('streak_touch', { p_hour: hour });
+  const { data, error } = await supabase.rpc('streak_touch' as any, { p_hour: hour });
   if (error || !data) return null;
   const s = data as Streak;
   localStorage.setItem('finlit-study-hour', String(hour));
