@@ -75,7 +75,7 @@ export const StreakCelebrationScreen: React.FC<ScreenProps> = ({ onContinue }) =
               : `${currentCount}-day money streak burning bright!`}
           </p>
                 <p className="text-xs text-muted-foreground max-w-xs mx-auto pt-1 leading-relaxed">
-            Complete a lesson tomorrow to extend to your {currentCount + 1} day streak!!!
+            Lock in again tomorrow to extend to your {currentCount + 1} day streak!!!
           </p>
 
         </motion.div>
