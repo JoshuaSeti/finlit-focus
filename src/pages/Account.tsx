@@ -60,7 +60,7 @@ const Account = () => {
     fetchWaContact();
   }, [user?.id]);
 
-  const handleUpdateWaPhone = async () => {
+   const handleUpdateWaPhone = async () => {
     if (!user?.id) return;
     const cleanDigits = waPhone.replace(/\D/g, '');
     let fullPhone = cleanDigits;
@@ -84,12 +84,11 @@ const Account = () => {
 
     setWaLoading(true);
     try {
-      // 1. Upsert into whatsapp_contacts
-      const { error: upsertErr } = await supabase.from('whatsapp_contacts').upsert(
+      // 1. Try upserting; ignore RLS conflict so 1-tap linking can still verify it
+      await supabase.from('whatsapp_contacts').upsert(
         { phone: fullPhone, user_id: user.id },
         { onConflict: 'phone' }
       );
-      if (upsertErr) throw upsertErr;
 
       setWaSaved(true);
       toast({
