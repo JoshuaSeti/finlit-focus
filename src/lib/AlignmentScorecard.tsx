@@ -347,14 +347,19 @@ export const AlignmentScorecard: React.FC<Props> = ({
             transition={{ delay: 0.18 }}
             className="relative"
           >
-            <form
+                      <form
               onSubmit={(e) => {
                 e.preventDefault();
-                const input = (e.currentTarget.elements.namedItem('finQuery') as HTMLInputElement)?.value;
-                if (onAskFin) onAskFin(input || `Can you summarize the key principles from this lesson so I can revise?`);
+                const inputEl = e.currentTarget.elements.namedItem('finQuery') as HTMLInputElement;
+                const query = inputEl?.value?.trim();
+                if (inputEl) inputEl.value = '';
+                if (onAskFin) {
+                  onAskFin(query || `Can you summarize the key principles from this lesson so I can revise?`);
+                }
               }}
               className="group relative flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-card/70 dark:bg-card/40 backdrop-blur-xl border border-border/80 shadow-sm hover:border-primary/40 focus-within:border-primary/60 transition-all"
             >
+
               <div className="w-7 h-7 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
                 <Compass className="w-4 h-4" />
               </div>
