@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Compass, Sparkles, Send, ArrowRight, CheckCircle2, MessageSquare, Lock } from 'lucide-react';
+import { Compass, ArrowRight, CheckCircle2, MessageSquare, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -20,6 +20,7 @@ export function FinHomeAskSection() {
   const { user } = useAuth();
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
+  const [waitPhase, setWaitPhase] = useState<0 | 1 | 2>(0);
   const [promptsUsed, setPromptsUsed] = useState(0);
   const [answer, setAnswer] = useState<string | null>(null);
   const [sources, setSources] = useState<{ title?: string; kind?: string }[]>([]);
@@ -30,6 +31,19 @@ export function FinHomeAskSection() {
       setPromptsUsed(stored ? parseInt(stored, 10) || 0 : 0);
     }
   }, [user]);
+
+  useEffect(() => {
+    if (!loading) {
+      setWaitPhase(0);
+      return;
+    }
+    const t1 = window.setTimeout(() => setWaitPhase(1), 3500);
+    const t2 = window.setTimeout(() => setWaitPhase(2), 10000);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [loading]);
 
   const remainingGuestPrompts = Math.max(0, MAX_GUEST_PROMPTS - promptsUsed);
   const isGuestExhausted = !user && remainingGuestPrompts <= 0;
@@ -70,8 +84,16 @@ export function FinHomeAskSection() {
         localStorage.setItem(GUEST_STORAGE_KEY, String(nextUsed));
       }
     } catch (err: any) {
+      let body: any = null;
+      try {
+        body = await err?.context?.json?.();
+      } catch { /* ignore */ }
+
+      const friendly = body?.code === 'limit_reached' || body?.code === 'busy' || body?.code === 'unavailable';
       setAnswer(
-        "Fin is temporarily connecting to live sources. You can also message Fin directly on WhatsApp at +260 958 213 083."
+        friendly
+          ? body.error
+          : "Fin is temporarily connecting to live sources. You can also message Fin directly on WhatsApp at +260 958 213 083."
       );
     } finally {
       setLoading(false);
@@ -80,14 +102,12 @@ export function FinHomeAskSection() {
 
   return (
     <section className="relative py-12 md:py-16 bg-gradient-to-b from-background via-muted/20 to-background border-b border-border/40 overflow-hidden">
-      {/* Ambient background glow */}
       <div
         className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/10 rounded-full blur-[120px] -z-10"
         aria-hidden="true"
       />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
-        {/* Header */}
         <div className="text-center space-y-3 mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
@@ -104,7 +124,6 @@ export function FinHomeAskSection() {
           </p>
         </div>
 
-        {/* Search / Input Box */}
         <div className="relative">
           <form
             onSubmit={(e) => {
@@ -146,7 +165,6 @@ export function FinHomeAskSection() {
             </button>
           </form>
 
-          {/* Guest Prompt Quota Badge */}
           {!user && (
             <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-2 px-2">
               <span>
@@ -175,8 +193,28 @@ export function FinHomeAskSection() {
           )}
         </div>
 
-        {/* Suggestion Chips */}
-        {!isGuestExhausted && (
+        {/* Calm Apple-style progress assurance when HIGH thinking takes a moment */}
+        <AnimatePresence>
+          {loading && waitPhase > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="mt-5 flex items-center justify-center"
+            >
+              <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-card/80 backdrop-blur-xl border border-border/70 shadow-sm text-xs text-muted-foreground">
+                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <span>
+                  {waitPhase === 1
+                    ? 'Reading FinLit guides and Zambian reference figures…'
+                    : 'Thinking deeply to put together a thorough answer…'}
+                </span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {!isGuestExhausted && !loading && (
           <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
             {SAMPLE_PROMPTS.map((prompt) => (
               <button
@@ -193,7 +231,6 @@ export function FinHomeAskSection() {
           </div>
         )}
 
-        {/* Answer Display */}
         <AnimatePresence>
           {answer && (
             <motion.div
@@ -225,7 +262,6 @@ export function FinHomeAskSection() {
           )}
         </AnimatePresence>
 
-        {/* Conversion / Subscription Banner when prompts are exhausted */}
         {isGuestExhausted && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
