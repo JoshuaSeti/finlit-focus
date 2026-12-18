@@ -9,6 +9,8 @@ export async function touchStreak(): Promise<Streak | null> {
   const { data: u } = await supabase.auth.getSession();
   if (!u.session) return null;
   const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Africa/Lusaka' }).format(new Date()));
+  
+  // Call rpc directly on supabase so `this.rest` is never undefined
   const { data, error } = await supabase.rpc('streak_touch' as any, { p_hour: hour });
   if (error || !data) return null;
   const s = data as Streak;
