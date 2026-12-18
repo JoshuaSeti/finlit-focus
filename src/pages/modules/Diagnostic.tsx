@@ -52,7 +52,7 @@ const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
  const botNumber = '260958213083';
 
 
-  const handleConnectWhatsApp = async () => {
+   const handleConnectWhatsApp = async () => {
     const cleanDigits = phone.replace(/\D/g, '');
     const fullPhone = cleanDigits.startsWith('260')
       ? cleanDigits
@@ -64,7 +64,7 @@ const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
 
     setSaving(true);
     try {
-           const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         await supabase.from('whatsapp_contacts').upsert(
           { phone: fullPhone, user_id: user.id },
@@ -72,11 +72,14 @@ const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
         );
       }
 
+      const { data: linkData } = await supabase.functions.invoke('whatsapp-link', {
+        body: { phone: fullPhone, purpose: 'diagnostic' },
+      });
 
-      const prefill = encodeURIComponent(
+      const waUrl = linkData?.waUrl || `https://wa.me/260958213083?text=${encodeURIComponent(
         `Hi Fin! 👋 I'm starting my FinLit diagnostic. My registered number is +${fullPhone}.`
-      );
-      window.open(`https://wa.me/${botNumber}?text=${prefill}`, '_blank');
+      )}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       console.error('Failed to link WhatsApp:', err);
     } finally {
