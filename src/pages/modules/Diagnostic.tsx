@@ -72,7 +72,7 @@ const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
         );
       }
 
-      const { data: linkData } = await supabase.functions.invoke('whatsapp-link', {
+           const { data: linkData } = await supabase.functions.invoke('whatsapp-link', {
         body: { phone: fullPhone, purpose: 'diagnostic' },
       });
 
