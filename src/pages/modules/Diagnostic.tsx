@@ -72,14 +72,17 @@ const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
         );
       }
 
-           const { data: linkData } = await supabase.functions.invoke('whatsapp-link', {
+                const { data: linkData } = await supabase.functions.invoke('whatsapp-link', {
         body: { phone: fullPhone, purpose: 'diagnostic' },
       });
 
-      const waUrl = linkData?.waUrl || `https://wa.me/260958213083?text=${encodeURIComponent(
-        `Hi Fin! 👋 I'm starting my FinLit diagnostic. My registered number is +${fullPhone}.`
-      )}`;
+      const waUrl =
+        linkData?.waUrl ||
+        `https://wa.me/260958213083?text=${encodeURIComponent(
+          `Hi Fin! 👋 I'm starting my FinLit diagnostic. My registered number is +${fullPhone}.`
+        )}`;
       window.open(waUrl, '_blank', 'noopener,noreferrer');
+
     } catch (err) {
       console.error('Failed to link WhatsApp:', err);
     } finally {
