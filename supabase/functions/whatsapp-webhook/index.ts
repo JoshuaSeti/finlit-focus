@@ -175,7 +175,7 @@ async function handleFinQuery(db: any, phone: string, question: string) {
       userId: contact.user_id,
       message: question,
       channel: 'whatsapp',
-      timeoutBudgetMs: 22_000,
+     timeoutBudgetMs: 55_000,
     });
     finished = true;
     clearTimeout(ackTimer);
