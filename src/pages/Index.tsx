@@ -15,6 +15,7 @@ import {
   Smartphone,
   Wallet
 } from 'lucide-react';
+import { FinHomeAskSection } from '@/components/home/FinHomeAskSection';
 import { Layout } from '@/components/layout/Layout';
 import { HeroCarousel } from '@/components/home/HeroCarousel';
 import { WhoWeAreCarousel } from '@/components/home/WhoWeAreCarousel';
@@ -47,10 +48,14 @@ const Index = () => {
 
   return (
     <Layout>
-      {/* 1. Main Hero Carousel */}
+           {/* 1. Main Hero Carousel */}
       <HeroCarousel />
 
-      {/* 2. Primary Priority: Interactive Digital Learning Showcase */}
+      {/* 2. Fin Money Mentor Search & Showcase */}
+      <FinHomeAskSection />
+
+      {/* 3. Primary Priority: Interactive Digital Learning Showcase */}
+      <section className="relative py-20 md:py-28 overflow-hidden bg-background border-b border-border/40">
       <section className="relative py-20 md:py-28 overflow-hidden bg-background border-b border-border/40">
         {/* Subtle background ambient glow */}
         <div 
