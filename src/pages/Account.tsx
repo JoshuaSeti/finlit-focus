@@ -98,21 +98,13 @@ const Account = () => {
       });
 
       // 2. Open WhatsApp to establish the connection
-      const botNumber = '260958213083';
-      const prefill = encodeURIComponent(
-        `Hi Fin! 👋 I just updated my WhatsApp number on my FinLit account. My registered number is +${fullPhone}.`
-      );
-      window.open(`https://wa.me/${botNumber}?text=${prefill}`, '_blank');
-    } catch (err: any) {
-      toast({
-        title: 'Failed to update number',
-        description: err.message || 'Please try again later.',
-        variant: 'destructive',
-      });
-    } finally {
-      setWaLoading(false);
-    }
-  };
+    const { data, error } = await supabase.functions.invoke("whatsapp-link", {
+  body: {
+    phone: phoneInput,
+    purpose: isDiagnostic ? "diagnostic" : "change_number",
+  },
+});
+if (data?.waUrl) window.open(data.waUrl, "_blank", "noopener,noreferrer");
 
   const [activeCert, setActiveCert] = useState<{ slug: string; score?: number } | null>(null);
 
