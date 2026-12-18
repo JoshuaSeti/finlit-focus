@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { generateCredentialId, getLinkedInCertUrl } from '@/lib/credentials';
 import { CertificateCanvas, CertificateCanvasHandle } from './CertificateCanvas';
-import { Linkedin, Link2, Download, Share2, CheckCircle2, ArrowRight, FileText, Loader2 } from 'lucide-react';
+import { Linkedin, Link2, Download, Share2, CheckCircle2, ArrowRight, FileText, Loader2, AlertCircle, RefreshCw, Compass } from 'lucide-react';
 
 interface CertificateDialogProps {
   open: boolean;
@@ -35,9 +35,12 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   const credentialId = generateCredentialId(cleanSlug, learnerName);
   const verifyUrl = `https://finlit-zm.org/verify/${credentialId}`;
 
-   const [waSending, setWaSending] = useState(false);
+  const [waSending, setWaSending] = useState(false);
   const [waSent, setWaSent] = useState(false);
-  const [waError, setWaError] = useState<string | null>(null);
+  const [waError, setWaError] = useState<boolean>(false);
+  const [waPhone, setWaPhone] = useState<string | null>(null);
+  const [waFailReason, setWaFailReason] = useState<string | null>(null);
+  const [waFailMessage, setWaFailMessage] = useState<string | null>(null);
 
   const sendToWhatsApp = async () => {
     if (waSent || waSending) return;
@@ -45,7 +48,10 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
     if (!canvas) return;
 
     setWaSending(true);
-    setWaError(null);
+    setWaError(false);
+    setWaFailReason(null);
+    setWaFailMessage(null);
+
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
@@ -71,17 +77,24 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
       });
 
       if (fnErr || fnData?.ok === false) {
-        setWaError(fnData?.reason || 'Delivery failed');
+        setWaError(true);
+        setWaFailReason(fnData?.reason || 'failed');
+        setWaFailMessage(fnData?.message || 'Delivery failed. Please try again.');
       } else {
         setWaSent(true);
+        setWaPhone(fnData?.phone || null);
+        setWaError(false);
       }
     } catch (err) {
       console.error('WhatsApp certificate dispatch error:', err);
-      setWaError('Delivery failed');
+      setWaError(true);
+      setWaFailReason('error');
+      setWaFailMessage('Service temporarily unavailable.');
     } finally {
       setWaSending(false);
     }
   };
+
 
 
 
@@ -261,46 +274,86 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
           </Button>
         </div>
 
-                {/* WhatsApp Delivery Status Pill / Retry fallback */}
-        <div className="flex justify-center pt-1">
+             // ❌ Replace lines 264–302 with this perfectly aligned, dual-action layout:
+        {/* Unambiguous WhatsApp Delivery Status */}
+        <div className="pt-2">
           {waSent ? (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Sent to your WhatsApp!</span>
+            <div className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>Certificate sent to {waPhone ? `+${waPhone}` : 'your WhatsApp'}!</span>
             </div>
           ) : waSending ? (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/60 text-muted-foreground text-xs font-medium">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>Sending copy to WhatsApp...</span>
+            <div className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-muted/50 border border-border/60 text-muted-foreground text-xs font-medium">
+              <Loader2 className="w-4 h-4 animate-spin text-primary" />
+              <span>Sending official copy to your WhatsApp...</span>
             </div>
           ) : waError ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={sendToWhatsApp}
-              className="rounded-full gap-1.5 text-xs font-medium border-border/80 hover:bg-muted text-foreground"
-            >
-              <Share2 className="w-3.5 h-3.5 text-[#25D366]" />
-              <span>Retry sending to WhatsApp</span>
-            </Button>
+            <div className="p-3.5 rounded-2xl border border-destructive/20 bg-destructive/5 space-y-2.5 text-center">
+              <div className="flex items-start justify-center gap-2 text-xs text-destructive font-medium">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{waFailMessage}</span>
+              </div>
+
+              {waFailReason === 'window_expired' ? (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    const prefill = encodeURIComponent(`Hi Fin! 👋 I just finished ${cleanSlug.toUpperCase()} and I'm claiming my certificate.`);
+                    window.open(`https://wa.me/260958213083?text=${prefill}`, '_blank');
+                  }}
+                  className="w-full rounded-full font-semibold text-xs bg-[#25D366] hover:bg-[#20bd5a] text-white"
+                >
+                  Open WhatsApp & Message Fin to Receive ›
+                </Button>
+              ) : waFailReason === 'no_number' ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => window.location.href = '/account'}
+                  className="w-full rounded-full font-semibold text-xs border-border/80"
+                >
+                  Link WhatsApp Number in Account ›
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={sendToWhatsApp}
+                  className="w-full rounded-full font-semibold text-xs border-border/80 gap-1.5"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Retry Sending to WhatsApp
+                </Button>
+              )}
+            </div>
           ) : null}
         </div>
 
-
-
-            {onContinue && (
-          <div className="pt-2">
+        {/* Navigation Action Buttons: Next Lesson AND All Lessons */}
+        <div className="space-y-2 pt-2">
+          {nextModule && onContinue && (
             <Button
               onClick={onContinue}
               size="lg"
-              className="w-full rounded-2xl h-13 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm shadow-md shadow-primary/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+              className="w-full rounded-2xl min-h-[3.25rem] h-13 sm:h-14 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm shadow-md shadow-primary/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
             >
-              <span>{nextModule ? `Continue to ${nextModule.title}` : 'Return to FinLit Path'}</span>
+              <span>Continue to Next: {nextModule.title}</span>
               <ArrowRight className="w-4 h-4" />
             </Button>
-          </div>
-        )}
+          )}
 
+          <Button
+            onClick={() => {
+              onOpenChange(false);
+              window.location.href = '/modules';
+            }}
+            variant="outline"
+            className="w-full rounded-2xl min-h-[3rem] h-12 border-border/70 hover:bg-muted font-semibold text-xs text-muted-foreground hover:text-foreground flex items-center justify-center gap-2 transition-all"
+          >
+            <span>{nextModule ? '← Back to All Lessons' : 'Return to FinLit Path ›'}</span>
+          </Button>
+        </div>
+ 
       </DialogContent>
     </Dialog>
   );
