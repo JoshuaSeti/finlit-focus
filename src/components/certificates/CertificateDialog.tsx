@@ -12,9 +12,11 @@ interface CertificateDialogProps {
   slug: string;
   learnerName: string;
   score?: number;
+  issueDate?: string;
   nextModule?: { slug: string; title: string } | null;
   onContinue?: () => void;
 }
+
 
 
 export const CertificateDialog: React.FC<CertificateDialogProps> = ({
@@ -23,9 +25,11 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   slug,
   learnerName,
   score,
+  issueDate,
   nextModule,
   onContinue,
 }) => {
+
   const canvasHandleRef = useRef<CertificateCanvasHandle | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
@@ -200,13 +204,14 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        {/* Shared Certificate Canvas */}
+               {/* Shared Certificate Canvas */}
         <CertificateCanvas
           ref={canvasHandleRef}
           moduleSlug={cleanSlug}
           learnerName={learnerName}
           credentialId={credentialId}
           score={score}
+          issueDate={issueDate}
           onLoaded={() => setImageLoaded(true)}
         />
 
