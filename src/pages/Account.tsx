@@ -116,7 +116,7 @@ const Account = () => {
     }
 
 
-  const [activeCert, setActiveCert] = useState<{ slug: string; score?: number } | null>(null);
+   const [activeCert, setActiveCert] = useState<{ slug: string; score?: number; completed_at?: string } | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -370,7 +370,7 @@ const Account = () => {
                                    <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => setActiveCert({ slug: cert.module_slug, score: cert.score })}
+                     onClick={() => setActiveCert({ slug: cert.module_slug, score: cert.score, completed_at: cert.completed_at })}
                     className="rounded-full text-xs shrink-0"
                   >
                     View
@@ -382,15 +382,17 @@ const Account = () => {
           )}
         </div>
 
-           {activeCert && (
+                {activeCert && (
         <CertificateDialog
           open={!!activeCert}
           onOpenChange={(open) => !open && setActiveCert(null)}
           slug={activeCert.slug}
-          learnerName={f.full_name || f.display_name || 'FinLit Scholar'}
+          learnerName={f.full_name || f.display_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'FinLit Scholar'}
           score={activeCert.score}
+          issueDate={activeCert.completed_at}
         />
       )}
+
 
 
 
