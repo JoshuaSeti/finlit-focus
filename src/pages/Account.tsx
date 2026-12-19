@@ -95,44 +95,41 @@ const Account = () => {
 
     setWaLoading(true);
     try {
-      // 1. Generate live 1-tap verification token directly in browser
       const code = generateLinkCode();
       const tokenHash = await sha256Hex(code);
-      const expiresAt = new Date(Date.now() + 15 * 60_000).toISOString();
 
-      // 2. Store directly in whatsapp_link_tokens
-      const { error: tokenErr } = await supabase.from("whatsapp_link_tokens" as any).insert({
-        user_id: user.id,
-        token_hash: tokenHash,
-        expected_phone: fullPhone,
-        purpose: "change_number",
-        expires_at: expiresAt,
+      // Call the SECURITY DEFINER RPC so table RLS cannot block it
+      const { error: rpcErr } = await supabase.rpc('create_whatsapp_link_token' as any, {
+        p_phone: fullPhone,
+        p_code: code,
+        p_token_hash: tokenHash,
+        p_purpose: 'change_number',
       });
 
-      if (tokenErr) {
-        console.error("Token save error:", tokenErr);
+      if (rpcErr) {
+        throw new Error(rpcErr.message || 'Failed to register verification code.');
       }
 
       setWaSaved(true);
       toast({
-        title: "Opening WhatsApp...",
-        description: "Send the prefilled message to confirm your number!",
+        title: 'Opening WhatsApp...',
+        description: 'Send the prefilled message to confirm your number!',
       });
 
-      // 3. Open WhatsApp with the fresh live Ref code
       const prefill = `Hi Fin, I'm confirming my WhatsApp number on FinLit! [Ref: ${code}]`;
       const waUrl = `https://wa.me/260958213083?text=${encodeURIComponent(prefill)}`;
-      window.open(waUrl, "_blank", "noopener,noreferrer");
-
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
     } catch (err: any) {
       toast({
-        title: "Failed to update number",
-        description: err.message || "Please try again later.",
-        variant: "destructive",
+        title: 'Failed to update number',
+        description: err.message || 'Please try again later.',
+        variant: 'destructive',
       });
     } finally {
       setWaLoading(false);
     }
+  
+
   };
 
 
