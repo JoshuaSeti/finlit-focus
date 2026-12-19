@@ -242,12 +242,22 @@ if (allMods) {
           .eq('module_slug', slug)
           .maybeSingle();
 
-        if (p?.completed_at) {
+             if (p?.completed_at) {
           setExistingProgress({
             completedAt: p.completed_at,
             score: p.score ?? p.quiz_correct ?? null,
           });
+          if (p.score ?? p.quiz_correct) {
+            setCertScore(p.score ?? p.quiz_correct);
+          }
+          const savedName =
+            profileName ||
+            user.user_metadata?.full_name ||
+            user.email?.split('@')[0] ||
+            'FinLit Scholar';
+          setCertName(savedName);
         }
+
         if (p?.progress && Object.keys(p.progress as object).length) {
           localStorage.setItem(progressKey(slug), JSON.stringify(p.progress));
         }
@@ -625,15 +635,17 @@ if (allMods) {
         </AnimatePresence>
       )}
 
-      {/* Unified In-Place Certificate Modal */}
+           {/* Unified In-Place Certificate Modal */}
       <CertificateDialog
         open={certOpen}
         onOpenChange={setCertOpen}
         slug={slug}
-        learnerName={certName}
-        score={certScore ?? (mentorshipResult && personalResult ? Math.round((mentorshipResult.totalScore + personalResult.alignmentScore) / 2) : 85)}
+        learnerName={certName || profileName || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'FinLit Scholar'}
+        score={certScore ?? existingProgress?.score ?? (mentorshipResult && personalResult ? Math.round((mentorshipResult.totalScore + personalResult.alignmentScore) / 2) : 85)}
+        issueDate={existingProgress?.completedAt}
         nextModule={nextModule}
         onContinue={() => {
+
           setCertOpen(false);
           if (nextModule) {
             setSimulationStep('reading');
