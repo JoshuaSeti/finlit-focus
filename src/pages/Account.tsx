@@ -260,7 +260,7 @@ const Account = () => {
             </div>
             <div>
               <Label>Nickname (what Fin calls you)</Label>
-              <Input value={f.display_name} onChange={set('display_name')} maxLength={40} placeholder="e.g. Babz or Ba Ponono" />
+              <Input value={f.display_name} onChange={set('display_name')} maxLength={40} placeholder="e.g. Joseph, Babz or Ba Ponono" />
             </div>
 
             <div className="sm:col-span-2"><Label>Town (optional)</Label><Input value={f.town} onChange={set('town')} maxLength={40} placeholder="e.g. Kitwe" /></div>
