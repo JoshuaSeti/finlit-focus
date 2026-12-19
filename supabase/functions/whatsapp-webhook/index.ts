@@ -255,40 +255,19 @@ async function handleInbound(db: any, m: any, name: string | null) {
   } else if (m.type === 'text' && /^(stop|unsubscribe|cancel|end|quit)\W*$/i.test(text)) {
     patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
     reply = "Done, no more FinLit reminders from us. If you want them back, just send START.";
-  } else if (m.type === 'text' && /\[Ref:\s*(FL-[A-Z0-9]{6,20})\]/i.test(text)) {
-    // Secure 1-tap WhatsApp linking (Diagnostic & Account Settings)
-    const code = text.match(/\[Ref:\s*(FL-[A-Z0-9]{6,20})\]/i)![1].toUpperCase();
-    const tokenHash = await sha256Hex(code);
+   } else if (m.type === 'text' && /(connected my whatsapp|confirming my whatsapp|linked my whatsapp)/i.test(text)) {
+    const { data: contact } = await db
+      .from('whatsapp_contacts')
+      .select('user_id')
+      .eq('phone', phone)
+      .maybeSingle();
 
-    const { data: claimRows, error: claimErr } = await db.rpc('claim_whatsapp_link', {
-      p_token_hash: tokenHash,
-      p_phone: phone,
-    });
-    const claim = claimRows?.[0];
-
-    if (claimErr || !claim || claim.status === 'invalid_or_expired') {
-      reply = "That confirmation link has expired or was already used. Please go back to FinLit and tap the WhatsApp button again.";
-    } else if (claim.status === 'phone_mismatch') {
-      reply = `You entered +${claim.expected_phone} on FinLit, but messaged from +${phone}. Please update the number on FinLit and tap the link again.`;
+    if (contact?.user_id) {
+      reply = "Heyyy! 👋 Your WhatsApp is connected and active on FinLit!\n\nWhenever you finish a lesson, I'll send your certificate right here. Ask me any money question whenever you want to learn!";
     } else {
-      const isDiagnostic = claim.purpose === 'diagnostic';
-      const welcome = isDiagnostic
-        ? `Hi! 👋 I'm Fin, your FinLit study buddy on WhatsApp.\n\nYour number is linked! Whenever you complete a module, I'll send your certificate right here—and you can ask me any money question anytime.\n\nTap below to continue your placement test:`
-        : `Hi! 👋 I'm Fin, your FinLit study buddy on WhatsApp.\n\nYour new number is confirmed and active! Whenever you complete a module, I'll send your certificate right here. Ask me any money question whenever you want to learn!`;
-
-      const btnTitle = isDiagnostic ? 'Continue Test 📝' : 'Go to FinLit 📚';
-      const targetUrl = isDiagnostic ? 'https://finlit-zm.org/diagnostic' : 'https://finlit-zm.org/modules';
-
-      try {
-        const waId = await sendCtaUrlButton(phone, welcome, btnTitle, targetUrl);
-        await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: welcome });
-      } catch {
-        const fallbackText = `${welcome}\n\n👉 ${targetUrl}`;
-        const waId = await sendText(phone, fallbackText);
-        await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: fallbackText });
-      }
-      return;
+      reply = "Hi! 👋 This number isn't linked to a FinLit account yet. Open FinLit at https://finlit-zm.org/account to connect it in 1 tap.";
     }
+
   } else if (m.type === 'text' && /^start\W*$/i.test(text)) {
     patch = { opted_out_at: null, confirmed_at: now, paused_at: null, remind_learning: true };
     reply = "You're back in. We'll keep your FinLit reminders active. Send STOP any time to pause.";
