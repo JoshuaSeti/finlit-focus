@@ -123,8 +123,12 @@ const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
             onChange={(e) => setPhone(e.target.value)}
             className="flex-1 px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           />
-        </div>
+                </div>
       </div>
+
+      <p className="text-xs text-muted-foreground text-center">
+        When WhatsApp opens, tap send without changing the prefilled message so Fin can link your account.
+      </p>
 
       <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs space-y-1.5 text-amber-900 dark:text-amber-200">
         <p className="font-semibold">⚠️ How WhatsApp conversation rules work:</p>
