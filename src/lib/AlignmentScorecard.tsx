@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Award, Gamepad2, ArrowRight, Search, Compass, ArrowUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { haptics } from '@/lib/haptics';
@@ -234,10 +234,33 @@ export const AlignmentScorecard: React.FC<Props> = ({
   onEnterSimulator,
   onContinueNextLesson,
   onReturnToLessons,
+  onAskFin,
 }) => {
+
   const reduce = !!useReducedMotion();
   const aggregateScore = Math.min(100, Math.max(0, Math.round(score)));
   const finalTier = getScoreTier(aggregateScore);
+  const REVISION_PROMPTS = [
+    'Can you summarize the key takeaways from this lesson?',
+    'What real-life mistakes do people make with this topic in Zambia?',
+    'Quiz me on the main concept I just learned',
+    'How do I apply this to my budget this month?'
+   'How cool is the FinLit Team??',
+  ];
+
+  const [sampleIndex, setSampleIndex] = useState(0);
+  const [finQuery, setFinQuery] = useState('');
+  const [isFinFocused, setIsFinFocused] = useState(false);
+
+  useEffect(() => {
+    if (isFinFocused || finQuery.trim()) return;
+    const timer = window.setInterval(() => {
+      setSampleIndex((prev) => (prev + 1) % REVISION_PROMPTS.length);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [isFinFocused, finQuery]);
+
+  const currentRevisionPrompt = REVISION_PROMPTS[sampleIndex];
 
   const [particles, setParticles] = useState<Particle[]>([]);
 
@@ -347,14 +370,12 @@ export const AlignmentScorecard: React.FC<Props> = ({
             transition={{ delay: 0.18 }}
             className="w-full"
           >
-            <form
+                      <form
               onSubmit={(e) => {
                 e.preventDefault();
-                const inputEl = e.currentTarget.elements.namedItem('finQuery') as HTMLInputElement;
-                const val = inputEl?.value?.trim();
-                const fallback = `Can you summarize the key takeaways from this lesson so I can revise?`;
-                if (inputEl) inputEl.value = '';
-                if (onAskFin) onAskFin(val || fallback);
+                const text = finQuery.trim() || currentRevisionPrompt;
+                setFinQuery('');
+                if (onAskFin) onAskFin(text);
               }}
               className="group w-full h-11 flex items-center gap-2.5 pl-3.5 pr-1.5 rounded-full bg-muted/70 hover:bg-muted/90 border border-border/60 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-within:border-primary/50 focus-within:bg-muted"
             >
@@ -364,12 +385,34 @@ export const AlignmentScorecard: React.FC<Props> = ({
                 className="w-6 h-6 object-contain shrink-0"
               />
               <span className="font-semibold text-foreground text-sm shrink-0">Ask Fin</span>
-              <input
-                type="text"
-                name="finQuery"
-                placeholder="Ask anything to revise this lesson..."
-                className="flex-1 min-w-0 bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
-              />
+              
+              <div className="relative flex-1 min-w-0 flex items-center">
+                <input
+                  type="text"
+                  name="finQuery"
+                  value={finQuery}
+                  onFocus={() => setIsFinFocused(true)}
+                  onBlur={() => setIsFinFocused(false)}
+                  onChange={(e) => setFinQuery(e.target.value)}
+                  className="w-full bg-transparent text-xs text-foreground focus:outline-none relative z-10"
+                />
+
+                <AnimatePresence mode="wait">
+                  {!finQuery && (
+                    <motion.span
+                      key={sampleIndex}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: isFinFocused ? 0.3 : 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.35, ease: 'easeOut' }}
+                      className="pointer-events-none absolute inset-y-0 left-0 flex items-center select-none truncate text-xs text-muted-foreground pr-2"
+                    >
+                      {currentRevisionPrompt}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </div>
+
               <button
                 type="submit"
                 aria-label="Send question to Fin"
@@ -378,6 +421,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
                 <ArrowUp className="w-4 h-4" strokeWidth={2.5} />
               </button>
             </form>
+
           </motion.div>
 
 
