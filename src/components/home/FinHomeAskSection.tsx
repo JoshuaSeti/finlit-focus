@@ -124,13 +124,13 @@ export function FinHomeAskSection() {
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
         <div className="text-center space-y-3 mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <span>FinLit AI Mentor</span>
-          </div>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-muted/60 dark:bg-card/70 backdrop-blur-xl border border-border/60 shadow-[0_1px_2px_rgba(0,0,0,0.04)] text-[11px] font-medium tracking-wider uppercase text-muted-foreground">
+  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+  <span>Meet Fin</span>
+</div>
 
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-            Meet Fin. Your 24/7 Zambian Money Mentor.
+            Your 24/7 "Originally" Zambian Money Mentor.
           </h2>
 
           <p className="text-muted-foreground text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
