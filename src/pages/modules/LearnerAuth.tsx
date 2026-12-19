@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { Lock, Mail, User, AlertCircle } from 'lucide-react';
+import { Lock, Mail, User, AlertCircle, Smile } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +16,7 @@ const LearnerAuth = () => {
   const next = raw.startsWith('/') && !raw.startsWith('//') ? raw : '/modules';
   const [mode, setMode] = useState<'signin' | 'signup'>(params.get('mode') === 'signin' ? 'signin' : 'signup');
   const [fullName, setFullName] = useState('');
+  const [nickname, setNickname] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -43,14 +44,18 @@ const LearnerAuth = () => {
       return;
     }
 
-    const { data, error: signUpError } = await supabase.auth.signUp({
+       const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: `${window.location.origin}${next}`,
-        data: { full_name: fullName },
+        data: { 
+          full_name: fullName.trim(),
+          display_name: nickname.trim() || fullName.trim().split(/\s+/)[0],
+        },
       },
     });
+
     setIsLoading(false);
 
     if (signUpError) {
@@ -95,22 +100,41 @@ const LearnerAuth = () => {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === 'signup' && (
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Full name</Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                  <Input
-                    id="fullName"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Your name"
-                    className="pl-10"
-                  />
+                       {mode === 'signup' && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="fullName">Full name (for certificates)</Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    <Input
+                      id="fullName"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="e.g. Joseph Chabinga"
+                      className="pl-10"
+                    />
+                  </div>
                 </div>
-              </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="nickname">
+                    Nickname <span className="text-xs text-muted-foreground font-normal">(what Fin calls you)</span>
+                  </Label>
+                  <div className="relative">
+                    <Smile className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                    <Input
+                      id="nickname"
+                      value={nickname}
+                      onChange={(e) => setNickname(e.target.value)}
+                      placeholder="e.g. Joseph, Mwila, or Ba Ponono"
+                      className="pl-10"
+                    />
+                  </div>
+                </div>
+              </>
             )}
+
 
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
