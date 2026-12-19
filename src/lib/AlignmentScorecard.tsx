@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Award, Gamepad2, ArrowRight, Search, Compass } from 'lucide-react';
+import { Award, Gamepad2, ArrowRight, Search, Compass, ArrowUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { haptics } from '@/lib/haptics';
 
@@ -340,46 +340,46 @@ export const AlignmentScorecard: React.FC<Props> = ({
         <div className="w-full space-y-3 pt-2">
 
 
-          {/* Apple-Style Fin Revision Bar */}
+          {/* Apple-Style Fin Revision Bar (Matching Module Top Bar) */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.18 }}
-            className="relative"
+            className="w-full"
           >
-                      <form
+            <form
               onSubmit={(e) => {
                 e.preventDefault();
                 const inputEl = e.currentTarget.elements.namedItem('finQuery') as HTMLInputElement;
-                const query = inputEl?.value?.trim();
+                const val = inputEl?.value?.trim();
+                const fallback = `Can you summarize the key takeaways from this lesson so I can revise?`;
                 if (inputEl) inputEl.value = '';
-                if (onAskFin) {
-                  onAskFin(query || `Can you summarize the key principles from this lesson so I can revise?`);
-                }
+                if (onAskFin) onAskFin(val || fallback);
               }}
-              className="group relative flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-card/70 dark:bg-card/40 backdrop-blur-xl border border-border/80 shadow-sm hover:border-primary/40 focus-within:border-primary/60 transition-all"
+              className="group w-full h-11 flex items-center gap-2.5 pl-3.5 pr-1.5 rounded-full bg-muted/70 hover:bg-muted/90 border border-border/60 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all focus-within:border-primary/50 focus-within:bg-muted"
             >
-
-              <div className="w-7 h-7 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                <Compass className="w-4 h-4" />
-              </div>
-
+              <img
+                src="/finlit-logo.png"
+                alt="Fin"
+                className="w-6 h-6 object-contain shrink-0"
+              />
+              <span className="font-semibold text-foreground text-sm shrink-0">Ask Fin</span>
               <input
                 type="text"
                 name="finQuery"
-                placeholder={`Ask Fin anything to revise this lesson...`}
-                className="flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/80 focus:outline-none"
+                placeholder="Ask anything to revise this lesson..."
+                className="flex-1 min-w-0 bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
               />
-
               <button
                 type="submit"
-                className="px-2.5 py-1 rounded-full bg-muted/80 hover:bg-primary hover:text-primary-foreground text-[11px] font-semibold text-muted-foreground transition-all flex items-center gap-1 active:scale-95"
+                aria-label="Send question to Fin"
+                className="h-8 w-8 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center transition-transform group-hover:scale-105 active:scale-95"
               >
-                <span>Revise</span>
-                <span className="text-[10px] opacity-70">↵</span>
+                <ArrowUp className="w-4 h-4" strokeWidth={2.5} />
               </button>
             </form>
           </motion.div>
+
 
           
           {/* HERO ACTION: Claim Official Certificate */}
