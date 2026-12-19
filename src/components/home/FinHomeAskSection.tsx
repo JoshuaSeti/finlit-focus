@@ -22,6 +22,7 @@ export function FinHomeAskSection() {
   const [loading, setLoading] = useState(false);
   const [waitPhase, setWaitPhase] = useState<0 | 1 | 2>(0);
   const [promptsUsed, setPromptsUsed] = useState(0);
+  const isGuestExhausted = !user && remainingGuestPrompts <= 0;
   const [answer, setAnswer] = useState<string | null>(null);
   const [sources, setSources] = useState<{ title?: string; kind?: string }[]>([]);
   const [sampleIndex, setSampleIndex] = useState(0);
@@ -59,7 +60,7 @@ export function FinHomeAskSection() {
   }, [loading]);
 
   const remainingGuestPrompts = Math.max(0, MAX_GUEST_PROMPTS - promptsUsed);
-  const isGuestExhausted = !user && remainingGuestPrompts <= 0;
+  
 
   const handleAsk = async (promptToAsk?: string) => {
     const text = (promptToAsk || query).trim();
