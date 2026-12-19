@@ -88,28 +88,14 @@ const Account = () => {
 
     setWaLoading(true);
     try {
-      // 1. Unlink any previous phone row belonging to this user
-      await supabase
-        .from('whatsapp_contacts')
-        .update({ user_id: null })
-        .eq('user_id', user.id);
+      // Directly links the phone via SECURITY DEFINER (avoids RLS policy issues)
+      const { error: rpcErr } = await supabase.rpc('link_whatsapp_phone', {
+        p_phone: fullPhone,
+      });
 
-      // 2. Directly attach this phone number to the signed-in user
-      const { error: saveErr } = await supabase
-        .from('whatsapp_contacts')
-        .upsert(
-          {
-            phone: fullPhone,
-            user_id: user.id,
-            confirmed_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'phone' }
-        );
+      if (rpcErr) throw rpcErr;
 
-      if (saveErr) throw saveErr;
-
-      // 3. Immediately turn on the green checkmark
+      // Turn on the green checkmark
       setIsWaLinked(true);
       setWaSaved(true);
 
@@ -118,7 +104,6 @@ const Account = () => {
         description: 'Send the message to open your 24h chat window with Fin.',
       });
 
-      // 4. Open WhatsApp with a simple greeting (no verification code needed!)
       const prefill = `Hi Fin! 👋 I've connected my WhatsApp number to my FinLit account.`;
       const waUrl = `https://wa.me/260958213083?text=${encodeURIComponent(prefill)}`;
       window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -131,6 +116,7 @@ const Account = () => {
     } finally {
       setWaLoading(false);
     }
+
   };
 
 
