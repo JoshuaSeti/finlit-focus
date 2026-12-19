@@ -3,23 +3,23 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { haptics } from '@/lib/haptics';
 import { ArrowRight, Flame } from 'lucide-react';
-import { touchStreak, type Streak } from '@/lib/streak';
+import { touchStreak, onStreak, getCachedStreak, type Streak } from '@/lib/streak';
 
 interface ScreenProps {
   onContinue: () => void;
 }
 
 export const StreakCelebrationScreen: React.FC<ScreenProps> = ({ onContinue }) => {
-  const [streak, setStreak] = useState<Streak | null>(null);
+  const [streak, setStreak] = useState<Streak | null>(() => getCachedStreak());
 
   useEffect(() => {
-    // Powerful flame ignition rumble on entry
     haptics.streakIgnite();
+    const unsubscribe = onStreak(setStreak);
     touchStreak().then((s) => {
       if (s) setStreak(s);
     });
+    return unsubscribe;
   }, []);
-
 
   const currentCount = streak?.current ?? 1;
 
