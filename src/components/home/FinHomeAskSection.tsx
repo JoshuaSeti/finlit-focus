@@ -24,6 +24,19 @@ export function FinHomeAskSection() {
   const [promptsUsed, setPromptsUsed] = useState(0);
   const [answer, setAnswer] = useState<string | null>(null);
   const [sources, setSources] = useState<{ title?: string; kind?: string }[]>([]);
+  const [sampleIndex, setSampleIndex] = useState(0);
+  const [isFocused, setIsFocused] = useState(false);
+
+  // Cycle placeholder prompt every 4 seconds unless user is typing or focused
+  useEffect(() => {
+    if (isFocused || query.trim() || loading || isGuestExhausted) return;
+    const timer = window.setInterval(() => {
+      setSampleIndex((prev) => (prev + 1) % SAMPLE_PROMPTS.length);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [isFocused, query, loading, isGuestExhausted]);
+
+  const currentSample = SAMPLE_PROMPTS[sampleIndex];
 
   useEffect(() => {
     if (!user) {
@@ -142,18 +155,35 @@ export function FinHomeAskSection() {
               Ask Fin
             </span>
 
-            <input
-              type="text"
-              value={query}
-              disabled={isGuestExhausted || loading}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={
-                isGuestExhausted
-                  ? 'Free guest questions used. Unlock access below.'
-                  : 'Ask any Zambian money question...'
-              }
-              className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-foreground placeholder:text-muted-foreground/80 focus:outline-none disabled:opacity-60"
-            />
+                       <div className="relative flex-1 min-w-0 flex items-center">
+              <input
+                type="text"
+                value={query}
+                disabled={isGuestExhausted || loading}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                onChange={(e) => setQuery(e.target.value)}
+                className="w-full bg-transparent text-xs sm:text-sm text-foreground focus:outline-none disabled:opacity-60 relative z-10"
+              />
+
+              <AnimatePresence mode="wait">
+                {!query && (
+                  <motion.span
+                    key={isGuestExhausted ? 'exhausted' : sampleIndex}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: isFocused ? 0.3 : 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.35, ease: 'easeOut' }}
+                    className="pointer-events-none absolute inset-y-0 left-0 flex items-center select-none truncate text-xs sm:text-sm text-muted-foreground/80 pr-2"
+                  >
+                    {isGuestExhausted
+                      ? 'Free guest questions used. Unlock access below.'
+                      : currentSample}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </div>
+
 
             <button
               type="submit"
