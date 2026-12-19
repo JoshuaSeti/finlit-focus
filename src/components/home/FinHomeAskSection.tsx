@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Compass, ArrowRight, CheckCircle2, MessageSquare, Lock } from 'lucide-react';
+import { Compass, ArrowRight, CheckCircle2, MessageSquare, Lock, ArrowUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -125,16 +125,22 @@ export function FinHomeAskSection() {
         </div>
 
         <div className="relative">
-          <form
+                   <form
             onSubmit={(e) => {
               e.preventDefault();
               handleAsk();
             }}
-            className="group relative flex items-center gap-3 px-4 py-3 sm:py-3.5 rounded-2xl bg-card/80 dark:bg-card/50 backdrop-blur-2xl border border-border/80 shadow-xl hover:border-primary/40 focus-within:border-primary/60 transition-all"
+            className="group relative flex items-center gap-3 pl-4 pr-1.5 py-1.5 rounded-full bg-card/90 dark:bg-card/60 backdrop-blur-2xl border border-border/70 shadow-lg hover:border-primary/40 focus-within:border-primary/60 transition-all max-w-2xl mx-auto"
           >
-            <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-              <Compass className="w-5 h-5" />
-            </div>
+            <img
+              src="/finlit-logo.png"
+              alt="Fin"
+              className="w-7 h-7 object-contain shrink-0"
+            />
+
+            <span className="font-bold text-foreground text-sm sm:text-base shrink-0">
+              Ask Fin
+            </span>
 
             <input
               type="text"
@@ -143,27 +149,22 @@ export function FinHomeAskSection() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
                 isGuestExhausted
-                  ? 'Free guest questions used. Unlock full access below.'
-                  : 'Ask Fin any Zambian money question...'
+                  ? 'Free guest questions used. Unlock access below.'
+                  : 'Ask any Zambian money question...'
               }
-              className="flex-1 bg-transparent text-sm sm:text-base text-foreground placeholder:text-muted-foreground/80 focus:outline-none disabled:opacity-60"
+              className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-foreground placeholder:text-muted-foreground/80 focus:outline-none disabled:opacity-60"
             />
 
             <button
               type="submit"
               disabled={loading || !query.trim() || isGuestExhausted}
-              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
+              aria-label="Ask Fin"
+              className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-sm transition-transform hover:scale-105 active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
             >
-              {loading ? (
-                <span>Thinking…</span>
-              ) : (
-                <>
-                  <span>Ask Fin</span>
-                  <span className="text-xs opacity-80">↵</span>
-                </>
-              )}
+              <ArrowUp className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.5} />
             </button>
           </form>
+
 
           {!user && (
             <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-2 px-2">
