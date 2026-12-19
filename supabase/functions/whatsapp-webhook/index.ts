@@ -290,11 +290,27 @@ async function handleInbound(db: any, m: any, name: string | null) {
       return;
     }
   } else if (m.type === 'text' && /^start\W*$/i.test(text)) {
-    ...
+    patch = { opted_out_at: null, confirmed_at: now, paused_at: null, remind_learning: true };
+    reply = "You're back in. We'll keep your FinLit reminders active. Send STOP any time to pause.";
+  } else if (m.type === 'text' && isFriendlyReply(text)) {
+    const { data: c } = await db
+      .from('whatsapp_contacts')
+      .select('paused_at, remind_learning')
+      .eq('phone', phone)
+      .maybeSingle();
+    if (c?.paused_at) {
+      reply = "Your reminders were paused after a day without a reply. Send START and we'll switch them back on.";
+    } else if (c?.remind_learning) {
+      reply = FRIENDLY_REPLIES[Math.floor(Math.random() * FRIENDLY_REPLIES.length)];
+    } else {
+      await handleFinQuery(db, phone, text);
+      return;
+    }
   } else if (m.type === 'text' && text) {
     await handleFinQuery(db, phone, text);
     return;
   }
+
  else {
     reply = "I can only read text messages on WhatsApp right now. Type your question and I'll help!";
   }
