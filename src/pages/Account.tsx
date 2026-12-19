@@ -64,19 +64,7 @@ const Account = () => {
   }, [user?.id]);
 
 
-    const generateLinkCode = () => {
-    const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-    const bytes = new Uint8Array(8);
-    crypto.getRandomValues(bytes);
-    return "FL-" + Array.from(bytes).map((b) => chars[b % chars.length]).join("");
-  };
-
-  const sha256Hex = async (str: string) => {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  };
-
-  const handleUpdateWaPhone = async () => {
+      const handleUpdateWaPhone = async () => {
     if (!user?.id) return;
     const cleanDigits = waPhone.replace(/\D/g, "");
     let fullPhone = cleanDigits;
@@ -100,28 +88,38 @@ const Account = () => {
 
     setWaLoading(true);
     try {
-      const code = generateLinkCode();
-      const tokenHash = await sha256Hex(code);
+      // 1. Unlink any previous phone row belonging to this user
+      await supabase
+        .from('whatsapp_contacts')
+        .update({ user_id: null })
+        .eq('user_id', user.id);
 
-      // Call the SECURITY DEFINER RPC so table RLS cannot block it
-      const { error: rpcErr } = await supabase.rpc('create_whatsapp_link_token' as any, {
-        p_phone: fullPhone,
-        p_code: code,
-        p_token_hash: tokenHash,
-        p_purpose: 'change_number',
-      });
+      // 2. Directly attach this phone number to the signed-in user
+      const { error: saveErr } = await supabase
+        .from('whatsapp_contacts')
+        .upsert(
+          {
+            phone: fullPhone,
+            user_id: user.id,
+            confirmed_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'phone' }
+        );
 
-      if (rpcErr) {
-        throw new Error(rpcErr.message || 'Failed to register verification code.');
-      }
+      if (saveErr) throw saveErr;
 
+      // 3. Immediately turn on the green checkmark
+      setIsWaLinked(true);
       setWaSaved(true);
+
       toast({
-        title: 'Opening WhatsApp...',
-        description: 'Send the prefilled message to confirm your number!',
+        title: 'Number Linked! Opening WhatsApp...',
+        description: 'Send the message to open your 24h chat window with Fin.',
       });
 
-      const prefill = `Hi Fin, I'm confirming my WhatsApp number on FinLit! [Ref: ${code}]`;
+      // 4. Open WhatsApp with a simple greeting (no verification code needed!)
+      const prefill = `Hi Fin! 👋 I've connected my WhatsApp number to my FinLit account.`;
       const waUrl = `https://wa.me/260958213083?text=${encodeURIComponent(prefill)}`;
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     } catch (err: any) {
@@ -133,9 +131,8 @@ const Account = () => {
     } finally {
       setWaLoading(false);
     }
-  
-
   };
+
 
 
 
