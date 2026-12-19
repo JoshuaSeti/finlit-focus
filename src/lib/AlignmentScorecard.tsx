@@ -240,12 +240,12 @@ export const AlignmentScorecard: React.FC<Props> = ({
   const reduce = !!useReducedMotion();
   const aggregateScore = Math.min(100, Math.max(0, Math.round(score)));
   const finalTier = getScoreTier(aggregateScore);
-  const REVISION_PROMPTS = [
+    const REVISION_PROMPTS = [
     'Can you summarize the key takeaways from this lesson?',
     'What real-life mistakes do people make with this topic in Zambia?',
     'Quiz me on the main concept I just learned',
-    'How do I apply this to my budget this month?'
-   'How cool is the FinLit Team??',
+    'How do I apply this to my budget this month?', // <--- Add this comma
+    'How cool is the FinLit Team?',
   ];
 
   const [sampleIndex, setSampleIndex] = useState(0);
