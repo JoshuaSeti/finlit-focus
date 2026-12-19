@@ -304,16 +304,28 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
                 >
                   Open WhatsApp & Message Fin to Receive ›
                 </Button>
-              ) : waFailReason === 'no_number' ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => window.location.href = '/account'}
-                  className="w-full rounded-full font-semibold text-xs border-border/80"
-                >
-                  Link WhatsApp Number in Account ›
-                </Button>
+                         ) : waFailReason === 'no_number' ? (
+                <div className="flex flex-col sm:flex-row gap-2 w-full">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={sendToWhatsApp}
+                    className="flex-1 rounded-full font-semibold text-xs"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5 mr-1" />
+                    I've Linked It (Check Again)
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => window.location.href = '/account'}
+                    className="flex-1 rounded-full font-semibold text-xs text-muted-foreground"
+                  >
+                    Go to Account Settings ›
+                  </Button>
+                </div>
               ) : (
+
                 <Button
                   size="sm"
                   variant="outline"
