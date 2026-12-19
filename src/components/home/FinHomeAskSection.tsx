@@ -22,6 +22,7 @@ export function FinHomeAskSection() {
   const [loading, setLoading] = useState(false);
   const [waitPhase, setWaitPhase] = useState<0 | 1 | 2>(0);
   const [promptsUsed, setPromptsUsed] = useState(0);
+  const remainingGuestPrompts = Math.max(0, MAX_GUEST_PROMPTS - promptsUsed);
   const isGuestExhausted = !user && remainingGuestPrompts <= 0;
   const [answer, setAnswer] = useState<string | null>(null);
   const [sources, setSources] = useState<{ title?: string; kind?: string }[]>([]);
@@ -59,7 +60,7 @@ export function FinHomeAskSection() {
     };
   }, [loading]);
 
-  const remainingGuestPrompts = Math.max(0, MAX_GUEST_PROMPTS - promptsUsed);
+ 
   
 
   const handleAsk = async (promptToAsk?: string) => {
@@ -168,21 +169,24 @@ export function FinHomeAskSection() {
               />
 
               <AnimatePresence mode="wait">
-                {!query && (
-                  <motion.span
-                    key={isGuestExhausted ? 'exhausted' : sampleIndex}
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: isFocused ? 0.3 : 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.35, ease: 'easeOut' }}
-                    className="pointer-events-none absolute inset-y-0 left-0 flex items-center select-none truncate text-xs sm:text-sm text-muted-foreground/80 pr-2"
-                  >
-                    {isGuestExhausted
-                      ? 'Free guest questions used. Unlock access below.'
-                      : currentSample}
-                  </motion.span>
-                )}
-              </AnimatePresence>
+  {!query && (
+    <motion.span
+      key={isGuestExhausted ? 'exhausted' : sampleIndex}
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: isFocused ? 0.3 : 1, y: 0 }}
+      exit={{ opacity: 0, y: -4 }}
+      transition={{ duration: 0.35, ease: 'easeOut' }}
+      className="pointer-events-none absolute inset-y-0 left-0 right-2 flex items-center select-none text-xs sm:text-sm text-muted-foreground/80 overflow-hidden"
+    >
+      <span className="truncate block w-full">
+        {isGuestExhausted
+          ? 'Free guest questions used. Unlock access below.'
+          : currentSample}
+      </span>
+    </motion.span>
+  )}
+</AnimatePresence>
+
             </div>
 
 
