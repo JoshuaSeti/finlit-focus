@@ -254,8 +254,15 @@ const Account = () => {
             </div>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
-            <div><Label>Full name</Label><Input value={f.full_name} onChange={set('full_name')} maxLength={80} /></div>
-            <div><Label>Name others see</Label><Input value={f.display_name} onChange={set('display_name')} maxLength={40} placeholder="e.g. Mwila" /></div>
+                       <div>
+              <Label>Full name (for certificates)</Label>
+              <Input value={f.full_name} onChange={set('full_name')} maxLength={80} placeholder="e.g. Joseph Peter Chabinga" />
+            </div>
+            <div>
+              <Label>Nickname (what Fin calls you)</Label>
+              <Input value={f.display_name} onChange={set('display_name')} maxLength={40} placeholder="e.g. Babz or Ba Ponono" />
+            </div>
+
             <div className="sm:col-span-2"><Label>Town (optional)</Label><Input value={f.town} onChange={set('town')} maxLength={40} placeholder="e.g. Kitwe" /></div>
                     <div className="sm:col-span-2"><Label>Age</Label><Input type="number" inputMode="numeric" min={5} max={120} value={f.age} onChange={set('age')} placeholder="e.g. 24" /></div>
 
