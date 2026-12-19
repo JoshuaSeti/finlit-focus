@@ -405,7 +405,7 @@ export const AlignmentScorecard: React.FC<Props> = ({
                       animate={{ opacity: isFinFocused ? 0.3 : 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.35, ease: 'easeOut' }}
-                      className="pointer-events-none absolute inset-y-0 left-0 flex items-center select-none truncate text-xs text-muted-foreground pr-2"
+                      className="pointer-events-none absolute inset-y-0 left-0 right-2 flex items-center select-none truncate text-xs text-muted-foreground pr-2 overflow-hidden"
                     >
                       {currentRevisionPrompt}
                     </motion.span>
