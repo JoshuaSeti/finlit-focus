@@ -111,9 +111,10 @@ const Account = () => {
         description: err.message || 'Please try again later.',
         variant: 'destructive',
       });
-    } finally {
+       } finally {
       setWaLoading(false);
     }
+  }; 
 
 
    const [activeCert, setActiveCert] = useState<{ slug: string; score?: number; completed_at?: string } | null>(null);
