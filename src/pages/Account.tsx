@@ -88,14 +88,12 @@ const Account = () => {
 
     setWaLoading(true);
     try {
-      // Directly links the phone via SECURITY DEFINER (avoids RLS policy issues)
       const { error: rpcErr } = await supabase.rpc('link_whatsapp_phone', {
         p_phone: fullPhone,
       });
 
       if (rpcErr) throw rpcErr;
 
-      // Turn on the green checkmark
       setIsWaLinked(true);
       setWaSaved(true);
 
@@ -116,10 +114,6 @@ const Account = () => {
     } finally {
       setWaLoading(false);
     }
-
-  };
-
-
 
 
   const [activeCert, setActiveCert] = useState<{ slug: string; score?: number } | null>(null);
