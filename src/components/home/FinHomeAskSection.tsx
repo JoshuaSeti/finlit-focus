@@ -197,32 +197,32 @@ export function FinHomeAskSection() {
           </form>
 
 
-          {!user && (
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-2 px-2">
-              <span>
-                {isGuestExhausted ? (
-                  <span className="text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
-                    <Lock className="w-3 h-3" />
-                    2 of 2 free questions used
-                  </span>
-                ) : (
-                  <span>
-                    {remainingGuestPrompts} free {remainingGuestPrompts === 1 ? 'question' : 'questions'} remaining for
-                    first-time visitors
-                  </span>
-                )}
-              </span>
-              <a
-                href="https://wa.me/260958213083"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-primary transition-colors flex items-center gap-1"
-              >
-                <MessageSquare className="w-3 h-3 text-emerald-500" />
-                <span>Chat on WhatsApp</span>
-              </a>
-            </div>
-          )}
+         {!user && (
+  <div className="max-w-2xl mx-auto flex items-center justify-between text-[11px] text-muted-foreground mt-2.5 px-4">
+    <span>
+      {isGuestExhausted ? (
+        <span className="text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+          <Lock className="w-3 h-3" />
+          2 of 2 free questions used
+        </span>
+      ) : (
+        <span>
+          {remainingGuestPrompts} free {remainingGuestPrompts === 1 ? 'question' : 'questions'} remaining for first-time visitors
+        </span>
+      )}
+    </span>
+    <a
+      href="https://wa.me/260958213083"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="hover:text-primary transition-colors flex items-center gap-1"
+    >
+      <MessageSquare className="w-3 h-3 text-emerald-500" />
+      <span>Chat on WhatsApp</span>
+    </a>
+  </div>
+)}
+
         </div>
 
         {/* Calm Apple-style progress assurance when HIGH thinking takes a moment */}
@@ -246,30 +246,14 @@ export function FinHomeAskSection() {
           )}
         </AnimatePresence>
 
-        {!isGuestExhausted && !loading && (
-          <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
-            {SAMPLE_PROMPTS.map((prompt) => (
-              <button
-                key={prompt}
-                onClick={() => {
-                  setQuery(prompt);
-                  handleAsk(prompt);
-                }}
-                className="text-xs px-3 py-1.5 rounded-full bg-card/60 dark:bg-card/40 border border-border/60 hover:border-primary/40 text-muted-foreground hover:text-foreground transition-all shadow-2xs text-left"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-        )}
-
+        
         <AnimatePresence>
           {answer && (
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="mt-6 p-5 sm:p-6 rounded-2xl bg-card border border-border shadow-sm space-y-4"
+             className="mt-6 max-w-2xl mx-auto p-5 sm:p-6 rounded-2xl bg-card border border-border shadow-sm space-y-4"
             >
               <div className="flex items-center gap-2.5 text-xs text-primary font-semibold">
                 <span className="w-2 h-2 rounded-full bg-primary" />
