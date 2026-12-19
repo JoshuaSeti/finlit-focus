@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Link, useNavigate } from 'react-router-dom';
-import { Award, Phone, ExternalLink } from 'lucide-react';
+import { Award, Phone, ExternalLink, Check } from 'lucide-react';
 import { CertificateDialog } from '@/components/certificates/CertificateDialog';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
@@ -37,14 +37,15 @@ const Account = () => {
   const [pw, setPw] = useState({ a: '', b: '' });
   const [busy, setBusy] = useState(false);
    const [certificates, setCertificates] = useState<Array<{ module_slug: string; completed_at: string; score?: number }>>([]);
-    const [waPhone, setWaPhone] = useState('');
+   const [waPhone, setWaPhone] = useState('');
   const [waLoading, setWaLoading] = useState(false);
   const [waSaved, setWaSaved] = useState(false);
+  const [isWaLinked, setIsWaLinked] = useState(false);
 
   // Load existing linked WhatsApp number
   useEffect(() => {
     if (!user?.id) return;
-       const fetchWaContact = async () => {
+    const fetchWaContact = async () => {
       const { data } = await supabase
         .from('whatsapp_contacts')
         .select('phone')
@@ -53,11 +54,15 @@ const Account = () => {
 
       if (data?.phone) {
         setWaPhone(data.phone.startsWith('260') ? `+${data.phone}` : data.phone);
+        setIsWaLinked(true);
+      } else {
+        setIsWaLinked(false);
       }
     };
 
     fetchWaContact();
   }, [user?.id]);
+
 
     const generateLinkCode = () => {
     const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -412,15 +417,28 @@ const Account = () => {
 
 
 
-              {/* WhatsApp Fin Study Buddy Card */}
+                   {/* WhatsApp Fin Study Buddy Card */}
         <div className="bg-card rounded-2xl p-6 shadow-soft space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-              <Phone className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-semibold text-foreground">WhatsApp Study Buddy</h2>
-              <p className="text-xs text-muted-foreground">Receive certificates and message Fin directly on WhatsApp</p>
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                <Phone className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="font-semibold text-foreground">WhatsApp Study Buddy</h2>
+                  {isWaLinked ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      <Check className="w-3 h-3" /> Linked
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground">
+                      Not linked
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">Receive certificates and message Fin directly on WhatsApp</p>
+              </div>
             </div>
           </div>
 
@@ -448,10 +466,16 @@ const Account = () => {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Updating your number opens WhatsApp with a prefilled greeting to Fin so your new number is verified.
+              When WhatsApp opens, tap send without changing the prefilled message so Fin can link your account.
             </p>
+            {isWaLinked && (
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5 pt-1">
+                <Check className="w-3.5 h-3.5 shrink-0" /> Your WhatsApp is linked. Fin will deliver earned certificates here.
+              </p>
+            )}
           </div>
         </div>
+
 
 
         <div className="bg-card rounded-2xl p-6 shadow-soft space-y-4">
