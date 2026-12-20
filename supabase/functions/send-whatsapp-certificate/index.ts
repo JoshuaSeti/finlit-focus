@@ -15,10 +15,10 @@ Deno.serve(async (req) => {
 
     const { userId, credentialId, moduleSlug, learnerName, score, imageUrl } = await req.json();
 
-    // 1. Look up learner's WhatsApp number
+       // 1. Look up learner's WhatsApp number and 24-hour inbound timestamp
     const { data: contact } = await db
       .from('whatsapp_contacts')
-      .select('phone')
+      .select('phone, last_inbound_at')
       .eq('user_id', userId)
       .maybeSingle();
 
@@ -33,6 +33,22 @@ Deno.serve(async (req) => {
     }
 
     const cleanPhone = contact.phone.replace(/\D/g, '');
+
+    // Check WhatsApp's 24-hour customer care window
+    const lastInbound = contact.last_inbound_at ? new Date(contact.last_inbound_at).getTime() : 0;
+    const windowOpen = lastInbound > 0 && (Date.now() - lastInbound) < 24 * 3600 * 1000;
+
+    if (!windowOpen) {
+      return new Response(JSON.stringify({
+        ok: false,
+        reason: 'window_expired',
+        phone: cleanPhone,
+        message: "WhatsApp's 24-hour window has expired. Message Fin on WhatsApp first to receive your certificate.",
+      }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
 
     // 2. Check if this certificate was ALREADY successfully delivered
 const { data: existing } = await db
