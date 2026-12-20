@@ -241,7 +241,7 @@ if (allMods) {
         await shareSessionWithSimulator();
         const { data: p } = await supabase
           .from('module_progress')
-          .select('progress, completed_at, score, quiz_correct')
+         .select('progress, completed_at, quiz_correct')
           .eq('user_id', user.id)
           .eq('module_slug', slug)
           .maybeSingle();
