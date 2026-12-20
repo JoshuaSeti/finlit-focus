@@ -22,6 +22,7 @@ const LearnerAuth = () => {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [greetingTone, setGreetingTone] = useState<'friendly' | 'professional'>('friendly');
 
   useEffect(() => {
     if (!authLoading && user) navigate(next, { replace: true });
@@ -44,17 +45,19 @@ const LearnerAuth = () => {
       return;
     }
 
-       const { data, error: signUpError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${window.location.origin}${next}`,
-        data: { 
-          full_name: fullName.trim(),
-          display_name: nickname.trim() || fullName.trim().split(/\s+/)[0],
-        },
-      },
-    });
+     const { data, error: signUpError } = await supabase.auth.signUp({
+  email,
+  password,
+  options: {
+    emailRedirectTo: `${window.location.origin}${next}`,
+    data: { 
+      full_name: fullName.trim(),
+      display_name: nickname.trim() || fullName.trim().split(/\s+/)[0],
+      greeting_tone: greetingTone,
+    },
+  },
+});
+
 
     setIsLoading(false);
 
@@ -151,6 +154,33 @@ const LearnerAuth = () => {
                 />
               </div>
             </div>
+<div className="space-y-2">
+  <Label className="text-xs text-muted-foreground">Fin's Greeting Tone</Label>
+  <div className="grid grid-cols-2 gap-2">
+    <button
+      type="button"
+      onClick={() => setGreetingTone('friendly')}
+      className={`py-2 px-3 text-xs rounded-xl font-medium border transition-colors ${
+        greetingTone === 'friendly'
+          ? 'border-primary bg-primary/10 text-primary font-semibold'
+          : 'border-border bg-background text-muted-foreground hover:bg-muted/50'
+      }`}
+    >
+      Friendly & Casual
+    </button>
+    <button
+      type="button"
+      onClick={() => setGreetingTone('professional')}
+      className={`py-2 px-3 text-xs rounded-xl font-medium border transition-colors ${
+        greetingTone === 'professional'
+          ? 'border-primary bg-primary/10 text-primary font-semibold'
+          : 'border-border bg-background text-muted-foreground hover:bg-muted/50'
+      }`}
+    >
+      Strictly Professional
+    </button>
+  </div>
+</div>
 
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
