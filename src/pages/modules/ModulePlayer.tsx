@@ -265,7 +265,7 @@ if (allMods) {
             user.email?.split('@')[0] ||
             'FinLit Scholar';
           setCertName(savedName);
-        }
+        
 
         if (p?.progress && Object.keys(p.progress as object).length) {
           localStorage.setItem(progressKey(slug), JSON.stringify(p.progress));
