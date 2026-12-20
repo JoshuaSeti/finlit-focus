@@ -4,7 +4,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
-import { explicitRecipients } from './recipients.ts';
 
 const MAX_RECIPIENTS = 200; // safety cap per send
 const MAX_HTML = 300000;
@@ -59,95 +58,145 @@ const BORDER = '#E5EBE7';
 // Strips HTML tags and collapses whitespace to create the plain-text alternative
 function htmlToPlainText(html: string): string {
   return html
+    .replace(/<head>[\s\S]*?<\/head>/gi, '')
+    .replace(/<!--pre-->[\s\S]*?<!--\/pre-->/g, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
     .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<a\s+[^>]*href=["']([^"']*)["'][^>]*>(.*?)<\/a>/gi, '$2 ($1)')
+    .replace(/<a\s+[^>]*href=["']([^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi, (_m, href: string, label: string) => {
+      const t = label.replace(/<[^>]+>/g, '').trim();
+      return t && t !== href ? `${t} (${href})` : href;
+    })
+    .replace(/<li[^>]*>/gi, '- ')
     .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/p>/gi, '\n\n')
-    .replace(/<\/tr>/gi, '\n')
+    .replace(/<\/(li|tr)>/gi, '\n')
+    .replace(/<\/(p|h1|h2|h3|table)>/gi, '\n\n')
+    .replace(/<\/td>/gi, ' ')
     .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/gi, ' ')
+    .replace(/&nbsp;|&zwnj;/gi, ' ')
+    .replace(/&middot;/gi, '·')
     .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
     .replace(/&#39;/gi, "'")
+    .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
 
+// ---------- FinLit email design: soft green page, white rounded card, Apple-style type, one small logo ----------
+// Writing in the message box (plain text with a few simple marks):
+//   # Headline            first line only: the big title (otherwise the subject is the title)
+//   ## Section heading
+//   - bullet               1. numbered step (lines under it belong to that step)
+//   > highlighted note     ~ small grey note (reasons, fine print)
+//   [[Button text]](https://link)   a green button      **bold**     [link text](https://link)
+// A blank line starts a new paragraph.
+const EMAIL = {
+  font: "-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Segoe UI',Roboto,Helvetica,Arial,sans-serif",
+  page: '#EAF5EC', ink: '#1D1D1F', body: '#3A3A3C', muted: '#6E6E73',
+  green: '#3ADF4A', greenInk: '#0B2A12', link: '#1B8A38', soft: '#F1FAF3', hair: '#D9EBDD',
+};
+
+const emailInline = (escaped: string) =>
+  escaped
+    .replace(/\*\*(.+?)\*\*/g, `<strong style="font-weight:600;color:${EMAIL.ink}">$1</strong>`)
+    .replace(/\[([^\]\[]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, `<a href="$2" style="color:${EMAIL.link};text-decoration:underline">$1</a>`);
+
+const emailPill = (text: string, url: string) =>
+  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 22px"><tr><td align="center" bgcolor="${EMAIL.green}" style="background:${EMAIL.green};border-radius:980px"><a href="${url}" style="display:inline-block;padding:14px 30px;font-family:${EMAIL.font};font-size:16px;font-weight:600;line-height:1;color:${EMAIL.greenInk};text-decoration:none;border-radius:980px">${text}</a></td></tr></table>`;
+
+function emailBlocks(message: string): { headline: string | null; html: string } {
+  let headline: string | null = null;
+  const out: string[] = [];
+  const e = (s: string) => emailInline(esc(s));
+
+  const render = (lines: string[]) => {
+    const first = lines[0];
+    const button = lines.length === 1 ? first.match(/^\[\[(.+?)\]\]\((https?:\/\/[^\s)]+)\)$/) : null;
+    if (button) { out.push(emailPill(esc(button[1]), esc(button[2]))); return; }
+    if (/^##\s+/.test(first)) {
+      out.push(`<h2 style="margin:30px 0 10px;font-family:${EMAIL.font};font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-0.3px;color:${EMAIL.ink}">${e(first.replace(/^##\s+/, ''))}</h2>`);
+      if (lines.length > 1) render(lines.slice(1));
+      return;
+    }
+    if (/^\d+\.\s+/.test(first)) {
+      const items: string[][] = [];
+      lines.forEach((l) => {
+        const m = l.match(/^\d+\.\s+(.*)$/);
+        if (m) items.push([m[1]]);
+        else items[items.length - 1]?.push(l);
+      });
+      out.push(`<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:4px 0 14px">${items.map((it, i) =>
+        `<tr><td valign="top" width="30" style="width:30px;padding:0 14px 16px 0"><div style="width:28px;height:28px;line-height:28px;border-radius:14px;background:${EMAIL.soft};border:1px solid ${EMAIL.hair};text-align:center;font-family:${EMAIL.font};font-size:14px;font-weight:600;color:${EMAIL.link}">${i + 1}</div></td><td valign="top" style="padding:3px 0 16px;font-family:${EMAIL.font};font-size:16px;line-height:1.55;color:${EMAIL.body}">${e(it.join('\n')).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>`);
+      return;
+    }
+    if (lines.every((l) => /^[-•]\s+/.test(l))) {
+      out.push(`<ul style="margin:0 0 18px;padding-left:22px;font-family:${EMAIL.font};font-size:16px;line-height:1.6;color:${EMAIL.body}">${lines.map((l) => `<li style="margin:0 0 8px">${e(l.replace(/^[-•]\s+/, ''))}</li>`).join('')}</ul>`);
+      return;
+    }
+    if (lines.every((l) => /^>\s?/.test(l))) {
+      out.push(`<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:6px 0 22px"><tr><td style="background:${EMAIL.soft};border:1px solid ${EMAIL.hair};border-radius:14px;padding:16px 18px;font-family:${EMAIL.font};font-size:15px;line-height:1.55;color:${EMAIL.body}">${e(lines.map((l) => l.replace(/^>\s?/, '')).join('\n')).replace(/\n/g, '<br>')}</td></tr></table>`);
+      return;
+    }
+    if (/^~\s+/.test(first)) {
+      out.push(`<p style="margin:22px 0 0;font-family:${EMAIL.font};font-size:13px;line-height:1.55;color:${EMAIL.muted}">${e(lines.map((l) => l.replace(/^~\s+/, '')).join('\n')).replace(/\n/g, '<br>')}</p>`);
+      return;
+    }
+    out.push(`<p style="margin:0 0 18px;font-family:${EMAIL.font};font-size:16px;line-height:1.6;color:${EMAIL.body}">${e(lines.join('\n')).replace(/\n/g, '<br>')}</p>`);
+  };
+
+  message.replace(/\r/g, '').trim().split(/\n{2,}/).forEach((raw, i) => {
+    const lines = raw.split('\n').map((l) => l.trimEnd()).filter((l) => l.trim());
+    if (!lines.length) return;
+    if (i === 0 && lines.length === 1 && /^#\s+/.test(lines[0])) { headline = esc(lines[0].replace(/^#\s+/, '').trim()); return; }
+    render(lines);
+  });
+  return { headline, html: out.join('') };
+}
+
 function renderBranded(subject: string, message: string, buttonText?: string | null, buttonUrl?: string | null) {
-  const paragraphs = esc(message)
-    .split(/\n{2,}/)
-    .map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${TEXT}">${p.replace(/\n/g, '<br>')}</p>`)
-    .join('');
-
-  const button =
-    buttonText && buttonUrl
-      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0 24px">
-           <tr>
-             <td style="background:${GREEN};border-radius:8px">
-               <a href="${esc(buttonUrl)}" style="display:inline-block;padding:12px 24px;font-size:14px;font-weight:700;color:${DARK};text-decoration:none;border-radius:8px">
-                 ${esc(buttonText)} &rarr;
-               </a>
-             </td>
-           </tr>
-         </table>`
-      : '';
-
+  const { headline, html } = emailBlocks(message);
+  const button = buttonText && buttonUrl ? emailPill(esc(buttonText), esc(buttonUrl)) : '';
+  const preheader = esc(
+    message.replace(/\[\[(.+?)\]\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^(#+|>|~|-|\d+\.)\s*/gm, '')
+      .replace(/\*\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 110),
+  );
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${esc(subject)}</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>${esc(subject)}</title>
+<style>
+@media (max-width:600px){.fl-card{padding:28px 22px 24px !important}.fl-h1{font-size:27px !important}}
+</style>
 </head>
-<body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;padding:20px 14px">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="580" cellpadding="0" cellspacing="0" style="width:100%;max-width:580px;text-align:left">
-          <!-- Top subtle green accent bar -->
-          <tr>
-            <td style="height:3px;background:${GREEN};border-radius:2px 2px 0 0"></td>
-          </tr>
-          <!-- Clean Masthead -->
-          <tr>
-            <td style="padding:24px 0 20px;border-bottom:1px solid ${BORDER}">
-              <table role="presentation" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td style="padding-right:12px">
-                    <img src="${esc(LOGO)}" width="32" height="32" alt="FinLit" style="display:block;border-radius:6px">
-                  </td>
-                  <td>
-                    <span style="font-size:16px;font-weight:700;color:${DARK};letter-spacing:-0.2px">FinLit Zambia</span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Main Content -->
-          <tr>
-            <td style="padding:28px 0 16px">
-              <h1 style="margin:0 0 18px;font-size:21px;font-weight:700;line-height:1.3;color:${DARK};letter-spacing:-0.4px">
-                ${esc(subject)}
-              </h1>
-              ${paragraphs}
-              ${button}
-            </td>
-          </tr>
-          <!-- Minimalist Corporate Footer -->
-          <tr>
-            <td style="padding:24px 0 16px;border-top:1px solid ${BORDER};font-size:12px;line-height:1.6;color:${MUTED}">
-              <p style="margin:0 0 4px"><strong>FinLit Zambia</strong> &middot; Learn it. Earn it. Lead it.</p>
-              <p style="margin:0 0 6px">Lusaka, Zambia &middot; Phone: +260 965098112 &middot; <a href="${SITE}" style="color:${MUTED};text-decoration:underline">finlit-zm.org</a></p>
-              <p style="margin:0;font-size:11px;color:#94A099">You received this because of your communication with FinLit Zambia. Reply to this email if you need direct assistance.</p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
+<body style="margin:0;padding:0;background:${EMAIL.page};-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:${EMAIL.page}"><!--pre-->${preheader}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;<!--/pre--></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${EMAIL.page}" style="background:${EMAIL.page}">
+<tr><td align="center" style="padding:32px 14px 36px">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px">
+<tr><td style="padding:0 6px 18px">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="padding-right:10px"><img src="${esc(LOGO)}" width="34" height="34" alt="FinLit" style="display:block;border-radius:9px"></td>
+<td style="font-family:${EMAIL.font};font-size:18px;font-weight:700;letter-spacing:-0.3px;color:${EMAIL.ink}">FinLit</td>
+</tr></table>
+</td></tr>
+<tr><td class="fl-card" style="background:#FFFFFF;border:1px solid ${EMAIL.hair};border-radius:22px;padding:38px 38px 32px">
+<h1 class="fl-h1" style="margin:0 0 22px;font-family:${EMAIL.font};font-size:31px;line-height:1.14;font-weight:700;letter-spacing:-0.7px;color:${EMAIL.ink}">${headline ?? esc(subject)}</h1>
+${html}${button}
+</td></tr>
+<tr><td align="center" style="padding:22px 12px 0;font-family:${EMAIL.font};font-size:12px;line-height:1.6;color:${EMAIL.muted}">
+<strong style="font-weight:600">FinLit Zambia</strong> &middot; Learn it. Earn it. Lead it.<br>
+Lusaka, Zambia &middot; <a href="https://www.finlit-zm.org" style="color:${EMAIL.muted};text-decoration:underline">finlit-zm.org</a><br>
+You received this because of your communication with FinLit Zambia. Just reply if you need help.
+</td></tr>
+</table>
+</td></tr>
+</table>
 </body>
 </html>`;
 }
@@ -351,24 +400,18 @@ Deno.serve(async (req) => {
         knownCommunityEmails.set(norm, norm);
         if (!nameByEmail.has(norm) && a.applicant_name) nameByEmail.set(norm, firstNameOf(a.applicant_name));
       });
-      if (contactId) {
-        const { data: matchedContact, error: contactError } = await db.from('contact_submissions')
-          .select('id, email, contact_name').eq('id', contactId).maybeSingle();
-        if (contactError) return json({ error: 'Could not look up the contact. Please try again.' }, 500);
-        if (matchedContact?.email) {
-          list = [matchedContact.email.trim().toLowerCase()];
-          nameByEmail.set(list[0], firstNameOf(matchedContact.contact_name));
-        } else if (!(emails ?? '').trim()) {
-          return json({ error: 'This contact is no longer available. Enter an email address to send directly.' }, 404);
-        }
-      }
-      if (!list.length) {
+         if (contactId) {
+        const matchedContact = (contactRows ?? []).find((c) => c.id === contactId);
+        if (!matchedContact?.email) return json({ error: 'Contact submission not found.' }, 404);
+        list = [matchedContact.email.trim().toLowerCase()];
+      } else {
         const emailCheck = z.string().email();
-        const { invalid: bad, recipients } = explicitRecipients(emails ?? '', (email) => emailCheck.safeParse(email).success);
+        const requested = (emails ?? '').split(/[\s,;]+/).map((e) => e.trim()).filter(Boolean);
+        const bad = requested.filter((e) => !emailCheck.safeParse(e).success);
         if (bad.length) return json({ error: `These don't look like valid email addresses: ${bad.slice(0, 5).join(', ')}` });
         
         // Allow any valid email for admins (cap 200)
-        list = recipients;
+        list = requested.map((e) => e.toLowerCase());
       }
 
 
@@ -387,7 +430,7 @@ Deno.serve(async (req) => {
     if (list.length > MAX_RECIPIENTS) {
       return json({ error: `That is ${list.length} people, and the limit per send is ${MAX_RECIPIENTS}. Please send in smaller groups.` });
     }
-    if (dryRun) return json({ ok: true, count: list.length, recipients: list });
+    if (dryRun) return json({ ok: true, count: list.length });
 
     const apiKey = Deno.env.get('BIRD_API_KEY');
     if (!apiKey) return json({ error: 'Email is not set up yet: BIRD_API_KEY is missing.' });

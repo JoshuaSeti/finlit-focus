@@ -44,7 +44,6 @@ const prettify = (k: string) => k.replace(/_/g, ' ').replace(/^./, (c) => c.toUp
 const AdminSendEmail = () => {
   const { toast } = useToast();
   const [params] = useSearchParams();
-  // The visible addresses are authoritative; a stale contact URL must not override them.
   const contactId = params.get('contact');
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -214,7 +213,7 @@ const AdminSendEmail = () => {
   };
 
   const send = async (dryRun: boolean, test = false) =>
-    invoke({ audience, emails, from: fromEmail || undefined, dryRun, test, ...content() });
+    invoke({ audience, emails, contactId: contactId || undefined, from: fromEmail || undefined, dryRun, test, ...content() });
 
   const handleTest = async () => {
     setIsSending(true);
@@ -237,9 +236,7 @@ const AdminSendEmail = () => {
     setIsSending(true);
     try {
       const preview = await send(true);
-      const recipientDetails = audience === 'custom' && preview.recipients?.length
-        ? `\n\n${preview.recipients.join('\n')}` : '';
-      const ok = window.confirm(`Send this email to ${preview.count} ${preview.count === 1 ? 'person' : 'people'}?${recipientDetails}`);
+      const ok = window.confirm(`Send this email to ${preview.count} ${preview.count === 1 ? 'person' : 'people'}?`);
       if (!ok) return;
       const result = await send(false);
       if (result.failed?.length) {
@@ -250,12 +247,8 @@ const AdminSendEmail = () => {
         });
       } else {
         toast({ title: `Email sent to ${result.sent} ${result.sent === 1 ? 'person' : 'people'}` });
-        if (contactId && audience === 'custom' && result.sent > 0) {
-          const recipients = preview.recipients ?? [];
-          if (recipients.length) {
-            await supabase.from('contact_submissions').update({ status: 'contacted' })
-              .eq('id', contactId).eq('status', 'new').in('email', recipients);
-          }
+        if (contactId) {
+          await supabase.from('contact_submissions').update({ status: 'contacted' }).eq('id', contactId);
         }
         setSubject('');
         setMessage('');
@@ -388,8 +381,10 @@ const AdminSendEmail = () => {
             <div className="space-y-2">
               <Label htmlFor="message">Message</Label>
               <Textarea id="message" rows={8} maxLength={10000} value={message} onChange={(e) => setMessage(e.target.value)} />
-              <p className="text-xs text-muted-foreground">
-                It's placed in the FinLit email design with the logo. Leave a blank line between paragraphs.
+              <p className="text-xs text-muted-foreground whitespace-pre-line">
+                {`It goes into the FinLit email design (soft green page, white card, your logo). Leave a blank line between paragraphs.
+# Big headline (first line)   ## Section heading   - bullet   1. numbered step   > highlighted note   ~ small grey note
+**bold**   [link text](https://...)   [[Button text]](https://...) for a green button`}
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
