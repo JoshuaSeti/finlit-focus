@@ -91,6 +91,14 @@ async function sendWithButtonFallback(
   }
   await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind, body: bodyText });
 }
+const sendWhatsAppMediaMessage = (to: string, link: string, caption?: string) =>
+  waPost({
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to,
+    type: 'image',
+    image: { link, caption },
+  });
 
 function bodyOf(m: any): string {
   switch (m?.type) {
