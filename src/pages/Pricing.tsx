@@ -20,7 +20,7 @@ export default function Pricing() {
             Unlock Every FinLit Lesson & Study Buddy
           </h1>
           <p className="text-muted-foreground text-sm md:text-base max-w-lg mx-auto">
-            A single K20 mobile money payment gives you 30 days of full access to all lessons, skill simulations, certificates, and Fin on WhatsApp.
+            A single K20 mobile money payment gives you 30 days of full access to all lessons, skill simulations, certificates, and Fin AI on WhatsApp.
           </p>
         </div>
 
@@ -36,7 +36,7 @@ export default function Pricing() {
                 </li>
                 <li className="flex items-start gap-3 text-foreground">
                   <MessageCircle className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                  <span><strong>Unlimited Fin guidance</strong> anytime on WhatsApp to ask real-world money questions.</span>
+                  <span><strong>Unlimited Fin AI guidance</strong> anytime on WhatsApp to ask real-world money questions.</span>
                 </li>
                 <li className="flex items-start gap-3 text-foreground">
                   <Award className="w-5 h-5 text-primary shrink-0 mt-0.5" />
