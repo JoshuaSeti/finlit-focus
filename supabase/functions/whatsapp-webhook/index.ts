@@ -233,7 +233,9 @@ async function handleInbound(db: any, m: any, name: string | null) {
   
   
   // Handle manual re-engagement certificate claim
-const claimMatch = body.match(/\[Claim:\s*([A-Za-z0-9-_]+)\]/i);
+const rawMsg = payload || text;
+const claimMatch = rawMsg.match(/\[Claim:\s*([A-Za-z0-9-_]+)\]/i);
+
 if (claimMatch) {
   const credId = claimMatch[1];
   const { data: contact } = await db.from('whatsapp_contacts').select('user_id').eq('phone', phone).maybeSingle();
