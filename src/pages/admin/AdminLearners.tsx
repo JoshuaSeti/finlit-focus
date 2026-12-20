@@ -6,6 +6,10 @@ import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Coins, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
+import { ShieldCheck, Loader2 } from 'lucide-react';
+
 
 type Learner = {
   user_id: string; name: string; email: string; avatar: string | null; town: string | null; age: number | null; created_at: string;
@@ -36,7 +40,41 @@ export default function AdminLearners() {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<Learner | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
+    const { toast } = useToast();
+  const [granting, setGranting] = useState(false);
 
+  const handleGrant30Days = async (userId: string) => {
+    setGranting(true);
+    try {
+      const thirtyDaysMs = 30 * 24 * 3600 * 1000;
+      const expiresAt = new Date(Date.now() + thirtyDaysMs).toISOString();
+
+      const { error } = await supabase.from('lesson_access').upsert({
+        user_id: userId,
+        granted_at: new Date().toISOString(),
+        expires_at: expiresAt,
+        payment_reference: 'manual:0965098112',
+      });
+
+      if (error) throw error;
+
+      // Immediately reflect "Paid K20" in the table row
+      setRows((prev) =>
+        prev.map((r) => (r.user_id === userId ? { ...r, paid_at: new Date().toISOString() } : r))
+      );
+      if (open && open.user_id === userId) {
+        setOpen({ ...open, paid_at: new Date().toISOString() });
+      }
+
+      toast({ title: 'Access Granted', description: 'Learner now has 30 days of full access.' });
+    } catch (err: any) {
+      toast({ title: 'Error granting access', description: err.message, variant: 'destructive' });
+    } finally {
+      setGranting(false);
+    }
+  };
+
+  
   useEffect(() => {
     supabase.rpc('admin_learners' as any).then(({ data }) => { setRows((data as Learner[]) || []); setLoading(false); });
   }, []);
@@ -151,6 +189,33 @@ export default function AdminLearners() {
                       </ul>
                     )}
                   </section>
+
+                  <section className="p-3.5 rounded-xl border border-border bg-muted/30 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="font-medium text-foreground">Manual Subscription</div>
+                        <div className="text-xs text-muted-foreground">
+                          {open.paid_at ? `Active access (Paid ${fmt(open.paid_at)})` : 'Currently Free starter access'}
+                        </div>
+                      </div>
+                      <Badge variant={open.paid_at ? 'default' : 'secondary'}>
+                        {open.paid_at ? 'Subscribed' : 'Unpaid'}
+                      </Badge>
+                    </div>
+
+                    <Button
+                      size="sm"
+                      className="w-full gap-1.5"
+                      onClick={() => handleGrant30Days(open.user_id)}
+                      disabled={granting}
+                    >
+                      {granting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+                      {open.paid_at ? 'Extend 30 Days Access' : 'Approve & Grant 30 Days Access'}
+                    </Button>
+                  </section>
+
+
+                  
                   <section>
                     <h3 className="font-semibold text-foreground mb-2">Yungsta simulator</h3>
                     {detail.sim ? (
