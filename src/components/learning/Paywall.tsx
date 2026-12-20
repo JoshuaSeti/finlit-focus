@@ -1,164 +1,140 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Lock, Loader2, Smartphone } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { Lock, MessageSquare, User, Copy, Check, Clock, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { normalizeZmPhone } from '@/lib/placement';
-import { Celebration } from '@/components/Celebration';
+import { useAuth } from '@/hooks/useAuth';
 
-/** K20 one-time unlock for the full lesson experience, paid by mobile money via Lipila. */
-const Paywall = ({ signedIn, onUnlocked, title = 'Unlock every lesson', note }: { signedIn: boolean; onUnlocked: () => void; title?: string; note?: string }) => {
-  const [phone, setPhone] = useState('');
-  const [submittedPhone, setSubmittedPhone] = useState('');
-  const [state, setState] = useState<'idle' | 'starting' | 'waiting' | 'failed'>('idle');
-  const [msg, setMsg] = useState('');
-  const [showCelebrate, setShowCelebrate] = useState(false);
+interface PaywallProps {
+  signedIn: boolean;
+  onUnlocked?: () => void;
+  title?: string;
+  note?: string;
+}
 
-  const poll = async (referenceId: string) => {
-    for (let i = 0; i < 40; i++) {
-      await new Promise((r) => setTimeout(r, 4000));
-      const { data } = await supabase.functions.invoke('lipila-pay', { body: { action: 'check', referenceId } });
-      if (data?.status === 'completed') {
-        setShowCelebrate(true);
-        setTimeout(() => onUnlocked(), 2000);
-        return;
-      }
-      if (data?.status === 'failed') {
-        setState('failed');
-        setMsg('The payment did not go through. Please try again.');
-        return;
-      }
-    }
-    setState('failed');
-    setMsg('We have not received confirmation yet. If you approved the prompt, refresh this page in a moment.');
+const Paywall = ({ signedIn, title = 'Unlock every lesson', note }: PaywallProps) => {
+  const { user } = useAuth();
+  const [payerName, setPayerName] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyNumber = () => {
+    navigator.clipboard.writeText('0965098112');
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
-  const pay = async () => {
-    const num = normalizeZmPhone(phone);
-    if (!num) {
-      setState('failed');
-      setMsg('Please enter a valid Airtel, MTN, or Zamtel mobile number.');
-      return;
-    }
-    setState('starting');
-    setMsg('');
-    setSubmittedPhone(num);
-
-    const { data, error } = await supabase.functions.invoke('lipila-pay', {
-      body: { action: 'start', phone: num },
-    });
-
-    if (error || !data?.referenceId) {
-      setState('failed');
-      setMsg(data?.error || 'Could not initiate payment. Please verify the number and try again.');
-      return;
-    }
-
-    setState('waiting');
-    poll(data.referenceId);
+  const handleSendProofWhatsApp = () => {
+    const email = user?.email || 'My FinLit account';
+    const sender = payerName.trim() || 'Not specified';
+    const message = `Hi Joseph! 👋 I've just sent K20 via Mobile Money for my FinLit subscription.\n\n• FinLit Account: ${email}\n• Name on Mobile Money: ${sender}\n• Sent to: Joseph Chabinga (0965098112)\n\nPlease activate my account!`;
+    const waUrl = `https://wa.me/260958213083?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center p-6">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 text-center space-y-4">
-        <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+    <div className="flex-1 flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-sm rounded-3xl border border-border/60 bg-card/70 dark:bg-card/40 backdrop-blur-2xl p-6 text-center space-y-5 shadow-[0_8px_32px_rgba(0,0,0,0.04)]">
+        
+        {/* Apple-style frosted icon badge */}
+        <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center shadow-inner">
           <Lock className="w-5 h-5 text-primary" />
         </div>
-        <h2 className="text-xl font-semibold text-foreground">{title}</h2>
-        {note && <p className="text-sm text-muted-foreground">{note}</p>}
+
         <div className="space-y-1">
-          <p className="text-2xl font-bold text-foreground">
-            K20 <span className="text-xs font-normal text-muted-foreground">/ month</span>
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Monthly learning subscription. Opens all lessons, your Protégé character practice, and certificates.
-          </p>
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">{title}</h2>
+          {note && <p className="text-xs text-muted-foreground leading-relaxed">{note}</p>}
         </div>
 
-        {/* Early renewal reassurance callout */}
-        <div className="rounded-xl bg-primary/5 border border-primary/15 p-3 text-left space-y-1 text-xs">
-          <div className="flex items-center gap-1.5 font-medium text-foreground">
-            <span className="inline-block w-2 h-2 rounded-full bg-primary" />
-            <span>30 days stacked automatically</span>
+        {/* Pricing tag */}
+        <div className="py-2 border-y border-border/50 space-y-1">
+          <div className="flex items-baseline justify-center gap-1.5">
+            <span className="text-3xl font-extrabold tracking-tight text-foreground">K20</span>
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">/ 30 days</span>
           </div>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
-            Renewing before your month ends? Any remaining days stay yours — new days are added directly to your current balance.
+          <p className="text-[11px] text-muted-foreground">
+            Full access to all 30+ lessons, Protégé practice, and verified certificates.
           </p>
         </div>
 
+        {/* Account Details Box */}
+        <div className="rounded-2xl bg-muted/40 border border-border/50 p-4 text-left space-y-2.5 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Send K20 via MoMo</span>
+            <button
+              type="button"
+              onClick={handleCopyNumber}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-background border border-border/70 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {copied ? <Check className="w-3 h-3 text-primary" /> : <Copy className="w-3 h-3" />}
+              <span>{copied ? 'Copied' : 'Copy'}</span>
+            </button>
+          </div>
 
-        
+          <div className="space-y-1">
+            <div className="flex justify-between items-center">
+              <span className="text-muted-foreground">Number:</span>
+              <span className="font-mono font-semibold text-foreground text-sm tracking-wide">0965098112</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-muted-foreground">Registered Name:</span>
+              <span className="font-medium text-foreground">Joseph Chabinga</span>
+            </div>
+            <div className="flex justify-between items-center text-[11px]">
+              <span className="text-muted-foreground">Networks:</span>
+              <span className="text-muted-foreground">Airtel · MTN · Zamtel</span>
+            </div>
+          </div>
+
+          {/* Polite Reassurance & Turnaround Note */}
+          <div className="pt-2 border-t border-border/40 flex items-start gap-2 text-[11px] text-muted-foreground leading-relaxed">
+            <Clock className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+            <span>
+              We're currently setting up instant automated payments — apologies for the slight inconvenience! Your account will be approved within <strong>1 hour</strong>.
+            </span>
+          </div>
+        </div>
+
         {!signedIn ? (
-          <Button asChild className="w-full">
+          <Button asChild className="w-full rounded-xl shadow-sm">
             <Link to="/login">Sign in to unlock</Link>
           </Button>
-        ) : state === 'waiting' ? (
-          <div className="space-y-3 py-2 text-sm text-muted-foreground">
-            <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
-            <p className="font-medium text-foreground">Prompt sent to +{submittedPhone}</p>
-            <p className="text-xs">
-              Check the phone now and enter the mobile money PIN to approve <strong>K20</strong>.
-            </p>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-xs text-muted-foreground hover:text-foreground"
-              onClick={() => { setState('idle'); setMsg(''); }}
-            >
-              Try a different number
-            </Button>
-          </div>
         ) : (
-          <div className="space-y-3 text-left">
-            <div>
-              <label htmlFor="momo-phone" className="block text-xs font-medium text-foreground mb-1">
-                Payer's Mobile Money Number
+          <div className="space-y-3.5 text-left pt-1">
+            <div className="space-y-1">
+              <label htmlFor="payer-name" className="block text-xs font-medium text-foreground">
+                What name will show up on your transfer?
               </label>
               <div className="relative">
-                <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  id="momo-phone"
-                  inputMode="tel"
-                  placeholder="e.g. 097 123 4567 or 096..."
-                  className="pl-9"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') pay(); }}
+                  id="payer-name"
+                  placeholder="e.g. Chileshe Mulenga"
+                  className="pl-9 rounded-xl bg-background/60 border-border/60 text-sm focus-visible:ring-1"
+                  value={payerName}
+                  onChange={(e) => setPayerName(e.target.value)}
                 />
               </div>
-              <p className="text-[11px] text-muted-foreground mt-1">
-                Enter your number, or a parent's/sponsor's number paying for you.
+              <p className="text-[11px] text-muted-foreground">
+                Enter your name or your sponsor's name so we can match your payment quickly.
               </p>
             </div>
-            
+
             <Button
-              className="w-full"
-              onClick={pay}
-              disabled={state === 'starting' || !normalizeZmPhone(phone)}
+              className="w-full rounded-xl gap-2 font-medium shadow-sm transition-all"
+              onClick={handleSendProofWhatsApp}
             >
-              {state === 'starting' ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Sending prompt…
-                </>
-              ) : (
-                'Pay K20 Monthly Subscription'
-              )}
+              <MessageSquare className="w-4 h-4" />
+              Notify on WhatsApp for Approval
             </Button>
 
+            <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+              <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+              <span>30 days stacked automatically upon approval</span>
+            </div>
           </div>
         )}
-        
-        {msg && <p className="text-xs text-destructive">{msg}</p>}
-      </div>
 
-      <Celebration
-        active={showCelebrate}
-        onComplete={() => setShowCelebrate(false)}
-        title="Yoooooo!!! Payment Confirmed! 🪙"
-        subtitle="All lessons, Protégé practice, and certificates are now unlocked."
-      />
+      </div>
     </div>
   );
 };
