@@ -34,15 +34,16 @@ Deno.serve(async (req) => {
 
     const cleanPhone = contact.phone.replace(/\D/g, '');
 
-    // 2. Check if this certificate was ALREADY successfully sent
-    const { data: existing } = await db
-      .from('whatsapp_outbound')
-      .select('id, wa_message_id, created_at')
-      .eq('user_id', userId)
-      .eq('kind', 'certificate')
-      .is('error', null)
-      .ilike('body', `%${credentialId}%`)
-      .maybeSingle();
+    // 2. Check if this certificate was ALREADY successfully delivered
+const { data: existing } = await db
+  .from('whatsapp_outbound')
+  .select('id, wa_message_id, created_at')
+  .eq('user_id', userId)
+  .eq('kind', 'certificate')
+  .eq('status', 'sent')
+  .ilike('body', `%${credentialId}%`)
+  .maybeSingle();
+
 
     if (existing) {
       return new Response(JSON.stringify({
@@ -89,17 +90,18 @@ Deno.serve(async (req) => {
     let humanMessage = 'Message could not be delivered.';
     const metaErrorCode = metaData?.error?.code;
 
-    if (!isOk) {
-      if (metaErrorCode === 131047) {
-        reasonCode = 'window_expired';
-        humanMessage = 'WhatsApp 24-hour window expired. Send Fin a quick message on WhatsApp first to receive media.';
-      } else if (metaErrorCode === 131026) {
-        reasonCode = 'undeliverable';
-        humanMessage = `The number +${cleanPhone} could not be reached on WhatsApp.`;
-      } else {
-        humanMessage = metaData?.error?.message ?? 'WhatsApp service temporarily unavailable.';
-      }
-    }
+   if (!isOk) {
+  if (metaErrorCode === 131047 || metaData?.error?.message?.includes('24 hours')) {
+    reasonCode = 'window_expired';
+    humanMessage = 'WhatsApp 24-hour window expired. Text Fin on WhatsApp first to receive your certificate.';
+  } else if (metaErrorCode === 131026) {
+    reasonCode = 'undeliverable';
+    humanMessage = `The number +${cleanPhone} could not be reached on WhatsApp.`;
+  } else {
+    humanMessage = metaData?.error?.message ?? 'WhatsApp service temporarily unavailable.';
+  }
+}
+
 
     // 5. Log to whatsapp_outbound
     await db.from('whatsapp_outbound').insert({
