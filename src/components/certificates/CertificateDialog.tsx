@@ -291,25 +291,62 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
               <Loader2 className="w-4 h-4 animate-spin text-primary" />
               <span>Sending official copy to your WhatsApp...</span>
             </div>
-          ) : waError ? (
-            <div className="p-3.5 rounded-2xl border border-destructive/20 bg-destructive/5 space-y-2.5 text-center">
-              <div className="flex items-start justify-center gap-2 text-xs text-destructive font-medium">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{waFailMessage}</span>
-              </div>
+         ) : waError ? (
+  <div className="p-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 space-y-2.5 text-center">
+    <div className="flex items-start justify-center gap-2 text-xs text-amber-700 dark:text-amber-300 font-medium">
+      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+      <span>
+        {waFailReason === 'window_expired'
+          ? "WhatsApp requires you to text Fin first because it's been over 24 hours since your last chat."
+          : waFailMessage}
+      </span>
+    </div>
 
-              {waFailReason === 'window_expired' ? (
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    const prefill = encodeURIComponent(`Hi Fin! 👋 I just finished ${cleanSlug.toUpperCase()} and I'm claiming my certificate.`);
-                    window.open(`https://wa.me/260958213083?text=${prefill}`, '_blank');
-                  }}
-                  className="w-full rounded-full font-semibold text-xs bg-[#25D366] hover:bg-[#20bd5a] text-white"
-                >
-                  Open WhatsApp & Message Fin to Receive ›
-                </Button>
-                         ) : waFailReason === 'no_number' ? (
+    {waFailReason === 'window_expired' ? (
+      <Button
+        size="sm"
+        onClick={() => {
+          const prefill = encodeURIComponent(
+            `Hi Fin! 👋 I just finished ${cleanSlug.toUpperCase()} and I'm claiming my certificate. [Claim: ${credentialId}]`
+          );
+          window.open(`https://wa.me/260958213083?text=${prefill}`, '_blank');
+        }}
+        className="w-full rounded-full font-semibold text-xs bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-sm"
+      >
+        Message Fin on WhatsApp to Receive Certificate ›
+      </Button>
+    ) : waFailReason === 'no_number' ? (
+      <div className="flex flex-col sm:flex-row gap-2 w-full">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={sendToWhatsApp}
+          className="flex-1 rounded-full font-semibold text-xs border-border/70"
+        >
+          I've Linked It (Retry)
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => (window.location.href = '/account')}
+          className="flex-1 rounded-full font-semibold text-xs text-muted-foreground"
+        >
+          Go to Account Settings ›
+        </Button>
+      </div>
+    ) : (
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={sendToWhatsApp}
+        className="rounded-full font-semibold text-xs border-border/70"
+      >
+        Retry WhatsApp Send
+      </Button>
+    )}
+  </div>
+) : null}
+(
                 <div className="flex flex-col sm:flex-row gap-2 w-full">
                   <Button
                     size="sm"
