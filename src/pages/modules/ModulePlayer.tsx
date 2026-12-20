@@ -247,13 +247,14 @@ if (allMods) {
           .maybeSingle();
 
             if (p?.completed_at) {
-  setExistingProgress({
-    completedAt: p.completed_at,
-    score: p.score ?? p.quiz_correct ?? null,
-  });
-  if (p.score ?? p.quiz_correct) {
-    setCertScore(p.score ?? p.quiz_correct);
-  }
+ setExistingProgress({
+  completedAt: p.completed_at,
+  score: p.quiz_correct ?? null,
+});
+if (p.quiz_correct) {
+  setCertScore(p.quiz_correct);
+}
+
   if (profileName) {
     setCertName(profileName);
   }
