@@ -8,8 +8,7 @@ import { Coins, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { ShieldCheck, Loader2 } from 'lucide-react';
-
+import { ShieldCheck, Loader2, Clock } from 'lucide-react';
 
 type Learner = {
   user_id: string; name: string; email: string; avatar: string | null; town: string | null; age: number | null; created_at: string;
@@ -42,6 +41,35 @@ export default function AdminLearners() {
   const [detail, setDetail] = useState<Detail | null>(null);
     const { toast } = useToast();
   const [granting, setGranting] = useState(false);
+const [pendingApprovals, setPendingApprovals] = useState<any[]>([]);
+
+const loadPendingApprovals = async () => {
+  const { data } = await (supabase.from('manual_payment_requests' as any) as any)
+    .select('id, user_id, payer_name, amount, created_at, profiles:user_id(full_name, email)')
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false });
+
+  setPendingApprovals(data || []);
+};
+
+useEffect(() => {
+  loadPendingApprovals();
+}, []);
+
+const handleApproveRequest = async (requestId: string, userId: string) => {
+  try {
+    const { error } = await supabase.rpc('approve_manual_payment' as any, { p_request_id: requestId });
+    if (error) throw error;
+
+    toast({ title: 'Payment Approved', description: 'Learner granted 30 days of full access.' });
+    setPendingApprovals((prev) => prev.filter((r) => r.id !== requestId));
+    setRows((prev) =>
+      prev.map((r) => (r.user_id === userId ? { ...r, paid_at: new Date().toISOString() } : r))
+    );
+  } catch (err: any) {
+    toast({ title: 'Approval failed', description: err.message, variant: 'destructive' });
+  }
+};
 
   const handleGrant30Days = async (userId: string) => {
     setGranting(true);
@@ -102,6 +130,36 @@ export default function AdminLearners() {
         <h1 className="text-2xl font-bold text-foreground">Learners</h1>
         <p className="text-muted-foreground">Every learner account, their placement, payment and lesson progress.</p>
       </div>
+{pendingApprovals.length > 0 && (
+  <div className="p-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 space-y-3">
+    <div className="flex items-center gap-2 text-sm font-semibold text-amber-600 dark:text-amber-400">
+      <Clock className="w-4 h-4" />
+      <span>Pending Payment Approvals ({pendingApprovals.length})</span>
+    </div>
+    <div className="divide-y divide-border/60">
+      {pendingApprovals.map((req) => (
+        <div key={req.id} className="py-2.5 flex items-center justify-between text-xs">
+          <div>
+            <div className="font-medium text-foreground">
+              {req.payer_name} · <span className="text-muted-foreground">{req.profiles?.email || 'Learner'}</span>
+            </div>
+            <div className="text-[11px] text-muted-foreground">
+              Sent K{req.amount} · {fmt(req.created_at)}
+            </div>
+          </div>
+          <Button
+            size="sm"
+            className="h-8 gap-1 text-xs"
+            onClick={() => handleApproveRequest(req.id, req.user_id)}
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            Approve Access
+          </Button>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
 
       <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
         <div className="relative flex-1 max-w-sm">
