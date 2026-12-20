@@ -137,18 +137,22 @@ const [existingProgress, setExistingProgress] = useState<{
   const [personalResult, setPersonalResult] = useState<{ alignmentScore: number; verdict: string } | null>(null);
   const [profileName, setProfileName] = useState<string>('');
 
-  useEffect(() => {
-    if (!user?.id) return;
-    supabase
-      .from('profiles')
-      .select('full_name, display_name')
-      .eq('user_id', user.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        const name = (data?.full_name || data?.display_name || '').trim();
-        if (name) setProfileName(name);
-      });
-  }, [user?.id]);
+ useEffect(() => {
+  if (!user?.id) return;
+  supabase
+    .from('profiles')
+    .select('full_name, display_name')
+    .eq('user_id', user.id)
+    .maybeSingle()
+    .then(({ data }) => {
+      const name = (data?.full_name || data?.display_name || '').trim();
+      if (name) {
+        setProfileName(name);
+        setCertName(name);
+      }
+    });
+}, [user?.id]);
+
 
   // Restore stage when opening a lesson or switching slugs
   useEffect(() => {
@@ -242,14 +246,19 @@ if (allMods) {
           .eq('module_slug', slug)
           .maybeSingle();
 
-             if (p?.completed_at) {
-          setExistingProgress({
-            completedAt: p.completed_at,
-            score: p.score ?? p.quiz_correct ?? null,
-          });
-          if (p.score ?? p.quiz_correct) {
-            setCertScore(p.score ?? p.quiz_correct);
-          }
+            if (p?.completed_at) {
+  setExistingProgress({
+    completedAt: p.completed_at,
+    score: p.score ?? p.quiz_correct ?? null,
+  });
+  if (p.score ?? p.quiz_correct) {
+    setCertScore(p.score ?? p.quiz_correct);
+  }
+  if (profileName) {
+    setCertName(profileName);
+  }
+}
+
           const savedName =
             profileName ||
             user.user_metadata?.full_name ||
@@ -637,14 +646,14 @@ if (allMods) {
 
            {/* Unified In-Place Certificate Modal */}
       <CertificateDialog
-        open={certOpen}
-        onOpenChange={setCertOpen}
-        slug={slug}
-        learnerName={certName || profileName || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'FinLit Scholar'}
-        score={certScore ?? existingProgress?.score ?? (mentorshipResult && personalResult ? Math.round((mentorshipResult.totalScore + personalResult.alignmentScore) / 2) : 85)}
-        issueDate={existingProgress?.completedAt}
-        nextModule={nextModule}
-        onContinue={() => {
+  open={certOpen}
+  onOpenChange={setCertOpen}
+  slug={slug}
+  learnerName={profileName || user?.user_metadata?.full_name || certName || user?.email?.split('@')[0] || 'FinLit Scholar'}
+  score={certScore ?? existingProgress?.score ?? 85}
+  issueDate={existingProgress?.completedAt}
+  nextModule={nextModule}
+  onContinue={() => {
 
           setCertOpen(false);
           if (nextModule) {
