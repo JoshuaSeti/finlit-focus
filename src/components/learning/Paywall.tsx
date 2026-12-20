@@ -4,6 +4,7 @@ import { Lock, MessageSquare, User, Copy, Check, Clock, ShieldCheck } from 'luci
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 
 interface PaywallProps {
   signedIn: boolean;
@@ -23,11 +24,26 @@ const Paywall = ({ signedIn, title = 'Unlock every lesson', note }: PaywallProps
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleSendProofWhatsApp = () => {
+  const handleSendProofWhatsApp = async () => {
     const email = user?.email || 'My FinLit account';
     const sender = payerName.trim() || 'Not specified';
-    const message = `Hi Joseph! 👋 I've just sent K20 via Mobile Money for my FinLit subscription.\n\n• FinLit Account: ${email}\n• Name on Mobile Money: ${sender}\n• Sent to: Joseph Chabinga (0965098112)\n\nPlease activate my account!`;
-    const waUrl = `https://wa.me/260958213083?text=${encodeURIComponent(message)}`;
+
+    // 1. Log request in database for admin queue
+    if (user?.id) {
+      try {
+        await (supabase.from('manual_payment_requests' as any) as any).insert({
+          user_id: user.id,
+          payer_name: sender,
+          amount: 20,
+        });
+      } catch (err) {
+        console.error('Failed to record payment request:', err);
+      }
+    }
+
+    // 2. Open WhatsApp with prefilled message to Joseph Chabinga
+    const message = `Hi Joseph! 👋 I've just sent K20 via Mobile Money for my FinLit subscription.\n\n• FinLit Account: ${email}\n• Name on Mobile Money: ${sender}\n• Sent to: Joseph Chabinga (0965098112)\n\nKindly activate my account!`;
+    const waUrl = `https://wa.me/260965098112?text=${encodeURIComponent(message)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
