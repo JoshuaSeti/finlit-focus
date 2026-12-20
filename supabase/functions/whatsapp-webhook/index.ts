@@ -232,23 +232,41 @@ async function handleInbound(db: any, m: any, name: string | null) {
     m.type === 'button' ? m.button?.payload ?? null : m.interactive?.button_reply?.id ?? null;
   
   
-  // Handle manual re-engagement certificate claim
-const rawMsg = payload || text;
-const claimMatch = rawMsg.match(/\[Claim:\s*([A-Za-z0-9-_]+)\]/i);
+   // Handle manual re-engagement certificate claim
+  const rawMsg = payload || text;
+  const claimMatch = rawMsg.match(/\[Claim:\s*([A-Za-z0-9-_]+)\]/i);
 
-if (claimMatch) {
-  const credId = claimMatch[1];
-  const { data: contact } = await db.from('whatsapp_contacts').select('user_id').eq('phone', phone).maybeSingle();
-  
-  if (contact?.user_id) {
-    const certPath = `claimed/${contact.user_id}/${credId}.png`;
-    const { data: { publicUrl } } = db.storage.from('certificates').getPublicUrl(certPath);
+  if (claimMatch) {
+    const credId = claimMatch[1];
+    const now = new Date().toISOString();
 
-    const caption = `🎓 *Finally, you're back!* I missed you, here is your official FinLit Certificate:\nhttps://finlit-zm.org/verify/${credId}`;
-    await sendWhatsAppMediaMessage(phone, publicUrl, caption);
-    return;
+    // Reopen 24-hour reply window immediately
+    await db.from('whatsapp_contacts').upsert(
+      { phone, ...(name ? { name } : {}), last_inbound_at: now, updated_at: now },
+      { onConflict: 'phone', ignoreDuplicates: false }
+    );
+
+    const { data: contact } = await db.from('whatsapp_contacts').select('user_id').eq('phone', phone).maybeSingle();
+    
+    if (contact?.user_id) {
+      const certPath = `claimed/${contact.user_id}/${credId}.png`;
+      const { data: { publicUrl } } = db.storage.from('certificates').getPublicUrl(certPath);
+
+      const caption = `🎓 *Ahhhhh, I missed you!* Here is your official FinLit Certificate:\nhttps://finlit-zm.org/verify/${credId}\n\nKeep your learning streak going at finlit-zm.org/modules! 🇿🇲`;
+      const res = await sendWhatsAppMediaMessage(phone, publicUrl, caption);
+      const waId = (res as any)?.messages?.[0]?.id ?? null;
+
+      await db.from('whatsapp_outbound').insert({
+        phone,
+        user_id: contact.user_id,
+        kind: 'certificate',
+        body: caption,
+        wa_message_id: waId,
+        status: 'sent',
+      });
+      return;
+    }
   }
-}
 
   const now = new Date().toISOString();
 
