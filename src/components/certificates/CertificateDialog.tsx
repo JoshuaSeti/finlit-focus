@@ -346,40 +346,6 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
     )}
   </div>
 ) : null}
-(
-                <div className="flex flex-col sm:flex-row gap-2 w-full">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={sendToWhatsApp}
-                    className="flex-1 rounded-full font-semibold text-xs"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5 mr-1" />
-                    I've Linked It (Check Again)
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => window.location.href = '/account'}
-                    className="flex-1 rounded-full font-semibold text-xs text-muted-foreground"
-                  >
-                    Go to Account Settings ›
-                  </Button>
-                </div>
-              ) : (
-
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={sendToWhatsApp}
-                  className="w-full rounded-full font-semibold text-xs border-border/80 gap-1.5"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  Retry Sending to WhatsApp
-                </Button>
-              )}
-            </div>
-          ) : null}
         </div>
 
         {/* Primary Action Button: Return to All Lessons */}
