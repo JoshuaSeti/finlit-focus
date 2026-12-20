@@ -309,8 +309,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
           const prefill = encodeURIComponent(
             `Hi Fin! 👋 I just finished ${cleanSlug.toUpperCase()} and I'm claiming my certificate. [Claim: ${credentialId}]`
           );
-          window.open(`https://wa.me/260958213083?text=${prefill}`, '_blank');
-        }}
+          window.open(`https://wa.me/260958213083?text=${prefill}`, '_blank');        }}
         className="w-full rounded-full font-semibold text-xs bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-sm"
       >
         Message Fin on WhatsApp to Receive Certificate ›
