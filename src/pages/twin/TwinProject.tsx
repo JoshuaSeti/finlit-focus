@@ -65,7 +65,7 @@ const SCENARIOS = [
   {
     key: 'friday',
     title: 'The Friday 21:15 "Pull Up" Text',
-    prompt: 'You receive: "Ba guy, we are at the spot. Pull up right now."',
+    prompt: 'You receive: "My guy, we are at the spot. Pull up right now."',
     options: [
       { id: 'dnd', label: 'Already in bed, phone on Do Not Disturb by 21:30', desc: 'Recharge priority' },
       { id: 'yango', label: 'Calling a Yango within 10 minutes flat', desc: 'Living for spontaneity' },
@@ -76,7 +76,7 @@ const SCENARIOS = [
   {
     key: 'loan',
     title: 'The Tuesday 14:00 Soft Loan',
-    prompt: 'A friend texts: "Pinch me with K500 till Friday morning sharp."',
+    prompt: 'A friend texts: "Toss me a K500, It will be back by Friday"',
     options: [
       { id: 'send', label: 'Send it immediately without asking questions', desc: 'Unconditional loyalty' },
       { id: 'tight', label: '"Things are tight on my side too" (while holding K3,000 in mobile money)', desc: 'Strategic reserve discipline' },
@@ -86,7 +86,7 @@ const SCENARIOS = [
   },
   {
     key: 'windfall',
-    title: 'The Unexpected K2,000 Windfall',
+    title: 'Sudden 2 Pin',
     prompt: 'K2,000 hits your account unexpectedly from an old side project.',
     options: [
       { id: 'sweep', label: 'Instantly move it to a locked savings vault out of sight', desc: 'Delayed gratification' },
