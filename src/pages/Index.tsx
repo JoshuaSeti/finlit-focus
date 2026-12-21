@@ -13,7 +13,8 @@ import {
   TrendingUp,
   AlertCircle,
   Smartphone,
-  Wallet
+  Wallet,
+  Zap
 } from 'lucide-react';
 import { FinHomeAskSection } from '@/components/home/FinHomeAskSection';
 import { Layout } from '@/components/layout/Layout';
@@ -110,7 +111,7 @@ const Index = () => {
                     <Compass className="w-4 h-4 text-primary" />
                     Diagnostic Preview
                   </button>
-                  <button
+                                  <button
                     onClick={() => setActiveTab('simulator')}
                     className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                       activeTab === 'simulator'
@@ -118,9 +119,13 @@ const Index = () => {
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
-                    <Gamepad2 className="w-4 h-4 text-primary" />
-                    Protégé Simulator
+                    <Zap className="w-4 h-4 text-primary fill-primary/20" />
+                    <span>Practical Skills</span>
+                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
+                      Beta
+                    </span>
                   </button>
+
                 </div>
 
                 <span className="hidden sm:inline-block text-[11px] font-mono font-medium text-muted-foreground px-2.5 py-1 rounded-md bg-background/60">
@@ -270,11 +275,16 @@ const Index = () => {
                         <span className="text-xs text-muted-foreground">
                           Includes ventures, Kaloba debt negotiation, and life choices
                         </span>
-                        <Link to="/sim">
-                          <Button variant="secondary" className="rounded-full font-semibold">
-                            Enter Protégé Simulator <ArrowRight className="w-4 h-4 ml-1.5" />
+                                              <Link to="/sim">
+                          <Button variant="secondary" className="rounded-full font-semibold gap-1.5">
+                            <span>Practice Real Skills</span>
+                            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
+                              Beta
+                            </span>
+                            <ArrowRight className="w-4 h-4 ml-1" />
                           </Button>
                         </Link>
+
                       </div>
                     </motion.div>
                   )}
@@ -313,11 +323,17 @@ const Index = () => {
                   <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-mono font-bold text-sm">
                     3
                   </div>
-                  <h3 className="font-bold text-foreground text-base">Protégé Life Simulator</h3>
+                                  <div className="flex items-center gap-2">
+                    <h3 className="font-bold text-foreground text-base">Practical Money Skills</h3>
+                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
+                      Beta
+                    </span>
+                  </div>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed pl-11">
-                  Test your decision-making in a dynamic character simulator where decisions compound, emergencies happen, and good habits unlock ventures.
+                  Test your instincts in interactive Zambian scenarios where real-world decisions compound, emergencies happen, and good habits unlock growth.
                 </p>
+
               </div>
 
               <div className="pt-2 pl-2">
