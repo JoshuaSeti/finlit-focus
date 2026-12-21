@@ -500,13 +500,19 @@ const Diagnostic = () => {
               <Button size="lg" className="w-full rounded-2xl font-semibold gap-2 py-6 text-sm" onClick={() => navigate('/modules')}>
                 <BookOpen className="w-4 h-4" /> Go to All Lessons
               </Button>
-                            <Button size="lg" variant="outline" className="w-full rounded-2xl font-semibold gap-2 py-6 text-sm" onClick={() => navigate('/sim')}>
-                <Zap className="w-4 h-4 text-primary fill-primary/20" />
-                <span>Launch Skills Profile</span>
-                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
-                  Beta
-                </span>
-              </Button>
+                          <Button 
+  size="lg" 
+  variant="outline" 
+  className="w-full rounded-2xl font-semibold gap-2 py-6 text-sm" 
+  onClick={() => navigate('/skills')}
+>
+  <Zap className="w-4 h-4 text-primary fill-primary/20" />
+  <span>Launch Skills Profile</span>
+  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
+    Beta
+  </span>
+</Button>
+
 
             </div>
 
@@ -952,12 +958,13 @@ const Diagnostic = () => {
                 </div>
               </div>
 
-                         <Link to="/sim">
-                <Button variant="secondary" className="w-full rounded-full font-semibold gap-1.5">
-                  <span>Start Practicing With This Profile</span>
-                  <ArrowRight className="w-4 h-4 ml-1" />
-                </Button>
-              </Link>
+                      <Link to="/skills">
+  <Button variant="secondary" className="w-full rounded-full font-semibold gap-1.5">
+    <span>Start Practicing With This Profile</span>
+    <ArrowRight className="w-4 h-4 ml-1" />
+  </Button>
+</Link>
+
 
             </div>
 
