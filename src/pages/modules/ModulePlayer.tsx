@@ -589,9 +589,10 @@ if (p.quiz_correct) {
                 protegeName={dilemmaData.protegeName}
                 score={Math.min(100, Math.max(0, Math.round(((mentorshipResult?.totalScore ?? 80) + (personalResult?.alignmentScore ?? 75)) / 2)))}
                 nextModule={nextModule}
-                onEnterSimulator={() => {
-                  window.location.href = '/sim/index.html';
-                }}
+               onEnterSimulator={() => {
+  navigate('/skills');
+}}
+
                   onAskFin={(query) => {
     handleLaunchFin(query || `Can you summarize the key takeaways from ${title} so I can revise?`);
   }}
