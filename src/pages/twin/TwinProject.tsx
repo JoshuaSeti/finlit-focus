@@ -17,7 +17,6 @@ import {
   MessageCircle,
   BookOpen,
   AudioWaveform,
-  ShieldCheck,
   Flame,
   SkipForward,
   Headphones
@@ -33,79 +32,32 @@ const AGES = ['18–21', '22–26', '27–34', '35+'];
 interface SoundcheckTrack {
   id: string;
   artist: string;
-  title: string;
+  track: string;
   genre: string;
   spotifyId: string;
 }
 
 const SOUNDCHECK_DECK: SoundcheckTrack[] = [
-  { id: 'jcole', artist: 'J. Cole', title: 'MIDDLE CHILD', genre: 'Rap', spotifyId: '2JvzF1RMd7lE3KmFlsyZD8' },
-  { id: 'limoblaze', artist: 'Limoblaze', title: 'Desire', genre: 'Afro-Gospel', spotifyId: '38hOrmc7D0YqWZ2QYdxgK2' },
-  { id: 'yeat', artist: 'Yeat', title: 'Breathe', genre: 'Rage / Trap', spotifyId: '5NAOhPAZ57eFAXr3qatS6i' },
-  { id: 'cece', artist: 'CeCe Winans', title: 'Goodness of God', genre: 'Gospel', spotifyId: '6vXOAkNQQ1KLmnC7vGYA0c' },
-  { id: 'cleosol', artist: 'Cleo Sol', title: "When I'm in Your Arms", genre: 'Neo-Soul', spotifyId: '47s5hKfwGXliAAB8wKMiNo' },
-  { id: 'zach', artist: 'Zach Bryan', title: 'Something in the Orange', genre: 'Country', spotifyId: '3faRWfdVnvPPK3ZQy1vd4L' },
-  { id: 'newjeans', artist: 'NewJeans', title: 'Hype Boy', genre: 'K-Pop', spotifyId: '0a4MMyCrzT0En247IhqZbD' },
-  { id: 'dualipa', artist: 'Dua Lipa', title: 'Levitating', genre: 'Pop', spotifyId: '2kjFMrJb9tBIxZngbWkzHd' },
-  { id: 'drake', artist: 'Drake', title: 'Passionfruit', genre: 'Hip-Hop', spotifyId: '5mCPDVBb16L4XQwDdbRUpz' },
-  { id: 'asake', artist: 'Asake', title: 'Lonely at the Top', genre: 'Afrobeats', spotifyId: '57iKWZfYSaTDqH4oCIL2v7' },
-  { id: 'tyler', artist: 'Tyler ICU', title: 'Mnike', genre: 'Amapiano', spotifyId: '4bojrlaIBAWtOntcIH29Kt' },
-  { id: 'chef187', artist: 'Chef 187', title: 'Nobody', genre: 'Rap', spotifyId: '1GmTX9LRoAy6qUSr0yApJC' },
-  { id: 'pompi', artist: 'Pompi', title: 'Silence', genre: 'Zambian Soul', spotifyId: '1XldxlEIADQBCUV8bNqdiO' },
+  { id: 'jcole', artist: 'J. Cole', track: 'Middle Child', genre: 'Rap / Depth', spotifyId: '2JvzF1RMd7lE3KmFlsyZD8' },
+  { id: 'limo', artist: 'Limoblaze', track: 'Desire', genre: 'Afro-Gospel', spotifyId: '38hOrmc7D0YqWZ2QYdxgK2' },
+  { id: 'yeat', artist: 'Yeat', track: 'Breathe', genre: 'Rage / Trap', spotifyId: '5NAOhPAZ57eFAXr3qatS6i' },
+  { id: 'cece', artist: 'CeCe Winans', track: 'Goodness of God', genre: 'Gospel / Soul', spotifyId: '6vXOAkNQQ1KLmnC7vGYA0c' },
+  { id: 'cleo', artist: 'Cleo Sol', track: "When I'm in Your Arms", genre: 'Neo-Soul', spotifyId: '47s5hKfwGXliAAB8wKMiNo' },
+  { id: 'zach', artist: 'Zach Bryan', track: 'Something in the Orange', genre: 'Acoustic / Country', spotifyId: '3faRWfdVnvPPK3ZQy1vd4L' },
+  { id: 'newjeans', artist: 'NewJeans', track: 'Hype Boy', genre: 'K-Pop / Groove', spotifyId: '0a4MMyCrzT0En247IhqZbD' },
+  { id: 'dualipa', artist: 'Dua Lipa', track: 'Levitating', genre: 'Nu-Disco / Pop', spotifyId: '2kjFMrJb9tBIxZngbWkzHd' },
+  { id: 'drake', artist: 'Drake', track: 'Passionfruit', genre: 'Afro-Dancehall / Rap', spotifyId: '5mCPDVBb16L4XQwDdbRUpz' },
+  { id: 'asake', artist: 'Asake', track: 'Lonely at the Top', genre: 'Afrobeats', spotifyId: '57iKWZfYSaTDqH4oCIL2v7' },
+  { id: 'tyler', artist: 'Tyler ICU', track: 'Mnike', genre: 'Amapiano', spotifyId: '4bojrlaIBAWtOntcIH29Kt' },
+  { id: 'chef', artist: 'Chef 187', track: 'Nobody', genre: 'Kopala Rap / Street', spotifyId: '1GmTX9LRoAy6qUSr0yApJC' },
+  { id: 'pompi', artist: 'Pompi', track: 'Silence', genre: 'Zambian Soul', spotifyId: '1XldxlEIADQBCUV8bNqdiO' },
 ];
 
 const EKSAY_OPTIONS = [
-  { id: 'daily', label: 'Daily, in every second sentence with the crew', desc: 'High social drive • Street-fluent • Expressive' },
-  { id: 'ironic', label: 'Only ironically or when joking with close friends', desc: 'Observant • Code-switcher • High self-awareness' },
-  { id: 'never', label: 'Never, it is not part of my vocabulary at all', desc: 'Deliberate • Composed • Structured' },
-  { id: 'passive', label: 'I hear it everywhere around me, but never say it', desc: 'Quiet observer • High filter • Selective company' }
-];
-
-const SCENARIOS = [
-  {
-    key: 'friday',
-    title: 'The Friday 21:15 "Pull Up" Text',
-    prompt: 'You receive: "My guy, we are at the spot. Pull up right now."',
-    options: [
-      { id: 'dnd', label: 'Already in bed, phone on Do Not Disturb by 21:30', desc: 'Recharge priority' },
-      { id: 'yango', label: 'Calling a Yango within 10 minutes flat', desc: 'Living for spontaneity' },
-      { id: 'ghost', label: 'Replying "On my way" with zero intention of leaving', desc: 'Social boundary defense' },
-      { id: 'budget', label: 'Asking "Who is funding this table?" before moving an inch', desc: 'Pragmatic capital guard' }
-    ]
-  },
-  {
-    key: 'loan',
-    title: 'The Tuesday 14:00 Soft Loan',
-    prompt: 'A friend texts: "Toss me a K500, It will be back by Friday"',
-    options: [
-      { id: 'send', label: 'Send it immediately without asking questions', desc: 'Unconditional loyalty' },
-      { id: 'tight', label: '"Things are tight on my side too" (while holding K3,000 in mobile money)', desc: 'Strategic reserve discipline' },
-      { id: 'gift', label: 'Send K150 as a gift: "Take this, no need to repay"', desc: 'Relationship boundary protection' },
-      { id: 'purpose', label: 'Ask what happened and what it is for first', desc: 'Analytical prudence' }
-    ]
-  },
-  {
-    key: 'windfall',
-    title: 'Sudden 2 Pin',
-    prompt: 'K2,000 hits your account unexpectedly from an old side project.',
-    options: [
-      { id: 'sweep', label: 'Instantly move it to a locked savings vault out of sight', desc: 'Delayed gratification' },
-      { id: 'bills', label: 'Clear utility tokens and pending small debts immediately', desc: 'Zero liability focus' },
-      { id: 'reset', label: 'Take yourself and someone close out for a proper dinner', desc: 'Present-moment appreciation' },
-      { id: 'reinvest', label: 'Immediately allocate it into stock, tools, or inventory', desc: 'Compounding engine mindset' }
-    ]
-  },
-  {
-    key: 'sunday',
-    title: 'Sunday 18:00 Energy',
-    prompt: 'The sun is setting on Sunday and the work week is hours away.',
-    options: [
-      { id: 'planned', label: 'Clothes ironed, calendar cleared, week mapped out', desc: 'Complete situational control' },
-      { id: 'scroll', label: 'Scrolling TikTok on 12% battery ignoring tomorrow', desc: 'Comfort under pressure' },
-      { id: 'quiet', label: 'Family dinner, church podcast, or quiet acoustic music', desc: 'Grounded spiritual reset' },
-      { id: 'hustle', label: 'Brainstorming new business moves late into the night', desc: 'Relentless drive' }
-    ]
-  }
+  { id: 'daily', label: 'Daily with the crew' },
+  { id: 'ironic', label: 'Only when joking with friends' },
+  { id: 'never', label: 'Never part of my vocabulary' },
+  { id: 'observe', label: 'I hear it, but don’t say it' }
 ];
 
 export function TwinProject() {
@@ -113,23 +65,31 @@ export function TwinProject() {
   const navigate = useNavigate();
   const cardRef = useRef<FrequencyCardHandle | null>(null);
 
+  // Step 1: Identity
+  // Step 2: Eksay Reflex
+  // Step 3: Friday 21:15
+  // Step 4: Tuesday 14:00 (Toss me K500)
+  // Step 5: Sudden 2 Pin (K2,000)
+  // Step 6: Sunday 18:00
+  // Step 7: Spotify Soundcheck
+  // Step 8: WhatsApp Delivery
+  // Step 9: Final Reveal & Share
   const [step, setStep] = useState<number>(1);
   const [nickname, setNickname] = useState('');
   const [city, setCity] = useState(CITIES[0]);
   const [ageBracket, setAgeBracket] = useState(AGES[1]);
 
-  // Linguistic reflex & Scenarios
-  const [eksayReflex, setEksayReflex] = useState(EKSAY_OPTIONS[0].id);
+  const [eksayReflex, setEksayReflex] = useState('');
   const [scenarioAnswers, setScenarioAnswers] = useState<Record<string, string>>({
-    friday: 'budget',
-    loan: 'gift',
-    windfall: 'sweep',
-    sunday: 'planned'
+    friday: '',
+    loan: '',
+    windfall: '',
+    sunday: ''
   });
 
   // Soundcheck deck state
   const [trackIndex, setTrackIndex] = useState(0);
-  const [ratings, setRatings] = useState<Record<string, 'pass' | 'rotation' | 'repeat'>>({});
+  const [ratings, setRatings] = useState<Record<string, 'pass' | 'vibe' | 'repeat'>>({});
   const [customLink, setCustomLink] = useState('');
   const [customTrackId, setCustomTrackId] = useState<string | null>(null);
   const [showCustomInput, setShowCustomInput] = useState(false);
@@ -137,130 +97,158 @@ export function TwinProject() {
   // WhatsApp Match Notification Step
   const [whatsappPhone, setWhatsappPhone] = useState('');
   const [shareConsent, setShareConsent] = useState(true);
-
   const [copied, setCopied] = useState(false);
 
   const ratedCount = Object.keys(ratings).length;
   const isMinRated = ratedCount >= 3;
-  const currentTrack = SOUNDCHECK_DECK[trackIndex];
 
-  // Final Climax Vibration & Audio Chord
+  // Sound & Vigor on Reveal
   useEffect(() => {
-    if (step === 6) {
+    if (step === 9) {
       haptics.longScoreReveal();
       sounds.victory();
     }
   }, [step]);
 
-  const handleRate = (type: 'pass' | 'rotation' | 'repeat') => {
-    if (!currentTrack) return;
-    if (type === 'pass') {
+  const handleSelectEksay = (val: string) => {
+    haptics.tap();
+    sounds.tap();
+    setEksayReflex(val);
+    setStep(3); // advance immediately to Friday dilemma
+  };
+
+  const handleSelectScenario = (key: string, val: string, nextStep: number) => {
+    haptics.tap();
+    sounds.tap();
+    setScenarioAnswers((prev) => ({ ...prev, [key]: val }));
+    setStep(nextStep);
+  };
+
+  const handleRate = (rating: 'pass' | 'vibe' | 'repeat') => {
+    if (rating === 'repeat') {
+      haptics.success();
+      sounds.success();
+    } else {
       haptics.tap();
       sounds.tap();
-    } else {
-      haptics.success();
-      sounds.confirm();
     }
-    setRatings((prev) => ({ ...prev, [currentTrack.id]: type }));
+
+    const track = SOUNDCHECK_DECK[trackIndex];
+    setRatings((prev) => ({ ...prev, [track.id]: rating }));
+
     if (trackIndex < SOUNDCHECK_DECK.length - 1) {
       setTrackIndex((prev) => prev + 1);
     }
   };
 
-  const handleParseSpotifyLink = (url: string) => {
-    setCustomLink(url);
-    const match = url.match(/spotify\.com\/track\/([a-zA-Z0-9]+)/);
+  const handleParseSpotifyLink = () => {
+    if (!customLink.trim()) return;
+    const match = customLink.match(/spotify\.com\/track\/([a-zA-Z0-9]+)/);
     if (match && match[1]) {
       setCustomTrackId(match[1]);
       haptics.success();
-      sounds.confirm();
+      sounds.success();
+      toast({
+        title: 'Track Loaded',
+        description: 'Your custom Spotify soundcheck preview is ready.'
+      });
     } else {
-      setCustomTrackId(null);
+      toast({
+        title: 'Invalid Link',
+        description: 'Please paste a valid open.spotify.com/track/... link',
+        variant: 'destructive'
+      });
     }
-  };
-
-  const handleNextStep = () => {
-    haptics.tap();
-    sounds.tap();
-    setStep((prev) => prev + 1);
   };
 
   const matchedWord: FrequencyWord = determineFrequencyWord({
     music: Object.keys(ratings)[0] || 'eclectic',
-    binge: scenarioAnswers.friday,
-    moneyInstinct: scenarioAnswers.windfall,
-    socialVibe: eksayReflex
+    binge: scenarioAnswers.friday || 'bed',
+    moneyInstinct: scenarioAnswers.windfall || 'savings',
+    socialVibe: eksayReflex || 'ironic'
   });
+
+  const viralCaption = `${matchedWord.word}.\nQuiet pace, different space.\nTake this real quick: https://finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLowerCase().trim() || 'me')}`;
 
   const handleCopyCaption = () => {
     haptics.tap();
-    sounds.confirm();
-    const caption = `${matchedWord.word}.\nQuiet pace, different space.\nTake this real quick: finlit-zm.org/twin?ref=${nickname.toLowerCase() || 'twin'}`;
-    navigator.clipboard.writeText(caption);
+    sounds.tap();
+    navigator.clipboard.writeText(viralCaption);
     setCopied(true);
     toast({
       title: 'Caption Copied',
-      description: 'Paste directly into your WhatsApp Status or Instagram Story.'
+      description: 'Paste this directly to your WhatsApp Status or Instagram Story.'
     });
-    setTimeout(() => setCopied(false), 2400);
+    setTimeout(() => setCopied(false), 2500);
   };
 
-  const handleStatusShare = () => {
-    haptics.tap();
-    sounds.tap();
-    const caption = `${matchedWord.word}.\nQuiet pace, different space.\nTake this real quick: https://finlit-zm.org/twin?ref=${nickname.toLowerCase() || 'twin'}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, '_blank');
+  const handleDownloadCard = () => {
+    haptics.success();
+    sounds.success();
+    if (cardRef.current) {
+      cardRef.current.downloadImage();
+    } else {
+      toast({ title: 'Rendering card...', description: 'Please wait a moment.' });
+    }
   };
 
   const handleNotifyFin = () => {
     haptics.success();
-    sounds.confirm();
-    const message = `Hi Fin! 👋 I completed the Frequency Test as "${nickname}". My Frequency Word is ${matchedWord.word}. Notify me when my twin match is verified!`;
-    window.open(`https://wa.me/260958213083?text=${encodeURIComponent(message)}`, '_blank');
-    setStep(6);
+    sounds.success();
+    const cleanPhone = whatsappPhone.replace(/\D/g, '');
+    const prefilledText = encodeURIComponent(
+      `Hi Fin! 👋 I just finished my Frequency Test for the Zambia Twin Project.\n\nMy name is ${nickname || 'a Zambian learner'} (${city}, ${ageBracket}).\nMy Frequency Word is: ${matchedWord.word.toUpperCase()} (${matchedWord.phonetic}).\nPlease send my 9:16 Frequency Card so I can post it!`
+    );
+
+    window.open(`https://wa.me/260958213083?text=${prefilledText}`, '_blank');
+    setStep(9);
   };
+
+  const currentTrack = SOUNDCHECK_DECK[trackIndex];
 
   return (
     <Layout>
-      <div className="relative min-h-[calc(100vh-4rem)] bg-[#07090D] text-foreground overflow-hidden py-10 px-4 sm:px-6">
-        {/* PlayStation Dynamic Ambient Glow Orbs */}
-        <motion.div
-          animate={{
-            x: [0, 80, -40, 0],
-            y: [0, -60, 40, 0],
-            scale: [1, 1.22, 0.95, 1],
-          }}
-          transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute -top-40 -left-40 w-[540px] h-[540px] rounded-full bg-emerald-600/[0.14] blur-[120px]"
-        />
-        <motion.div
-          animate={{
-            x: [0, -90, 50, 0],
-            y: [0, 70, -50, 0],
-            scale: [1, 1.18, 0.92, 1],
-          }}
-          transition={{ duration: 26, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-          className="pointer-events-none absolute top-1/3 -right-40 w-[600px] h-[600px] rounded-full bg-indigo-600/[0.12] blur-[140px]"
-        />
-        <motion.div
-          animate={{
-            x: [0, 60, -70, 0],
-            y: [0, -50, 60, 0],
-            scale: [1, 1.25, 0.9, 1],
-          }}
-          transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut', delay: 4 }}
-          className="pointer-events-none absolute -bottom-40 left-1/4 w-[500px] h-[500px] rounded-full bg-teal-600/[0.10] blur-[130px]"
-        />
+      <div className="min-h-[92vh] relative overflow-hidden bg-[#07090D] text-white py-8 px-4 sm:px-6 flex items-center justify-center">
+        {/* PlayStation Flowing Ambience Orbs */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <motion.div
+            animate={{
+              x: ['-20%', '20%', '-10%', '-20%'],
+              y: ['-10%', '30%', '10%', '-10%'],
+              scale: [1, 1.25, 0.95, 1]
+            }}
+            transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -top-32 -left-32 w-[34rem] h-[34rem] rounded-full bg-emerald-600/[0.18] blur-[110px]"
+          />
+          <motion.div
+            animate={{
+              x: ['20%', '-25%', '15%', '20%'],
+              y: ['20%', '-15%', '25%', '20%'],
+              scale: [1.1, 0.9, 1.2, 1.1]
+            }}
+            transition={{ duration: 26, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute top-1/3 -right-40 w-[38rem] h-[38rem] rounded-full bg-indigo-600/[0.16] blur-[125px]"
+          />
+          <motion.div
+            animate={{
+              x: ['-15%', '25%', '-20%', '-15%'],
+              y: ['30%', '-20%', '10%', '30%'],
+              scale: [0.95, 1.2, 1, 0.95]
+            }}
+            transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -bottom-32 left-1/4 w-[32rem] h-[32rem] rounded-full bg-teal-500/[0.15] blur-[115px]"
+          />
+        </div>
 
-        <div className="relative z-10 max-w-xl mx-auto">
+        <div className="relative z-10 w-full max-w-xl mx-auto">
           {/* Progress Indicator */}
-          {step < 6 && (
-            <div className="mb-6 flex items-center justify-between text-xs font-mono text-muted-foreground">
+          {step < 9 && (
+            <div className="mb-6 flex items-center justify-between text-xs font-mono text-muted-foreground px-1">
               <span className="flex items-center gap-1.5 text-primary">
                 <span className="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" />
-                FREQUENCY TEST // STEP 0{step} OF 05
+                FREQUENCY TEST // STEP 0{step} OF 08
               </span>
-              <span>{Math.round((step / 5) * 100)}%</span>
+              <span>{Math.round((step / 8) * 100)}%</span>
             </div>
           )}
 
@@ -279,27 +267,31 @@ export function TwinProject() {
                     [ 01 // IDENTITY ]
                   </span>
                   <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-1">
-                    Who thinks like you in Zambia?
+                    Find Your Frequency Twin
                   </h1>
                   <p className="text-sm text-muted-foreground mt-2">
-                    Enter your nickname and general location. Twins match across cities nationwide.
+                    Discover who in Zambia shares your instincts, reflexes, and taste. Takes 60 seconds.
                   </p>
                 </div>
 
                 <div className="space-y-4">
                   <div>
-                    <label className="text-xs font-medium text-white/80 block mb-1.5">First name or nickname</label>
+                    <label className="text-xs font-medium text-white/80 block mb-1.5">
+                      What should people call you?
+                    </label>
                     <Input
-                      placeholder="e.g. Mwape or Kuda"
+                      placeholder="Your first name or handle"
                       value={nickname}
                       onChange={(e) => setNickname(e.target.value)}
-                      className="bg-white/[0.03] border-white/[0.08] text-white focus:border-primary"
+                      className="bg-white/[0.03] border-white/[0.1] text-white placeholder:text-muted-foreground/60 rounded-xl h-11"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-medium text-white/80 block mb-1.5">Your primary town</label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <label className="text-xs font-medium text-white/80 block mb-1.5">
+                      Your Town / City
+                    </label>
+                    <div className="grid grid-cols-4 gap-2">
                       {CITIES.map((c) => (
                         <button
                           key={c}
@@ -322,7 +314,9 @@ export function TwinProject() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-medium text-white/80 block mb-1.5">Age bracket</label>
+                    <label className="text-xs font-medium text-white/80 block mb-1.5">
+                      Age Bracket
+                    </label>
                     <div className="grid grid-cols-4 gap-2">
                       {AGES.map((a) => (
                         <button
@@ -347,34 +341,39 @@ export function TwinProject() {
                 </div>
 
                 <Button
-                  onClick={handleNextStep}
-                  disabled={!nickname.trim()}
+                  onClick={() => {
+                    haptics.tap();
+                    sounds.tap();
+                    setStep(2);
+                  }}
                   className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-all shadow-lg"
                 >
-                  Continue to Linguistic Reflex <ArrowRight className="w-4 h-4 ml-1.5" />
+                  Start Frequency Test <ArrowRight className="w-4 h-4 ml-1.5" />
                 </Button>
               </motion.div>
             )}
 
-            {/* STEP 2: LINGUISTIC REFLEX ("EKSAY") */}
+            {/* STEP 2: EKSAY REFLEX (1-Tap Auto Advance) */}
             {step === 2 && (
               <motion.div
                 key="step2"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
                 className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/60 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div>
                   <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
-                    [ 02 // CULTURAL REFLEX ]
+                    [ 02 // REFLEX ]
                   </span>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
-                    Do you usually use the word "eksay"?
-                  </h2>
-                  <p className="text-sm text-muted-foreground mt-2">
-                    How you speak when nobody is grading you says everything about your social wavelength.
-                  </p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                      Do you use the word?
+                    </h2>
+                    <span className="px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-primary text-xs font-mono font-semibold">
+                      "Eksay"
+                    </span>
+                  </div>
                 </div>
 
                 <div className="space-y-2.5">
@@ -382,96 +381,199 @@ export function TwinProject() {
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => {
-                        haptics.tap();
-                        sounds.tap();
-                        setEksayReflex(opt.id);
-                      }}
-                      className={`w-full text-left p-4 rounded-2xl border transition-all ${
-                        eksayReflex === opt.id
-                          ? 'bg-primary/10 border-primary shadow-[0_0_16px_rgba(16,185,129,0.15)]'
-                          : 'bg-white/[0.02] border-white/[0.06] hover:bg-white/[0.04]'
-                      }`}
+                      onClick={() => handleSelectEksay(opt.id)}
+                      className="w-full text-left p-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.06] hover:border-primary/40 active:scale-[0.99] transition-all flex items-center justify-between group"
                     >
-                      <div className="font-medium text-sm text-white">{opt.label}</div>
-                      <div className="text-xs text-muted-foreground mt-1">{opt.desc}</div>
+                      <span className="text-sm sm:text-base font-medium text-white/90 group-hover:text-white">
+                        {opt.label}
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-primary transition-colors shrink-0 ml-2" />
                     </button>
                   ))}
                 </div>
-
-                <Button
-                  onClick={handleNextStep}
-                  className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-all shadow-lg"
-                >
-                  Proceed to Real Scenarios <ArrowRight className="w-4 h-4 ml-1.5" />
-                </Button>
               </motion.div>
             )}
 
-            {/* STEP 3: ZAMBIAN CULTURAL & CAPITAL SCENARIOS */}
+            {/* STEP 3: FRIDAY 21:15 (1-Tap Auto Advance) */}
             {step === 3 && (
               <motion.div
                 key="step3"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
                 className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/60 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div>
                   <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
-                    [ 03 // INSTINCT MATRIX ]
+                    [ 03 // DILEMMA ]
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
-                    Real-World Reflexes
+                    Friday 21:15
                   </h2>
-                  <p className="text-sm text-muted-foreground mt-1.5">
-                    No right or wrong answers. Choose how you genuinely react.
+                  <p className="text-sm text-muted-foreground mt-1">
+                    "Pull up right now."
                   </p>
                 </div>
 
-                <div className="space-y-6">
-                  {SCENARIOS.map((sc) => (
-                    <div key={sc.key} className="space-y-2 pt-2 border-t border-white/[0.06]">
-                      <div className="text-xs font-mono font-bold text-primary uppercase">{sc.title}</div>
-                      <p className="text-xs text-white/90 italic">{sc.prompt}</p>
-                      <div className="grid grid-cols-1 gap-2 mt-2">
-                        {sc.options.map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => {
-                              haptics.tap();
-                              sounds.tap();
-                              setScenarioAnswers((prev) => ({ ...prev, [sc.key]: opt.id }));
-                            }}
-                            className={`p-3 rounded-xl border text-left text-xs transition-all ${
-                              scenarioAnswers[sc.key] === opt.id
-                                ? 'bg-primary/15 border-primary text-white shadow-[0_0_12px_rgba(16,185,129,0.12)] font-medium'
-                                : 'bg-white/[0.02] border-white/[0.05] text-muted-foreground hover:bg-white/[0.04]'
-                            }`}
-                          >
-                            <span className="block text-white">{opt.label}</span>
-                            <span className="text-[11px] text-muted-foreground">{opt.desc}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                <div className="space-y-2.5">
+                  {[
+                    { id: 'bed', label: 'In bed, phone on DND' },
+                    { id: 'yango', label: 'Calling a Yango immediately' },
+                    { id: 'ghost', label: 'Replying "On my way" (staying home)' },
+                    { id: 'budget', label: '"Who is paying for this table?"' }
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleSelectScenario('friday', opt.id, 4)}
+                      className="w-full text-left p-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.06] hover:border-primary/40 active:scale-[0.99] transition-all flex items-center justify-between group"
+                    >
+                      <span className="text-sm sm:text-base font-medium text-white/90 group-hover:text-white">
+                        {opt.label}
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-primary transition-colors shrink-0 ml-2" />
+                    </button>
                   ))}
                 </div>
-
-                <Button
-                  onClick={handleNextStep}
-                  className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-all shadow-lg"
-                >
-                  Enter Spotify Soundcheck <ArrowRight className="w-4 h-4 ml-1.5" />
-                </Button>
               </motion.div>
             )}
 
-            {/* STEP 4: SPOTIFY SOUNDCHECK DECK */}
+            {/* STEP 4: TUESDAY 14:00 (1-Tap Auto Advance) */}
             {step === 4 && (
               <motion.div
                 key="step4"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/60 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+              >
+                <div>
+                  <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
+                    [ 04 // DILEMMA ]
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+                    Tuesday 14:00
+                  </h2>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    "Ba guy, toss me K500 till Friday morning."
+                  </p>
+                </div>
+
+                <div className="space-y-2.5">
+                  {[
+                    { id: 'send', label: 'Send it right away' },
+                    { id: 'tight', label: '"Things are tight" (holding K3,000)' },
+                    { id: 'gift', label: 'Send K150 as a gift, no repayment' },
+                    { id: 'ask', label: 'Ask what it’s for first' }
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleSelectScenario('loan', opt.id, 5)}
+                      className="w-full text-left p-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.06] hover:border-primary/40 active:scale-[0.99] transition-all flex items-center justify-between group"
+                    >
+                      <span className="text-sm sm:text-base font-medium text-white/90 group-hover:text-white">
+                        {opt.label}
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-primary transition-colors shrink-0 ml-2" />
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            {/* STEP 5: SUDDEN 2 PIN (1-Tap Auto Advance) */}
+            {step === 5 && (
+              <motion.div
+                key="step5"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/60 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+              >
+                <div>
+                  <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
+                    [ 05 // DILEMMA ]
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+                    Sudden 2 Pin
+                  </h2>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    K2,000 unexpected windfall lands in your mobile money.
+                  </p>
+                </div>
+
+                <div className="space-y-2.5">
+                  {[
+                    { id: 'sweep', label: 'Move it straight to locked savings' },
+                    { id: 'bills', label: 'Clear pending bills' },
+                    { id: 'reset', label: 'Proper dinner reset' },
+                    { id: 'hustle', label: 'Put it into stock or inventory' }
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleSelectScenario('windfall', opt.id, 6)}
+                      className="w-full text-left p-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.06] hover:border-primary/40 active:scale-[0.99] transition-all flex items-center justify-between group"
+                    >
+                      <span className="text-sm sm:text-base font-medium text-white/90 group-hover:text-white">
+                        {opt.label}
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-primary transition-colors shrink-0 ml-2" />
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            {/* STEP 6: SUNDAY 18:00 (1-Tap Auto Advance) */}
+            {step === 6 && (
+              <motion.div
+                key="step6"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/60 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+              >
+                <div>
+                  <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
+                    [ 06 // DILEMMA ]
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+                    Sunday 18:00
+                  </h2>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Sunset energy. Tomorrow morning is real.
+                  </p>
+                </div>
+
+                <div className="space-y-2.5">
+                  {[
+                    { id: 'planned', label: 'Clothes ironed, week mapped out' },
+                    { id: 'scroll', label: 'Scrolling TikTok on 12% battery' },
+                    { id: 'quiet', label: 'Quiet family or acoustic reset' },
+                    { id: 'hustle', label: 'Brainstorming late-night moves' }
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleSelectScenario('sunday', opt.id, 7)}
+                      className="w-full text-left p-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.06] hover:border-primary/40 active:scale-[0.99] transition-all flex items-center justify-between group"
+                    >
+                      <span className="text-sm sm:text-base font-medium text-white/90 group-hover:text-white">
+                        {opt.label}
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-primary transition-colors shrink-0 ml-2" />
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            {/* STEP 7: SPOTIFY SOUNDCHECK DECK */}
+            {step === 7 && (
+              <motion.div
+                key="step7"
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
@@ -480,7 +582,7 @@ export function TwinProject() {
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
-                      [ 04 // SOUNDCHECK DECK ]
+                      [ 07 // SOUNDCHECK DECK ]
                     </span>
                     <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
                       Sonic Frequency
@@ -497,17 +599,23 @@ export function TwinProject() {
                 </div>
 
                 {/* Spotify Embed Focus Card */}
-                <div className="rounded-2xl border border-white/[0.08] bg-black/40 p-4 space-y-4 shadow-inner">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-white tracking-wide">
-                      {currentTrack.artist} — {currentTrack.title}
-                    </span>
-                    <span className="text-[11px] font-medium text-muted-foreground tracking-wide bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.08]">
+                <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 shadow-lg">
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <h3 className="text-base font-bold text-white tracking-tight">
+                        {currentTrack.track}
+                      </h3>
+                      <p className="text-xs text-muted-foreground font-medium">
+                        {currentTrack.artist}
+                      </p>
+                    </div>
+                    <span className="text-[11px] font-mono text-muted-foreground tracking-wide bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.08]">
                       {currentTrack.genre}
                     </span>
                   </div>
 
-                  <div className="rounded-xl overflow-hidden bg-black/60 shadow-lg border border-white/[0.04]">
+                  {/* Compact Official Spotify Embed */}
+                  <div className="rounded-xl overflow-hidden bg-black/40 border border-white/[0.06] shadow-inner">
                     <iframe
                       src={`https://open.spotify.com/embed/track/${currentTrack.spotifyId}?utm_source=generator&theme=0`}
                       width="100%"
@@ -515,18 +623,19 @@ export function TwinProject() {
                       frameBorder="0"
                       allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                       loading="lazy"
-                      className="rounded-xl"
+                      title={`${currentTrack.artist} - ${currentTrack.track}`}
+                      className="w-full"
                     />
                   </div>
 
-                  {/* 3-Way Segmented Reactions */}
-                  <div className="grid grid-cols-3 gap-2 pt-1">
+                  {/* Reaction Button Controls */}
+                  <div className="grid grid-cols-3 gap-2 mt-4">
                     <button
                       type="button"
                       onClick={() => handleRate('pass')}
-                      className={`py-2.5 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
+                      className={`py-3 rounded-xl text-xs font-medium border flex items-center justify-center gap-1.5 transition-all ${
                         ratings[currentTrack.id] === 'pass'
-                          ? 'bg-white/[0.12] border-white/40 text-white'
+                          ? 'bg-white/[0.12] border-white/30 text-white'
                           : 'bg-white/[0.02] border-white/[0.06] text-muted-foreground hover:bg-white/[0.05]'
                       }`}
                     >
@@ -535,73 +644,77 @@ export function TwinProject() {
 
                     <button
                       type="button"
-                      onClick={() => handleRate('rotation')}
-                      className={`py-2.5 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
-                        ratings[currentTrack.id] === 'rotation'
+                      onClick={() => handleRate('vibe')}
+                      className={`py-3 rounded-xl text-xs font-medium border flex items-center justify-center gap-1.5 transition-all ${
+                        ratings[currentTrack.id] === 'vibe'
                           ? 'bg-primary/20 border-primary text-primary shadow-[0_0_12px_rgba(16,185,129,0.2)]'
                           : 'bg-white/[0.02] border-white/[0.06] text-muted-foreground hover:bg-white/[0.05]'
                       }`}
                     >
-                      <Headphones className="w-3.5 h-3.5" /> In Rotation
+                      <Headphones className="w-3.5 h-3.5" /> I can vibe to this
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleRate('repeat')}
-                      className={`py-2.5 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
+                      className={`py-3 rounded-xl text-xs font-medium border flex items-center justify-center gap-1.5 transition-all ${
                         ratings[currentTrack.id] === 'repeat'
-                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-400 shadow-[0_0_14px_rgba(16,185,129,0.3)]'
+                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.3)]'
                           : 'bg-white/[0.02] border-white/[0.06] text-muted-foreground hover:bg-white/[0.05]'
                       }`}
                     >
-                      <Flame className="w-3.5 h-3.5 text-emerald-400" /> On Repeat
+                      <Flame className="w-3.5 h-3.5 text-orange-400" /> On Repeat
                     </button>
                   </div>
                 </div>
 
-                {/* Custom Spotify Paste Option */}
-                <div className="pt-2 border-t border-white/[0.06]">
+                {/* Optional Custom Track Link Bar */}
+                <div className="pt-2">
                   {!showCustomInput ? (
                     <button
                       type="button"
-                      onClick={() => {
-                        haptics.tap();
-                        sounds.tap();
-                        setShowCustomInput(true);
-                      }}
-                      className="text-xs text-primary/90 hover:text-primary flex items-center gap-1.5 font-medium"
+                      onClick={() => setShowCustomInput(true)}
+                      className="text-xs text-muted-foreground hover:text-white flex items-center gap-1.5 transition-colors"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Paste a specific Spotify track link instead
+                      <Plus className="w-3.5 h-3.5" /> Can’t find your sound? Paste a Spotify track link
                     </button>
                   ) : (
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span>Paste track link (e.g. https://open.spotify.com/track/...)</span>
-                        <button 
-                          onClick={() => {
-                            haptics.tap();
-                            setShowCustomInput(false);
-                          }}
-                          className="text-white/60 hover:text-white"
+                    <div className="p-3 rounded-xl border border-white/[0.08] bg-white/[0.02] space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-white/80 font-medium">Paste Spotify Track URL</span>
+                        <button
+                          type="button"
+                          onClick={() => setShowCustomInput(false)}
+                          className="text-muted-foreground hover:text-white"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                      <Input
-                        placeholder="Paste track URL here"
-                        value={customLink}
-                        onChange={(e) => handleParseSpotifyLink(e.target.value)}
-                        className="bg-white/[0.03] border-white/[0.08] text-xs text-white"
-                      />
+                      <div className="flex gap-2">
+                        <Input
+                          placeholder="https://open.spotify.com/track/..."
+                          value={customLink}
+                          onChange={(e) => setCustomLink(e.target.value)}
+                          className="bg-black/30 border-white/[0.1] text-xs h-9"
+                        />
+                        <Button
+                          onClick={handleParseSpotifyLink}
+                          size="sm"
+                          className="h-9 px-3 rounded-lg text-xs"
+                        >
+                          Load
+                        </Button>
+                      </div>
                       {customTrackId && (
-                        <div className="rounded-xl overflow-hidden mt-2">
+                        <div className="mt-2 rounded-lg overflow-hidden border border-white/[0.1]">
                           <iframe
-                            src={`https://open.spotify.com/embed/track/${customTrackId}?theme=0`}
+                            src={`https://open.spotify.com/embed/track/${customTrackId}?utm_source=generator&theme=0`}
                             width="100%"
                             height="80"
                             frameBorder="0"
-                            allow="encrypted-media"
-                            className="rounded-xl"
+                            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                            loading="lazy"
+                            className="w-full"
                           />
                         </div>
                       )}
@@ -610,19 +723,31 @@ export function TwinProject() {
                 </div>
 
                 <Button
-                  onClick={handleNextStep}
+                  onClick={() => {
+                    haptics.success();
+                    sounds.success();
+                    setStep(8);
+                  }}
                   disabled={!isMinRated}
-                  className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-all shadow-lg disabled:opacity-40"
+                  className={`w-full h-12 rounded-2xl font-medium transition-all shadow-lg ${
+                    isMinRated
+                      ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                      : 'bg-white/[0.05] text-muted-foreground cursor-not-allowed border border-white/[0.06]'
+                  }`}
                 >
-                  {isMinRated ? 'Lock In Frequency ›' : `Rate ${3 - ratedCount} more track${3 - ratedCount > 1 ? 's' : ''} to unlock`}
+                  {isMinRated ? (
+                    <>Lock In Frequency <ArrowRight className="w-4 h-4 ml-1.5" /></>
+                  ) : (
+                    `Rate ${3 - ratedCount} more track${3 - ratedCount === 1 ? '' : 's'} to unlock`
+                  )}
                 </Button>
               </motion.div>
             )}
 
-            {/* STEP 5: WHATSAPP TWIN MATCH CONSENT */}
-            {step === 5 && (
+            {/* STEP 8: WHATSAPP DELIVERY STEP */}
+            {step === 8 && (
               <motion.div
-                key="step5"
+                key="step8"
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
@@ -630,13 +755,13 @@ export function TwinProject() {
               >
                 <div>
                   <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
-                    [ 05 // NATIONWIDE MATCH ENGINE ]
+                    [ 08 // CONNECT ]
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
-                    Connect With Your Twin
+                    Deliver Your Frequency Card
                   </h2>
                   <p className="text-sm text-muted-foreground mt-2">
-                    When someone shares your exact frequency word and instinct matrix, Fin will deliver your match report directly to WhatsApp.
+                    Fin will deliver your custom 9:16 Frequency Card directly on WhatsApp with your share caption.
                   </p>
                 </div>
 
@@ -649,22 +774,19 @@ export function TwinProject() {
                       placeholder="0965098112 or 097..."
                       value={whatsappPhone}
                       onChange={(e) => setWhatsappPhone(e.target.value)}
-                      className="bg-white/[0.03] border-white/[0.08] text-white focus:border-primary"
+                      className="bg-white/[0.03] border-white/[0.1] text-white placeholder:text-muted-foreground/60 rounded-xl h-11"
                     />
                   </div>
 
-                  <label className="flex items-start gap-2.5 text-xs text-muted-foreground cursor-pointer select-none">
+                  <label className="flex items-start gap-2.5 cursor-pointer pt-1">
                     <input
                       type="checkbox"
                       checked={shareConsent}
-                      onChange={(e) => {
-                        haptics.tap();
-                        setShareConsent(e.target.checked);
-                      }}
-                      className="mt-0.5 accent-primary rounded"
+                      onChange={(e) => setShareConsent(e.target.checked)}
+                      className="mt-1 rounded border-white/20 bg-white/5 text-primary focus:ring-primary"
                     />
-                    <span>
-                      Allow Fin to notify me on WhatsApp when an 85%+ frequency match is found in Zambia.
+                    <span className="text-xs text-muted-foreground leading-relaxed">
+                      Notify me when an 85%+ frequency match is discovered in Zambia.
                     </span>
                   </label>
                 </div>
@@ -674,131 +796,136 @@ export function TwinProject() {
                     onClick={handleNotifyFin}
                     className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-all shadow-lg flex items-center justify-center gap-2"
                   >
-                    <MessageCircle className="w-4 h-4" /> Reveal My Frequency Word ›
+                    <MessageCircle className="w-4 h-4" /> Open WhatsApp & Get Card from Fin ›
                   </Button>
+                  <p className="text-[11px] text-center text-muted-foreground">
+                    Opens chat with Fin (+260 958 213 083) to deliver your card image.
+                  </p>
 
                   <button
                     type="button"
                     onClick={() => {
                       haptics.tap();
-                      setStep(6);
+                      setStep(9);
                     }}
                     className="w-full text-center text-xs text-muted-foreground hover:text-white py-2"
                   >
-                    Skip WhatsApp and view frequency word now
+                    Skip WhatsApp and view card now
                   </button>
                 </div>
               </motion.div>
             )}
 
-            {/* STEP 6: THE REVEAL & POSTER SHARE */}
-            {step === 6 && (
+            {/* STEP 9: FINAL REVEAL & STATUS CARD */}
+            {step === 9 && (
               <motion.div
-                key="step6"
+                key="step9"
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="space-y-6"
+                className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/70 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
-                {/* Result Card Container */}
-                <div className="rounded-3xl border border-white/[0.1] bg-card/75 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl space-y-6">
-                  <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-                    <div className="flex items-center gap-2">
-                      <AudioWaveform className="w-5 h-5 text-primary" />
-                      <span className="text-xs font-mono font-bold tracking-wider text-primary uppercase">
-                        FREQUENCY MATCH CONFIRMED
-                      </span>
-                    </div>
-                    <span className="text-xs font-mono text-muted-foreground">TOP 4.2%</span>
+                <div className="text-center space-y-1">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono font-semibold">
+                    <AudioWaveform className="w-3.5 h-3.5" /> FREQUENCY DECODED
                   </div>
+                  <p className="text-xs font-mono text-muted-foreground tracking-wider uppercase mt-2">
+                    {city} • NATIONWIDE MATCH ENGINE ACTIVE
+                  </p>
+                </div>
 
-                  <div>
-                    <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-white uppercase">
-                      {matchedWord.word}
-                    </h1>
-                    <div className="text-sm font-medium text-primary mt-1">
-                      {matchedWord.phonetic} • {matchedWord.partOfSpeech}
-                    </div>
-                    <p className="text-base text-white/80 italic mt-3 font-serif leading-relaxed">
-                      "{matchedWord.definition}"
-                    </p>
-                  </div>
-
-                  {/* Frequency DNA Breakdown */}
-                  <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-2 text-xs">
-                    <div className="font-mono text-white/50 text-[11px] uppercase tracking-wider">
-                      FREQUENCY DNA
-                    </div>
-                    <div className="text-white/90">• Soundcheck: {currentTrack.artist} ({currentTrack.genre})</div>
-                    <div className="text-white/90">• Core Instinct: {matchedWord.traits[0]}</div>
-                    <div className="text-white/90">• Capital Reflex: {matchedWord.traits[1]}</div>
-                  </div>
-
-                  {/* Status Caption Box */}
-                  <div className="rounded-2xl border border-white/[0.08] bg-black/40 p-4 space-y-2.5">
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span className="font-mono text-[11px] uppercase">One-Tap WhatsApp Status Caption</span>
-                      <button
-                        onClick={handleCopyCaption}
-                        className="text-primary hover:underline flex items-center gap-1 font-medium"
+                {/* The Word Hero Display */}
+                <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6 text-center space-y-3 shadow-inner">
+                  <span className="text-[11px] font-mono text-primary uppercase tracking-widest block">
+                    Your Frequency Word
+                  </span>
+                  <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white uppercase">
+                    {matchedWord.word}
+                  </h1>
+                  <p className="text-xs font-mono text-muted-foreground">
+                    {matchedWord.phonetic} • {matchedWord.partOfSpeech}
+                  </p>
+                  <p className="text-sm text-white/90 leading-relaxed italic max-w-md mx-auto pt-1">
+                    "{matchedWord.definition}"
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2">
+                    {matchedWord.traits.map((t) => (
+                      <span
+                        key={t}
+                        className="text-[10px] font-medium text-white/70 px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08]"
                       >
-                        {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                        {copied ? 'Copied' : 'Copy'}
-                      </button>
-                    </div>
-                    <p className="text-xs text-white/90 font-mono whitespace-pre-line bg-white/[0.03] p-3 rounded-xl border border-white/[0.04]">
-                      {`${matchedWord.word}.\nQuiet pace, different space.\nTake this real quick: finlit-zm.org/twin?ref=${nickname.toLowerCase() || 'twin'}`}
-                    </p>
-                  </div>
-
-                  {/* Actions: Save 9:16 Photo + WhatsApp Status */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Button
-                      onClick={() => {
-                        haptics.success();
-                        sounds.confirm();
-                        cardRef.current?.downloadImage();
-                      }}
-                      variant="outline"
-                      className="h-12 rounded-2xl border-white/[0.12] bg-white/[0.04] text-white hover:bg-white/[0.08] flex items-center justify-center gap-2"
-                    >
-                      <Download className="w-4 h-4 text-primary" /> Save 9:16 Story Photo
-                    </Button>
-
-                    <Button
-                      onClick={handleStatusShare}
-                      className="h-12 rounded-2xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 flex items-center justify-center gap-2 shadow-lg"
-                    >
-                      <Share2 className="w-4 h-4" /> Post to WhatsApp Status
-                    </Button>
+                        {t}
+                      </span>
+                    ))}
                   </div>
                 </div>
 
-                {/* FinLit Bridge Card */}
-                <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-transparent to-transparent p-6 space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-primary uppercase">
-                    <ShieldCheck className="w-4 h-4" /> FinLit Zambia • Beyond Theory
+                {/* Locked Viral Caption Box */}
+                <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-white/80">
+                      Copy Caption for WhatsApp / Instagram
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyCaption}
+                      className="text-xs font-mono text-primary flex items-center gap-1 hover:underline"
+                    >
+                      {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copied ? 'Copied' : 'Copy'}
+                    </button>
                   </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-white">Put your financial instincts to the test.</h3>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Now that you know your frequency, build the practical skills to defend capital, negotiate deals, and survive Lusaka payday economics.
+                  <div className="p-3 rounded-xl bg-black/40 border border-white/[0.05] font-mono text-xs text-white/80 whitespace-pre-line leading-relaxed">
+                    {viralCaption}
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="grid grid-cols-2 gap-3">
+                  <Button
+                    onClick={handleDownloadCard}
+                    className="h-12 rounded-xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 flex items-center justify-center gap-2 shadow-lg"
+                  >
+                    <Download className="w-4 h-4" /> Save 9:16 Photo
+                  </Button>
+
+                  <Button
+                    onClick={() => {
+                      haptics.tap();
+                      window.open(`https://wa.me/?text=${encodeURIComponent(viralCaption)}`, '_blank');
+                    }}
+                    variant="outline"
+                    className="h-12 rounded-xl border-white/[0.15] bg-white/[0.03] text-white hover:bg-white/[0.08] flex items-center justify-center gap-2"
+                  >
+                    <Share2 className="w-4 h-4 text-emerald-400" /> Post to Status
+                  </Button>
+                </div>
+
+                {/* Bridge to FinLit */}
+                <div className="pt-4 border-t border-white/[0.08] space-y-3">
+                  <div className="text-center">
+                    <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+                      FinLit Zambia • Beyond Theory
+                    </p>
+                    <p className="text-sm font-semibold text-white mt-0.5">
+                      Put Your Money Instincts to the Test
                     </p>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+
+                  <div className="grid grid-cols-2 gap-2">
                     <Button
                       onClick={() => {
                         haptics.tap();
-                        sounds.tap();
                         navigate('/modules');
                       }}
-                      className="h-11 rounded-xl bg-white text-black font-semibold hover:bg-white/90 flex items-center justify-center gap-2"
+                      variant="outline"
+                      className="h-11 rounded-xl border-white/[0.15] bg-white/[0.03] text-white hover:bg-white/[0.08] flex items-center justify-center gap-2"
                     >
-                      <BookOpen className="w-4 h-4" /> Start Lessons
+                      <BookOpen className="w-4 h-4 text-primary" /> Start Lessons
                     </Button>
+
                     <Button
                       onClick={() => {
                         haptics.tap();
-                        sounds.tap();
                         navigate('/skills');
                       }}
                       variant="outline"
