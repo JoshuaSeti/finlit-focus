@@ -1,10 +1,18 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Compass, Gamepad2, Coins, Users, ArrowRight, Sparkles, PartyPopper } from 'lucide-react';
+import { Compass, Zap, Gamepad2, Coins, Users, ArrowRight, Sparkles, PartyPopper } from 'lucide-react';
 
 const features = [
   { icon: Compass, title: 'Diagnostic & Personal Roadmap', text: 'A quick check-in finds where you need the most help and opens your first lesson free.', cta: 'Take the diagnostic', to: '/diagnostic' },
-  { icon: Gamepad2, title: 'Yungsta Simulator', text: 'Guide a young Zambian through real money choices and live with the consequences.', cta: 'Start learning', to: '/modules' },
+   { 
+    icon: Zap, 
+    title: 'Practical Skills Lab', 
+    badge: 'Beta',
+    text: 'Test your money instincts in fast, real-world Zambian decision drills and negotiation challenges.', 
+    cta: 'Practice skills', 
+    to: '/modules' 
+  },
+
   { icon: Coins, title: 'Coin Streaks & the FinLit App', text: 'Earn a gold coin every day you learn. Install FinLit on your phone for daily nudges.', cta: 'See lessons', to: '/modules' },
   { icon: Users, title: 'Meet the Team Worlds', text: 'Step into each team member’s world — music, photos, games and notes from visitors.', cta: 'Meet the team', to: '/about' },
 ];
@@ -54,8 +62,15 @@ export function WhatsNewSection({ onEnter }: { onEnter?: () => void }) {
               <div className="flex h-12 w-12 items-center justify-center rounded-xl text-primary-foreground" style={{ background: 'var(--gradient-primary)' }}>
                 <f.icon className="h-6 w-6" />
               </div>
-              <h3 className="mt-4 text-xl font-semibold text-foreground">{f.title}</h3>
-              <p className="mt-2 text-muted-foreground">{f.text}</p>
+                            <div className="mt-4 flex items-center gap-2">
+                <h3 className="text-xl font-semibold text-foreground">{f.title}</h3>
+                {(f as any).badge && (
+                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
+                    {(f as any).badge}
+                  </span>
+                )}
+              </div>
+            <p className="mt-2 text-muted-foreground">{f.text}</p>
               <Link to={f.to} className="mt-4 inline-flex items-center gap-1 font-semibold text-green-700 hover:gap-2 transition-all">
                 {f.cta} <ArrowRight className="h-4 w-4" />
               </Link>
