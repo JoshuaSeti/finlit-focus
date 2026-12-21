@@ -109,16 +109,18 @@ const handleOpenFinWithDraft = (draft: string) => {
 };
 
 
-    // Simulation flow: 'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief'
+     // Simulation flow: 'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief'
   const [simulationStep, _setSimulationStep] = useState<'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief'>(() => {
     try {
       const saved = localStorage.getItem(`finlit-stage-${slug}`);
-      if (saved === 'protege' || saved === 'hotseat' || saved === 'streak' || saved === 'debrief') {
+      // Only restore mid-lesson interactive stages; never lock onto debrief/streak
+      if (saved === 'protege' || saved === 'hotseat') {
         return saved as any;
       }
     } catch (_) {}
     return 'reading';
   });
+
 const [existingProgress, setExistingProgress] = useState<{
   completedAt: string | null;
   score: number | null;
@@ -154,12 +156,13 @@ const [existingProgress, setExistingProgress] = useState<{
 }, [user?.id]);
 
 
-  // Restore stage when opening a lesson or switching slugs
+   // Restore stage when opening a lesson or switching slugs
   useEffect(() => {
     let restoredStep: 'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief' = 'reading';
     try {
       const saved = localStorage.getItem(`finlit-stage-${slug}`);
-      if (saved === 'protege' || saved === 'hotseat' || saved === 'streak' || saved === 'debrief') {
+      // Only restore mid-lesson interactive stages; completed lessons always open in reading mode
+      if (saved === 'protege' || saved === 'hotseat') {
         restoredStep = saved as any;
       }
     } catch (_) {}
@@ -170,6 +173,7 @@ const [existingProgress, setExistingProgress] = useState<{
     setSrc(null);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [slug]);
+
 
 
   useEffect(() => {
