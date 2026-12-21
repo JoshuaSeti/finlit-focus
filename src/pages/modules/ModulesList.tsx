@@ -490,9 +490,14 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                 <div className="rounded-3xl border border-border bg-card p-6 md:p-8 text-center space-y-3">
                   <Trophy className="w-12 h-12 text-primary mx-auto" />
                   <h3 className="text-lg font-bold text-foreground">You finished all available lessons!</h3>
-                  <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                    Review completed modules anytime or jump into the simulator to test your financial instincts with your Protégé.
+                                   <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+                    Review completed modules anytime or jump into the Skills Lab{' '}
+                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none inline-block align-middle">
+                      Beta
+                    </span>{' '}
+                    to test your financial instincts in real-world scenarios.
                   </p>
+
                 </div>
               )}
             </div>
