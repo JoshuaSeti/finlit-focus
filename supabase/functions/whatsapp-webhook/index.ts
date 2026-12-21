@@ -301,7 +301,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
   } else if (m.type === 'text' && /^(stop|unsubscribe|cancel|end|quit)\W*$/i.test(text)) {
     patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
     reply = "Done, no more FinLit reminders from us. If you want them back, just send START.";
-    } else if (m.type === 'text' && /(connected my whatsapp|confirming my whatsapp|linked my whatsapp)/i.test(text)) {
+     } else if (m.type === 'text' && /(connected my whatsapp|confirming my whatsapp|linked my whatsapp|starting my finlit diagnostic|diagnostic)/i.test(text)) {
     const { data: contact } = await db
       .from('whatsapp_contacts')
       .select('user_id')
@@ -309,7 +309,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
       .maybeSingle();
 
     if (contact?.user_id) {
-      const welcome = "Heyyy! 👋 Your WhatsApp is connected and active on FinLit!\n\nWhenever you finish a lesson, I'll send your certificate right here. Ask me any money question whenever you want to learn!";
+      const welcome = "Heyyy! 👋 Your WhatsApp is connected and active on FinLit!\n\nWhenever you finish a lesson, I'll send your certificate right here. Head back to complete your diagnostic test, or jump into your lessons anytime!";
       try {
         const waId = await sendCtaUrlButton(phone, welcome, 'Go to Lessons 📚', 'https://finlit-zm.org/modules');
         await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: welcome });
@@ -322,6 +322,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
     } else {
       reply = "Hi! 👋 This number isn't linked to a FinLit account yet. Open FinLit at https://finlit-zm.org/account to connect it in 1 tap.";
     }
+
 
 
   } else if (m.type === 'text' && /^start\W*$/i.test(text)) {
