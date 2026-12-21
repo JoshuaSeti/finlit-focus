@@ -79,9 +79,10 @@ const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
       const prefill = `Hi Fin! 👋 I've connected my WhatsApp number to my FinLit account.`;
       const waUrl = `https://wa.me/260958213083?text=${encodeURIComponent(prefill)}`;
       window.open(waUrl, '_blank', 'noopener,noreferrer');
-    } catch (err) {
+     } catch (err) {
       console.error('Failed to link WhatsApp:', err);
     } finally {
+      localStorage.setItem('finlit_diagnostic_stage', 'age');
       setSaving(false);
       onNext();
     }
@@ -195,6 +196,7 @@ const Diagnostic = () => {
   const [paid, setPaid] = useState(false);
   const [daysRemaining, setDaysRemaining] = useState(0);
   const [accessLoading, setAccessLoading] = useState(true);
+  const [hasWhatsApp, setHasWhatsApp] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -206,12 +208,17 @@ const Diagnostic = () => {
 
     (async () => {
       try {
-        const [access, profileRes] = await Promise.all([
+        const [access, profileRes, waRes] = await Promise.all([
           getAccess(user.id),
-          supabase.from('profiles').select('age, gender').eq('user_id', user.id).maybeSingle()
+          supabase.from('profiles').select('age, gender').eq('user_id', user.id).maybeSingle(),
+          supabase.from('whatsapp_contacts').select('phone').eq('user_id', user.id).maybeSingle()
         ]);
 
         if (!isMounted) return;
+
+        if (waRes.data?.phone) {
+          setHasWhatsApp(true);
+        }
 
         setPaid(access.paid);
         setDaysRemaining(access.daysRemaining);
@@ -241,6 +248,19 @@ const Diagnostic = () => {
         if (profileRes.data?.gender === 'female' || profileRes.data?.gender === 'male') {
           setGender(profileRes.data.gender);
         }
+
+        // Auto-resume if returning from WhatsApp or page reloaded
+        const searchParams = new URLSearchParams(window.location.search);
+        const isResuming = searchParams.get('resume') === '1' || searchParams.get('resume') === 'true';
+        const savedStage = localStorage.getItem('finlit_diagnostic_stage');
+
+        if (!access.scores && (isResuming || savedStage)) {
+          if (savedStage && ['age', 'situation', 'scenarios', 'reality'].includes(savedStage)) {
+            setStage(savedStage as any);
+          } else if (waRes.data?.phone || isResuming) {
+            setStage('age');
+          }
+        }
       } finally {
         if (isMounted) setAccessLoading(false);
       }
@@ -250,6 +270,15 @@ const Diagnostic = () => {
       isMounted = false;
     };
   }, [user?.id]);
+
+  const startIntake = () => {
+    if (hasWhatsApp) {
+      setStage('age');
+      localStorage.setItem('finlit_diagnostic_stage', 'age');
+    } else {
+      setStage('whatsapp');
+    }
+  };
 
   const retakeLocked = !isAdmin && hadPrev && !paid && stage === 'intro';
 
