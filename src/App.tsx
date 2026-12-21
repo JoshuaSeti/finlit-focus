@@ -99,7 +99,10 @@ const App = () => (
             <Route path="/learn/*" element={<Navigate to="/modules" replace />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/verify/:id" element={<VerifyCertificate />} />
-            <Route path="/simulator" element={<NegotiationSimulator />} />
+<Route path="/simulator" element={<NegotiationSimulator />} />
+<Route path="/skills" element={<NegotiationSimulator />} />
+<Route path="/sim/*" element={<Navigate to="/skills" replace />} />
+
             {/* Auth Routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/facilitator/login" element={<FacilitatorLogin />} />
