@@ -275,15 +275,15 @@ const Index = () => {
                         <span className="text-xs text-muted-foreground">
                           Includes ventures, Kaloba debt negotiation, and life choices
                         </span>
-                                              <Link to="/sim">
-                          <Button variant="secondary" className="rounded-full font-semibold gap-1.5">
-                            <span>Practice Real Skills</span>
-                            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
-                              Beta
-                            </span>
-                            <ArrowRight className="w-4 h-4 ml-1" />
-                          </Button>
-                        </Link>
+                                            <Link to="/skills">
+  <Button variant="secondary" className="rounded-full font-semibold gap-1.5">
+    <span>Practice Real Skills</span>
+    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
+      Beta
+    </span>
+    <ArrowRight className="w-4 h-4 ml-1" />
+  </Button>
+</Link>
 
                       </div>
                     </motion.div>
