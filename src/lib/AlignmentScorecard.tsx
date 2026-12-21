@@ -482,17 +482,22 @@ export const AlignmentScorecard: React.FC<Props> = ({
               <span>← Back to All Lessons</span>
             </Button>
 
-            <Button
-              onClick={() => {
-                haptics.tap();
-                onEnterSimulator();
-              }}
-              variant="ghost"
-              className="rounded-full h-10 px-4 font-medium text-xs text-muted-foreground hover:text-foreground flex items-center gap-2 active:scale-[0.98]"
-            >
-              <Zap className="w-3.5 h-3.5 text-primary fill-primary/20" />
-              <span>Practice Real-World Skills ›</span>
-            </Button>
+           <Button
+  onClick={() => {
+    haptics.tap();
+    onEnterSimulator();
+  }}
+  variant="ghost"
+  className="rounded-full h-10 px-4 font-medium text-xs text-muted-foreground hover:text-foreground flex items-center gap-1.5 active:scale-[0.98]"
+>
+  <Zap className="w-3.5 h-3.5 text-primary fill-primary/20 shrink-0" />
+  <span>Practice Real-World Skills</span>
+  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
+    Beta
+  </span>
+  <span className="text-muted-foreground text-xs">›</span>
+</Button>
+
           </motion.div>
 
           
