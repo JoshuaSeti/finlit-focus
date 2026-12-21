@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { 
-  Sparkles, 
+  Fingerprint, 
   ArrowRight, 
   Copy, 
   Check, 
@@ -526,7 +526,7 @@ export function TwinProject() {
                   size="lg"
                   className="w-full rounded-full h-12 font-bold text-base bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
                 >
-                  <Sparkles className="w-4 h-4 mr-1.5" />
+                  <Fingerprint className="w-4 h-4 mr-1.5" />
                   <span>Reveal My Frequency Word</span>
                 </Button>
               </motion.div>
@@ -542,7 +542,7 @@ export function TwinProject() {
               >
                 <div className="rounded-3xl border border-white/[0.08] bg-card/85 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl space-y-6 text-center">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
-                    <Sparkles className="w-3 h-3" />
+                    <Fingerprint className="w-3 h-3" />
                     <span>Your Frequency Word</span>
                   </div>
 
