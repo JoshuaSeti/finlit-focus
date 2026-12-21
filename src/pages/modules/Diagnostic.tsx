@@ -418,9 +418,10 @@ const Diagnostic = () => {
               <Compass className="w-8 h-8 text-primary" />
             </div>
             <h1 className="text-3xl font-extrabold text-foreground">Find your starting point</h1>
-            <p className="text-muted-foreground mt-3 max-w-md mx-auto">
-              Create a free account to take your 17-question intake, map your money habits, and unlock your simulator profile.
+                      <p className="text-muted-foreground mt-3 max-w-md mx-auto">
+              Create a free account to take your 17-question intake, map your money habits, and unlock your personalized skills profile.
             </p>
+
             <Button size="lg" className="w-full max-w-sm mt-6 rounded-full font-semibold" onClick={() => navigate('/login?next=/diagnostic')}>
               Create free account
             </Button>
@@ -499,9 +500,14 @@ const Diagnostic = () => {
               <Button size="lg" className="w-full rounded-2xl font-semibold gap-2 py-6 text-sm" onClick={() => navigate('/modules')}>
                 <BookOpen className="w-4 h-4" /> Go to All Lessons
               </Button>
-              <Button size="lg" variant="outline" className="w-full rounded-2xl font-semibold gap-2 py-6 text-sm" onClick={() => navigate('/sim')}>
-                <Gamepad2 className="w-4 h-4" /> Open Protégé Simulator
+                            <Button size="lg" variant="outline" className="w-full rounded-2xl font-semibold gap-2 py-6 text-sm" onClick={() => navigate('/sim')}>
+                <Zap className="w-4 h-4 text-primary fill-primary/20" />
+                <span>Launch Skills Profile</span>
+                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
+                  Beta
+                </span>
               </Button>
+
             </div>
 
             {/* Retake Section */}
@@ -916,11 +922,14 @@ const Diagnostic = () => {
             </div>
 
             {/* Simulator Starting Setup */}
-            <div className="rounded-2xl border border-border/80 bg-card p-6">
-              <div className="flex items-center gap-2 mb-3">
-                <Gamepad2 className="w-5 h-5 text-primary" />
-                <h3 className="font-bold text-foreground text-base">Protégé Simulator Starting Setup</h3>
+                          <div className="flex items-center gap-2 mb-3">
+                <Zap className="w-5 h-5 text-primary" />
+                <h3 className="font-bold text-foreground text-base">Your Skills Practice Profile</h3>
+                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
+                  Beta
+                </span>
               </div>
+
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mb-4">
                 <div className="p-3 rounded-xl bg-muted/50 border border-border/50">
@@ -943,11 +952,13 @@ const Diagnostic = () => {
                 </div>
               </div>
 
-              <Link to="/sim">
-                <Button variant="secondary" className="w-full rounded-full font-semibold">
-                  Open Protégé Simulator With This Profile <ArrowRight className="w-4 h-4 ml-1.5" />
+                         <Link to="/sim">
+                <Button variant="secondary" className="w-full rounded-full font-semibold gap-1.5">
+                  <span>Start Practicing With This Profile</span>
+                  <ArrowRight className="w-4 h-4 ml-1" />
                 </Button>
               </Link>
+
             </div>
 
             {/* Recommended Course Module */}
