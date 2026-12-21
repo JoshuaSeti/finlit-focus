@@ -1,21 +1,24 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { 
-  Fingerprint, 
   ArrowRight, 
   Copy, 
   Check, 
   Download, 
   Share2, 
   Radio, 
-  Music, 
   Film, 
   Plus,
-  X
+  X,
+  MessageCircle,
+  BookOpen,
+  AudioWaveform,
+  ShieldCheck
 } from 'lucide-react';
 import { determineFrequencyWord, type FrequencyWord } from '@/data/frequencyWords';
 import { FrequencyCardCanvas, type FrequencyCardHandle } from '@/components/twin/FrequencyCardCanvas';
@@ -32,19 +35,19 @@ interface SoundcheckTrack {
 }
 
 const SOUNDCHECK_DECK: SoundcheckTrack[] = [
-  { id: 'jcole', artist: 'J. Cole', title: 'Middle Child', genre: 'Rap', spotifyId: '2IgY1ndIu2Q2qS54Q249f0' },
-  { id: 'limoblaze', artist: 'Limoblaze', title: 'Desire', genre: 'Afro-Gospel', spotifyId: '2LpS7wUe5k9D0A1T6S0H9N' },
-  { id: 'yeat', artist: 'Yeat', title: 'Breathe', genre: 'Rage / Trap', spotifyId: '1bDb2n2bp1oqvY3q4iTsoN' },
-  { id: 'cece', artist: 'CeCe Winans', title: 'Goodness of God', genre: 'Gospel', spotifyId: '3R3kE2sY0o4sT4q3S7vFk3' },
-  { id: 'cleosol', artist: 'Cleo Sol', title: "When I'm in Your Arms", genre: 'Neo-Soul', spotifyId: '4j0p5c13yS42JbS5ZpQ4yD' },
-  { id: 'zach', artist: 'Zach Bryan', title: 'Something in the Orange', genre: 'Country', spotifyId: '32wwr111i0kS5L1kL3V13n' },
-  { id: 'newjeans', artist: 'NewJeans', title: 'Hype Boy', genre: 'K-Pop', spotifyId: '0I22iK8KjD1y3qLq3q3q3q' },
-  { id: 'dualipa', artist: 'Dua Lipa', title: 'Levitating', genre: 'Pop', spotifyId: '463CkQjx2Zk1yXoBuZsI2k' },
-  { id: 'drake', artist: 'Drake', title: 'Passionfruit', genre: 'Hip-Hop', spotifyId: '5mCPDVBb16L4Sd1MrEjOXW' },
-  { id: 'asake', artist: 'Asake', title: 'Lonely at the Top', genre: 'Afrobeats', spotifyId: '6U2k3gWk4a1l8S4g6T8m7q' },
-  { id: 'tyler', artist: 'Tyler ICU', title: 'Mnike', genre: 'Amapiano', spotifyId: '4eD2y3114q1k8x2c9v8b7n' },
-  { id: 'chef187', artist: 'Chef 187', title: 'Nobody', genre: 'Rap', spotifyId: '3k8x2c9v8b7n4eD2y3114q' },
-  { id: 'pompi', artist: 'Pompi', title: 'Silence', genre: 'Zambian Soul', spotifyId: '1l8S4g6T8m7q6U2k3gWk4a' },
+  { id: 'jcole', artist: 'J. Cole', title: 'MIDDLE CHILD', genre: 'Rap', spotifyId: '2JvzF1RMd7lE3KmFlsyZD8' },
+  { id: 'limoblaze', artist: 'Limoblaze', title: 'Desire', genre: 'Afro-Gospel', spotifyId: '38hOrmc7D0YqWZ2QYdxgK2' },
+  { id: 'yeat', artist: 'Yeat', title: 'Breathe', genre: 'Rage / Trap', spotifyId: '5NAOhPAZ57eFAXr3qatS6i' },
+  { id: 'cece', artist: 'CeCe Winans', title: 'Goodness of God', genre: 'Gospel', spotifyId: '6vXOAkNQQ1KLmnC7vGYA0c' },
+  { id: 'cleosol', artist: 'Cleo Sol', title: "When I'm in Your Arms", genre: 'Neo-Soul', spotifyId: '47s5hKfwGXliAAB8wKMiNo' },
+  { id: 'zach', artist: 'Zach Bryan', title: 'Something in the Orange', genre: 'Country', spotifyId: '3faRWfdVnvPPK3ZQy1vd4L' },
+  { id: 'newjeans', artist: 'NewJeans', title: 'Hype Boy', genre: 'K-Pop', spotifyId: '0a4MMyCrzT0En247IhqZbD' },
+  { id: 'dualipa', artist: 'Dua Lipa', title: 'Levitating', genre: 'Pop', spotifyId: '2kjFMrJb9tBIxZngbWkzHd' },
+  { id: 'drake', artist: 'Drake', title: 'Passionfruit', genre: 'Hip-Hop', spotifyId: '5mCPDVBb16L4XQwDdbRUpz' },
+  { id: 'asake', artist: 'Asake', title: 'Lonely at the Top', genre: 'Afrobeats', spotifyId: '57iKWZfYSaTDqH4oCIL2v7' },
+  { id: 'tyler', artist: 'Tyler ICU', title: 'Mnike', genre: 'Amapiano', spotifyId: '4bojrlaIBAWtOntcIH29Kt' },
+  { id: 'chef187', artist: 'Chef 187', title: 'Nobody', genre: 'Rap', spotifyId: '1GmTX9LRoAy6qUSr0yApJC' },
+  { id: 'pompi', artist: 'Pompi', title: 'Silence', genre: 'Zambian Soul', spotifyId: '1XldxlEIADQBCUV8bNqdiO' },
 ];
 
 const BINGE_CHOICES = [
@@ -62,6 +65,7 @@ const MONEY_INSTINCTS = [
 
 export function TwinProject() {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const cardRef = useRef<FrequencyCardHandle | null>(null);
 
   const [step, setStep] = useState<number>(1);
@@ -76,9 +80,14 @@ export function TwinProject() {
   const [customTrackId, setCustomTrackId] = useState<string | null>(null);
   const [showCustomInput, setShowCustomInput] = useState(false);
 
-  // Subsequent steps state
+  // Focus & Reflex
   const [binge, setBinge] = useState(BINGE_CHOICES[0].id);
   const [moneyInstinct, setMoneyInstinct] = useState(MONEY_INSTINCTS[0].id);
+
+  // WhatsApp Match Notification Step
+  const [whatsappPhone, setWhatsappPhone] = useState('');
+  const [shareConsent, setShareConsent] = useState(true);
+
   const [copied, setCopied] = useState(false);
 
   const ratedCount = Object.keys(ratings).length;
@@ -103,7 +112,6 @@ export function TwinProject() {
     }
   };
 
-  // Compute Frequency Word
   const matchedWord: FrequencyWord = determineFrequencyWord({
     music: Object.keys(ratings)[0] || 'eclectic',
     binge,
@@ -128,11 +136,18 @@ export function TwinProject() {
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
+  const handleNotifyFin = () => {
+    const cleanPhone = whatsappPhone.replace(/\D/g, '');
+    const prefilled = `Hi Fin! 👋 I completed my Twin Frequency Test as "${nickname || 'Learner'}" from ${city}. My frequency word is "${matchedWord.word}". Notify me when my twin is found!`;
+    const target = cleanPhone ? `https://wa.me/260958213083?text=${encodeURIComponent(prefilled)}` : `https://wa.me/260958213083`;
+    window.open(target, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <Layout>
       <div className="min-h-screen pt-28 pb-20 px-4 flex flex-col items-center justify-center relative overflow-hidden bg-[#07090D]">
         
-        {/* PlayStation Flowing Chromatic Ambience (Persistent across all steps) */}
+        {/* Flowing Chromatic Ambience */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <motion.div
             animate={{
@@ -184,7 +199,7 @@ export function TwinProject() {
                 </h1>
 
                 <p className="text-sm sm:text-base text-muted-foreground max-w-md mx-auto leading-relaxed">
-                  There are over 20 million Zambians. Answer 4 fast steps to uncover your frequency word and find who actually thinks, reacts, and listens like you.
+                  There are over 20 million Zambians. Rate a few sounds and reflexes to discover your frequency word and find who actually thinks, reacts, and listens like you.
                 </p>
 
                 <div className="pt-4 flex justify-center">
@@ -210,7 +225,7 @@ export function TwinProject() {
                 className="rounded-3xl border border-white/[0.08] bg-card/75 backdrop-blur-2xl p-6 sm:p-8 space-y-6 shadow-2xl"
               >
                 <div>
-                  <span className="text-xs font-semibold text-primary uppercase tracking-wider">Step 1 of 4</span>
+                  <span className="text-xs font-semibold text-primary uppercase tracking-wider">Step 1 of 5</span>
                   <h2 className="text-xl font-bold text-foreground mt-1">First, the basics</h2>
                   <p className="text-xs text-muted-foreground mt-0.5">Twins are matched geographically and generationally.</p>
                 </div>
@@ -467,7 +482,7 @@ export function TwinProject() {
                 className="rounded-3xl border border-white/[0.08] bg-card/75 backdrop-blur-2xl p-6 sm:p-8 space-y-6 shadow-2xl"
               >
                 <div>
-                  <span className="text-xs font-semibold text-primary uppercase tracking-wider">Step 3 of 4</span>
+                  <span className="text-xs font-semibold text-primary uppercase tracking-wider">Step 3 of 5</span>
                   <h2 className="text-xl font-bold text-foreground mt-1">Reflex & Focus</h2>
                   <p className="text-xs text-muted-foreground mt-0.5">How your mind resets and reacts.</p>
                 </div>
@@ -523,26 +538,100 @@ export function TwinProject() {
 
                 <Button
                   onClick={() => setStep(5)}
-                  size="lg"
-                  className="w-full rounded-full h-12 font-bold text-base bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
+                  className="w-full rounded-full h-11 font-semibold gap-2"
                 >
-                  <Fingerprint className="w-4 h-4 mr-1.5" />
-                  <span>Reveal My Frequency Word</span>
+                  <span>Continue to Match Setup</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Button>
               </motion.div>
             )}
 
-            {/* STEP 5: REVEAL & SHARE CARD */}
+            {/* STEP 5: WHATSAPP MATCH NOTIFICATION STEP */}
             {step === 5 && (
               <motion.div
                 key="step5"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                className="rounded-3xl border border-white/[0.08] bg-card/75 backdrop-blur-2xl p-6 sm:p-8 space-y-6 shadow-2xl"
+              >
+                <div>
+                  <span className="text-xs font-semibold text-primary uppercase tracking-wider">Step 4 of 5</span>
+                  <h2 className="text-xl font-bold text-foreground mt-1">Receive Your Twin Match</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Fin will send your official 9:16 Frequency Card to WhatsApp and alert you the moment someone matches your exact frequency.
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-medium text-foreground block mb-1.5 flex items-center gap-1.5">
+                      <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Your WhatsApp Number</span>
+                    </label>
+                    <Input
+                      value={whatsappPhone}
+                      onChange={(e) => setWhatsappPhone(e.target.value)}
+                      placeholder="e.g. 0965098112 or 097..."
+                      className="bg-background/50 border-border/80 h-11 text-sm rounded-xl font-mono"
+                    />
+                    <span className="text-[11px] text-muted-foreground mt-1 block">
+                      Zero spam. Fin only messages you your card and confirmed twin matches.
+                    </span>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl border border-white/[0.06] bg-white/[0.02] flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      id="consent"
+                      checked={shareConsent}
+                      onChange={(e) => setShareConsent(e.target.checked)}
+                      className="mt-1 rounded border-border"
+                    />
+                    <label htmlFor="consent" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
+                      When an 85%+ frequency match is found in {city}, allow Fin to introduce us on WhatsApp.
+                    </label>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <Button
+                    onClick={() => {
+                      setStep(6);
+                      if (whatsappPhone.trim()) {
+                        handleNotifyFin();
+                      }
+                    }}
+                    size="lg"
+                    className="w-full rounded-full h-12 font-bold text-base bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 gap-2"
+                  >
+                    <AudioWaveform className="w-4 h-4" />
+                    <span>Reveal My Frequency Word</span>
+                  </Button>
+
+                  <button
+                    type="button"
+                    onClick={() => setStep(6)}
+                    className="w-full text-center text-xs text-muted-foreground hover:text-foreground py-1.5 transition-colors"
+                  >
+                    Skip WhatsApp and view frequency word now
+                  </button>
+                </div>
+              </motion.div>
+            )}
+
+            {/* STEP 6: REVEAL & FINLIT BRIDGE */}
+            {step === 6 && (
+              <motion.div
+                key="step6"
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="space-y-6"
               >
+                {/* Result Card */}
                 <div className="rounded-3xl border border-white/[0.08] bg-card/85 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl space-y-6 text-center">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
-                    <Fingerprint className="w-3 h-3" />
+                    <AudioWaveform className="w-3.5 h-3.5" />
                     <span>Your Frequency Word</span>
                   </div>
 
@@ -561,8 +650,8 @@ export function TwinProject() {
 
                   <div className="rounded-2xl border border-white/[0.08] bg-black/20 p-4 text-left text-xs space-y-1.5 max-w-md mx-auto">
                     <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2">Frequency DNA</div>
-                    <div className="text-foreground"><span className="text-muted-foreground">Sound:</span> {ratedCount} tracks in rotation</div>
-                    <div className="text-foreground"><span className="text-muted-foreground">Pace:</span> {matchedWord.traits[0]}</div>
+                    <div className="text-foreground"><span className="text-muted-foreground">Location:</span> {city} • {ageBracket}</div>
+                    <div className="text-foreground"><span className="text-muted-foreground">Sound:</span> {ratedCount} curated rotation picks</div>
                     <div className="text-foreground"><span className="text-muted-foreground">Reflex:</span> {matchedWord.traits[1]}</div>
                   </div>
 
@@ -583,7 +672,7 @@ export function TwinProject() {
                     </p>
                   </div>
 
-                  {/* Actions */}
+                  {/* Viral Share Actions */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                     <Button
                       onClick={() => cardRef.current?.downloadImage()}
@@ -604,7 +693,42 @@ export function TwinProject() {
                   </div>
                 </div>
 
-                {/* Hidden Generator Canvas */}
+                {/* THE FINLIT CONVERSION BRIDGE */}
+                <div className="rounded-3xl border border-primary/20 bg-gradient-to-b from-card/90 to-primary/5 backdrop-blur-2xl p-6 sm:p-8 space-y-4 text-left shadow-2xl">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-semibold uppercase tracking-wider">
+                    <ShieldCheck className="w-3 h-3" />
+                    <span>FinLit Zambia • Beyond Theory</span>
+                  </div>
+
+                  <h3 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
+                    Put Your Instinct to the Test.
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    Your frequency reveals how you make decisions under pressure. In FinLit's interactive modules, practice negotiating real deals, handling sudden financial traps, and building wealth with zero real-world risk.
+                  </p>
+
+                  <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
+                    <Button
+                      onClick={() => navigate('/modules')}
+                      className="rounded-full h-12 px-6 font-semibold bg-primary text-primary-foreground hover:bg-primary/90 gap-2 flex-1"
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      <span>Start Real-World Lessons</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+
+                    <Button
+                      onClick={() => navigate('/skills')}
+                      variant="outline"
+                      className="rounded-full h-12 px-6 font-semibold border-white/10 hover:bg-white/5 flex-1"
+                    >
+                      <span>Explore Skills Lab</span>
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Generator Canvas */}
                 <FrequencyCardCanvas
                   ref={cardRef}
                   nickname={nickname || 'Learner'}
