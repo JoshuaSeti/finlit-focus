@@ -4,19 +4,17 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { 
-  MessageSquare, 
   Flame, 
   Eye, 
   FastForward, 
+  MessageSquare, 
   MessageCircle, 
   Repeat, 
   BookMarked, 
   Zap, 
   ArrowRight, 
-  Sparkles, 
   Lock, 
   X,
-  CheckCircle2,
   ChevronRight
 } from 'lucide-react';
 
@@ -25,13 +23,11 @@ interface SkillItem {
   num: string;
   title: string;
   labName: string;
-  tagline: string;
-  mechanics: string;
-  learningOutcome: string;
+  activity: string;
   status: 'live' | 'upcoming';
   icon: React.ComponentType<{ className?: string }>;
-  accentColor: string; // Tailwind accent badge
-  ambientGradient: string; // Apple atmospheric glow
+  accentColor: string;
+  ambientGradient: string;
   glowBorder: string;
 }
 
@@ -41,9 +37,7 @@ const SKILLS_CATALOG: SkillItem[] = [
     num: '01',
     title: 'Negotiating',
     labName: 'Negotiation Table',
-    tagline: 'A counterpart with goals and a hidden walk-away point.',
-    mechanics: 'Step into high-stakes commercial dialogues (Soweto wholesale, transport contracts, retainer fees). Read the counterpart’s resistance, propose trades, and defend your boundaries.',
-    learningOutcome: 'Scored both on financial outcome and on preserving the business relationship afterwards.',
+    activity: 'A counterpart with goals and a hidden walk-away point.',
     status: 'live',
     icon: MessageSquare,
     accentColor: 'text-primary bg-primary/10 border-primary/25',
@@ -53,11 +47,9 @@ const SKILLS_CATALOG: SkillItem[] = [
   {
     id: 'urge-control',
     num: '02',
-    title: 'Urge Control',
+    title: 'Urge control',
     labName: 'Urge Lab',
-    tagline: 'A "wanting" meter rises and the learner picks tactical brakes.',
-    mechanics: 'Simulate high-dopamine spending triggers. Pick your tactical defense before the impulse peaks: wait 24 hours, transfer the money out of reach, tell an accountability partner, or swap the want for a low-cost alternative.',
-    learningOutcome: 'See which psychological tactic halts which specific urge, and replay scenarios to build automatic muscle memory.',
+    activity: 'A "wanting" meter rises and the learner picks tactics (wait 24 hours, move the money away, tell someone, swap the want).',
     status: 'upcoming',
     icon: Flame,
     accentColor: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
@@ -65,13 +57,11 @@ const SKILLS_CATALOG: SkillItem[] = [
     glowBorder: 'group-hover:border-rose-500/40',
   },
   {
-    id: 'opportunities',
+    id: 'evaluating-opportunities',
     num: '03',
-    title: 'Evaluating Opportunities',
+    title: 'Evaluating opportunities',
     labName: 'Opportunity Desk',
-    tagline: 'Three offers arrive. Ask the hard questions before deciding.',
-    mechanics: 'Analyze pitches, side-hustles, and investment proposals. Before committing capital, interrogate the deal: Who physically holds the money? What is verifiable proof? What is the guaranteed exit path?',
-    learningOutcome: 'Outcomes arrive simulated months later, training you to resist hype and wait for empirical evidence.',
+    activity: 'Three offers arrive and the learner asks questions before deciding (who holds the money, what is the proof, what is the exit).',
     status: 'upcoming',
     icon: Eye,
     accentColor: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
@@ -79,13 +69,11 @@ const SKILLS_CATALOG: SkillItem[] = [
     glowBorder: 'group-hover:border-indigo-500/40',
   },
   {
-    id: 'money-at-work',
+    id: 'putting-money-to-work',
     num: '04',
-    title: 'Putting Money to Work',
-    labName: 'Fast-Forward Lab',
-    tagline: 'Deploy K1,000 over 12 accelerated months with real surprises.',
-    mechanics: 'Allocate starting capital across short-term trade, high-yield mobile funds, livestock, or business equipment. Advance through simulated months filled with unexpected macro shifts and localized shocks.',
-    learningOutcome: 'Directly compare the outcome of the path you chose against the paths you didn’t take.',
+    title: 'Putting money to work',
+    labName: 'Fast-forward lab',
+    activity: 'K1,000 over 12 months across several paths, with surprises.',
     status: 'upcoming',
     icon: FastForward,
     accentColor: 'text-teal-400 bg-teal-500/10 border-teal-500/20',
@@ -93,13 +81,11 @@ const SKILLS_CATALOG: SkillItem[] = [
     glowBorder: 'group-hover:border-teal-500/40',
   },
   {
-    id: 'social-pressure',
+    id: 'pressure-from-others',
     num: '05',
-    title: 'Pressure from Others',
-    labName: 'Group Chat',
-    tagline: 'Cousin asks, friends invite, a "doubling" scheme message drops.',
-    mechanics: 'Enter an authentic simulated Zambian chat environment. Relatives ask for emergency cash, social circles push lifestyle spending, and suspicious schemes promise fast returns.',
-    learningOutcome: 'Rehearse polite, firm refusal scripts without damaging personal relationships or feeling guilty.',
+    title: 'Pressure from others',
+    labName: 'Group chat',
+    activity: 'Cousin asks, friends invite, a "doubling" scheme message.',
     status: 'upcoming',
     icon: MessageCircle,
     accentColor: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
@@ -110,10 +96,8 @@ const SKILLS_CATALOG: SkillItem[] = [
     id: 'consistency',
     num: '06',
     title: 'Consistency',
-    labName: 'If-Then Plans',
-    tagline: '"When X happens, I will do Y", stress-tested by the world.',
-    mechanics: 'Build concrete contingency blueprints for financial friction. When plans predictably break under life stress, analyze the breakdown point and calibrate realistic adjustments.',
-    learningOutcome: 'Experience how rigid plans fail on schedule and learn to engineer adaptive, resilient habits.',
+    labName: 'If-then plans',
+    activity: '"When X happens, I will do Y", tested later by the world.',
     status: 'upcoming',
     icon: Repeat,
     accentColor: 'text-sky-400 bg-sky-500/10 border-sky-500/20',
@@ -121,13 +105,11 @@ const SKILLS_CATALOG: SkillItem[] = [
     glowBorder: 'group-hover:border-sky-500/40',
   },
   {
-    id: 'growth-journal',
+    id: 'growth',
     num: '07',
-    title: 'Growth & Self-Knowledge',
-    labName: 'Decision Journal',
-    tagline: 'Record Chosen, Expected, and Actual to expose hidden patterns.',
-    mechanics: 'Document major financial decisions before execution. Review the post-mortem analysis as Fin highlights systemic behavioral habits (e.g., "you choose the quick option when stress is high").',
-    learningOutcome: 'Uncover subconscious cognitive blind spots and watch your personal judgment index mature over time.',
+    title: 'Growth',
+    labName: 'Decision journal',
+    activity: 'Chosen, expected, actual.',
     status: 'upcoming',
     icon: BookMarked,
     accentColor: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
@@ -139,6 +121,9 @@ const SKILLS_CATALOG: SkillItem[] = [
 export const SkillsHub: React.FC = () => {
   const navigate = useNavigate();
   const [activePreview, setActivePreview] = useState<SkillItem | null>(null);
+
+  const liveSkill = SKILLS_CATALOG[0];
+  const LiveIcon = liveSkill.icon;
 
   return (
     <Layout>
@@ -159,92 +144,75 @@ export const SkillsHub: React.FC = () => {
             </div>
             
             <h1 className="text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight mb-4">
-              Real-World Money Decisions. <br className="hidden sm:inline" />
-              <span className="text-muted-foreground font-normal">Zero Real-World Risk.</span>
+              Real-World Money Decisions.
             </h1>
             
             <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-              Financial literacy isn’t just concepts on paper. Build instinct, emotional control, and tactical discipline across 7 specialized simulation environments.
+              Interactive financial simulations designed to build instincts, emotional control, and tactical discipline across 7 specialized environments.
             </p>
           </div>
 
           {/* Featured Hero Card: Skill 01 (Live Now) */}
           <div className="mb-10">
-            {(() => {
-              const liveSkill = SKILLS_CATALOG[0];
-              const Icon = liveSkill.icon;
-              return (
-                <div className="group relative rounded-3xl p-px bg-gradient-to-b from-primary/40 via-primary/15 to-border/40 shadow-xl overflow-hidden transition-all duration-300 hover:shadow-primary/10">
-                  {/* Atmospheric Glow */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-emerald-500/5 to-transparent opacity-80 group-hover:opacity-100 transition-opacity blur-2xl" />
+            <div className="group relative rounded-3xl p-px bg-gradient-to-b from-primary/40 via-primary/15 to-border/40 shadow-xl overflow-hidden transition-all duration-300 hover:shadow-primary/10">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-emerald-500/5 to-transparent opacity-80 group-hover:opacity-100 transition-opacity blur-2xl" />
 
-                  <div className="relative rounded-[23px] bg-card/90 backdrop-blur-xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 border border-border/40">
-                    <div className="space-y-4 max-w-xl">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-primary px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20">
-                          Skill {liveSkill.num} · Live Interactive
-                        </span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
-                          Active
-                        </span>
-                      </div>
+              <div className="relative rounded-[23px] bg-card/90 backdrop-blur-xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 border border-border/40">
+                <div className="space-y-4 max-w-xl">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20">
+                      Skill {liveSkill.num} · Live Interactive
+                    </span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
+                      Active
+                    </span>
+                  </div>
 
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shadow-inner">
-                          <Icon className="w-6 h-6" />
-                        </div>
-                        <div>
-                          <h2 className="text-xl sm:text-2xl font-bold text-foreground">
-                            {liveSkill.title}
-                          </h2>
-                          <p className="text-xs sm:text-sm font-medium text-primary">
-                            {liveSkill.labName}
-                          </p>
-                        </div>
-                      </div>
-
-                      <p className="text-sm text-foreground/90 font-medium leading-relaxed">
-                        {liveSkill.tagline}
-                      </p>
-                      
-                      <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                        {liveSkill.mechanics}
-                      </p>
-
-                      <div className="inline-flex items-center gap-2 text-xs text-muted-foreground bg-muted/40 px-3 py-1.5 rounded-lg border border-border/50">
-                        <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
-                        <span>{liveSkill.learningOutcome}</span>
-                      </div>
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shadow-inner">
+                      <LiveIcon className="w-6 h-6" />
                     </div>
-
-                    <div className="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0">
-                      <Button
-                        size="lg"
-                        onClick={() => navigate('/simulator')}
-                        className="rounded-2xl font-semibold gap-2 shadow-lg shadow-primary/20 h-12 px-6 active:scale-[0.98]"
-                      >
-                        <span>Launch Negotiation Table</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setActivePreview(liveSkill)}
-                        className="rounded-2xl text-xs text-muted-foreground hover:text-foreground h-10 border-border/60"
-                      >
-                        View Lab Mechanics
-                      </Button>
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-bold text-foreground">
+                        {liveSkill.title}
+                      </h2>
+                      <p className="text-xs sm:text-sm font-medium text-primary">
+                        {liveSkill.labName}
+                      </p>
                     </div>
                   </div>
+
+                  <p className="text-sm sm:text-base text-foreground/90 font-medium leading-relaxed">
+                    {liveSkill.activity}
+                  </p>
                 </div>
-              );
-            })()}
+
+                <div className="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0">
+                  <Button
+                    size="lg"
+                    onClick={() => navigate('/simulator')}
+                    className="rounded-2xl font-semibold gap-2 shadow-lg shadow-primary/20 h-12 px-6 active:scale-[0.98]"
+                  >
+                    <span>Launch Negotiation Table</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setActivePreview(liveSkill)}
+                    className="rounded-2xl text-xs text-muted-foreground hover:text-foreground h-10 border-border/60"
+                  >
+                    View Details
+                  </Button>
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Grid of All Skills with Tailored Ambient Colour Halos */}
+          {/* Grid of Upcoming Skills with Tailored Ambient Colour Halos */}
           <div className="space-y-4 mb-6">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
-              Complete Skills Pipeline
+              Skills Pipeline
             </h3>
           </div>
 
@@ -255,7 +223,7 @@ export const SkillsHub: React.FC = () => {
                 <div
                   key={skill.id}
                   onClick={() => setActivePreview(skill)}
-                  className={`group relative rounded-2xl p-px transition-all duration-300 cursor-pointer hover:-translate-y-0.5 active:scale-[0.99]`}
+                  className="group relative rounded-2xl p-px transition-all duration-300 cursor-pointer hover:-translate-y-0.5 active:scale-[0.99]"
                 >
                   {/* Apple Ambient Glow Behind Card */}
                   <div
@@ -267,7 +235,7 @@ export const SkillsHub: React.FC = () => {
                     className={`relative h-full rounded-[15px] bg-card/85 backdrop-blur-md p-5 sm:p-6 flex flex-col justify-between border border-border/60 ${skill.glowBorder} transition-colors`}
                   >
                     <div>
-                      {/* Top Bar with Number & Status Pill */}
+                      {/* Top Bar with Number & Lab Name */}
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-2">
                           <span className="text-[11px] font-mono font-semibold text-muted-foreground">
@@ -293,21 +261,21 @@ export const SkillsHub: React.FC = () => {
                           <h4 className="font-bold text-foreground text-base group-hover:text-primary transition-colors">
                             {skill.title}
                           </h4>
-                          <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
-                            {skill.tagline}
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {skill.labName}
                           </p>
                         </div>
                       </div>
 
-                      {/* Short Description */}
-                      <p className="text-xs text-muted-foreground/90 leading-relaxed mb-4 line-clamp-2">
-                        {skill.mechanics}
+                      {/* Activity Description */}
+                      <p className="text-xs sm:text-sm text-muted-foreground/90 leading-relaxed mb-4">
+                        {skill.activity}
                       </p>
                     </div>
 
                     {/* Card Footer */}
                     <div className="pt-3 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground group-hover:text-foreground transition-colors">
-                      <span className="text-[11px] font-medium">Explore Blueprint</span>
+                      <span className="text-[11px] font-medium">View Activity</span>
                       <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </div>
                   </div>
@@ -318,7 +286,7 @@ export const SkillsHub: React.FC = () => {
 
         </div>
 
-        {/* Apple Sheet/Modal: Detailed Lab Preview */}
+        {/* Apple Sheet/Modal: Clean Activity Preview */}
         <AnimatePresence>
           {activePreview && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -356,30 +324,18 @@ export const SkillsHub: React.FC = () => {
                   <h3 className="text-2xl font-bold text-foreground mb-1">
                     {activePreview.title}
                   </h3>
-                  <p className="text-sm font-medium text-muted-foreground mb-6">
-                    {activePreview.tagline}
+                  <p className="text-sm font-medium text-primary mb-6">
+                    {activePreview.labName}
                   </p>
 
-                  <div className="space-y-4 mb-6">
-                    <div className="rounded-2xl bg-muted/30 border border-border/50 p-4">
-                      <h5 className="text-xs font-bold uppercase tracking-wider text-foreground mb-1.5 flex items-center gap-1.5">
-                        <Zap className="w-3.5 h-3.5 text-primary" />
-                        <span>Interactive Mechanics</span>
-                      </h5>
-                      <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                        {activePreview.mechanics}
-                      </p>
-                    </div>
-
-                    <div className="rounded-2xl bg-muted/30 border border-border/50 p-4">
-                      <h5 className="text-xs font-bold uppercase tracking-wider text-foreground mb-1.5 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
-                        <span>What You Build</span>
-                      </h5>
-                      <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                        {activePreview.learningOutcome}
-                      </p>
-                    </div>
+                  <div className="rounded-2xl bg-muted/30 border border-border/50 p-4 mb-6">
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-foreground mb-1.5 flex items-center gap-1.5">
+                      <Zap className="w-3.5 h-3.5 text-primary" />
+                      <span>Activity</span>
+                    </h5>
+                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                      {activePreview.activity}
+                    </p>
                   </div>
 
                   {activePreview.status === 'live' ? (
@@ -390,7 +346,7 @@ export const SkillsHub: React.FC = () => {
                       }}
                       className="w-full rounded-2xl h-11 font-semibold gap-2"
                     >
-                      <span>Enter Negotiation Table</span>
+                      <span>Launch Negotiation Table</span>
                       <ArrowRight className="w-4 h-4" />
                     </Button>
                   ) : (
@@ -399,7 +355,7 @@ export const SkillsHub: React.FC = () => {
                       onClick={() => setActivePreview(null)}
                       className="w-full rounded-2xl h-11 text-xs font-medium"
                     >
-                      Back to Skills Hub
+                      Close
                     </Button>
                   )}
                 </div>
