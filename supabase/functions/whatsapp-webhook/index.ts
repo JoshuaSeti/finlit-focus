@@ -350,7 +350,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
       const nick = nameMatch ? nameMatch[1].trim() : 'Twin Explorer';
 
       // 2. Personalized response acknowledging their locked frequency
-      const replyBody = `⚡ *${word}.*\n_Quiet pace, different space._\n\nMwaiseni mukwai, ${nick}! Welcome to the Frequency Project. 🇿🇲\n\nYour frequency has been locked into our nationwide match engine. Whenever an 85%+ kindred spirit shares your mindset and taste, I will introduce you right here!\n\n👇 Tap below to post your frequency word to your WhatsApp status and see who matches you:`;
+      const replyBody = `⚡ *${word}.*\n_Quiet pace, different space, *I'm trying to rhyme*._\n\nYoooo!, ${nick}! Welcome to the Frequency Project. 🇿🇲\n\nYour frequency has been locked into our nationwide match engine. Whenever an 85%+ matches your vibe, I will introduce you right here!\n\n👇 Tap below to post your frequency word to your WhatsApp status and see who matches you:`;
 
       // 3. Pre-formatted viral status share link
       const shareStatusUrl = `https://wa.me/?text=${encodeURIComponent(
