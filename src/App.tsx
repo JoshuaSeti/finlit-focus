@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
+import { TwinProject } from '@/pages/twin/TwinProject';
 import AdminSkills from "./pages/admin/AdminSkills";
 import AdminGreetings from './pages/admin/AdminGreetings';
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
@@ -105,6 +106,8 @@ const App = () => (
 <Route path="/skills/skillshub" element={<SkillsHub />} />
 <Route path="/skills/negotiation" element={<NegotiationSimulator />} />
 <Route path="/sim/*" element={<Navigate to="/skills" replace />} />
+            <Route path="/twin" element={<TwinProject />} />
+
 
 
             {/* Auth Routes */}
