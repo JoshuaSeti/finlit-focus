@@ -927,14 +927,16 @@ const Diagnostic = () => {
               </div>
             </div>
 
-            {/* Simulator Starting Setup */}
-                          <div className="flex items-center gap-2 mb-3">
+                      {/* Simulator Starting Setup */}
+            <div className="rounded-2xl border border-border/80 bg-card p-6">
+              <div className="flex items-center gap-2 mb-3">
                 <Zap className="w-5 h-5 text-primary" />
                 <h3 className="font-bold text-foreground text-base">Your Skills Practice Profile</h3>
                 <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
                   Beta
                 </span>
               </div>
+
 
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mb-4">
