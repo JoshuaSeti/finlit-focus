@@ -342,6 +342,31 @@ async function handleInbound(db: any, m: any, name: string | null) {
     }
 
 
+    } else if (m.type === 'text' && /(frequency test|frequency word|twin match|frequency card|completed the frequency test)/i.test(text)) {
+      // 1. Extract the learner's frequency word and nickname
+      const wordMatch = text.match(/Frequency Word is\s*([A-Za-z0-9\s'-]+?)\./i) || text.match(/Frequency Word:\s*([A-Za-z0-9\s'-]+)/i);
+      const word = wordMatch ? wordMatch[1].trim() : 'Sonder';
+      const nameMatch = text.match(/as\s*"([^"]+)"/i) || text.match(/as\s+([A-Za-z0-9_-]+)/i);
+      const nick = nameMatch ? nameMatch[1].trim() : 'Twin Explorer';
+
+      // 2. Personalized response acknowledging their locked frequency
+      const replyBody = `⚡ *${word}.*\n_Quiet pace, different space._\n\nMwaiseni mukwai, ${nick}! Welcome to the Frequency Project. 🇿🇲\n\nYour frequency has been locked into our nationwide match engine. Whenever an 85%+ kindred spirit shares your mindset and taste, I will introduce you right here!\n\n👇 Tap below to post your frequency word to your WhatsApp status and see who matches you:`;
+
+      // 3. Pre-formatted viral status share link
+      const shareStatusUrl = `https://wa.me/?text=${encodeURIComponent(
+        `${word}.\nQuiet pace, different space.\nTake this real quick: https://finlit-zm.org/twin?ref=${encodeURIComponent(nick.toLowerCase())}`
+      )}`;
+
+      // 4. Send interactive CTA button with fallback to plain text
+      try {
+        const waId = await sendCtaUrlButton(phone, replyBody, 'Post to Status 📱', shareStatusUrl);
+        await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'frequency_card', body: replyBody });
+      } catch {
+        const fallback = `${replyBody}\n\n👉 Post to Status: ${shareStatusUrl}`;
+        const waId = await sendText(phone, fallback);
+        await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'frequency_card', body: fallback });
+      }
+      return;
 
 
   } else if (m.type === 'text' && /^start\W*$/i.test(text)) {
