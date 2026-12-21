@@ -301,7 +301,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
   } else if (m.type === 'text' && /^(stop|unsubscribe|cancel|end|quit)\W*$/i.test(text)) {
     patch = { opted_out_at: now, remind_learning: false, remind_subscribe: false };
     reply = "Done, no more FinLit reminders from us. If you want them back, just send START.";
-     } else if (m.type === 'text' && /(connected my whatsapp|confirming my whatsapp|linked my whatsapp|starting my finlit diagnostic|diagnostic)/i.test(text)) {
+    } else if (m.type === 'text' && /(connected my whatsapp|confirming my whatsapp|linked my whatsapp|starting my finlit diagnostic|diagnostic)/i.test(text)) {
     const { data: contact } = await db
       .from('whatsapp_contacts')
       .select('user_id')
@@ -309,12 +309,30 @@ async function handleInbound(db: any, m: any, name: string | null) {
       .maybeSingle();
 
     if (contact?.user_id) {
-      const welcome = "Heyyy! 👋 Your WhatsApp is connected and active on FinLit!\n\nWhenever you finish a lesson, I'll send your certificate right here. Head back to complete your diagnostic test, or jump into your lessons anytime!";
+      // Check if learner has already completed the placement test
+      const { data: placement } = await db
+        .from('placement_results')
+        .select('id')
+        .eq('user_id', contact.user_id)
+        .eq('server_scored', true)
+        .limit(1)
+        .maybeSingle();
+
+      const hasPlaced = !!placement?.id;
+      const buttonTitle = hasPlaced ? 'Go to Lessons 📚' : 'Resume Test 🎯';
+      const targetUrl = hasPlaced 
+        ? 'https://finlit-zm.org/modules' 
+        : 'https://finlit-zm.org/diagnostic?resume=1';
+
+      const welcome = hasPlaced
+        ? "Heyyy! 👋 Your WhatsApp is connected and active on FinLit!\n\nWhenever you finish a lesson, I'll send your certificate right here. Jump into your lessons anytime!"
+        : "Heyyy! 👋 Your WhatsApp is connected and active on FinLit!\n\nWhenever you finish a lesson, I'll send your certificate right here. Let's jump back in and finish your 3-minute diagnostic test!";
+
       try {
-        const waId = await sendCtaUrlButton(phone, welcome, 'Go to Lessons 📚', 'https://finlit-zm.org/modules');
+        const waId = await sendCtaUrlButton(phone, welcome, buttonTitle, targetUrl);
         await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: welcome });
       } catch {
-        const fallback = `${welcome}\n\n👉 Jump into your lessons: https://finlit-zm.org/modules`;
+        const fallback = `${welcome}\n\n👉 ${buttonTitle}: ${targetUrl}`;
         const waId = await sendText(phone, fallback);
         await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: fallback });
       }
@@ -322,6 +340,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
     } else {
       reply = "Hi! 👋 This number isn't linked to a FinLit account yet. Open FinLit at https://finlit-zm.org/account to connect it in 1 tap.";
     }
+
 
 
 
