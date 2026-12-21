@@ -8,15 +8,17 @@ import {
   Compass, 
   Clock, 
   ArrowRight, 
-Sparkles, 
+  Sparkles, 
   Gamepad2, 
   Wallet, 
   CheckCircle2, 
   PieChart,
   RefreshCw,
   BookOpen,
-  Calendar
+  Calendar,
+  Zap
 } from 'lucide-react';
+
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
