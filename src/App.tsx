@@ -20,6 +20,7 @@ import Programs from "./pages/Programs";
 import ProgramApply from "./pages/ProgramApply";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import { SkillsHub } from '@/pages/skills/SkillsHub';
 import { VerifyCertificate } from "./pages/VerifyCertificate";
 
 // Auth pages
@@ -98,10 +99,13 @@ const App = () => (
             <Route path="/sandbox/*" element={<Navigate to="/modules" replace />} />
             <Route path="/learn/*" element={<Navigate to="/modules" replace />} />
             <Route path="/contact" element={<Contact />} />
-            <Route path="/verify/:id" element={<VerifyCertificate />} />
+        <Route path="/verify/:id" element={<VerifyCertificate />} />
 <Route path="/simulator" element={<NegotiationSimulator />} />
-<Route path="/skills" element={<NegotiationSimulator />} />
+<Route path="/skills" element={<SkillsHub />} />
+<Route path="/skills/skillshub" element={<SkillsHub />} />
+<Route path="/skills/negotiation" element={<NegotiationSimulator />} />
 <Route path="/sim/*" element={<Navigate to="/skills" replace />} />
+
 
             {/* Auth Routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
