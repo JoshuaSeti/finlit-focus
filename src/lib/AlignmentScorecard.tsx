@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Award, Gamepad2, ArrowRight, Search, Compass, ArrowUp } from 'lucide-react';
+import { Award, Gamepad2, ArrowRight, Search, Compass, ArrowUp, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { haptics } from '@/lib/haptics';
 
@@ -464,13 +464,24 @@ export const AlignmentScorecard: React.FC<Props> = ({
             </Button>
           </motion.div>
 
-          {/* Optional practice playground utility */}
+          {/* Secondary Actions: Practice Skills or Return to Lessons */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35 }}
-            className="flex justify-center pt-1"
+            className="flex items-center justify-center gap-2 pt-1 flex-wrap"
           >
+            <Button
+              onClick={() => {
+                haptics.tap();
+                onReturnToLessons();
+              }}
+              variant="outline"
+              className="rounded-full h-10 px-4 font-semibold text-xs border-border/70 hover:bg-muted text-foreground flex items-center gap-1.5 active:scale-[0.98]"
+            >
+              <span>← Back to All Lessons</span>
+            </Button>
+
             <Button
               onClick={() => {
                 haptics.tap();
@@ -479,10 +490,12 @@ export const AlignmentScorecard: React.FC<Props> = ({
               variant="ghost"
               className="rounded-full h-10 px-4 font-medium text-xs text-muted-foreground hover:text-foreground flex items-center gap-2 active:scale-[0.98]"
             >
-              <Gamepad2 className="w-3.5 h-3.5 text-primary" />
-              <span>Practice in Simulator</span>
+              <Zap className="w-3.5 h-3.5 text-primary fill-primary/20" />
+              <span>Practice Real-World Skills ›</span>
             </Button>
-                   </motion.div>
+          </motion.div>
+
+          
         </div>
       </motion.div>
     </div>
