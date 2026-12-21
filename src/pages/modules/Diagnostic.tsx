@@ -52,7 +52,7 @@ const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
  const botNumber = '260958213083';
 
 
-   const handleConnectWhatsApp = async () => {
+  const handleConnectWhatsApp = async () => {
     const cleanDigits = phone.replace(/\D/g, '');
     const fullPhone = cleanDigits.startsWith('260')
       ? cleanDigits
@@ -64,25 +64,19 @@ const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
 
     setSaving(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        await supabase.from('whatsapp_contacts').upsert(
-          { phone: fullPhone, user_id: user.id },
-          { onConflict: 'phone' }
-        );
-      }
-
-                const { data: linkData } = await supabase.functions.invoke('whatsapp-link', {
-        body: { phone: fullPhone, purpose: 'diagnostic' },
+      // 1. Reliably link user_id to phone via the Security Definer RPC
+      const { error: rpcErr } = await supabase.rpc('link_whatsapp_phone', {
+        p_phone: fullPhone,
       });
 
-      const waUrl =
-        linkData?.waUrl ||
-        `https://wa.me/260958213083?text=${encodeURIComponent(
-          `Hi Fin! 👋 I'm starting my FinLit diagnostic. My registered number is +${fullPhone}.`
-        )}`;
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (rpcErr) {
+        console.error('Failed to link WhatsApp via RPC:', rpcErr);
+      }
 
+      // 2. Open WhatsApp with the prefill message Fin recognizes
+      const prefill = `Hi Fin! 👋 I've connected my WhatsApp number to my FinLit account.`;
+      const waUrl = `https://wa.me/260958213083?text=${encodeURIComponent(prefill)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       console.error('Failed to link WhatsApp:', err);
     } finally {
@@ -90,6 +84,7 @@ const WhatsAppBuddyStep = ({ onNext }: WhatsAppBuddyStepProps) => {
       onNext();
     }
   };
+
 
   return (
     <motion.div
