@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { 
+  ShieldCheck,
   ArrowRight, 
   ArrowLeft,
   Copy, 
@@ -72,6 +73,19 @@ const EKSAY_OPTIONS = [
 export function TwinProject() {
   const navigate = useNavigate();
   const { toast } = useToast();
+    const [searchParams] = useSearchParams();
+  const rawRef = searchParams.get('ref') || '';
+  const isReady = searchParams.get('ready') === '1';
+  const [bypassInvite, setBypassInvite] = useState(false);
+
+  // Extract clean inviter display name (e.g. "mwape-7k2" -> "Mwape")
+  const inviterRaw = rawRef.split('-')[0] || '';
+  const inviterName = inviterRaw ? inviterRaw.charAt(0).toUpperCase() + inviterRaw.slice(1) : '';
+  const hasInvite = Boolean(rawRef && !isReady && !bypassInvite);
+
+  // Auto-generate a random 3-char suffix so multiple people with the same name never collide (e.g. mwape-8x4)
+  const [uniqueSuffix] = useState(() => Math.random().toString(36).substring(2, 5));
+
   const cardRef = useRef<FrequencyCardHandle | null>(null);
 
   // Steps: 1 (Profile), 2 (Eksay), 3 (Friday), 4 (Tuesday), 5 (2 Pin), 6 (Sunday), 7 (Soundcheck), 8 (WhatsApp), 9 (Reveal)
@@ -199,6 +213,14 @@ export function TwinProject() {
           const res = await fetch(dataUrl);
           const blob = await res.blob();
           const cleanNick = nick.replace(/[^a-zA-Z0-9]/g, '') || 'VibeLearner';
+           // Share caption template with unique auto-assigned reference
+  const baseNick = nickname.toLowerCase().replace(/[^a-z0-9]/g, '') || 'friend';
+  const cleanRef = `${baseNick}-${uniqueSuffix}`;
+
+  const shareCaption = `Did you know that today is national twins day? 🇿🇲
+My vibe word is "${matchedWord.word}".
+See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
+
           const filePath = `frequency-cards/${Date.now()}-${cleanNick}.png`;
           const { data } = await supabase.storage.from('certificates').upload(filePath, blob, {
             contentType: 'image/png',
@@ -356,8 +378,78 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
           </svg>
         </div>
 
-        {/* Main Chassis Card */}
+                  {/* Main Chassis Card */}
         <div className="relative z-10 w-full max-w-xl">
+
+          {/* SAFE WHITE INVITATION LANDING CARD */}
+          {hasInvite ? (
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full max-w-md mx-auto rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-2xl text-left space-y-6 text-zinc-900"
+            >
+              {/* Trust Badge */}
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                  <ShieldCheck className="w-4 h-4" />
+                </div>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
+                  Verified FinLit Activity
+                </span>
+              </div>
+
+              {/* Friendly, Clear Headline */}
+              <div className="space-y-2">
+                <h1 className="text-2xl font-bold tracking-tight text-zinc-900 leading-snug">
+                  {inviterName || 'A friend'} invited you to match vibes.
+                </h1>
+                <p className="text-sm text-zinc-600 leading-relaxed">
+                  To get your test link, you'll send a quick message to Fin, our verified AI mentor on WhatsApp.
+                </p>
+              </div>
+
+              {/* Transparent Safety Notice */}
+              <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/70 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800">
+                  <MessageCircle className="w-4 h-4 text-emerald-600" />
+                  <span>How it works:</span>
+                </div>
+                <p className="text-xs text-zinc-600 leading-relaxed">
+                  Tap below to open WhatsApp. <strong>Tap "Send" exactly as it is</strong> so Fin can connect your results and message you when your twin matches your vibe.
+                </p>
+              </div>
+
+              {/* Action Button */}
+              <div className="space-y-3 pt-1">
+                <Button
+                  onClick={() => {
+                    haptics.tap();
+                    sounds.confirm();
+                    const prefilled = encodeURIComponent(
+                      `Hi Fin! I saw ${inviterName || 'my friend'}'s vibe card. Send me the link ASAP! 🇿🇲`
+                    );
+                    window.open(`https://wa.me/260958213083?text=${prefilled}`, '_blank');
+                  }}
+                  className="w-full h-12 rounded-2xl bg-emerald-600 text-white font-semibold hover:bg-emerald-500 shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 text-sm transition-all"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Message Fin on WhatsApp to Start ›</span>
+                </Button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.tap();
+                    setBypassInvite(true);
+                  }}
+                  className="w-full text-center text-xs text-zinc-400 hover:text-zinc-600 transition-colors py-1"
+                >
+                  Or take the test directly on this phone →
+                </button>
+              </div>
+            </motion.div>
+          ) : (
+           
           <AnimatePresence mode="wait">
 
             {/* STEP 1: WELCOME & PROFILE */}
