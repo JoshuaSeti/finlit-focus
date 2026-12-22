@@ -1,5 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ClipboardPaste, Download, Plus, Save, Trash2, Upload } from 'lucide-react';
+import {
+  AlertTriangle,
+  BarChart3,
+  ClipboardPaste,
+  Download,
+  MessageSquare,
+  MousePointerClick,
+  Plus,
+  Save,
+  Send,
+  Sparkles,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { csvToObjects, downloadText, toCsv } from '@/lib/csv';
 import { buttonLabels, stripForButtons } from '@/lib/whatsappButtons';
 import { Button } from '@/components/ui/button';
@@ -10,12 +23,25 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
 type Kind = 'learning' | 'comeback' | 'lapsed' | 'streak' | 'subscribe' | 'keepalive';
+type SortMode = 'default' | 'best' | 'most_sent' | 'high_stop';
 
 interface Variant {
   id: string; // 'new-…' until it is saved
   kind: Kind;
   text: string;
   enabled: boolean;
+}
+
+interface VariantStat {
+  variant_id: string;
+  kind: Kind;
+  sent_count: number;
+  positive_replies: number;
+  action_taps: number;
+  stop_count: number;
+  reply_rate_pct: number | null;
+  action_rate_pct: number | null;
+  stop_rate_pct: number | null;
 }
 
 const MAX_LENGTH = 3000; // WhatsApp allows 4,096 characters in one message
@@ -29,8 +55,13 @@ const sections: { kind: Kind; title: string; help: string }[] = [
   { kind: 'keepalive', title: 'Well done', help: 'Already studied today.' },
 ];
 
-const KNOWN = new Set(['first_name', 'streak_days', 'link', 'weekday', 'only_monday', 'only_friday', 'only_sunday', 'only_weekend', 'only_month_end', 'only_month_start', 'module', 'percent', 'sections_left', 'last_module', 'score', 'days_away', 'best_streak', 'part_of_day']);
-const unknownPlaceholders = (t: string) => Array.from(new Set(Array.from(t.matchAll(/\{(\w+)\}/g)).map((m) => m[1]).filter((k) => !KNOWN.has(k))));
+const KNOWN = new Set([
+  'first_name', 'streak_days', 'link', 'weekday', 'only_monday', 'only_friday', 'only_sunday',
+  'only_weekend', 'only_month_end', 'only_month_start', 'module', 'percent', 'sections_left',
+  'last_module', 'score', 'days_away', 'best_streak', 'part_of_day',
+]);
+const unknownPlaceholders = (t: string) =>
+  Array.from(new Set(Array.from(t.matchAll(/\{(\w+)\}/g)).map((m) => m[1]).filter((k) => !KNOWN.has(k))));
 
 const SAMPLE: Record<string, string> = {
   weekday: 'Friday',
@@ -39,7 +70,6 @@ const SAMPLE: Record<string, string> = {
 };
 const fillSample = (t: string) => t.replace(/\{(\w+)\}/g, (_m, k: string) => (k.startsWith('only_') ? '' : SAMPLE[k] ?? ''));
 
-/** Soft warning only: a message can be saved anyway. */
 function hints(_kind: Kind, text: string) {
   return stripForButtons(text).length > 400 ? ['Long message. Shorter ones get more taps.'] : [];
 }
@@ -49,7 +79,6 @@ const KIND_NAMES: Record<string, Kind> = {
   subscribe: 'subscribe', unlock: 'subscribe', keepalive: 'keepalive', 'well done': 'keepalive', welldone: 'keepalive',
 };
 
-/** Two ways to import: a CSV with the columns kind,text,enabled, or plain text with "## learning" headings and --- between messages. */
 function parseImport(raw: string): { items: { kind: Kind; text: string; enabled: boolean }[]; problems: string[] } {
   const items: { kind: Kind; text: string; enabled: boolean }[] = [];
   const problems: string[] = [];
@@ -80,13 +109,16 @@ function parseImport(raw: string): { items: { kind: Kind; text: string; enabled:
   return { items, problems };
 }
 
-/** Several messages pasted in one go: separate them with a line containing only --- */
 const splitBulk = (raw: string) =>
   raw.replace(/\r\n/g, '\n').split(/\n\s*-{3,}\s*\n/).map((t) => t.trim()).filter((t) => t.length >= 3);
+
+const formatPct = (num: number, den: number) => (den > 0 ? `${((num / den) * 100).toFixed(1)}%` : '0.0%');
 
 export function AdminWhatsAppMessages() {
   const { toast } = useToast();
   const [variants, setVariants] = useState<Variant[]>([]);
+  const [stats, setStats] = useState<Record<string, VariantStat>>({});
+  const [sortBy, setSortBy] = useState<SortMode>('default');
   const [graceDays, setGraceDays] = useState('1');
   const [loading, setLoading] = useState(true);
   const [bulkKind, setBulkKind] = useState<Kind | null>(null);
@@ -111,6 +143,7 @@ export function AdminWhatsAppMessages() {
     try {
       const d = await invoke({ action: 'messages_list' });
       setVariants(d.variants ?? []);
+      setStats(d.stats ?? {});
       setGraceDays(String(d.graceDays ?? 1));
     } catch (e) {
       toast({ title: (e as Error).message, variant: 'destructive' });
@@ -123,6 +156,20 @@ export function AdminWhatsAppMessages() {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const summary = useMemo(() => {
+    let sent = 0;
+    let actionTaps = 0;
+    let replies = 0;
+    let stops = 0;
+    Object.values(stats).forEach((s) => {
+      sent += s.sent_count || 0;
+      actionTaps += s.action_taps || 0;
+      replies += s.positive_replies || 0;
+      stops += s.stop_count || 0;
+    });
+    return { sent, actionTaps, replies, stops };
+  }, [stats]);
 
   const update = (id: string, patch: Partial<Variant>) =>
     setVariants((rows) => rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -229,7 +276,26 @@ export function AdminWhatsAppMessages() {
   };
 
   const exportAll = () =>
-    downloadText('finlit-whatsapp-messages.csv', toCsv(['kind', 'text', 'enabled'], variants.filter((v) => !v.id.startsWith('new-')).map((v) => [v.kind, v.text, v.enabled ? '1' : '0'])));
+    downloadText(
+      'finlit-whatsapp-messages.csv',
+      toCsv(
+        ['kind', 'text', 'enabled', 'sent_count', 'action_taps', 'positive_replies', 'stop_count'],
+        variants
+          .filter((v) => !v.id.startsWith('new-'))
+          .map((v) => {
+            const st = stats[v.id];
+            return [
+              v.kind,
+              v.text,
+              v.enabled ? '1' : '0',
+              String(st?.sent_count ?? 0),
+              String(st?.action_taps ?? 0),
+              String(st?.positive_replies ?? 0),
+              String(st?.stop_count ?? 0),
+            ];
+          })
+      )
+    );
 
   const saveGrace = async () => {
     try {
@@ -238,6 +304,33 @@ export function AdminWhatsAppMessages() {
     } catch (e) {
       toast({ title: (e as Error).message, variant: 'destructive' });
     }
+  };
+
+  const sortRows = (rows: Variant[]) => {
+    if (sortBy === 'default') return rows;
+    const saved = rows.filter((r) => !r.id.startsWith('new-'));
+    const drafts = rows.filter((r) => r.id.startsWith('new-'));
+    saved.sort((a, b) => {
+      const sa = stats[a.id];
+      const sb = stats[b.id];
+      if (sortBy === 'best') {
+        const diffAction = (sb?.action_rate_pct ?? -1) - (sa?.action_rate_pct ?? -1);
+        if (diffAction !== 0) return diffAction;
+        const diffReply = (sb?.reply_rate_pct ?? -1) - (sa?.reply_rate_pct ?? -1);
+        if (diffReply !== 0) return diffReply;
+        return (sb?.sent_count ?? 0) - (sa?.sent_count ?? 0);
+      }
+      if (sortBy === 'most_sent') {
+        return (sb?.sent_count ?? 0) - (sa?.sent_count ?? 0);
+      }
+      if (sortBy === 'high_stop') {
+        const diffStop = (sb?.stop_rate_pct ?? -1) - (sa?.stop_rate_pct ?? -1);
+        if (diffStop !== 0) return diffStop;
+        return (sb?.stop_count ?? 0) - (sa?.stop_count ?? 0);
+      }
+      return 0;
+    });
+    return [...saved, ...drafts];
   };
 
   if (loading) return <p className="text-sm text-muted-foreground">Loading...</p>;
@@ -257,6 +350,73 @@ export function AdminWhatsAppMessages() {
             </SelectContent>
           </Select>
           <Button onClick={saveGrace}>Save</Button>
+        </div>
+      </div>
+
+      {/* Response & Conversion Performance Overview */}
+      <div className="bg-card rounded-xl p-5 shadow-soft space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+              <BarChart3 size={16} className="text-primary" />
+              Message Performance
+            </h2>
+            <p className="text-xs text-muted-foreground">24-hour attribution after each tracked reminder send.</p>
+          </div>
+          <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortMode)}>
+            <SelectTrigger className="w-44 h-8 text-xs">
+              <SelectValue placeholder="Sort messages" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="default">Default order</SelectItem>
+              <SelectItem value="best">Top converters first</SelectItem>
+              <SelectItem value="most_sent">Most sent first</SelectItem>
+              <SelectItem value="high_stop">Highest STOP rate</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="rounded-xl border border-border/60 bg-muted/30 px-3.5 py-3">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+              <Send size={12} />
+              Tracked sends
+            </div>
+            <p className="mt-1 text-lg font-bold tabular-nums text-foreground">{summary.sent.toLocaleString()}</p>
+          </div>
+
+          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3.5 py-3">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+              <MousePointerClick size={12} />
+              Action taps
+            </div>
+            <p className="mt-1 text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+              {formatPct(summary.actionTaps, summary.sent)}
+            </p>
+            <p className="text-[11px] tabular-nums text-muted-foreground">{summary.actionTaps.toLocaleString()} tapped Start/Unlock</p>
+          </div>
+
+          <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 px-3.5 py-3">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-sky-700 dark:text-sky-400">
+              <MessageSquare size={12} />
+              Positive replies
+            </div>
+            <p className="mt-1 text-lg font-bold tabular-nums text-sky-700 dark:text-sky-400">
+              {formatPct(summary.replies, summary.sent)}
+            </p>
+            <p className="text-[11px] tabular-nums text-muted-foreground">{summary.replies.toLocaleString()} non-STOP replies</p>
+          </div>
+
+          <div className={`rounded-xl border px-3.5 py-3 ${summary.stops > 0 ? 'border-rose-500/20 bg-rose-500/5' : 'border-border/60 bg-muted/30'}`}>
+            <div className={`flex items-center gap-1.5 text-[11px] font-medium ${summary.stops > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-muted-foreground'}`}>
+              <AlertTriangle size={12} />
+              Opt-outs (STOP)
+            </div>
+            <p className={`mt-1 text-lg font-bold tabular-nums ${summary.stops > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-foreground'}`}>
+              {formatPct(summary.stops, summary.sent)}
+            </p>
+            <p className="text-[11px] tabular-nums text-muted-foreground">{summary.stops.toLocaleString()} stopped</p>
+          </div>
         </div>
       </div>
 
@@ -333,7 +493,7 @@ export function AdminWhatsAppMessages() {
       )}
 
       {sections.map((sec) => {
-        const rows = variants.filter((v) => v.kind === sec.kind);
+        const rows = sortRows(variants.filter((v) => v.kind === sec.kind));
         const ids = rows.filter((v) => !v.id.startsWith('new-')).map((v) => v.id);
         const allSelected = ids.length > 0 && ids.every((id) => selected.has(id));
         return (
@@ -354,14 +514,91 @@ export function AdminWhatsAppMessages() {
             {rows.map((v) => {
               const unknown = unknownPlaceholders(v.text);
               const notes = hints(sec.kind, v.text);
+              const st = !v.id.startsWith('new-') ? stats[v.id] : undefined;
+              const sentCount = st?.sent_count ?? 0;
+              const actionPct = st?.action_rate_pct ?? 0;
+              const replyPct = st?.reply_rate_pct ?? 0;
+              const stopPct = st?.stop_rate_pct ?? 0;
+              const isWinner = sentCount >= 10 && actionPct >= 15 && stopPct < 3;
+              const isRisky = sentCount >= 5 && stopPct >= 5;
+              const extraReplyPct = Math.max(0, replyPct - actionPct);
+
               return (
                 <div key={v.id} className={`bg-card rounded-xl p-4 shadow-soft space-y-3 ${selected.has(v.id) ? 'ring-2 ring-primary' : ''}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    {!v.id.startsWith('new-') ? (
+                      <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <input type="checkbox" checked={selected.has(v.id)} onChange={() => toggle(v.id)} />
+                        Select
+                      </label>
+                    ) : (
+                      <span className="text-xs font-medium text-primary">New draft</span>
+                    )}
+
+                    <div className="flex items-center gap-2">
+                      {isWinner && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                          <Sparkles size={11} />
+                          Top performer
+                        </span>
+                      )}
+                      {isRisky && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 border border-rose-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-rose-400">
+                          <AlertTriangle size={11} />
+                          High STOP rate
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Per-variant Analytics Bar */}
                   {!v.id.startsWith('new-') && (
-                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <input type="checkbox" checked={selected.has(v.id)} onChange={() => toggle(v.id)} />
-                      Select
-                    </label>
+                    sentCount > 0 ? (
+                      <div className="rounded-xl border border-border/60 bg-muted/30 px-3 py-2.5 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs">
+                          <span className="inline-flex items-center gap-1.5 text-muted-foreground tabular-nums">
+                            <Send size={12} />
+                            <strong className="text-foreground font-semibold">{sentCount}</strong> sent
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 tabular-nums">
+                            <MousePointerClick size={12} />
+                            <strong>{st!.action_taps}</strong> tapped Start/Unlock ({actionPct}%)
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-400 tabular-nums">
+                            <MessageSquare size={12} />
+                            <strong>{st!.positive_replies}</strong> replied ({replyPct}%)
+                          </span>
+                          <span className={`inline-flex items-center gap-1.5 tabular-nums ${(st?.stop_count ?? 0) > 0 ? 'text-rose-700 dark:text-rose-400 font-medium' : 'text-muted-foreground'}`}>
+                            <AlertTriangle size={12} />
+                            <strong>{st!.stop_count}</strong> stopped ({stopPct}%)
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden flex">
+                          <div
+                            className="bg-emerald-500 transition-all"
+                            style={{ width: `${Math.min(100, actionPct)}%` }}
+                            title={`Action taps: ${actionPct}%`}
+                          />
+                          <div
+                            className="bg-sky-400 transition-all"
+                            style={{ width: `${Math.min(Math.max(0, 100 - actionPct), extraReplyPct)}%` }}
+                            title={`Other replies: ${extraReplyPct.toFixed(1)}%`}
+                          />
+                          <div
+                            className="bg-rose-500 transition-all"
+                            style={{ width: `${Math.min(Math.max(0, 100 - replyPct), stopPct)}%` }}
+                            title={`STOPs: ${stopPct}%`}
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-[11px] text-muted-foreground/80 flex items-center gap-1.5">
+                        <Send size={11} />
+                        <span>No tracked sends yet</span>
+                      </div>
+                    )
                   )}
+
                   <Textarea
                     rows={Math.min(16, Math.max(5, v.text.split('\n').length + 2))}
                     maxLength={MAX_LENGTH}
