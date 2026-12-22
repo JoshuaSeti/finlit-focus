@@ -245,7 +245,9 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
   };
 
   // Share caption template for WhatsApp Status & Stories
-  const cleanRef = encodeURIComponent(nickname.toLowerCase().replace(/\s+/g, '') || 'you');
+ const baseNick = nickname.toLowerCase().replace(/[^a-z0-9]/g, '') || 'friend';
+const cleanRef = `${baseNick}-${uniqueSuffix}`;
+
   const shareCaption = `Did you know that today is national twins day? 🇿🇲
 My vibe word is "${matchedWord.word}".
 See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
