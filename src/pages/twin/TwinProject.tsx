@@ -246,12 +246,38 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
     cardRef.current?.downloadImage(`VibeTwin-${matchedWord.word}-${nickname || 'Me'}.png`);
   };
 
-  const handleShareStatus = () => {
+   const handleShareStatus = async () => {
     haptics.tap();
     sounds.confirm();
+
+    // 1. If on mobile and native image sharing is supported, share image + text directly
+    if (cardRef.current && navigator.canShare) {
+      try {
+        const dataUrl = cardRef.current.getDataUrl();
+        if (dataUrl) {
+          const res = await fetch(dataUrl);
+          const blob = await res.blob();
+          const file = new File([blob], `Vibe-${matchedWord.word}.png`, { type: 'image/png' });
+
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'National Twins Day • Vibe Match',
+              text: shareCaption,
+              files: [file],
+            });
+            return;
+          }
+        }
+      } catch (e) {
+        // User cancelled share or browser fallback
+      }
+    }
+
+    // 2. Fallback for desktop / browsers that don't support file sharing
     const url = `https://wa.me/?text=${encodeURIComponent(shareCaption)}`;
     window.open(url, '_blank');
   };
+
 
   return (
     <Layout>
