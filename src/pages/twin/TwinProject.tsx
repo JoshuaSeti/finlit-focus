@@ -229,21 +229,21 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
 
   return (
     <Layout>
-      <div className="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-[#07090D] text-white flex items-center justify-center p-4 sm:p-6">
+      <div className="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-[#07090D] text-white flex items-center justify-center p-4 sm:p-6 font-sans">
         
         {/* Dynamic PlayStation-Style Wave Ribbons (Active flowing ambience) */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-45">
+        <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-40">
           <svg className="w-full h-full min-w-[1000px]" preserveAspectRatio="none" viewBox="0 0 1200 800">
             <defs>
               <linearGradient id="psRibbon1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#10B981" stopOpacity="0.4" />
-                <stop offset="50%" stopColor="#065F46" stopOpacity="0.15" />
-                <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.3" />
+                <stop offset="0%" stopColor="#10B981" stopOpacity="0.35" />
+                <stop offset="50%" stopColor="#065F46" stopOpacity="0.12" />
+                <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.25" />
               </linearGradient>
               <linearGradient id="psRibbon2" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#6366F1" stopOpacity="0.35" />
-                <stop offset="50%" stopColor="#14B8A6" stopOpacity="0.2" />
-                <stop offset="100%" stopColor="#047857" stopOpacity="0.3" />
+                <stop offset="0%" stopColor="#6366F1" stopOpacity="0.3" />
+                <stop offset="50%" stopColor="#14B8A6" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#047857" stopOpacity="0.25" />
               </linearGradient>
             </defs>
 
@@ -285,10 +285,6 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
           </svg>
         </div>
 
-        {/* Ambient Halo Spheres */}
-        <div className="absolute top-1/4 left-1/3 w-96 h-96 rounded-full bg-emerald-500/10 blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-indigo-500/10 blur-[130px] pointer-events-none" />
-
         {/* Main Chassis Card */}
         <div className="relative z-10 w-full max-w-xl">
           <AnimatePresence mode="wait">
@@ -300,10 +296,10 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/95 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl font-sans"
               >
                 <div className="space-y-2">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-mono font-medium">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-semibold tracking-wide">
                     <AudioWaveform className="w-3.5 h-3.5" />
                     <span>2026 Resonance Project</span>
                   </div>
@@ -315,52 +311,66 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                   </p>
                 </div>
 
-                <div className="space-y-4 pt-2">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono text-zinc-300 uppercase tracking-wider block">
+                <div className="space-y-5 pt-1">
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-zinc-300 tracking-wider uppercase block">
                       What should we call you?
                     </label>
                     <Input
                       placeholder="e.g. Mwape, Chanda, Joseph"
                       value={nickname}
                       onChange={(e) => setNickname(e.target.value)}
-                      className="bg-black/50 border-white/15 text-white placeholder:text-zinc-500 h-11 rounded-xl"
+                      className="bg-black/50 border-white/15 text-white placeholder:text-zinc-500 h-11 rounded-xl text-sm focus:border-emerald-400"
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-mono text-zinc-300 uppercase tracking-wider block">
-                        Town / City
-                      </label>
-                      <select
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        className="w-full bg-black/50 border border-white/15 text-white text-sm h-11 rounded-xl px-3 focus:outline-none focus:border-emerald-400"
-                      >
-                        {CITIES.map((c) => (
-                          <option key={c} value={c} className="bg-zinc-900 text-white">
-                            {c}
-                          </option>
-                        ))}
-                      </select>
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-zinc-300 tracking-wider uppercase block">
+                      Town / City
+                    </label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {CITIES.map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => {
+                            haptics.tap();
+                            setCity(c);
+                          }}
+                          className={`py-2.5 px-1 text-xs font-medium rounded-xl border transition-all text-center ${
+                            city === c
+                              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 font-semibold shadow-sm'
+                              : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:text-white hover:bg-white/[0.08]'
+                          }`}
+                        >
+                          {c}
+                        </button>
+                      ))}
                     </div>
+                  </div>
 
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-mono text-zinc-300 uppercase tracking-wider block">
-                        Age Bracket
-                      </label>
-                      <select
-                        value={ageBracket}
-                        onChange={(e) => setAgeBracket(e.target.value)}
-                        className="w-full bg-black/50 border border-white/15 text-white text-sm h-11 rounded-xl px-3 focus:outline-none focus:border-emerald-400"
-                      >
-                        {AGES.map((a) => (
-                          <option key={a} value={a} className="bg-zinc-900 text-white">
-                            {a}
-                          </option>
-                        ))}
-                      </select>
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-zinc-300 tracking-wider uppercase block">
+                      Age Bracket
+                    </label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {AGES.map((a) => (
+                        <button
+                          key={a}
+                          type="button"
+                          onClick={() => {
+                            haptics.tap();
+                            setAgeBracket(a);
+                          }}
+                          className={`py-2.5 px-1 text-xs font-medium rounded-xl border transition-all text-center ${
+                            ageBracket === a
+                              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 font-semibold shadow-sm'
+                              : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:text-white hover:bg-white/[0.08]'
+                          }`}
+                        >
+                          {a}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -371,7 +381,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                     sounds.confirm();
                     setStep(2);
                   }}
-                  className="w-full h-12 rounded-2xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 transition-all shadow-[0_0_20px_rgba(16,185,129,0.25)] flex items-center justify-center gap-2"
+                  className="w-full h-12 rounded-2xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 transition-all shadow-md flex items-center justify-center gap-2 mt-2"
                 >
                   <span>Begin Soundcheck</span>
                   <ArrowRight className="w-4 h-4" />
@@ -389,7 +399,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                 className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div>
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
+                  <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
                     [ 01 // CULTURAL DIALECT ]
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
@@ -428,7 +438,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                 className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div>
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
+                  <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
                     [ 02 // SOCIAL FREQUENCY ]
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
@@ -472,7 +482,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                 className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div>
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
+                  <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
                     [ 03 // VALUE SYSTEM ]
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
@@ -516,7 +526,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                 className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div>
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
+                  <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
                     [ 04 // REWARD INSTINCT ]
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
@@ -560,7 +570,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                 className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div>
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
+                  <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
                     [ 05 // INTERNAL PACE ]
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
@@ -606,7 +616,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                 {/* Header & Guidance */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
-                    <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase flex items-center gap-1.5">
+                    <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase flex items-center gap-1.5">
                       <Music2 className="w-3.5 h-3.5" /> [ 06 // SONIC SOUNDBOARD ]
                     </span>
                     <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
@@ -618,15 +628,13 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                   </div>
 
                   <div className="self-start sm:self-auto flex items-center gap-2">
-                    <div className={`px-3 py-1.5 rounded-full border text-xs font-mono font-bold flex items-center gap-1.5 transition-all ${
+                    <div className={`px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 transition-all ${
                       isMinRated 
                         ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300' 
                         : 'bg-white/[0.05] border-white/10 text-zinc-300'
                     }`}>
-                      {isMinRated ? (
+                      {isMinRated && (
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                      ) : (
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                       )}
                       <span>{ratedCount} / 3 rated</span>
                     </div>
@@ -646,7 +654,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                     >
                       <div className="flex items-center justify-between mb-3">
                         <div className="pr-4">
-                          <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider block mb-0.5">
+                          <span className="text-[10px] text-emerald-400 uppercase tracking-wider block mb-0.5">
                             Now Previewing
                           </span>
                           <h3 className="text-base font-bold text-white tracking-tight leading-snug">
@@ -657,7 +665,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-mono text-zinc-300 tracking-wide bg-white/[0.06] px-2 py-0.5 rounded-md border border-white/[0.1]">
+                          <span className="text-[11px] text-zinc-300 tracking-wide bg-white/[0.06] px-2 py-0.5 rounded-md border border-white/[0.1]">
                             {activeTrack.genre}
                           </span>
                           <button
@@ -751,7 +759,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                         }}
                         className={`text-left p-3.5 rounded-2xl border transition-all duration-200 flex flex-col justify-between min-h-[96px] group relative ${
                           isSelected
-                            ? 'border-emerald-400 bg-emerald-500/10 shadow-[0_0_16px_rgba(16,185,129,0.2)] scale-[1.01]'
+                            ? 'border-emerald-400 bg-emerald-500/10 shadow-sm scale-[1.01]'
                             : rating === 'repeat'
                             ? 'border-orange-500/40 bg-orange-500/[0.06]'
                             : rating === 'vibe'
@@ -763,12 +771,9 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                       >
                         <div>
                           <div className="flex items-center justify-between gap-1 mb-1">
-                            <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider truncate">
+                            <span className="text-[10px] text-zinc-400 uppercase tracking-wider truncate">
                               {item.genre}
                             </span>
-                            {isSelected && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                            )}
                           </div>
                           <h4 className="text-xs sm:text-sm font-bold text-white tracking-tight line-clamp-1 group-hover:text-emerald-300 transition-colors">
                             {item.track}
@@ -781,23 +786,23 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                         {/* Status Badge */}
                         <div className="mt-2.5 pt-2 border-t border-white/[0.06] flex items-center justify-between">
                           {rating === 'repeat' ? (
-                            <span className="flex items-center gap-1 text-[10px] font-mono font-bold text-orange-400">
+                            <span className="flex items-center gap-1 text-[10px] font-bold text-orange-400">
                               <Flame className="w-3 h-3" /> On Repeat
                             </span>
                           ) : rating === 'vibe' ? (
-                            <span className="flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-300">
+                            <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-300">
                               <Headphones className="w-3 h-3" /> Can Vibe
                             </span>
                           ) : rating === 'pass' ? (
-                            <span className="flex items-center gap-1 text-[10px] font-mono text-zinc-400">
+                            <span className="flex items-center gap-1 text-[10px] text-zinc-400">
                               <SkipForward className="w-3 h-3" /> Skipped
                             </span>
                           ) : (
-                            <span className="text-[10px] font-mono text-zinc-400 group-hover:text-zinc-200 transition-colors">
+                            <span className="text-[10px] text-zinc-400 group-hover:text-zinc-200 transition-colors">
                               Tap to preview
                             </span>
                           )}
-                          <span className="text-[10px] text-zinc-400 group-hover:text-emerald-400 font-mono">
+                          <span className="text-[10px] text-zinc-400 group-hover:text-emerald-400">
                             ›
                           </span>
                         </div>
@@ -907,7 +912,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                       haptics.tap();
                       setStep(6);
                     }}
-                    className="w-full py-2 text-xs font-mono text-zinc-400 hover:text-white transition-colors flex items-center justify-center gap-1"
+                    className="w-full py-2 text-xs text-zinc-400 hover:text-white transition-colors flex items-center justify-center gap-1"
                   >
                     <ArrowLeft className="w-3 h-3" /> Back to Scenarios
                   </button>
@@ -925,7 +930,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                 className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div className="space-y-2">
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
+                  <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
                     [ 07 // DELIVERY & TWIN RADAR ]
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
@@ -938,7 +943,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
 
                 <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono text-zinc-300 uppercase tracking-wider block">
+                    <label className="text-xs text-zinc-300 uppercase tracking-wider block">
                       WhatsApp Phone Number
                     </label>
                     <Input
@@ -999,13 +1004,13 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                 className="space-y-6 rounded-3xl border border-emerald-500/30 bg-[#0C1017]/95 backdrop-blur-2xl p-6 sm:p-8 shadow-[0_0_30px_rgba(16,185,129,0.1)] text-center"
               >
                 <div className="space-y-2">
-                  <span className="text-[11px] font-mono font-bold tracking-widest text-emerald-400 uppercase">
+                  <span className="text-[11px] font-bold tracking-widest text-emerald-400 uppercase">
                     2026 ZAMBIA FREQUENCY INDEX
                   </span>
                   <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white uppercase">
                     {matchedWord.word}
                   </h2>
-                  <p className="text-xs font-mono text-zinc-400">
+                  <p className="text-xs text-zinc-400">
                     {matchedWord.phonetic} • {matchedWord.partOfSpeech}
                   </p>
                   <p className="text-sm text-zinc-300 italic max-w-md mx-auto pt-1">
@@ -1018,7 +1023,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                   {matchedWord.traits.map((t) => (
                     <span
                       key={t}
-                      className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-zinc-300"
+                      className="text-[10px] px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-zinc-300"
                     >
                       #{t}
                     </span>
@@ -1028,19 +1033,19 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                 {/* Status Rhyme Caption Box */}
                 <div className="rounded-2xl border border-white/10 bg-black/50 p-4 text-left space-y-2 relative group">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-zinc-400 uppercase">
+                    <span className="text-[10px] text-zinc-400 uppercase">
                       Suggested Status Caption
                     </span>
                     <button
                       type="button"
                       onClick={handleCopyCaption}
-                      className="text-xs font-mono text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors"
+                      className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors"
                     >
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copied ? 'Copied' : 'Copy'}</span>
                     </button>
                   </div>
-                  <pre className="text-xs font-mono text-white/90 whitespace-pre-wrap leading-relaxed select-all">
+                  <pre className="text-xs text-white/90 whitespace-pre-wrap leading-relaxed select-all">
                     {shareCaption}
                   </pre>
                 </div>
@@ -1069,7 +1074,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                 <div className="mt-8 pt-6 border-t border-white/10 text-left space-y-3">
                   <div className="flex items-center gap-2">
                     <BookOpen className="w-4 h-4 text-emerald-400" />
-                    <span className="text-xs font-mono font-bold text-white uppercase tracking-wider">
+                    <span className="text-xs font-bold text-white uppercase tracking-wider">
                       Take Your Frequency to Real Decisions
                     </span>
                   </div>
@@ -1088,7 +1093,7 @@ Take this real quick: finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLow
                       onClick={() => navigate('/skills')}
                       size="sm"
                       variant="ghost"
-                      className="h-9 rounded-xl text-zinc-400 hover:text-white text-xs font-mono flex-1"
+                      className="h-9 rounded-xl text-zinc-400 hover:text-white text-xs flex-1"
                     >
                       Explore Skills Lab →
                     </Button>
