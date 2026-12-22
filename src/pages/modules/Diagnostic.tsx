@@ -909,10 +909,55 @@ const Diagnostic = () => {
         />
 
         {/* 8. Done / Results Dashboard */}
-        {stage === 'done' && characterResult && (
+                {stage === 'done' && characterResult && (
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-      
-            {/* Archetype Card */}
+            
+            {/* 1. ABOVE THE FOLD: Tailored Free Starter Lesson Launchpad */}
+            <div className="rounded-3xl border-2 border-primary/30 bg-card/90 backdrop-blur-md p-6 sm:p-7 shadow-lg shadow-primary/10 relative overflow-hidden">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
+                  🎉 Placement Scored · Tailored Path Unlocked
+                </span>
+              </div>
+
+              <span className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-wider block mb-1">
+                Curriculum Recommendation
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight mb-2">
+                Phase {start.n} · {start.name}
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground mb-5 leading-relaxed">
+                Based on your diagnostic score, this is where you have the highest immediate room to grow.
+              </p>
+
+              {/* Free Starter Callout Box */}
+              <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20 mb-5 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span className="text-3xl shrink-0">{start.icon}</span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm sm:text-base text-foreground truncate">{start.mod}</div>
+                    <div className="text-xs text-primary font-semibold flex items-center gap-1.5 mt-0.5">
+                      <span className="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" />
+                      <span>100% Free Starter Lesson — No payment required</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Button
+                size="lg"
+                className="w-full rounded-2xl h-14 font-bold text-base bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+                onClick={() => {
+                  haptics.tap();
+                  navigate(`/modules/${start.slug}`);
+                }}
+              >
+                <span>Start Free Lesson Now</span>
+                <ArrowRight className="w-5 h-5" />
+              </Button>
+            </div>
+
+            {/* 2. Archetype Card */}
             <div className="rounded-3xl bg-gradient-to-br from-primary to-green-800 text-primary-foreground p-7 shadow-xl">
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs uppercase tracking-widest font-mono opacity-80">
@@ -929,104 +974,72 @@ const Diagnostic = () => {
               </div>
             </div>
 
-            {/* 6 Trait Analysis */}
-            <div className="rounded-2xl border border-border/80 bg-card p-6">
-              <h3 className="font-bold text-foreground text-base mb-1">Your 6 Financial Traits</h3>
-              <p className="text-xs text-muted-foreground mb-5">
-                Normalized on a 0–10 scale based on your scenario responses and reality check.
-              </p>
-
-              <div className="space-y-3.5">
-                {(Object.entries(characterResult.normalizedTraits) as [TraitKey, number][]).map(([k, score]) => {
-                  const def = TRAIT_DEFS[k];
-                  const level = score >= 7 ? 'High' : score >= 4 ? 'Moderate' : 'Low';
-                  return (
-                    <div key={k} className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="font-semibold text-foreground">{def.name} ({k})</span>
-                        <span className="font-mono text-muted-foreground">{score}/10 · {level}</span>
-                      </div>
-                      <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
-                        <div 
-                          className={`h-full rounded-full transition-all duration-500 ${
-                            score >= 7 ? 'bg-primary' : score >= 4 ? 'bg-primary/70' : 'bg-muted-foreground/40'
-                          }`}
-                          style={{ width: `${score * 10}%` }}
-                        />
-                      </div>
+            {/* 3. 6 Trait Analysis */}
+            <div className="rounded-3xl border border-border/80 bg-card p-6 space-y-4">
+              <h3 className="text-base font-bold text-foreground">6-Trait Financial Profile</h3>
+              <div className="space-y-3">
+                {Object.entries(characterResult.traits).map(([trait, score]) => (
+                  <div key={trait}>
+                    <div className="flex justify-between text-xs font-semibold mb-1">
+                      <span className="capitalize">{trait}</span>
+                      <span>{score}%</span>
                     </div>
-                  );
-                })}
+                    <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary transition-all duration-500 rounded-full"
+                        style={{ width: `${score}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-                      {/* Simulator Starting Setup */}
-            <div className="rounded-2xl border border-border/80 bg-card p-6">
-              <div className="flex items-center gap-2 mb-3">
-                <Zap className="w-5 h-5 text-primary" />
-                <h3 className="font-bold text-foreground text-base">Your Skills Practice Profile</h3>
+            {/* 4. Real-World Skills Profile */}
+            <div className="rounded-3xl border border-border/80 bg-card p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-wide">
+                  Real-World Skills Profile
+                </span>
+                <span className="text-2xl">{characterResult.situation.avatar}</span>
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-foreground">{characterResult.situation.title}</h3>
+                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                  {characterResult.situation.backstory}
+                </p>
+              </div>
+              <div className="flex items-center justify-between pt-3 border-t border-border/60 text-xs">
+                <span className="text-muted-foreground">Cash Baseline:</span>
+                <span className="font-mono font-bold text-foreground">
+                  K{characterResult.situation.startingCash.toLocaleString()}
+                </span>
+              </div>
+            </div>
+
+            {/* Secondary navigation buttons */}
+            <div className="pt-2 flex flex-col sm:flex-row gap-3">
+              <Button
+                variant="outline"
+                className="w-full rounded-2xl h-12 font-semibold text-xs border-border/70"
+                onClick={() => navigate('/modules')}
+              >
+                <BookOpen className="w-4 h-4 mr-2" />
+                <span>View All Lessons</span>
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full rounded-2xl h-12 font-semibold text-xs border-border/70 gap-2"
+                onClick={() => navigate('/skills')}
+              >
+                <Zap className="w-4 h-4 text-primary fill-primary/20" />
+                <span>Skills Lab</span>
                 <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 leading-none">
                   Beta
                 </span>
-              </div>
-
-
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mb-4">
-                <div className="p-3 rounded-xl bg-muted/50 border border-border/50">
-                  <span className="text-[10px] font-mono text-muted-foreground uppercase block">Starting Cash</span>
-                  <span className="font-mono font-bold text-sm text-primary">K{characterResult.startingCash.toLocaleString()}</span>
-                </div>
-                <div className="p-3 rounded-xl bg-muted/50 border border-border/50">
-                  <span className="text-[10px] font-mono text-muted-foreground uppercase block">Est. Income</span>
-                  <span className="font-mono font-bold text-sm text-foreground">K{characterResult.monthlyIncome.toLocaleString()}/mo</span>
-                </div>
-                <div className="p-3 rounded-xl bg-muted/50 border border-border/50">
-                  <span className="text-[10px] font-mono text-muted-foreground uppercase block">Obligations</span>
-                  <span className="font-mono font-bold text-sm text-foreground">K{characterResult.monthlyObligations.toLocaleString()}/mo</span>
-                </div>
-                <div className="p-3 rounded-xl bg-muted/50 border border-border/50">
-                  <span className="text-[10px] font-mono text-muted-foreground uppercase block">Kaloba Debt</span>
-                  <span className={`font-mono font-bold text-sm ${characterResult.startingDebt > 0 ? 'text-destructive' : 'text-green-600'}`}>
-                    {characterResult.startingDebt > 0 ? `K${characterResult.startingDebt}` : 'None (K0)'}
-                  </span>
-                </div>
-              </div>
-
-                      <Link to="/skills">
-  <Button variant="secondary" className="w-full rounded-full font-semibold gap-1.5">
-    <span>Start Practicing With This Profile</span>
-    <ArrowRight className="w-4 h-4 ml-1" />
-  </Button>
-</Link>
-
-
-            </div>
-
-            {/* Recommended Course Module */}
-            <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6">
-              <span className="text-xs font-mono font-bold text-primary uppercase tracking-wide block mb-1">
-                Curriculum Recommendation
-              </span>
-              <h3 className="text-xl font-bold text-foreground mb-2">
-                Phase {start.n} · {start.name}
-              </h3>
-              <p className="text-xs text-muted-foreground mb-4">
-                Based on your diagnostic score, this is where you have the highest immediate room to improve.
-              </p>
-
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border mb-4">
-                <span className="text-2xl">{start.icon}</span>
-                <div>
-                  <div className="font-semibold text-sm text-foreground">{start.mod}</div>
-                  <div className="text-xs text-primary font-medium">Free Placement Starter Lesson</div>
-                </div>
-              </div>
-
-              <Button className="w-full rounded-full font-semibold" onClick={() => navigate(`/modules/${start.slug}`)}>
-                Start Learning Now <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </div>
+
           </motion.div>
         )}
       </section>
