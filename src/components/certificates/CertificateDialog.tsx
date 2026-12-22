@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { useNavigate } from 'react-router-dom';
 import { generateCredentialId, getLinkedInCertUrl } from '@/lib/credentials';
 import { CertificateCanvas, CertificateCanvasHandle } from './CertificateCanvas';
 import { Linkedin, Link2, Download, Share2, CheckCircle2, ArrowRight, FileText, Loader2, AlertCircle, RefreshCw, Compass } from 'lucide-react';
@@ -29,7 +30,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   nextModule,
   onContinue,
 }) => {
-
+  const navigate = useNavigate();
   const canvasHandleRef = useRef<CertificateCanvasHandle | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
@@ -347,12 +348,16 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
 ) : null}
         </div>
 
-        {/* Primary Action Button: Return to All Lessons */}
+               {/* Primary Action Button: Return to All Lessons */}
         <div className="pt-2">
           <Button
             onClick={() => {
               onOpenChange(false);
-              window.location.href = '/modules';
+              if (onContinue) {
+                onContinue();
+              } else {
+                navigate('/modules');
+              }
             }}
             size="lg"
             className="w-full rounded-2xl min-h-[3.25rem] h-12 sm:h-14 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm shadow-md shadow-primary/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
@@ -361,6 +366,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             <ArrowRight className="w-4 h-4" />
           </Button>
         </div>
+
 
  
       </DialogContent>
