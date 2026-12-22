@@ -367,31 +367,36 @@ async function handleInbound(db: any, m: any, name: string | null) {
     }
 
 
-    } else if (m.type === 'text' && /(frequency test|frequency word|twin match|frequency card|completed the frequency test)/i.test(text)) {
-      // 1. Extract the learner's frequency word and nickname
-      const wordMatch = text.match(/Frequency Word is\s*([A-Za-z0-9\s'-]+?)\./i) || text.match(/Frequency Word:\s*([A-Za-z0-9\s'-]+)/i);
-      const word = wordMatch ? wordMatch[1].trim() : 'Sonder';
-      const nameMatch = text.match(/as\s*"([^"]+)"/i) || text.match(/as\s+([A-Za-z0-9_-]+)/i);
-      const nick = nameMatch ? nameMatch[1].trim() : 'Twin Explorer';
+        // Friend tapping an invited status link and texting Fin
+    } else if (m.type === 'text' && /(saw .* vibe card|send me the link to test|test if our vibes match)/i.test(text)) {
+      // 1. Extract inviter name from message: "I saw Mwape's vibe card"
+      const inviterMatch = text.match(/saw\s+([A-Za-z0-9_-]+)(?:'s)?\s+vibe card/i);
+      const rawInviter = inviterMatch ? inviterMatch[1].trim() : '';
+      const inviterDisplay = rawInviter ? rawInviter.charAt(0).toUpperCase() + rawInviter.slice(1) : 'your friend';
 
-      // 2. Personalized response acknowledging their locked frequency
-      const replyBody = `⚡ *${word}.*\n_Quiet pace, different space, *I'm trying to rhyme*._\n\nYoooo!, ${nick}! Welcome to the Frequency Project. 🇿🇲\n\nYour frequency has been locked into our nationwide match engine. Whenever an 85%+ matches your vibe, I will introduce you right here!\n\n👇 Tap below to post your frequency word to your WhatsApp status and see who matches you:`;
+      // 2. Save friend contact into database so Fin can notify them later
+      await db.from('whatsapp_contacts').upsert({
+        phone,
+        opted_out_at: null,
+        confirmed_at: now,
+        remind_learning: true,
+      }, { onConflict: 'phone' });
 
-      // 3. Pre-formatted viral status share link
-      const shareStatusUrl = `https://wa.me/?text=${encodeURIComponent(
-        `${word}.\nQuiet pace, different space.\nTake this real quick: https://finlit-zm.org/twin?ref=${encodeURIComponent(nick.toLowerCase())}`
-      )}`;
+      // 3. Build personalized test link with ready=1 to jump straight into Step 1
+      const testUrl = `https://finlit-zm.org/twin?ref=${encodeURIComponent(rawInviter.toLowerCase())}&ready=1`;
 
-      // 4. Send interactive CTA button with fallback to plain text
+      const replyBody = `Hi! 👋 Welcome to FinLit.\n\nReady to see if your vibe matches with ${inviterDisplay}? 🇿🇲\n\nTake our quick 60-second test to unlock your vibe word and see your match score. Tap below to start:`;
+
       try {
-        const waId = await sendCtaUrlButton(phone, replyBody, 'Post to Status 📱', shareStatusUrl);
-        await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'frequency_card', body: replyBody });
+        const waId = await sendCtaUrlButton(phone, replyBody, 'Take Vibe Test 🎯', testUrl);
+        await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: replyBody });
       } catch {
-        const fallback = `${replyBody}\n\n👉 Post to Status: ${shareStatusUrl}`;
+        const fallback = `${replyBody}\n\n👉 Start Test: ${testUrl}`;
         const waId = await sendText(phone, fallback);
-        await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'frequency_card', body: fallback });
+        await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: fallback });
       }
       return;
+
 
 
   } else if (m.type === 'text' && /^start\W*$/i.test(text)) {
