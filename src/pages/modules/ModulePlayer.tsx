@@ -585,19 +585,19 @@ if (p.quiz_correct) {
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="flex-1 overflow-y-auto px-4 py-6 sm:p-8 flex justify-center stage-backdrop-debrief"
             >
-              <AlignmentScorecard
+                          <AlignmentScorecard
                 protegeName={dilemmaData.protegeName}
                 score={Math.min(100, Math.max(0, Math.round(((mentorshipResult?.totalScore ?? 80) + (personalResult?.alignmentScore ?? 75)) / 2)))}
                 nextModule={nextModule}
-               onEnterSimulator={() => {
-  navigate('/skills');
-}}
+                onReturnToLessons={() => navigate('/modules')}
+                onEnterSimulator={() => {
+                  navigate('/skills');
+                }}
+                onAskFin={(query) => {
+                  handleLaunchFin(query || `Can you summarize the key takeaways from ${title} so I can revise?`);
+                }}
+                onClaimCertificate={(score: number) => {
 
-                  onAskFin={(query) => {
-    handleLaunchFin(query || `Can you summarize the key takeaways from ${title} so I can revise?`);
-  }}
-
-                                                            onClaimCertificate={(score: number) => {
                   setCertScore(score);
                   // Use the edited profile name first, then user_metadata, then email prefix
                   const displayName =
