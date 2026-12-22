@@ -15,8 +15,8 @@ const DAILY_LIMIT = Number(Deno.env.get('WHATSAPP_DAILY_LIMIT') ?? 250);        
 const RESERVE = 20;                                                                       // kept free for confirmation messages
 const DORMANT_DAYS = 14;                                                                  // no study or reply for this long = pause learning reminders
 const MAX_PER_RUN = 300;
-// Free mode (default): reminders are plain messages sent only while WhatsApp's free 24-hour window is open, i.e. the person
-// wrote to us in the last day. Set WHATSAPP_ALLOW_TEMPLATES=true to also send paid template messages to everyone else.
+// Free mode (default): reminders are interactive/plain messages sent only while WhatsApp's free 24-hour window is open,
+// i.e. the person wrote to us in the last day. Set WHATSAPP_ALLOW_TEMPLATES=true to also send paid template messages to everyone else.
 const ALLOW_TEMPLATES = Deno.env.get('WHATSAPP_ALLOW_TEMPLATES') === 'true';
 const LINK = 'finlit-zm.org';
 const DAY = 86400_000;
@@ -49,7 +49,6 @@ async function graph(payload: Record<string, unknown>): Promise<string | undefin
 // Quick-reply buttons come first in our templates, so their positions are 0, 1.
 const sendTemplate = (to: string, name: string, params: Record<string, string>, quickReplyPayloads: string[] = []) => {
   const components: unknown[] = [];
-  // Named variables: each value carries the variable's name, e.g. first_name.
   if (Object.keys(params).length) components.push({ type: 'body', parameters: Object.entries(params).map(([parameter_name, text]) => ({ type: 'text', parameter_name, text })) });
   quickReplyPayloads.forEach((payload, index) =>
     components.push({ type: 'button', sub_type: 'quick_reply', index: String(index), parameters: [{ type: 'payload', payload }] }));
@@ -58,7 +57,79 @@ const sendTemplate = (to: string, name: string, params: Record<string, string>, 
 
 const sendText = (to: string, body: string) => graph({ to, type: 'text', text: { body, preview_url: true } });
 
+const sendInteractiveButtons = (to: string, bodyText: string, buttons: Array<{ id: string; title: string }>) =>
+  graph({
+    recipient_type: 'individual',
+    to,
+    type: 'interactive',
+    interactive: {
+      type: 'button',
+      body: { text: bodyText.slice(0, 1024) },
+      action: {
+        buttons: buttons.slice(0, 3).map((b) => ({
+          type: 'reply',
+          reply: { id: b.id, title: b.title.slice(0, 20) },
+        })),
+      },
+    },
+  });
+
+async function sendFreeWindowMessage(to: string, body: string, buttons: Array<{ id: string; title: string }>): Promise<string | undefined> {
+  if (!buttons.length) return await sendText(to, body);
+  try {
+    return await sendInteractiveButtons(to, body, buttons);
+  } catch (e) {
+    // If Meta closed the 24h window (131047), rethrow so missedDay() runs instead of masking it.
+    if ((e as GraphError).code === 131047) throw e;
+    console.warn('Interactive button send failed, falling back to plain text:', e);
+    return await sendText(to, body);
+  }
+}
+
+/** Matches the rendered message back to its source row in whatsapp_message_variants without altering compose(). */
+function matchVariantId(
+  rows: Array<{ id: string; kind: string; text: string }>,
+  variantKind: string | null,
+  rendered: string | null
+): string | null {
+  if (!variantKind || !rendered) return null;
+  let bestId: string | null = null;
+  let bestScore = -1;
+  for (const r of rows) {
+    if (r.kind !== variantKind) continue;
+    const chunks = r.text.split(/\{[^}]+\}/g).filter((c) => c.trim().length > 0);
+    if (!chunks.length) continue;
+    let cursor = 0;
+    let matchedChars = 0;
+    let allFound = true;
+    for (const chunk of chunks) {
+      const idx = rendered.indexOf(chunk, cursor);
+      if (idx === -1) { allFound = false; break; }
+      cursor = idx + chunk.length;
+      matchedChars += chunk.length;
+    }
+    if (allFound && matchedChars > bestScore) {
+      bestScore = matchedChars;
+      bestId = r.id;
+    }
+  }
+  return bestId;
+}
+
 const REMINDER_BUTTONS = ['KEEP_REMINDERS', 'STOP_REMINDERS'];
+const FREE_LEARNING_BUTTONS = [
+  { id: 'START_NOW', title: 'Start lesson' },
+  { id: 'LATER', title: 'Later' },
+  { id: 'STOP_REMINDERS', title: 'Stop reminders' },
+];
+const FREE_SUBSCRIBE_BUTTONS = [
+  { id: 'UNLOCK_NOW', title: 'Unlock FinLit' },
+  { id: 'LATER', title: 'Later' },
+  { id: 'STOP_REMINDERS', title: 'Stop reminders' },
+];
+const FREE_KEEPALIVE_BUTTONS = [
+  { id: 'SEE_TOMORROW', title: 'See you tomorrow 👍' },
+];
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
@@ -68,7 +139,7 @@ Deno.serve(async (req) => {
   if (!ok) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: cors });
 
   const { date, hour } = lusakaNow();
-  if (hour < 7 || hour > 21) return new Response(JSON.stringify({ sent: 0, note: 'quiet hours' }), { headers: cors }); // never wake people up
+  if (hour < 7 || hour > 21) return new Response(JSON.stringify({ sent: 0, note: 'quiet hours' }), { headers: cors });
 
   const { data: contacts } = await db.from('whatsapp_contacts').select('*')
     .not('confirmed_at', 'is', null).is('opted_out_at', null).is('paused_at', null).not('user_id', 'is', null);
@@ -79,13 +150,11 @@ Deno.serve(async (req) => {
   const [{ data: access }, { data: streaks }, { data: recent }] = await Promise.all([
     db.from('lesson_access').select('user_id').in('user_id', ids),
     db.from('learner_streaks').select('user_id,current_streak,longest_streak,last_active_date,usual_hour').in('user_id', ids),
-    // Template messages in the last 24h: these count against Meta's "unique people per day" cap.
     db.from('whatsapp_outbound').select('phone').not('template', 'is', null).is('error', null).gte('created_at', since),
   ]);
   const [{ data: variantRows }, { data: settingRows }, { data: progressRows }, { data: moduleRows }] = await Promise.all([
-    db.from('whatsapp_message_variants').select('kind,text').eq('enabled', true).order('created_at').order('id'),
+    db.from('whatsapp_message_variants').select('id,kind,text').eq('enabled', true).order('created_at').order('id'),
     db.from('whatsapp_settings').select('key,value'),
-    // Where each person is up to, newest first, so messages can mention the lesson they are actually in the middle of.
     db.from('module_progress').select('user_id,module_slug,progress,sections_done,sections_total,quiz_correct,quiz_total,completed_at')
       .in('user_id', ids).order('updated_at', { ascending: false }).limit(5000),
     db.from('learning_modules').select('slug,title'),
@@ -96,7 +165,6 @@ Deno.serve(async (req) => {
     if (!progressOf.has(r.user_id)) progressOf.set(r.user_id, []);
     progressOf.get(r.user_id)!.push(r);
   }
-  // What each person was sent in the last two weeks, so nobody gets the same message twice in a short stretch.
   const { data: sentRows } = await db.from('whatsapp_outbound').select('phone,body').is('error', null).not('body', 'is', null)
     .gte('created_at', new Date(Date.now() - 14 * 86400_000).toISOString()).limit(20000);
   const recentOf = new Map<string, Set<string>>();
@@ -116,8 +184,6 @@ Deno.serve(async (req) => {
   let skippedForLimit = 0;
   let skippedClosed = 0;
 
-  // Free mode and the person has not written to us in the last day: use up a grace day if they have one left this week,
-  // otherwise pause their reminders until they send START.
   async function missedDay(c: any) {
     const recent: string[] = (c.grace_dates ?? []).filter((d: string) => Date.parse(d) > Date.now() - 7 * DAY);
     const now = new Date().toISOString();
@@ -128,45 +194,79 @@ Deno.serve(async (req) => {
     }
     skippedClosed++;
   }
+
   for (const c of contacts) {
     if (sent >= MAX_PER_RUN) break;
     const s = streakOf.get(c.user_id);
     const studiedToday = s?.last_active_date === date;
-    const studyHour = s?.usual_hour ?? 18; // the hour they learned at last time
+    const studyHour = s?.usual_hour ?? 18;
     const first = c.name || 'there';
     const pv = personalVars(progressOf.get(c.user_id) ?? [], titleOf, s as any, studyHour, date);
 
-    // Pause learning reminders for people who haven't studied or replied in two weeks (protects the number's quality).
     const ts = (v: string | null | undefined) => (v ? Date.parse(v) : 0);
     const lastActivity = Math.max(ts(c.confirmed_at), ts(c.last_inbound_at), ts(s?.last_active_date));
     const dormant = Date.now() - lastActivity > DORMANT_DAYS * DAY;
 
-    // Pick at most one message for this person today.
     let plan: {
-      kind: string; template: string; params: Record<string, string>; buttons: string[]; text: string | null; patch: Record<string, unknown>;
+      kind: string;
+      variantKind: string | null;
+      template: string;
+      params: Record<string, string>;
+      buttons: string[];
+      freeButtons: Array<{ id: string; title: string }>;
+      text: string | null;
+      patch: Record<string, unknown>;
     } | null = null;
 
-    if (c.remind_learning && !dormant && hour === studyHour && !studiedToday && c.last_learning_sent_date !== date) {
+    if (
+      c.remind_learning &&
+      !dormant &&
+      hour === studyHour &&
+      !studiedToday &&
+      c.last_learning_sent_date !== date &&
+      c.last_subscribe_sent_date !== date
+    ) {
       const streak = s?.current_streak ?? 0;
-      // People who have been away get a different voice: a light nudge after a few days, an open door after a week.
       const awayDays = Number(pv.days_away || 0);
       const learningKind = awayDays >= 7 && variants.lapsed?.length ? 'lapsed' : awayDays >= 3 && variants.comeback?.length ? 'comeback' : 'learning';
+      const vKind = streak > 0 ? 'streak' : learningKind;
       plan = streak > 0
         ? {
-            kind: 'streak_reminder', template: 'finlit_streak_reminder', params: { first_name: first, streak_days: String(streak) }, buttons: REMINDER_BUTTONS,
-            text: compose(variants, 'streak', c.phone, dayNumber, { ...pv, first_name: first, streak_days: String(streak) }, LINK, recentOf.get(c.phone)),
+            kind: 'streak_reminder',
+            variantKind: vKind,
+            template: 'finlit_streak_reminder',
+            params: { first_name: first, streak_days: String(streak) },
+            buttons: REMINDER_BUTTONS,
+            freeButtons: FREE_LEARNING_BUTTONS,
+            text: compose(variants, vKind, c.phone, dayNumber, { ...pv, first_name: first, streak_days: String(streak) }, LINK, recentOf.get(c.phone)),
             patch: { last_learning_sent_date: date },
           }
         : {
-            kind: 'learning_reminder', template: 'finlit_learning_reminder', params: { first_name: first }, buttons: REMINDER_BUTTONS,
-            text: compose(variants, learningKind, c.phone, dayNumber, { ...pv, first_name: first }, LINK, recentOf.get(c.phone)),
+            kind: 'learning_reminder',
+            variantKind: vKind,
+            template: 'finlit_learning_reminder',
+            params: { first_name: first },
+            buttons: REMINDER_BUTTONS,
+            freeButtons: FREE_LEARNING_BUTTONS,
+            text: compose(variants, vKind, c.phone, dayNumber, { ...pv, first_name: first }, LINK, recentOf.get(c.phone)),
             patch: { last_learning_sent_date: date },
           };
-    } else if (c.remind_learning && !dormant && hour === studyHour && studiedToday && c.last_learning_sent_date !== date) {
-      // They already studied today: a short well-done message that asks for a 👍, which keeps tomorrow's reminder possible.
+    } else if (
+      c.remind_learning &&
+      !dormant &&
+      hour === studyHour &&
+      studiedToday &&
+      c.last_learning_sent_date !== date &&
+      c.last_subscribe_sent_date !== date
+    ) {
       const streak = s?.current_streak ?? 0;
       plan = {
-        kind: 'keepalive', template: '', params: {}, buttons: [],
+        kind: 'keepalive',
+        variantKind: 'keepalive',
+        template: '',
+        params: {},
+        buttons: [],
+        freeButtons: FREE_KEEPALIVE_BUTTONS,
         text: compose(variants, 'keepalive', c.phone, dayNumber, { ...pv, first_name: first, streak_days: streak >= 2 ? String(streak) : '' }, LINK, recentOf.get(c.phone)),
         patch: { last_learning_sent_date: date },
       };
@@ -174,52 +274,76 @@ Deno.serve(async (req) => {
       const isPaid = paid.has(c.user_id);
       if (c.remind_subscribe && !isPaid && (c.subscribe_nudges_sent ?? 0) < MAX_SUBSCRIBE_NUDGES) {
         plan = {
-          kind: 'subscribe_reminder', template: 'finlit_subscribe_reminder', params: { first_name: first }, buttons: REMINDER_BUTTONS,
+          kind: 'subscribe_reminder',
+          variantKind: 'subscribe',
+          template: 'finlit_subscribe_reminder',
+          params: { first_name: first },
+          buttons: REMINDER_BUTTONS,
+          freeButtons: FREE_SUBSCRIBE_BUTTONS,
           text: compose(variants, 'subscribe', c.phone, dayNumber, { ...pv, first_name: first }, LINK, recentOf.get(c.phone)),
           patch: { last_subscribe_sent_date: date, subscribe_nudges_sent: (c.subscribe_nudges_sent ?? 0) + 1 },
         };
       } else if (ALLOW_TEMPLATES && !c.remind_learning && !c.asked_learning_at && c.confirmed_at && c.confirmed_at.slice(0, 10) < date) {
         plan = {
-          kind: 'ask_learning', template: 'finlit_ask_daily_reminder', params: { first_name: first }, buttons: ['REMIND_DAILY', 'NOT_NOW'], text: null,
+          kind: 'ask_learning',
+          variantKind: null,
+          template: 'finlit_ask_daily_reminder',
+          params: { first_name: first },
+          buttons: ['REMIND_DAILY', 'NOT_NOW'],
+          freeButtons: [],
+          text: null,
           patch: { asked_learning_at: new Date().toISOString(), last_subscribe_sent_date: date },
         };
       }
     }
     if (!plan) continue;
 
-    // If they wrote to us in the last ~23 hours, WhatsApp's 24-hour window is open: a plain message is allowed, needs no
-    // template and does not count against the daily cap.
     const windowOpen = !!c.last_inbound_at && Date.now() - Date.parse(c.last_inbound_at) < 24 * 3600_000 - 120_000;
     const useText = windowOpen && !!plan.text;
-    if (!useText && plan.kind === 'keepalive') continue; // well-done messages are never worth a paid template
+    if (!useText && plan.kind === 'keepalive') continue;
     if (!useText && !ALLOW_TEMPLATES) {
       await missedDay(c);
       continue;
     }
 
     if (!useText && !templateRecipients.has(c.phone) && templateRecipients.size >= DAILY_LIMIT - RESERVE) {
-      skippedForLimit++; // would go over Meta's daily limit; they'll get tomorrow's reminder instead
+      skippedForLimit++;
       continue;
     }
 
+    const matchedVariantId = useText ? matchVariantId((variantRows ?? []) as any[], plan.variantKind, plan.text) : null;
+
     try {
-      const msgId = useText ? await sendText(c.phone, plan.text!) : await sendTemplate(c.phone, plan.template, plan.params, plan.buttons);
+      const msgId = useText
+        ? await sendFreeWindowMessage(c.phone, plan.text!, plan.freeButtons)
+        : await sendTemplate(c.phone, plan.template, plan.params, plan.buttons);
       await db.from('whatsapp_outbound').insert({
-        phone: c.phone, wa_message_id: msgId ?? null, kind: plan.kind, user_id: c.user_id,
-        template: useText ? null : plan.template, body: useText ? plan.text : null,
+        phone: c.phone,
+        wa_message_id: msgId ?? null,
+        kind: plan.kind,
+        user_id: c.user_id,
+        variant_id: matchedVariantId,
+        template: useText ? null : plan.template,
+        body: useText ? plan.text : null,
       });
       await db.from('whatsapp_contacts').update({ ...plan.patch, updated_at: new Date().toISOString() }).eq('phone', c.phone);
       if (!useText) templateRecipients.add(c.phone);
       sent++;
     } catch (e) {
-      // 131047: WhatsApp says the 24-hour window had already closed, so treat it like a missed day.
       if ((e as GraphError).code === 131047 && !ALLOW_TEMPLATES) { await missedDay(c); continue; }
       console.error('reminder failed', {
         kind: plan.kind,
         code: (e as GraphError).code ?? null,
         name: e instanceof Error ? e.name : 'Error',
       });
-      await db.from('whatsapp_outbound').insert({ phone: c.phone, kind: plan.kind, template: useText ? null : plan.template, user_id: c.user_id, error: String((e as Error).message) });
+      await db.from('whatsapp_outbound').insert({
+        phone: c.phone,
+        kind: plan.kind,
+        variant_id: matchedVariantId,
+        template: useText ? null : plan.template,
+        user_id: c.user_id,
+        error: String((e as Error).message),
+      });
     }
   }
   if (skippedForLimit) console.error(`daily WhatsApp limit reached: ${skippedForLimit} reminders skipped this hour`);
