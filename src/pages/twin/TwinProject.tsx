@@ -62,7 +62,7 @@ const EKSAY_OPTIONS = [
   { id: 'observe', label: 'I hear it around me all the time, but I don’t say it' }
 ];
 
-export default function TwinProject() {
+export function TwinProject() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const cardRef = useRef<FrequencyCardHandle | null>(null);
@@ -1013,3 +1013,4 @@ export default function TwinProject() {
     </Layout>
   );
 }
+export default TwinProject;
