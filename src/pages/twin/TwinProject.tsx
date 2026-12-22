@@ -21,7 +21,8 @@ import {
   SkipForward,
   Headphones,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Info
 } from 'lucide-react';
 import { haptics } from '@/lib/haptics';
 import { sounds } from '@/lib/sound';
@@ -42,7 +43,7 @@ interface SoundcheckTrack {
 const SOUNDCHECK_DECK: SoundcheckTrack[] = [
   { id: 'jcole', artist: 'J. Cole', track: 'Middle Child', genre: 'Rap / Depth', spotifyId: '2JvzF1RMd7lE3KmFlsyZD8' },
   { id: 'limo', artist: 'Limoblaze', track: 'Desire', genre: 'Afro-Gospel', spotifyId: '38hOrmc7D0YqWZ2QYdxgK2' },
-  { id: 'yeat', artist: 'Yeat', track: 'Breathe', genre: 'Rage / Trap', spotifyId: '5NAOhPAZ57eFAXr3qatS6i' },
+  { id: 'yeat', artist: 'Yeat', track: 'Breathe', genre: 'Rage / Trap', spotifyId: '5NAOhPAZ57eFAxR3qatS6i' },
   { id: 'cece', artist: 'CeCe Winans', track: 'Goodness of God', genre: 'Gospel / Soul', spotifyId: '6vXOAkNQQ1KLmnC7vGYA0c' },
   { id: 'cleo', artist: 'Cleo Sol', track: "When I'm in Your Arms", genre: 'Neo-Soul', spotifyId: '47s5hKfwGXliAAB8wKMiNo' },
   { id: 'zach', artist: 'Zach Bryan', track: 'Something in the Orange', genre: 'Acoustic / Country', spotifyId: '3faRWfdVnvPPK3ZQy1vd4L' },
@@ -97,7 +98,7 @@ export function TwinProject() {
   const ratedCount = Object.keys(ratings).length;
   const isMinRated = ratedCount >= 3;
 
-  // On reaching Step 9, fire long celebratory vibration & victory sound
+  // On reaching Step 9, fire celebratory vibration & victory sound
   useEffect(() => {
     if (step === 9) {
       haptics.longScoreReveal();
@@ -214,11 +215,106 @@ export function TwinProject() {
 
   return (
     <Layout>
-      {/* Deep Obsidian Background with Playstation-Inspired Ambient Glow */}
+      {/* Deep Obsidian Background with Active Playstation Wave Ribbons */}
       <div className="relative min-h-[92vh] overflow-hidden bg-[#07090D] px-4 py-8 sm:py-12">
-        <div className="pointer-events-none absolute -left-48 -top-48 h-96 w-96 rounded-full bg-emerald-500/10 blur-[120px] animate-pulse" />
-        <div className="pointer-events-none absolute -right-48 top-1/3 h-96 w-96 rounded-full bg-indigo-500/10 blur-[140px]" />
-        <div className="pointer-events-none absolute left-1/3 -bottom-48 h-96 w-96 rounded-full bg-teal-500/10 blur-[130px]" />
+        {/* Active Ambient Glow Halos */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <motion.div
+            animate={{
+              x: [-40, 30, -40],
+              y: [-20, 40, -20],
+              scale: [1, 1.15, 1],
+            }}
+            transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -left-36 -top-36 h-[460px] w-[460px] rounded-full bg-emerald-500/15 blur-[120px]"
+          />
+          <motion.div
+            animate={{
+              x: [30, -40, 30],
+              y: [20, -30, 20],
+              scale: [1.1, 0.95, 1.1],
+            }}
+            transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -right-36 top-1/4 h-[460px] w-[460px] rounded-full bg-indigo-500/15 blur-[130px]"
+          />
+          <motion.div
+            animate={{
+              x: [-30, 40, -30],
+              y: [30, -20, 30],
+              scale: [0.95, 1.1, 0.95],
+            }}
+            transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute left-1/4 -bottom-36 h-[440px] w-[440px] rounded-full bg-teal-500/15 blur-[120px]"
+          />
+
+          {/* Flowing PlayStation Wave Ribbons */}
+          <svg
+            className="absolute inset-0 h-full w-full opacity-40"
+            viewBox="0 0 1440 900"
+            preserveAspectRatio="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="ps-emerald" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#10B981" stopOpacity="0" />
+                <stop offset="50%" stopColor="#10B981" stopOpacity="0.65" />
+                <stop offset="100%" stopColor="#14B8A6" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="ps-indigo" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#6366F1" stopOpacity="0" />
+                <stop offset="50%" stopColor="#818CF8" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="ps-teal" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#06B6D4" stopOpacity="0" />
+                <stop offset="50%" stopColor="#14B8A6" stopOpacity="0.6" />
+                <stop offset="100%" stopColor="#6366F1" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            <motion.path
+              fill="none"
+              stroke="url(#ps-emerald)"
+              strokeWidth="3.5"
+              animate={{
+                d: [
+                  "M-200 350 C 200 180, 600 520, 1000 280 C 1200 180, 1500 420, 1800 300",
+                  "M-200 290 C 300 460, 700 240, 1100 440 C 1300 340, 1500 260, 1800 370",
+                  "M-200 350 C 200 180, 600 520, 1000 280 C 1200 180, 1500 420, 1800 300"
+                ]
+              }}
+              transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+            />
+
+            <motion.path
+              fill="none"
+              stroke="url(#ps-indigo)"
+              strokeWidth="2.5"
+              animate={{
+                d: [
+                  "M-200 460 C 250 600, 650 300, 1050 500 C 1350 580, 1550 360, 1800 430",
+                  "M-200 390 C 200 300, 600 540, 950 320 C 1250 440, 1600 520, 1800 360",
+                  "M-200 460 C 250 600, 650 300, 1050 500 C 1350 580, 1550 360, 1800 430"
+                ]
+              }}
+              transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+            />
+
+            <motion.path
+              fill="none"
+              stroke="url(#ps-teal)"
+              strokeWidth="3"
+              animate={{
+                d: [
+                  "M-200 390 C 350 260, 750 500, 1150 340 C 1400 280, 1650 460, 1800 360",
+                  "M-200 470 C 280 540, 700 280, 1080 480 C 1380 540, 1580 320, 1800 450",
+                  "M-200 390 C 350 260, 750 500, 1150 340 C 1400 280, 1650 460, 1800 360"
+                ]
+              }}
+              transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </svg>
+        </div>
 
         <div className="relative mx-auto max-w-lg">
           <AnimatePresence mode="wait">
@@ -230,10 +326,10 @@ export function TwinProject() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/60 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono font-medium mb-3">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-medium mb-3">
                     <AudioWaveform className="w-3.5 h-3.5" /> THE ZAMBIA FREQUENCY PROJECT
                   </div>
                   <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
@@ -246,19 +342,19 @@ export function TwinProject() {
 
                 <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono uppercase tracking-wider text-zinc-400">
+                    <label className="text-xs font-mono uppercase tracking-wider text-zinc-300 font-semibold">
                       Your First Name or Handle
                     </label>
                     <Input
                       placeholder="e.g. Mwape, Kuda, Chileshe"
                       value={nickname}
                       onChange={(e) => setNickname(e.target.value)}
-                      className="bg-white/[0.03] border-white/[0.1] text-white h-12 rounded-xl focus:border-primary/50 text-base"
+                      className="bg-black/50 border-white/20 text-white placeholder:text-zinc-500 h-12 rounded-xl focus:border-emerald-400 text-base"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono uppercase tracking-wider text-zinc-400">
+                    <label className="text-xs font-mono uppercase tracking-wider text-zinc-300 font-semibold">
                       Town / City
                     </label>
                     <div className="grid grid-cols-4 gap-1.5">
@@ -272,8 +368,8 @@ export function TwinProject() {
                           }}
                           className={`py-2 px-2 text-xs font-medium rounded-xl border transition-all ${
                             city === c
-                              ? 'bg-primary/20 border-primary text-primary shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                              : 'bg-white/[0.02] border-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+                              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 font-semibold shadow-[0_0_12px_rgba(16,185,129,0.25)]'
+                              : 'bg-white/[0.05] border-white/10 text-zinc-200 hover:text-white hover:bg-white/[0.09]'
                           }`}
                         >
                           {c}
@@ -283,7 +379,7 @@ export function TwinProject() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono uppercase tracking-wider text-zinc-400">
+                    <label className="text-xs font-mono uppercase tracking-wider text-zinc-300 font-semibold">
                       Age Bracket
                     </label>
                     <div className="grid grid-cols-4 gap-1.5">
@@ -297,8 +393,8 @@ export function TwinProject() {
                           }}
                           className={`py-2 px-2 text-xs font-medium rounded-xl border transition-all ${
                             ageBracket === a
-                              ? 'bg-primary/20 border-primary text-primary shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                              : 'bg-white/[0.02] border-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+                              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 font-semibold shadow-[0_0_12px_rgba(16,185,129,0.25)]'
+                              : 'bg-white/[0.05] border-white/10 text-zinc-200 hover:text-white hover:bg-white/[0.09]'
                           }`}
                         >
                           {a}
@@ -315,7 +411,7 @@ export function TwinProject() {
                     setStep(2);
                   }}
                   disabled={!nickname.trim()}
-                  className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-all shadow-lg"
+                  className="w-full h-12 rounded-2xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 transition-all shadow-lg flex items-center justify-center gap-1.5 disabled:opacity-40"
                 >
                   Start Frequency Test <ArrowRight className="w-4 h-4 ml-1.5" />
                 </Button>
@@ -329,10 +425,10 @@ export function TwinProject() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/60 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
+                  <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
                     [ 01 // SLANG & SPEECH ]
                   </span>
                   <button
@@ -359,12 +455,12 @@ export function TwinProject() {
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectEksay(opt.id)}
-                      className="w-full text-left p-4 rounded-2xl border border-white/[0.1] bg-white/[0.02] hover:bg-white/[0.06] hover:border-primary/50 active:scale-[0.99] transition-all flex items-center justify-between group"
+                      className="w-full text-left p-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-emerald-400/50 active:scale-[0.99] transition-all flex items-center justify-between group"
                     >
                       <span className="text-sm sm:text-base font-medium text-white/95 group-hover:text-white">
                         {opt.label}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-primary transition-colors shrink-0 ml-2" />
+                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-emerald-400 transition-colors shrink-0 ml-2" />
                     </button>
                   ))}
                 </div>
@@ -378,10 +474,10 @@ export function TwinProject() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/60 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
+                  <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
                     [ 02 // DILEMMA ]
                   </span>
                   <button
@@ -413,12 +509,12 @@ export function TwinProject() {
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectScenario('friday', opt.id, 4)}
-                      className="w-full text-left p-4 rounded-2xl border border-white/[0.1] bg-white/[0.02] hover:bg-white/[0.06] hover:border-primary/50 active:scale-[0.99] transition-all flex items-center justify-between group"
+                      className="w-full text-left p-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-emerald-400/50 active:scale-[0.99] transition-all flex items-center justify-between group"
                     >
                       <span className="text-sm sm:text-base font-medium text-white/95 group-hover:text-white">
                         {opt.label}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-primary transition-colors shrink-0 ml-2" />
+                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-emerald-400 transition-colors shrink-0 ml-2" />
                     </button>
                   ))}
                 </div>
@@ -432,10 +528,10 @@ export function TwinProject() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/60 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
+                  <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
                     [ 03 // DILEMMA ]
                   </span>
                   <button
@@ -449,30 +545,30 @@ export function TwinProject() {
 
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Tuesday 14:00 Soft Loan
+                    Tuesday 14:00 Loan Request
                   </h2>
                   <p className="text-sm text-zinc-300 mt-1.5 leading-relaxed">
-                    A friend texts you on Tuesday afternoon: <span className="text-white font-semibold">"My guy, please toss me K500 till Friday morning sharp."</span> How do you handle it?
+                    A close friend texts you: <span className="text-white font-semibold">"My guy, please toss me K500 till Friday morning sharp."</span> How do you handle it?
                   </p>
                 </div>
 
                 <div className="space-y-2.5">
                   {[
                     { id: 'send', label: 'Send the K500 right away, no questions asked' },
-                    { id: 'tight', label: 'Say "Things are tight on my side too" (even with money in account)' },
+                    { id: 'tight', label: 'Say "Things are tight on my side too" (even with money)' },
                     { id: 'gift', label: 'Send K150 as a gift and tell them not to worry about repaying' },
-                    { id: 'ask', label: 'Ask what it’s for before making any decision' }
+                    { id: 'ask', label: 'Ask what it is for before making any decision' }
                   ].map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectScenario('loan', opt.id, 5)}
-                      className="w-full text-left p-4 rounded-2xl border border-white/[0.1] bg-white/[0.02] hover:bg-white/[0.06] hover:border-primary/50 active:scale-[0.99] transition-all flex items-center justify-between group"
+                      className="w-full text-left p-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-emerald-400/50 active:scale-[0.99] transition-all flex items-center justify-between group"
                     >
                       <span className="text-sm sm:text-base font-medium text-white/95 group-hover:text-white">
                         {opt.label}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-primary transition-colors shrink-0 ml-2" />
+                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-emerald-400 transition-colors shrink-0 ml-2" />
                     </button>
                   ))}
                 </div>
@@ -486,10 +582,10 @@ export function TwinProject() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/60 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
+                  <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
                     [ 04 // DILEMMA ]
                   </span>
                   <button
@@ -503,7 +599,7 @@ export function TwinProject() {
 
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Unexpected K2,000 Windfall
+                    Sudden 2 Pin (K2,000) Reflex
                   </h2>
                   <p className="text-sm text-zinc-300 mt-1.5 leading-relaxed">
                     An unexpected K2,000 allowance or side-deal payment lands in your mobile money right now. What is your immediate reflex?
@@ -512,21 +608,21 @@ export function TwinProject() {
 
                 <div className="space-y-2.5">
                   {[
-                    { id: 'sweep', label: 'Move it straight into locked savings before anyone asks' },
+                    { id: 'vault', label: 'Move it straight into locked savings before anyone asks' },
                     { id: 'bills', label: 'Clear pending bills and buy home essentials' },
-                    { id: 'reset', label: 'Treat yourself to a proper sit-down dinner reset' },
-                    { id: 'hustle', label: 'Reinvest it straight into stock or side-hustle inventory' }
+                    { id: 'treat', label: 'Treat yourself to a proper sit-down dinner reset' },
+                    { id: 'invest', label: 'Reinvest it straight into stock or side-hustle inventory' }
                   ].map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectScenario('windfall', opt.id, 6)}
-                      className="w-full text-left p-4 rounded-2xl border border-white/[0.1] bg-white/[0.02] hover:bg-white/[0.06] hover:border-primary/50 active:scale-[0.99] transition-all flex items-center justify-between group"
+                      className="w-full text-left p-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-emerald-400/50 active:scale-[0.99] transition-all flex items-center justify-between group"
                     >
                       <span className="text-sm sm:text-base font-medium text-white/95 group-hover:text-white">
                         {opt.label}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-primary transition-colors shrink-0 ml-2" />
+                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-emerald-400 transition-colors shrink-0 ml-2" />
                     </button>
                   ))}
                 </div>
@@ -540,10 +636,10 @@ export function TwinProject() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/60 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
+                  <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
                     [ 05 // DILEMMA ]
                   </span>
                   <button
@@ -560,45 +656,45 @@ export function TwinProject() {
                     Sunday 18:00 Energy
                   </h2>
                   <p className="text-sm text-zinc-300 mt-1.5 leading-relaxed">
-                    It's Sunday at 18:00. The weekend is winding down and Monday morning is around the corner. What are you doing?
+                    The weekend is winding down and Monday morning is around the corner. What are you doing?
                   </p>
                 </div>
 
                 <div className="space-y-2.5">
                   {[
-                    { id: 'planned', label: 'Clothes ironed, week mapped out and ready to go' },
+                    { id: 'ready', label: 'Clothes ironed, week mapped out and ready to go' },
                     { id: 'scroll', label: 'Scrolling TikTok on 12% battery ignoring reality' },
                     { id: 'quiet', label: 'Quiet evening with family, church, or acoustic music' },
-                    { id: 'hustle', label: 'Late-night brainstorming new business moves and ideas' }
+                    { id: 'brainstorm', label: 'Late-night brainstorming new business moves and ideas' }
                   ].map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectScenario('sunday', opt.id, 7)}
-                      className="w-full text-left p-4 rounded-2xl border border-white/[0.1] bg-white/[0.02] hover:bg-white/[0.06] hover:border-primary/50 active:scale-[0.99] transition-all flex items-center justify-between group"
+                      className="w-full text-left p-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-emerald-400/50 active:scale-[0.99] transition-all flex items-center justify-between group"
                     >
                       <span className="text-sm sm:text-base font-medium text-white/95 group-hover:text-white">
                         {opt.label}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-primary transition-colors shrink-0 ml-2" />
+                      <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-emerald-400 transition-colors shrink-0 ml-2" />
                     </button>
                   ))}
                 </div>
               </motion.div>
             )}
 
-            {/* STEP 7: SPOTIFY SOUNDCHECK DECK */}
+            {/* STEP 7: SOUNDCHECK DECK (RATE AT LEAST 3) */}
             {step === 7 && (
               <motion.div
                 key="step7"
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-emerald-500/25 bg-black/50 backdrop-blur-2xl p-6 sm:p-8 shadow-[0_0_24px_rgba(16,185,129,0.08)]"
+                className="space-y-6 rounded-3xl border border-emerald-500/25 bg-black/60 backdrop-blur-2xl p-6 sm:p-8 shadow-[0_0_24px_rgba(16,185,129,0.08)]"
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
+                    <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
                       [ 06 // SOUNDCHECK DECK ]
                     </span>
                     <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
@@ -609,7 +705,7 @@ export function TwinProject() {
                     <span className="text-xs font-mono text-zinc-300">
                       {ratedCount}/3 required
                     </span>
-                    <div className="text-[10px] font-mono text-primary mt-0.5">
+                    <div className="text-[10px] font-mono text-emerald-400 mt-0.5">
                       Track {trackIndex + 1} of {SOUNDCHECK_DECK.length}
                     </div>
                   </div>
@@ -645,6 +741,14 @@ export function TwinProject() {
                     />
                   </div>
 
+                  {/* Explicit Playback Notice */}
+                  <div className="mt-2.5 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-2">
+                    <Info className="w-4 h-4 text-zinc-400 shrink-0" />
+                    <p className="text-[11px] text-zinc-300 leading-snug">
+                      Explicit songs (songs with insults) won’t be able to play, but you can still rate them.
+                    </p>
+                  </div>
+
                   {/* Reaction Button Controls */}
                   <div className="grid grid-cols-3 gap-2 mt-4">
                     <button
@@ -664,7 +768,7 @@ export function TwinProject() {
                       onClick={() => handleRate('vibe')}
                       className={`py-3 rounded-xl text-xs font-medium border flex items-center justify-center gap-1.5 transition-all ${
                         ratings[currentTrack.id] === 'vibe'
-                          ? 'bg-primary/25 border-primary text-primary shadow-[0_0_12px_rgba(16,185,129,0.25)]'
+                          ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.25)]'
                           : 'bg-white/[0.02] border-white/[0.08] text-zinc-300 hover:bg-white/[0.06] hover:text-white'
                       }`}
                     >
@@ -788,13 +892,13 @@ export function TwinProject() {
                 <Button
                   onClick={() => {
                     haptics.success();
-                    sounds.success();
+                    sounds.confirm();
                     setStep(8);
                   }}
                   disabled={!isMinRated}
                   className={`w-full h-12 rounded-2xl font-medium transition-all shadow-lg ${
                     isMinRated
-                      ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                      ? 'bg-emerald-500 text-black font-semibold hover:bg-emerald-400'
                       : 'bg-white/[0.05] text-zinc-400 cursor-not-allowed border border-white/[0.08]'
                   }`}
                 >
@@ -814,42 +918,39 @@ export function TwinProject() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/60 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
                 <div>
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-primary uppercase">
-                    [ 07 // DELIVERY ]
+                  <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
+                    [ 07 // DELIVERY & VERIFICATION ]
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
-                    Where Should Fin Send Your Card?
+                    Receive Your Frequency Card
                   </h2>
                   <p className="text-sm text-zinc-300 mt-1.5 leading-relaxed">
-                    Fin will send your 9:16 Frequency Card on WhatsApp so you can post it to your status with 1 tap.
+                    Fin generates your 9:16 high-resolution status card and delivers it directly to your WhatsApp.
                   </p>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono uppercase tracking-wider text-zinc-400">
-                      WhatsApp Phone Number
-                    </label>
-                    <Input
-                      placeholder="097... or 096..."
-                      value={whatsappPhone}
-                      onChange={(e) => setWhatsappPhone(e.target.value)}
-                      className="bg-white/[0.03] border-white/[0.1] text-white h-12 rounded-xl focus:border-primary/50 text-base"
-                    />
-                  </div>
-
-                  <label className="flex items-start gap-2.5 pt-1 cursor-pointer">
+                  <label className="text-xs font-mono uppercase tracking-wider text-zinc-300 font-semibold">
+                    WhatsApp Phone Number
+                  </label>
+                  <Input
+                    placeholder="e.g. 097... or 096... or 095..."
+                    value={whatsappPhone}
+                    onChange={(e) => setWhatsappPhone(e.target.value)}
+                    className="bg-black/50 border-white/20 text-white placeholder:text-zinc-500 h-12 rounded-xl text-base focus:border-emerald-400"
+                  />
+                  <label className="flex items-start gap-2.5 cursor-pointer pt-1">
                     <input
                       type="checkbox"
                       checked={allowContact}
                       onChange={(e) => setAllowContact(e.target.checked)}
-                      className="mt-1 rounded border-white/20 bg-white/5 text-primary focus:ring-primary/40"
+                      className="mt-0.5 rounded border-white/20 bg-white/5 text-emerald-500 focus:ring-emerald-500"
                     />
-                    <span className="text-xs text-zinc-300 leading-normal">
-                      Notify me on WhatsApp whenever an 85%+ frequency match is found in Zambia.
+                    <span className="text-xs text-zinc-300 leading-relaxed">
+                      Allow Fin to notify me via WhatsApp if someone with an <span className="text-white font-medium">85%+ mindset & music match</span> is discovered.
                     </span>
                   </label>
                 </div>
@@ -874,74 +975,83 @@ export function TwinProject() {
                         haptics.tap();
                         setStep(9);
                       }}
-                      className="text-xs font-mono text-zinc-400 hover:text-white underline"
+                      className="text-xs text-zinc-400 hover:text-white underline underline-offset-4"
                     >
-                      Skip and view card here
+                      Skip WhatsApp & view my frequency now →
                     </button>
                   </div>
                 </div>
               </motion.div>
             )}
 
-            {/* STEP 9: FINAL REVEAL & SHARE */}
+            {/* STEP 9: FINAL FREQUENCY REVEAL & STATUS CARD */}
             {step === 9 && (
               <motion.div
                 key="step9"
-                initial={{ opacity: 0, scale: 0.96 }}
+                initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="space-y-6 rounded-3xl border border-white/[0.08] bg-card/70 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/95 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
               >
-                <div className="text-center space-y-1">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono font-semibold">
+                {/* Header Badge */}
+                <div className="flex items-center justify-between">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-medium">
                     <AudioWaveform className="w-3.5 h-3.5" /> FREQUENCY DECODED
                   </div>
-                  <p className="text-xs font-mono text-zinc-400 tracking-wider uppercase mt-2">
-                    {city} • NATIONWIDE MATCH ENGINE ACTIVE
-                  </p>
+                  <span className="text-xs font-mono text-zinc-400">
+                    {city} • {ageBracket}
+                  </span>
                 </div>
 
-                {/* The Word Hero Display */}
-                <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6 text-center space-y-3 shadow-inner">
-                  <span className="text-[11px] font-mono text-primary uppercase tracking-widest block">
+                {/* Hero Frequency Word */}
+                <div className="text-center py-4 space-y-2 border-y border-white/[0.08]">
+                  <p className="text-xs font-mono tracking-widest text-emerald-400 uppercase">
                     Your Frequency Word
-                  </span>
-                  <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white uppercase">
+                  </p>
+                  <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-white uppercase">
                     {matchedWord.word}
                   </h1>
                   <p className="text-xs font-mono text-zinc-400">
                     {matchedWord.phonetic} • {matchedWord.partOfSpeech}
                   </p>
-                  <p className="text-sm text-white/90 leading-relaxed italic max-w-md mx-auto pt-1">
+                  <p className="text-sm text-zinc-200 max-w-sm mx-auto leading-relaxed pt-1">
                     "{matchedWord.definition}"
                   </p>
-                  <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2">
-                    {matchedWord.traits.map((t) => (
+                </div>
+
+                {/* Mindset Traits */}
+                <div className="space-y-2">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+                    Core Resonance Traits
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {matchedWord.traits.map((trait) => (
                       <span
-                        key={t}
-                        className="text-[10px] font-medium text-white/70 px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08]"
+                        key={trait}
+                        className="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.1] text-xs text-white/90"
                       >
-                        {t}
+                        {trait}
                       </span>
                     ))}
                   </div>
                 </div>
 
-                {/* Locked Viral Caption Box */}
-                <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 space-y-2">
+                {/* Rhyme Viral Caption Box */}
+                <div className="space-y-2 pt-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-white/80">
-                      Copy Caption for WhatsApp / Instagram
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+                      Your Status Caption
                     </span>
                     <button
                       type="button"
                       onClick={handleCopyCaption}
-                      className="text-xs font-mono text-primary flex items-center gap-1 hover:underline"
+                      className="text-xs text-emerald-400 hover:text-emerald-300 font-mono flex items-center gap-1"
                     >
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       {copied ? 'Copied' : 'Copy'}
                     </button>
                   </div>
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/[0.05] font-mono text-xs text-white/80 whitespace-pre-line leading-relaxed">
+
+                  <div className="p-3 rounded-xl bg-black/50 border border-white/[0.08] font-mono text-xs text-white/90 whitespace-pre-line leading-relaxed">
                     {viralCaption}
                   </div>
                 </div>
@@ -950,7 +1060,7 @@ export function TwinProject() {
                 <div className="grid grid-cols-2 gap-3">
                   <Button
                     onClick={handleDownloadCard}
-                    className="h-12 rounded-xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 flex items-center justify-center gap-2 shadow-lg"
+                    className="h-12 rounded-xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 flex items-center justify-center gap-2 shadow-lg"
                   >
                     <Download className="w-4 h-4" /> Save 9:16 Photo
                   </Button>
@@ -961,7 +1071,7 @@ export function TwinProject() {
                       window.open(`https://wa.me/?text=${encodeURIComponent(viralCaption)}`, '_blank');
                     }}
                     variant="outline"
-                    className="h-12 rounded-xl border-white/[0.15] bg-white/[0.03] text-white hover:bg-white/[0.08] flex items-center justify-center gap-2"
+                    className="h-12 rounded-xl border-white/20 bg-white/[0.04] text-white hover:bg-white/[0.08] flex items-center justify-center gap-2 font-medium"
                   >
                     <Share2 className="w-4 h-4 text-emerald-400" /> Post to Status
                   </Button>
@@ -970,10 +1080,10 @@ export function TwinProject() {
                 {/* Bridge to FinLit */}
                 <div className="pt-4 border-t border-white/[0.08] space-y-3">
                   <div className="text-center">
-                    <p className="text-xs font-mono text-zinc-400 uppercase tracking-wider">
-                      FinLit Zambia • Beyond Theory
-                    </p>
-                    <p className="text-sm font-semibold text-white mt-0.5">
+                    <span className="text-[10px] font-mono tracking-widest text-emerald-400 uppercase">
+                      Next Step
+                    </span>
+                    <p className="text-xs text-zinc-300 mt-0.5">
                       Put Your Money Instincts to the Test
                     </p>
                   </div>
@@ -982,14 +1092,14 @@ export function TwinProject() {
                     <Button
                       onClick={() => navigate('/modules')}
                       variant="outline"
-                      className="h-11 rounded-xl border-white/[0.12] bg-white/[0.02] text-xs text-white hover:bg-white/[0.06] flex items-center justify-center gap-1.5"
+                      className="h-11 rounded-xl border-white/15 bg-white/[0.03] text-xs text-white hover:bg-white/[0.07] flex items-center justify-center gap-1.5 font-medium"
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-primary" /> Start Free Lessons
+                      <BookOpen className="w-3.5 h-3.5 text-emerald-400" /> Start Free Lessons
                     </Button>
 
                     <Button
                       onClick={() => navigate('/skills')}
-                      className="h-11 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs text-white font-medium flex items-center justify-center gap-1.5 border border-white/[0.12]"
+                      className="h-11 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs text-white font-medium flex items-center justify-center gap-1.5 border border-white/15"
                     >
                       Practical Skills Lab ›
                     </Button>
@@ -1013,4 +1123,5 @@ export function TwinProject() {
     </Layout>
   );
 }
+
 export default TwinProject;
