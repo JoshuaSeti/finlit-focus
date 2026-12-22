@@ -200,6 +200,115 @@ Deno.serve(async (req) => {
       if (error) return json({ error: 'Could not delete that message.' });
       return json({ ok: true });
     }
+    if (action === 'messages_import') {
+      const items = raw?.items;
+      if (!Array.isArray(items) || !items.length) {
+        return json({ error: 'No messages provided to import.' });
+      }
+
+      const validKinds = new Set(['learning', 'streak', 'subscribe', 'keepalive', 'comeback', 'lapsed', 'footer']);
+      
+      // Fetch existing texts to prevent duplicates
+      const { data: existing } = await db
+        .from('whatsapp_message_variants')
+        .select('kind,text');
+      const seen = new Set((existing ?? []).map((e) => `${e.kind}:::${e.text.trim()}`));
+
+      const toInsert: { kind: string; text: string; enabled: boolean; updated_at: string }[] = [];
+      const rejected: { row: number; reason: string }[] = [];
+      let duplicates = 0;
+
+      items.forEach((item: any, idx: number) => {
+        const rowNum = idx + 1;
+        const kind = String(item?.kind || '').toLowerCase().trim();
+        const text = String(item?.text || '').replace(/\r\n/g, '\n').trim();
+        const enabled = item?.enabled !== false;
+
+        if (!validKinds.has(kind)) {
+          rejected.push({ row: rowNum, reason: `Invalid category "${kind}".` });
+          return;
+        }
+
+        if (text.length < 3 || text.length > 3000) {
+          rejected.push({ row: rowNum, reason: 'Message must be between 3 and 3,000 characters.' });
+          return;
+        }
+
+        const key = `${kind}:::${text}`;
+        if (seen.has(key)) {
+          duplicates++;
+          return;
+        }
+
+        seen.add(key);
+        toInsert.push({
+          kind,
+          text,
+          enabled,
+          updated_at: new Date().toISOString()
+        });
+      });
+
+      if (toInsert.length > 0) {
+        const { error: insertErr } = await db
+          .from('whatsapp_message_variants')
+          .insert(toInsert);
+
+        if (insertErr) {
+          return json({ error: `Failed saving imported messages: ${insertErr.message}` });
+        }
+      }
+
+      return json({
+        ok: true,
+        added: toInsert.length,
+        duplicates,
+        rejected
+      });
+    }
+
+    if (action === 'messages_bulk') {
+      const ids = raw?.ids;
+      const op = raw?.op;
+      const moveKind = raw?.kind;
+
+      if (!Array.isArray(ids) || !ids.length) {
+        return json({ error: 'No message IDs selected.' });
+      }
+
+      if (op === 'delete') {
+        const { error } = await db
+          .from('whatsapp_message_variants')
+          .delete()
+          .in('id', ids);
+        if (error) return json({ error: 'Could not delete selected messages.' });
+        return json({ ok: true });
+      }
+
+      if (op === 'enable' || op === 'disable') {
+        const { error } = await db
+          .from('whatsapp_message_variants')
+          .update({ enabled: op === 'enable', updated_at: new Date().toISOString() })
+          .in('id', ids);
+        if (error) return json({ error: 'Could not update selected messages.' });
+        return json({ ok: true });
+      }
+
+      if (op === 'move') {
+        const validKinds = new Set(['learning', 'streak', 'subscribe', 'keepalive', 'comeback', 'lapsed', 'footer']);
+        if (!validKinds.has(moveKind)) {
+          return json({ error: `Invalid category "${moveKind}".` });
+        }
+        const { error } = await db
+          .from('whatsapp_message_variants')
+          .update({ kind: moveKind, updated_at: new Date().toISOString() })
+          .in('id', ids);
+        if (error) return json({ error: 'Could not move selected messages.' });
+        return json({ ok: true });
+      }
+
+      return json({ error: 'Invalid bulk operation.' });
+    }
 
     if (action === 'settings_save') {
       const g = z.number().int().min(0).max(3).safeParse(raw?.graceDays);
