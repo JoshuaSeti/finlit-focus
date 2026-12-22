@@ -169,11 +169,13 @@ Deno.serve(async (req) => {
 
     // ---- Reminder wordings and rules ----
     if (action === 'messages_list') {
-      const [{ data: rows }, { data: setting }] = await Promise.all([
+      const [{ data: rows }, { data: setting }, { data: statRows }] = await Promise.all([
         db.from('whatsapp_message_variants').select('id,kind,text,enabled').order('kind').order('created_at'),
         db.from('whatsapp_settings').select('value').eq('key', 'grace_days_per_week').maybeSingle(),
+        db.from('whatsapp_variant_stats').select('variant_id,sent_count,positive_replies,action_taps,stop_count,reply_rate_pct,action_rate_pct,stop_rate_pct'),
       ]);
-      return json({ ok: true, variants: rows ?? [], graceDays: Math.max(0, Math.min(3, Number(setting?.value ?? 1))) });
+      const stats = Object.fromEntries((statRows ?? []).map((s) => [s.variant_id, s]));
+      return json({ ok: true, variants: rows ?? [], stats, graceDays: Math.max(0, Math.min(3, Number(setting?.value ?? 1))) });
     }
 
     if (action === 'message_save') {
