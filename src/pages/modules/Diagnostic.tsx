@@ -42,6 +42,7 @@ import {
   type CharacterResult
 } from '@/lib/placement';
 
+
 const emptyScores = (): Scores => Object.fromEntries(ORDER.map((g) => [g, { c: 0, t: 0 }])) as Scores;
 
 interface WhatsAppBuddyStepProps {
@@ -401,15 +402,20 @@ const Diagnostic = () => {
         if (setupError) throw setupError;
       }
 
-            import('@/lib/streak').then((m) => m.touchStreak());
+        import('@/lib/streak').then((m) => m.touchStreak());
       localStorage.removeItem('finlit_diagnostic_stage');
+
+      // Trigger celebration ribbons, vigorous deep vibrations & victory audio
+      setShowCelebration(true);
+      haptics.longScoreReveal();
+      sounds.victory();
+
       setStage('done');
     } catch {
       setSaveError('Your result could not be saved to your profile. Retakes require full access.');
     } finally {
       setSaving(false);
     }
-  };
 
   const r = roadmap(groupScores);
   const start = GROUPS[r.start];
