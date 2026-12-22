@@ -237,7 +237,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
     }
 
     const text = encodeURIComponent(
-      `Mwaiseni Fin! I just completed the Zambia Vibe Match as "${nick}". My Vibe Word is "${matchedWord.word}".${cardUrl ? ` [Card: ${cardUrl}]` : ''} Please send my official 9:16 card and vibe twin status!`
+      `Yo Fin! I just completed the Zambia Vibe Match as "${nick}". My Vibe Word is "${matchedWord.word}".${cardUrl ? ` [Card: ${cardUrl}]` : ''} Please send my official 9:16 card and vibe twin status!`
     );
 
     window.open(`https://wa.me/260958213083?text=${text}`, '_blank');
@@ -466,11 +466,10 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 <div className="space-y-3">
                   {/* Apple-Style Title Pill */}
                   <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.06] border border-white/[0.12] backdrop-blur-xl text-[11px] font-medium text-zinc-300 shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    <span>National Twins Day • Zambia Vibe Match</span>
+                    <span>Who's Your Twin?</span>
                   </div>
                   <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                    Match Your Vibe.
+                    Let's Find Your Twin🤞🏽
                   </h1>
                   <p className="text-sm text-zinc-300 leading-relaxed">
                     Six fast Zambian scenarios and a music soundboard. Discover who in Zambia actually matches your vibe.
@@ -492,7 +491,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
 
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-zinc-300 tracking-wider uppercase block">
-                      Town / City
+                      Town / City   *Don't stress if your town isnt here 😂*
                     </label>
                     <div className="grid grid-cols-4 gap-2">
                       {CITIES.map((c) => (
@@ -668,7 +667,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     [ 03 // MONEY INSTINCT ]
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Tuesday 14:00: "My guy, please toss me K500 till Friday morning sharp."
+                    Tuesday 14:00: "My guy, please toss me a K500, I'll send on Friday."
                   </h2>
                   <p className="text-xs text-zinc-300">
                     An acquaintance you respect asks out of nowhere. How do you move?
@@ -679,7 +678,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                   {[
                     { id: 'send_gift', label: 'Send it immediately, and mentally write it off as a gift' },
                     { id: 'terms', label: 'Send it, but remind them on Friday morning without shame' },
-                    { id: 'excuse', label: 'Say money is tight right now even if I have it' },
+                    { id: 'excuse', label: 'Say money is tight right now *but you have money 🤦🏽‍♂️*' },
                     { id: 'never_lend', label: 'Strict policy: I never lend money to friends or acquaintances' }
                   ].map((opt) => (
                     <button
@@ -717,10 +716,10 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
               >
                 <div className="space-y-2">
                   <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
-                    [ 04 // WINDFALL REFLEX ]
+                    [ 04 // REFLEX ]
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Sudden K2,000 windfall lands in your Mobile Money.
+                    Suddenly a 2 Pin lands in your Mobile Money!
                   </h2>
                   <p className="text-xs text-zinc-300">
                     Completely unexpected cash with no obligations attached.
@@ -729,7 +728,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
 
                 <div className="space-y-2.5 pt-2">
                   {[
-                    { id: 'hide', label: 'Transfer it into savings immediately before anyone smells it' },
+                    { id: 'hide', label: 'Transfer it into savings immediately before anyone asks' },
                     { id: 'treat', label: 'Take myself out for a quality dinner or order that pending item' },
                     { id: 'invest', label: 'Put it toward an asset, skill, or practical project' },
                     { id: 'share', label: 'Treat my circle or buy drinks for the people around me' }
@@ -772,7 +771,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     [ 05 // ENERGY RECOVERY ]
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Sunday 18:00: What does your soul actually need?
+                    Sunday 18:00: What are you doing?
                   </h2>
                   <p className="text-xs text-zinc-300">
                     The week is restarting tomorrow morning. How do you recharge?
