@@ -368,13 +368,12 @@ async function handleInbound(db: any, m: any, name: string | null) {
 
 
         // Friend tapping an invited status link and texting Fin
+        // 1. Friend tapping an invited status link
     } else if (m.type === 'text' && /(saw .* vibe card|send me the link to test|test if our vibes match)/i.test(text)) {
-      // 1. Extract inviter name from message: "I saw Mwape's vibe card"
       const inviterMatch = text.match(/saw\s+([A-Za-z0-9_-]+)(?:'s)?\s+vibe card/i);
       const rawInviter = inviterMatch ? inviterMatch[1].trim() : '';
       const inviterDisplay = rawInviter ? rawInviter.charAt(0).toUpperCase() + rawInviter.slice(1) : 'your friend';
 
-      // 2. Save friend contact into database so Fin can notify them later
       await db.from('whatsapp_contacts').upsert({
         phone,
         opted_out_at: null,
@@ -382,9 +381,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
         remind_learning: true,
       }, { onConflict: 'phone' });
 
-      // 3. Build personalized test link with ready=1 to jump straight into Step 1
       const testUrl = `https://finlit-zm.org/twin?ref=${encodeURIComponent(rawInviter.toLowerCase())}&ready=1`;
-
       const replyBody = `Hi! 👋 Welcome to FinLit.\n\nReady to see if your vibe matches with ${inviterDisplay}? 🇿🇲\n\nTake our quick 60-second test to unlock your vibe word and see your match score. Tap below to start:`;
 
       try {
@@ -394,6 +391,46 @@ async function handleInbound(db: any, m: any, name: string | null) {
         const fallback = `${replyBody}\n\n👉 Start Test: ${testUrl}`;
         const waId = await sendText(phone, fallback);
         await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: fallback });
+      }
+      return;
+
+    // 2. Learner claiming their official 9:16 card after completing the test
+    } else if (m.type === 'text' && /(completed the zambia vibe match|vibe match as|my vibe word is|frequency card|vibe card|send my official 9:16 card)/i.test(text)) {
+      const wordMatch = text.match(/Vibe Word is\s*"([^"]+)"/i) || text.match(/Vibe Word:\s*([A-Za-z0-9\s'-]+)/i);
+      const word = wordMatch ? wordMatch[1].trim() : 'Sonder';
+      const nameMatch = text.match(/as\s*"([^"]+)"/i) || text.match(/as\s+([A-Za-z0-9_-]+)/i);
+      const nick = nameMatch ? nameMatch[1].trim() : 'Twin Explorer';
+      const cardUrlMatch = text.match(/\[Card:\s*(https:\/\/[^\]]+)\]/i);
+      const cardUrl = cardUrlMatch ? cardUrlMatch[1].trim() : null;
+
+      const baseNick = nick.toLowerCase().replace(/[^a-z0-9]/g, '') || 'friend';
+      const shareCaption = `Did you know that today is national twins day? 🇿🇲\nMy vibe word is "${word}".\nSee if our vibes match: https://finlit-zm.org/twin?ref=${baseNick}`;
+
+      const deliveryCaption = `⚡ *${word}.*\n\nMwaiseni mukwai, ${nick}! Here is your official Zambia Vibe Card. Post it to your WhatsApp status or story to see who matches your frequency:`;
+
+      if (cardUrl) {
+        try {
+          const waId = await sendWhatsAppMediaMessage(phone, {
+            type: 'image',
+            image: { link: cardUrl, caption: deliveryCaption },
+          });
+          await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'frequency_card', body: deliveryCaption });
+        } catch {
+          const fallback = `${deliveryCaption}\n\n👉 Download Card: ${cardUrl}`;
+          const waId = await sendText(phone, fallback);
+          await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'frequency_card', body: fallback });
+        }
+      } else {
+        const waId = await sendText(phone, deliveryCaption);
+        await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'frequency_card', body: deliveryCaption });
+      }
+
+      // Send the Post to Status 1-tap share link
+      const statusShareUrl = `https://wa.me/?text=${encodeURIComponent(shareCaption)}`;
+      try {
+        await sendCtaUrlButton(phone, 'Tap below to share your card to WhatsApp Status:', 'Post to Status 📱', statusShareUrl);
+      } catch {
+        await sendText(phone, `Share to Status: ${statusShareUrl}`);
       }
       return;
 
