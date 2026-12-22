@@ -1310,9 +1310,9 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 />
               </motion.div>
             )}
-
           </AnimatePresence>
-        </div>
+        )}
+      </div>
       </div>
     </Layout>
   );
