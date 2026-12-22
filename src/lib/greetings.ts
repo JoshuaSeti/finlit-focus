@@ -60,9 +60,7 @@ export function getLearnerGreeting(
   }
 
   if (gender === 'male') {
-    // Alternates naturally between "my guy" and "Ba Ponono" based on date
-    const useBaPonono = new Date().getDate() % 2 === 0;
-    const title = useBaPonono ? 'Ba Ponono' : 'my guy';
+    const title = 'my guy';
 
     switch (timeOfDay) {
       case 'morning':
@@ -95,6 +93,6 @@ export function getLearnerGreeting(
     headlinePrefix: timeWord,
     learnerName: firstName,
     punctuation: '!',
-    subtitle: 'Mwaiseni mukwai! Pick up right where you left off.',
+    subtitle: 'Welcome back! Pick up right where you left off.',
   };
 }

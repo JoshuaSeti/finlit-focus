@@ -92,13 +92,13 @@ export function getBestMove(board: Board, ai: Player = 'O', human: Player = 'X')
 }
 
 export const BANTER_OPENINGS = [
-  "Mwaiseni mukwai. Let's see your opening move.",
+  "Welcome. Let's see your opening move.",
   "You lost the page. Can you keep up with the ledger?",
   "A bold player never leaves the center unhedged.",
 ];
 
 export const BANTER_BLOCKS = [
-  "Budget balanced. That lane is closed, mukwai.",
+  "Budget balanced. That lane is closed.",
   "Diversified into that square already. Try another.",
   "A prudent financial advisor checks both diagonals.",
   "That move was flagged by our risk assessment team.",
@@ -117,12 +117,12 @@ export const BANTER_AI_WINS = [
 ];
 
 export const BANTER_DRAWS = [
-  "A balanced ledger. Clean stalemate, mukwai.",
+  "A balanced ledger. Clean stalemate.",
   "Equilibrium achieved. Evenly matched.",
   "Neither profit nor loss. Let's break the tie.",
 ];
 
 export const BANTER_PLAYER_WINS = [
   "Exceptional negotiation tactics! You cracked the vault!",
-  "Unhedged risk on my part. Outstanding strategy, mukwai!",
+  "Unhedged risk on my part. Outstanding strategy!",
 ];

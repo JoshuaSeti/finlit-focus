@@ -217,6 +217,12 @@ async function handleFinQuery(db: any, phone: string, question: string) {
   }
 }
 
+const oneOf = (list: string[]) => list[Math.floor(Math.random() * list.length)];
+const START_REPLIES = ["Let's go. 💪", 'Good choice. Your lesson is one tap away.', 'Nice. Here it is.', 'Right on time. Open your lesson below.', "Three minutes. You've got this."];
+const UNLOCK_REPLIES = ['Great. Unlocking takes about a minute with mobile money.', 'Here you go. K20 a month opens every lesson.', 'Good call. Tap below to unlock FinLit.'];
+const LATER_REPLIES = ["No stress. I'll check in tomorrow. 👋", 'All good. Tomorrow then.', "Okay. Rest up, and we'll try again tomorrow."];
+const TOMORROW_REPLIES = ['See you tomorrow. 💪', 'Tomorrow it is. 🙌', 'Nice work. Same time tomorrow.'];
+
 async function handleInbound(db: any, m: any, name: string | null) {
   const phone = String(m.from ?? '').replace(/\D/g, '');
   if (!phone) return;
@@ -275,10 +281,29 @@ async function handleInbound(db: any, m: any, name: string | null) {
     { onConflict: 'phone', ignoreDuplicates: false }
   );
 
+  // The reminder buttons. "Start now" and "Unlock" answer with a link button, so nobody has to see a long web address.
+  if (payload === 'START_NOW' || payload === 'UNLOCK_NOW') {
+    const unlock = payload === 'UNLOCK_NOW';
+    const body = oneOf(unlock ? UNLOCK_REPLIES : START_REPLIES);
+    const url = unlock ? 'https://finlit-zm.org/pricing' : 'https://finlit-zm.org/modules';
+    try {
+      const waId = await sendCtaUrlButton(phone, body, unlock ? 'Unlock FinLit' : 'Open my lesson', url);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body });
+    } catch {
+      const waId = await sendText(phone, `${body}\n\n${url}`);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: `${body}\n\n${url}` });
+    }
+    return;
+  }
+
   let patch: Record<string, unknown> | null = null;
   let reply: string | null = null;
 
-  if (payload === 'BTN_UPGRADE') {
+  if (payload === 'LATER') {
+    reply = oneOf(LATER_REPLIES);
+  } else if (payload === 'SEE_TOMORROW') {
+    reply = oneOf(TOMORROW_REPLIES);
+  } else if (payload === 'BTN_UPGRADE') {
     reply = "Unlock full access directly here: https://finlit-zm.org/pricing\n\nOnce unlocked, Fin gives you daily guidance anytime!";
   } else if (payload === 'BTN_LESSONS') {
     reply = "Here is your learning path: https://finlit-zm.org/modules\n\nKeep your streak going!";

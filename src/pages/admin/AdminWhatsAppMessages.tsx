@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
-import { ClipboardPaste, Plus, Save, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ClipboardPaste, Download, Plus, Save, Trash2, Upload } from 'lucide-react';
+import { csvToObjects, downloadText, toCsv } from '@/lib/csv';
+import { buttonLabels, stripForButtons } from '@/lib/whatsappButtons';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
@@ -18,17 +20,13 @@ interface Variant {
 
 const MAX_LENGTH = 3000; // WhatsApp allows 4,096 characters in one message
 
-const PERSONAL = ' Details you can use: {module}, {percent}, {sections_left}, {last_module}, {score}, {days_away}, {best_streak}, {part_of_day}. A message that uses one is skipped for anyone we don\'t have it for.';
-const TIMING = ' Timing switches (they print nothing, they just limit the message to those days): {only_monday}, {only_friday}, {only_sunday}, {only_weekend}, {only_month_end} (25th onwards), {only_month_start} (first 5 days). {weekday} prints the day name.';
-const WHOLE = ' This is the whole message: write the greeting, the link (just type finlit-zm.org) and how it ends. Nothing is added after it.';
-
 const sections: { kind: Kind; title: string; help: string }[] = [
-  { kind: 'learning', title: 'Daily reminder to learn', help: 'The usual nudge, at the hour they normally study, for people with no streak who were here recently. You can use {first_name}.' + PERSONAL + TIMING + WHOLE },
-  { kind: 'comeback', title: 'Gone a few days (3 to 6 days)', help: 'Instead of the daily reminder when someone has been away 3 to 6 days. If you switch every one of these off, they get the daily reminder instead. You can use {first_name} and {days_away}.' + PERSONAL },
-  { kind: 'lapsed', title: 'Gone a week or more', help: 'Instead of the daily reminder when someone has been away 7 days or more. If you switch every one of these off, they get the daily reminder instead. You can use {first_name} and {days_away}.' + PERSONAL },
-  { kind: 'streak', title: 'Streak reminder', help: 'For people on a streak who haven\'t studied yet today. You can use {first_name} and {streak_days} (write it as "{streak_days}-day streak" so it reads right for a 1-day streak).' + PERSONAL },
-  { kind: 'subscribe', title: 'Reminder to unlock FinLit', help: 'For people with an account who have not paid yet. You can use {first_name}.' + PERSONAL },
-  { kind: 'keepalive', title: 'Well-done message', help: 'Sent when they already studied that day. You can use {first_name}, and {streak_days} (only used once they\'re on 2 or more days).' + PERSONAL },
+  { kind: 'learning', title: 'Daily reminder', help: 'At their usual study time.' },
+  { kind: 'comeback', title: 'Gone a few days', help: 'Away 3 to 6 days.' },
+  { kind: 'lapsed', title: 'Gone a week or more', help: 'Away 7 days or more.' },
+  { kind: 'streak', title: 'Streak', help: 'On a streak, not studied yet today.' },
+  { kind: 'subscribe', title: 'Unlock FinLit', help: 'Has an account, not paid.' },
+  { kind: 'keepalive', title: 'Well done', help: 'Already studied today.' },
 ];
 
 const KNOWN = new Set(['first_name', 'streak_days', 'link', 'weekday', 'only_monday', 'only_friday', 'only_sunday', 'only_weekend', 'only_month_end', 'only_month_start', 'module', 'percent', 'sections_left', 'last_module', 'score', 'days_away', 'best_streak', 'part_of_day']);
@@ -41,13 +39,45 @@ const SAMPLE: Record<string, string> = {
 };
 const fillSample = (t: string) => t.replace(/\{(\w+)\}/g, (_m, k: string) => (k.startsWith('only_') ? '' : SAMPLE[k] ?? ''));
 
-/** Soft reminders only: a message can be saved without them. */
-function hints(kind: Kind, text: string) {
-  const out: string[] = [];
-  if (kind !== 'keepalive' && !/finlit-zm\.org|\{link\}/i.test(text)) out.push('No link in this message.');
-  if (!/👍|🔥|✅|🙌|\breply\b|\bsend\b|\btell me\b|\bsay something\b|\bshout\b|\bdrop a\b|\bwrite back\b|\?\s*$/i.test(text))
-    out.push('It doesn\'t ask for a reply. Reminders only reach people who have written to you in the last 24 hours, so a few of these in a row can pause someone.');
-  return out;
+/** Soft warning only: a message can be saved anyway. */
+function hints(_kind: Kind, text: string) {
+  return stripForButtons(text).length > 400 ? ['Long message. Shorter ones get more taps.'] : [];
+}
+
+const KIND_NAMES: Record<string, Kind> = {
+  learning: 'learning', daily: 'learning', comeback: 'comeback', lapsed: 'lapsed', streak: 'streak',
+  subscribe: 'subscribe', unlock: 'subscribe', keepalive: 'keepalive', 'well done': 'keepalive', welldone: 'keepalive',
+};
+
+/** Two ways to import: a CSV with the columns kind,text,enabled, or plain text with "## learning" headings and --- between messages. */
+function parseImport(raw: string): { items: { kind: Kind; text: string; enabled: boolean }[]; problems: string[] } {
+  const items: { kind: Kind; text: string; enabled: boolean }[] = [];
+  const problems: string[] = [];
+  const text = raw.replace(/\r\n/g, '\n').trim();
+  if (!text) return { items, problems };
+  const first = text.split('\n')[0].toLowerCase();
+  if (first.includes(',') && first.includes('kind') && first.includes('text')) {
+    csvToObjects(text).forEach((r, i) => {
+      const kind = KIND_NAMES[(r.kind || '').toLowerCase()];
+      if (!kind) { problems.push(`Row ${i + 1}: unknown kind "${r.kind}"`); return; }
+      items.push({ kind, text: r.text ?? '', enabled: !/^(0|false|no|off)$/i.test(r.enabled ?? '') });
+    });
+  } else {
+    let kind: Kind | null = null;
+    for (const part of text.split(/\n\s*-{3,}\s*\n/)) {
+      let block = part.trim();
+      const m = block.match(/^##\s*(.+)\n?/);
+      if (m) {
+        kind = KIND_NAMES[m[1].trim().toLowerCase()] ?? null;
+        if (!kind) problems.push(`Unknown heading "${m[1].trim()}"`);
+        block = block.slice(m[0].length).trim();
+      }
+      if (!block) continue;
+      if (!kind) { problems.push('A message has no kind. Start with a line like "## learning".'); continue; }
+      items.push({ kind, text: block, enabled: true });
+    }
+  }
+  return { items, problems };
 }
 
 /** Several messages pasted in one go: separate them with a line containing only --- */
@@ -62,6 +92,13 @@ export function AdminWhatsAppMessages() {
   const [bulkKind, setBulkKind] = useState<Kind | null>(null);
   const [bulkText, setBulkText] = useState('');
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [moveTo, setMoveTo] = useState<Kind | ''>('');
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [importBusy, setImportBusy] = useState(false);
+  const [importNotes, setImportNotes] = useState<string[]>([]);
+  const parsed = useMemo(() => parseImport(importText), [importText]);
 
   const invoke = async (body: Record<string, unknown>) => {
     const { data, error } = await supabase.functions.invoke('admin-whatsapp', { body });
@@ -139,6 +176,61 @@ export function AdminWhatsAppMessages() {
     }
   };
 
+  const toggle = (id: string) =>
+    setSelected((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+
+  const toggleSection = (kind: Kind, on: boolean) =>
+    setSelected((cur) => {
+      const n = new Set(cur);
+      variants.filter((v) => v.kind === kind && !v.id.startsWith('new-')).forEach((v) => (on ? n.add(v.id) : n.delete(v.id)));
+      return n;
+    });
+
+  const bulk = async (op: 'enable' | 'disable' | 'delete' | 'move') => {
+    const ids = [...selected].filter((id) => !id.startsWith('new-'));
+    if (!ids.length) return;
+    if (op === 'move' && !moveTo) { toast({ title: 'Choose where to move them first', variant: 'destructive' }); return; }
+    if (op === 'delete' && !window.confirm(`Delete ${ids.length} message${ids.length === 1 ? '' : 's'}? This can't be undone.`)) return;
+    try {
+      for (let i = 0; i < ids.length; i += 400) {
+        await invoke({ action: 'messages_bulk', ids: ids.slice(i, i + 400), op, kind: op === 'move' ? moveTo : undefined });
+      }
+      toast({ title: `${ids.length} message${ids.length === 1 ? '' : 's'} ${op === 'enable' ? 'turned on' : op === 'disable' ? 'turned off' : op === 'delete' ? 'deleted' : 'moved'}` });
+      setSelected(new Set());
+      await load();
+    } catch (e) {
+      toast({ title: (e as Error).message, variant: 'destructive' });
+    }
+  };
+
+  const runImport = async () => {
+    if (!parsed.items.length) return;
+    setImportBusy(true);
+    setImportNotes([]);
+    let added = 0;
+    let dup = 0;
+    const rejected: string[] = [];
+    try {
+      for (let i = 0; i < parsed.items.length; i += 400) {
+        const d = await invoke({ action: 'messages_import', items: parsed.items.slice(i, i + 400) });
+        added += d.added;
+        dup += d.duplicates;
+        (d.rejected ?? []).forEach((r: { row: number; reason: string }) => rejected.push(`Message ${i + r.row}: ${r.reason}`));
+      }
+      toast({ title: `Added ${added}. ${dup} were already there.${rejected.length ? ` ${rejected.length} not added.` : ''}` });
+      setImportNotes(rejected.slice(0, 10));
+      if (!rejected.length) { setImportOpen(false); setImportText(''); }
+      await load();
+    } catch (e) {
+      toast({ title: (e as Error).message, variant: 'destructive' });
+    } finally {
+      setImportBusy(false);
+    }
+  };
+
+  const exportAll = () =>
+    downloadText('finlit-whatsapp-messages.csv', toCsv(['kind', 'text', 'enabled'], variants.filter((v) => !v.id.startsWith('new-')).map((v) => [v.kind, v.text, v.enabled ? '1' : '0'])));
+
   const saveGrace = async () => {
     try {
       await invoke({ action: 'settings_save', graceDays: Number(graceDays) });
@@ -154,10 +246,7 @@ export function AdminWhatsAppMessages() {
     <div className="space-y-6 max-w-3xl">
       <div className="bg-card rounded-xl p-5 shadow-soft space-y-3">
         <h2 className="text-lg font-semibold text-foreground">Grace days</h2>
-        <p className="text-sm text-muted-foreground">
-          How many days a week a learner can go without replying before their reminders stop. After that they must send START again.
-          0 means one missed day stops them. Learners see this number on their Account page.
-        </p>
+        <p className="text-sm text-muted-foreground">Missed days forgiven each week before reminders pause.</p>
         <div className="flex gap-2 items-center">
           <Select value={graceDays} onValueChange={setGraceDays}>
             <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
@@ -171,28 +260,108 @@ export function AdminWhatsAppMessages() {
         </div>
       </div>
 
-      <p className="text-sm text-muted-foreground">
-        Reminders rotate through the messages below, one a day per person, so they never sound the same two days running. Each message
-        is sent exactly as you write it: greeting, link, ending and all, so they can all look different. Paste in whole messages, with
-        line breaks and emojis, up to {MAX_LENGTH.toLocaleString()} characters each. One thing to know: WhatsApp only lets us send these
-        to someone who has written to us in the last 24 hours, and any reply (a 👍 is enough) keeps their reminders going. So ask for a reply in
-        most messages, worded differently each time, and mention STOP now and then. Changes apply to the next reminder.
-      </p>
+      <details className="text-xs text-muted-foreground">
+        <summary className="cursor-pointer">Words you can use: {'{first_name}'}, {'{streak_days}'} and more</summary>
+        <p className="mt-2">
+          {'{first_name} {streak_days} {best_streak} {days_away} {module} {percent} {sections_left} {last_module} {score} {part_of_day} {weekday}'}
+          <br />
+          Send only on certain days: {'{only_monday} {only_friday} {only_sunday} {only_weekend} {only_month_start} {only_month_end}'}
+        </p>
+      </details>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="outline" onClick={() => setImportOpen((o) => !o)}>
+          <Upload size={14} className="mr-2" />
+          Import many
+        </Button>
+        <Button size="sm" variant="outline" onClick={exportAll}>
+          <Download size={14} className="mr-2" />
+          Export all
+        </Button>
+        <span className="text-xs text-muted-foreground">
+          {variants.filter((v) => v.enabled).length} in use, {variants.length} in total
+        </span>
+      </div>
+
+      {importOpen && (
+        <div className="bg-card rounded-xl p-4 shadow-soft space-y-3">
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer">File format</summary>
+            <p className="mt-2">CSV with columns kind,text,enabled. Or plain text: a heading like ## learning, then messages separated by ---.</p>
+          </details>
+          <input
+            type="file"
+            accept=".csv,.txt,text/csv,text/plain"
+            className="text-sm"
+            onChange={async (e) => { const f = e.target.files?.[0]; if (f) setImportText(await f.text()); e.target.value = ''; }}
+          />
+          <Textarea rows={10} value={importText} onChange={(e) => setImportText(e.target.value)} placeholder={'## learning\nHi {first_name}, got 3 minutes?\n\n---\n\nSecond message…\n\n## streak\n…'} className="resize-y text-sm" />
+          {importText.trim() && (
+            <p className="text-xs text-muted-foreground">
+              Found {parsed.items.length} message{parsed.items.length === 1 ? '' : 's'}.
+              {parsed.problems.length > 0 && <span className="text-amber-700"> {parsed.problems.slice(0, 3).join(' ')}</span>}
+            </p>
+          )}
+          {importNotes.length > 0 && (
+            <ul className="text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2 space-y-1 list-disc pl-6">{importNotes.map((n) => <li key={n}>{n}</li>)}</ul>
+          )}
+          <div className="flex gap-2">
+            <Button size="sm" onClick={runImport} disabled={importBusy || parsed.items.length === 0}>
+              {importBusy ? 'Importing…' : `Import ${parsed.items.length || ''} message${parsed.items.length === 1 ? '' : 's'}`}
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => { setImportOpen(false); setImportText(''); setImportNotes([]); }} disabled={importBusy}>Cancel</Button>
+          </div>
+        </div>
+      )}
+
+      {selected.size > 0 && (
+        <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-3 shadow-lg">
+          <span className="text-sm font-medium mr-2">{selected.size} selected</span>
+          <Button size="sm" variant="secondary" onClick={() => bulk('enable')}>Turn on</Button>
+          <Button size="sm" variant="secondary" onClick={() => bulk('disable')}>Turn off</Button>
+          <select className="h-9 rounded-md px-2 text-sm text-foreground bg-background" value={moveTo} onChange={(e) => setMoveTo(e.target.value as Kind | '')}>
+            <option value="">Move to…</option>
+            {sections.map((x) => <option key={x.kind} value={x.kind}>{x.title}</option>)}
+          </select>
+          <Button size="sm" variant="secondary" onClick={() => bulk('move')} disabled={!moveTo}>Move</Button>
+          <Button size="sm" variant="destructive" onClick={() => bulk('delete')}>
+            <Trash2 size={14} className="mr-2" />
+            Delete
+          </Button>
+          <Button size="sm" variant="ghost" className="ml-auto text-primary-foreground" onClick={() => setSelected(new Set())}>Clear</Button>
+        </div>
+      )}
 
       {sections.map((sec) => {
         const rows = variants.filter((v) => v.kind === sec.kind);
+        const ids = rows.filter((v) => !v.id.startsWith('new-')).map((v) => v.id);
+        const allSelected = ids.length > 0 && ids.every((id) => selected.has(id));
         return (
           <div key={sec.kind} className="space-y-3">
-            <div>
-              <h2 className="text-lg font-semibold text-foreground">{sec.title}</h2>
-              <p className="text-xs text-muted-foreground">{sec.help}</p>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold text-foreground">{sec.title}</h2>
+                <p className="text-xs text-muted-foreground">{sec.help}</p>
+              </div>
+              {ids.length > 0 && (
+                <label className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+                  <input type="checkbox" checked={allSelected} onChange={(e) => toggleSection(sec.kind, e.target.checked)} />
+                  Select all ({ids.length})
+                </label>
+              )}
             </div>
 
             {rows.map((v) => {
               const unknown = unknownPlaceholders(v.text);
               const notes = hints(sec.kind, v.text);
               return (
-                <div key={v.id} className="bg-card rounded-xl p-4 shadow-soft space-y-3">
+                <div key={v.id} className={`bg-card rounded-xl p-4 shadow-soft space-y-3 ${selected.has(v.id) ? 'ring-2 ring-primary' : ''}`}>
+                  {!v.id.startsWith('new-') && (
+                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <input type="checkbox" checked={selected.has(v.id)} onChange={() => toggle(v.id)} />
+                      Select
+                    </label>
+                  )}
                   <Textarea
                     rows={Math.min(16, Math.max(5, v.text.split('\n').length + 2))}
                     maxLength={MAX_LENGTH}
@@ -216,9 +385,14 @@ export function AdminWhatsAppMessages() {
                   )}
                   {v.text.trim() && (
                     <div>
-                      <p className="text-xs text-muted-foreground mb-1">What a learner receives, exactly</p>
+                      <p className="text-xs text-muted-foreground mb-1">Preview</p>
                       <div className="text-sm text-foreground whitespace-pre-wrap break-words bg-muted rounded-2xl rounded-tl-md px-4 py-3 max-w-[34rem]">
-                        {fillSample(v.text)}
+                        {fillSample(stripForButtons(v.text))}
+                      </div>
+                      <div className="mt-1 flex max-w-[34rem] flex-col gap-1">
+                        {buttonLabels(sec.kind).map((b) => (
+                          <div key={b} className="rounded-xl bg-muted/60 px-4 py-2 text-center text-sm font-medium text-primary">{b}</div>
+                        ))}
                       </div>
                     </div>
                   )}
@@ -241,9 +415,7 @@ export function AdminWhatsAppMessages() {
 
             {bulkKind === sec.kind ? (
               <div className="bg-card rounded-xl p-4 shadow-soft space-y-3">
-                <p className="text-sm text-foreground">
-                  Paste several messages at once. Put a line with just <code className="px-1 rounded bg-muted">---</code> between them.
-                </p>
+                <p className="text-xs text-muted-foreground">Separate messages with a line of ---.</p>
                 <Textarea
                   rows={12}
                   value={bulkText}
