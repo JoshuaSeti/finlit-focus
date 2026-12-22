@@ -82,185 +82,198 @@ export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(({
       ctx.fillStyle = bottomGlow;
       ctx.fillRect(0, 0, W, H);
 
-      // 3. Apple Frosted Outer Perimeter Border
+      // 3. Apple Frosted Inner Border Chassis
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+      roundRectPath(ctx, 48, 48, W - 96, H - 96, 44);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.lineWidth = 2;
-      roundRectPath(ctx, 56, 56, W - 112, H - 112, 32);
       ctx.stroke();
       ctx.restore();
 
-      // 4. Header: FinLit Logo + Wrapped Season Badge
-      const logoImg = new Image();
-      logoImg.crossOrigin = 'anonymous';
-      await new Promise<void>((resolve) => {
-        logoImg.onload = () => resolve();
-        logoImg.onerror = () => resolve();
+      // 4. Header: Brand + 2026 Frequency Project
+      try {
+        const logoImg = new Image();
+        logoImg.crossOrigin = 'anonymous';
         logoImg.src = finlitLogo;
-      });
-
-      if (logoImg.complete && logoImg.naturalWidth > 0) {
-        ctx.drawImage(logoImg, 96, 96, 150, (150 * logoImg.naturalHeight) / logoImg.naturalWidth);
+        await new Promise((resolve) => {
+          logoImg.onload = resolve;
+          logoImg.onerror = resolve;
+        });
+        if (logoImg.width > 0) {
+          ctx.drawImage(logoImg, 100, 100, 130, 42);
+        }
+      } catch {
+        // Fallback text
+        ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText('FINLIT', 100, 130);
       }
 
-      ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
       ctx.textAlign = 'right';
-      ctx.fillText('2026 FREQUENCY PROJECT', W - 96, 125);
-
-      ctx.font = '600 18px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '600 18px -apple-system, BlinkMacSystemFont, "SF Pro Text", monospace';
       ctx.fillStyle = '#10B981';
-      ctx.fillText('ZAMBIA EDITION', W - 96, 154);
+      ctx.fillText('2026 FREQUENCY PROJECT', W - 100, 124);
+      ctx.font = '500 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", monospace';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.fillText('ZAMBIA NATIONWIDE EDITION', W - 100, 148);
 
-      // 5. Learner Identification & Region Pill
+      // 5. Learner Identification & City
       ctx.textAlign = 'left';
-      ctx.font = '800 36px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(nickname.toUpperCase(), 96, 310);
-
-      ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '600 20px -apple-system, BlinkMacSystemFont, "SF Pro Text", monospace';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-      ctx.fillText(`${city.toUpperCase()}  •  ${ageBracket}  •  NATIONWIDE MATCH ACTIVE`, 96, 348);
+      ctx.fillText(`DECODED FOR: ${nickname.toUpperCase()} • ${city.toUpperCase()}`, 100, 240);
 
-      // Divider Line
+      // 6. The Big Word Hero Display
+      ctx.font = '900 112px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(word.word.toUpperCase(), 100, 380);
+
+      // Phonetic & Part of speech
+      ctx.font = '500 26px -apple-system, BlinkMacSystemFont, "SF Pro Text", monospace';
+      ctx.fillStyle = '#10B981';
+      ctx.fillText(`${word.phonetic}   •   ${word.partOfSpeech}`, 104, 430);
+
+      // Poetic Definition (Multi-line wrap)
+      ctx.font = '400 32px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      const defWords = `"${word.definition}"`.split(' ');
+      let defLine = '';
+      let defY = 510;
+      for (const w of defWords) {
+        const testLine = defLine + w + ' ';
+        if (ctx.measureText(testLine).width > W - 200 && defLine !== '') {
+          ctx.fillText(defLine.trim(), 104, defY);
+          defLine = w + ' ';
+          defY += 48;
+        } else {
+          defLine = testLine;
+        }
+      }
+      ctx.fillText(defLine.trim(), 104, defY);
+
+      // 7. Trait Pills
+      let pillX = 104;
+      const pillY = defY + 54;
+      ctx.font = '600 18px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      for (const trait of word.traits) {
+        const textWidth = ctx.measureText(trait).width;
+        const pillWidth = textWidth + 32;
+        ctx.save();
+        roundRectPath(ctx, pillX, pillY, pillWidth, 42, 21);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fillText(trait, pillX + 16, pillY + 27);
+        ctx.restore();
+        pillX += pillWidth + 14;
+      }
+
+      // 8. Frequency DNA Matrix Box (Equalizer + Vibe)
+      const matrixY = pillY + 110;
+      ctx.save();
+      roundRectPath(ctx, 100, matrixY, W - 200, 260, 28);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.2)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "SF Pro Text", monospace';
+      ctx.fillStyle = '#10B981';
+      ctx.fillText('[ FREQUENCY DNA MATRIX ]', 134, matrixY + 48);
+
+      // Simulated Graphic Equalizer Bars
+      const eqX = 134;
+      const eqY = matrixY + 100;
+      const barHeights = [45, 75, 110, 60, 95, 130, 85, 50, 105, 140, 70, 90, 115, 65, 120];
+      for (let i = 0; i < barHeights.length; i++) {
+        const bx = eqX + i * 18;
+        const bh = barHeights[i];
+        ctx.save();
+        roundRectPath(ctx, bx, eqY + (140 - bh), 10, bh, 5);
+        ctx.fillStyle = i % 3 === 0 ? '#10B981' : 'rgba(255, 255, 255, 0.45)';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Top Vibe Right Column
+      ctx.textAlign = 'left';
+      ctx.font = '600 16px -apple-system, BlinkMacSystemFont, "SF Pro Text", monospace';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.fillText('NATIONWIDE RESONANCE', 440, matrixY + 98);
+
+      ctx.font = '800 32px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText('Top 4.2% Index', 440, matrixY + 138);
+
+      ctx.font = '500 18px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.fillText(`Acoustic Profile: ${soundSnippet}`, 440, matrixY + 180);
+
+      // 9. Curved QR Code Block
+      const qrBoxY = matrixY + 320;
+      ctx.save();
+      roundRectPath(ctx, 100, qrBoxY, W - 200, 240, 28);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
+      ctx.fill();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(96, 384);
-      ctx.lineTo(W - 96, 384);
       ctx.stroke();
+      ctx.restore();
 
-      // 6. Primary Editorial Word
-      ctx.font = '900 92px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(word.word.toUpperCase(), 96, 510);
-
-      // Phonetic & Grammatical Class
-      ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-      ctx.fillStyle = '#10B981';
-      ctx.fillText(`${word.phonetic}   •   ${word.partOfSpeech}`, 96, 560);
-
-      // Wrapped Definition
-      ctx.font = '400 30px -apple-system, BlinkMacSystemFont, "SF Pro Text", Georgia, serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-      const wrapText = (text: string, x: number, y: number, maxWidth: number, lineHeight: number) => {
-        const words = text.split(' ');
-        let line = '';
-        let curY = y;
-        for (let n = 0; n < words.length; n++) {
-          const testLine = line + words[n] + ' ';
-          const metrics = ctx.measureText(testLine);
-          if (metrics.width > maxWidth && n > 0) {
-            ctx.fillText(line, x, curY);
-            line = words[n] + ' ';
-            curY += lineHeight;
-          } else {
-            line = testLine;
-          }
-        }
-        ctx.fillText(line, x, curY);
-        return curY;
-      };
-
-      const defEndY = wrapText(`"${word.definition}"`, 96, 625, W - 192, 46);
-
-      // 7. Spotify Wrapped Style Equalizer Bars & DNA Matrix
-      const dnaBoxY = defEndY + 60;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-      roundRectPath(ctx, 96, dnaBoxY, W - 192, 280, 24);
-      ctx.fill();
-      ctx.stroke();
-
-      // Micro Soundwave bars (Top right of DNA box)
-      const barHeights = [28, 48, 18, 36, 54, 24, 40, 16, 44, 30];
-      const barStartX = W - 240;
-      barHeights.forEach((h, i) => {
-        ctx.fillStyle = i % 2 === 0 ? '#10B981' : 'rgba(255, 255, 255, 0.4)';
-        roundRectPath(ctx, barStartX + i * 11, dnaBoxY + 54 - h / 2, 5, h, 2);
-        ctx.fill();
-      });
-
-      ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-      ctx.fillText('FREQUENCY DNA MATRIX', 132, dnaBoxY + 50);
-
-      ctx.font = '400 24px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-      ctx.fillText(`• Soundcheck Rotation: ${soundSnippet}`, 132, dnaBoxY + 104);
-      ctx.fillText(`• Defining Instinct: ${word.traits[0]}`, 132, dnaBoxY + 154);
-      ctx.fillText(`• Capital Instinct: ${word.traits[1] ?? 'Protects capital under pressure'}`, 132, dnaBoxY + 204);
-
-      // Rarity Pill
-      ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
-      roundRectPath(ctx, 132, dnaBoxY + 224, 380, 36, 8);
-      ctx.fill();
-      ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-      ctx.fillStyle = '#10B981';
-      ctx.fillText('TOP 4.2% NATIONWIDE RESONANCE', 148, dnaBoxY + 248);
-
-      // 8. Curved Certificate-Style QR Code Footer Card
-      const qrBoxY = H - 420;
-      ctx.fillStyle = 'rgba(16, 185, 129, 0.05)';
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.22)';
-      roundRectPath(ctx, 96, qrBoxY, W - 192, 280, 32);
-      ctx.fill();
-      ctx.stroke();
-
-      // Render Curved QR Code exactly like CertificateCanvas.tsx
+      // Generate curved QR code
       const shareUrl = `https://finlit-zm.org/twin?ref=${encodeURIComponent(nickname.toLowerCase())}`;
-      try {
-        const qr = QRCode.create(shareUrl, { errorCorrectionLevel: 'M' });
-        const n = qr.modules.size;
-        const m = 5.6; // Module pixel size
-        const x0 = 136;
-        const y0 = qrBoxY + (280 - n * m) / 2;
+      const qrData = await QRCode.create(shareUrl, { errorCorrectionLevel: 'M' });
+      const qrModules = qrData.modules;
+      const modCount = qrModules.size;
+      const qrRenderSize = 170;
+      const mSize = qrRenderSize / modCount;
+      const qrStartX = 140;
+      const qrStartY = qrBoxY + 35;
 
-        const inFinder = (r: number, c: number) =>
-          (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+      ctx.fillStyle = '#FFFFFF';
+      for (let r = 0; r < modCount; r++) {
+        for (let c = 0; c < modCount; c++) {
+          if (qrModules.get(r, c)) {
+            const isFinder =
+              (r < 7 && c < 7) ||
+              (r < 7 && c >= modCount - 7) ||
+              (r >= modCount - 7 && c < 7);
 
-        // A. Data modules as circular dots
-        ctx.fillStyle = '#10B981';
-        for (let r = 0; r < n; r++) {
-          for (let c = 0; c < n; c++) {
-            if (inFinder(r, c) || !qr.modules.get(r, c)) continue;
-            ctx.beginPath();
-            ctx.arc(x0 + (c + 0.5) * m, y0 + (r + 0.5) * m, m * 0.42, 0, Math.PI * 2);
-            ctx.fill();
+            if (isFinder) {
+              ctx.save();
+              roundRectPath(ctx, qrStartX + c * mSize, qrStartY + r * mSize, mSize, mSize, 2);
+              ctx.fill();
+              ctx.restore();
+            } else {
+              ctx.beginPath();
+              ctx.arc(
+                qrStartX + (c + 0.5) * mSize,
+                qrStartY + (r + 0.5) * mSize,
+                mSize * 0.42,
+                0,
+                Math.PI * 2
+              );
+              ctx.fill();
+            }
           }
         }
-
-        // B. Curved Finder Patterns (rounded ring + rounded core)
-        const drawFinder = (fx: number, fy: number) => {
-          ctx.fillStyle = '#10B981';
-          roundRectPath(ctx, fx, fy, 7 * m, 7 * m, 2.2 * m);
-          ctx.fill();
-          ctx.fillStyle = '#070908'; // punch-out matching dark background
-          roundRectPath(ctx, fx + m, fy + m, 5 * m, 5 * m, 1.4 * m);
-          ctx.fill();
-          ctx.fillStyle = '#10B981';
-          roundRectPath(ctx, fx + 2 * m, fy + 2 * m, 3 * m, 3 * m, 1 * m);
-          ctx.fill();
-        };
-
-        drawFinder(x0, y0);
-        drawFinder(x0 + (n - 7) * m, y0);
-        drawFinder(x0, y0 + (n - 7) * m);
-      } catch (err) {
-        console.error('Curved QR code generation error:', err);
       }
 
-      // QR Code Labels
       ctx.textAlign = 'left';
       ctx.font = '800 28px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
       ctx.fillStyle = '#FFFFFF';
       ctx.fillText('Find your twin frequency.', 370, qrBoxY + 95);
 
-      ctx.font = '400 21px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '500 18px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
       ctx.fillText('Scan or tap link to take the frequency test', 370, qrBoxY + 138);
 
-      ctx.font = '700 21px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '700 21px -apple-system, BlinkMacSystemFont, "SF Pro Text", monospace';
       ctx.fillStyle = '#10B981';
       ctx.fillText(`finlit-zm.org/twin?ref=${nickname.toLowerCase()}`, 370, qrBoxY + 190);
 
@@ -272,10 +285,11 @@ export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(({
     draw();
   }, [nickname, city, ageBracket, word, soundSnippet, onGenerated]);
 
+  // Rendered offscreen rather than hidden so Safari/WebKit renders reliably
   return (
     <canvas
       ref={canvasRef}
-      className="hidden"
+      className="fixed -left-[9999px] -top-[9999px] opacity-0 pointer-events-none"
       style={{ width: 1080, height: 1920 }}
     />
   );
