@@ -124,7 +124,9 @@ const handleOpenFinWithDraft = (draft: string) => {
 const [existingProgress, setExistingProgress] = useState<{
   completedAt: string | null;
   score: number | null;
-} | null>(null);
+  credentialId?: string | null;
+}>({ completedAt: null, score: null, credentialId: null });
+
 
   const setSimulationStep = (step: 'reading' | 'protege' | 'hotseat' | 'streak' | 'debrief') => {
     _setSimulationStep(step);
@@ -243,9 +245,9 @@ if (allMods) {
 
       if (user) {
         await shareSessionWithSimulator();
-              const { data: p } = await supabase
+                const { data: p } = await supabase
           .from('module_progress')
-          .select('progress, completed_at, quiz_correct, quiz_total')
+          .select('progress, completed_at, quiz_correct, quiz_total, credential_id')
           .eq('user_id', user.id)
           .eq('module_slug', slug)
           .maybeSingle();
@@ -259,6 +261,7 @@ if (allMods) {
           setExistingProgress({
             completedAt: p.completed_at,
             score: pct,
+            credentialId: p.credential_id || null,
           });
           if (pct !== null) {
             setCertScore(pct);
@@ -637,14 +640,15 @@ if (allMods) {
       )}
 
            {/* Unified In-Place Certificate Modal */}
-      <CertificateDialog
-  open={certOpen}
-  onOpenChange={setCertOpen}
-  slug={slug}
-  learnerName={profileName || user?.user_metadata?.full_name || certName || user?.email?.split('@')[0] || 'FinLit Scholar'}
-  score={certScore ?? existingProgress?.score ?? 85}
-  issueDate={existingProgress?.completedAt}
-  nextModule={nextModule}
+            <CertificateDialog
+        open={certOpen}
+        onOpenChange={setCertOpen}
+        slug={slug}
+        learnerName={profileName || user?.user_metadata?.full_name || certName || user?.email?.split('@')[0] || 'FinLit Scholar'}
+        score={certScore ?? existingProgress?.score ?? 85}
+        issueDate={existingProgress?.completedAt || undefined}
+        existingCredentialId={existingProgress?.credentialId || undefined}
+        nextModule={nextModule}
   onContinue={() => {
 
           setCertOpen(false);
