@@ -609,18 +609,7 @@ if (allMods) {
                   // Open the dialog instantly so the loading skeleton appears right away
                   setCertOpen(true);
 
-                                                 if (user) {
-  const cleanSlug = slug.replace(/^module-/, 'module-');
-  const credId = generateCredentialId(cleanSlug, displayName);
-
-  supabase.rpc('claim_module_certificate' as never, {
-    p_slug: slug,
-    p_name: displayName,
-    p_credential_id: credId,
-  } as never).then(({ error: claimErr }) => {
-    if (claimErr) console.warn('Background cert claim error:', claimErr);
-  });
-}
+                              
 
 
 
