@@ -809,10 +809,9 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-emerald-500/25 bg-black/60 backdrop-blur-2xl p-5 sm:p-8 shadow-[0_0_24px_rgba(16,185,129,0.08)]"
-              >
+className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blur-2xl p-5 sm:p-8 shadow-xl"
+>
                 {/* Header & Guidance */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div className="space-y-2">
                   <span className="text-[11px] font-bold tracking-wider text-emerald-700 uppercase">
                     [ 06 // SONIC RADAR ]
