@@ -411,14 +411,16 @@ const Diagnostic = () => {
       sounds.victory();
 
       setStage('done');
-    } catch {
+       } catch {
       setSaveError('Your result could not be saved to your profile. Retakes require full access.');
     } finally {
       setSaving(false);
     }
+  };
 
   const r = roadmap(groupScores);
   const start = GROUPS[r.start];
+
 
   return (
     <Layout>
