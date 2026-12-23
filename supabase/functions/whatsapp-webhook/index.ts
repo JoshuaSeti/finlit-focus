@@ -394,11 +394,20 @@ async function handleInbound(db: any, m: any, name: string | null) {
     const cardUrlMatch = text.match(/\[Card:\s*(https:\/\/[^\]]+)\]/i);
     const cardUrl = cardUrlMatch ? cardUrlMatch[1].trim() : null;
 
+    // 1. Confirm phone and activate learning reminders
+    await db.from('whatsapp_contacts').upsert({
+      phone,
+      opted_out_at: null,
+      confirmed_at: now,
+      remind_learning: true,
+    }, { onConflict: 'phone' });
+
     const baseNick = nick.toLowerCase().replace(/[^a-z0-9]/g, '') || 'friend';
     const shareCaption = `Did you know that today is national twins day? 🇿🇲\nMy vibe word is "${word}".\nSee if our vibes match: https://finlit-zm.org/twin?ref=${baseNick}`;
 
-    const deliveryCaption = `⚡ *${word}.*\n\nMwaiseni mukwai, ${nick}! Here is your official Zambia Vibe Card. Post it to your WhatsApp status or story to see who matches your frequency:`;
+    const deliveryCaption = `⚡ *${word}.*\n\nHere is your official Zambia Vibe Card, ${nick}! Post it to your WhatsApp Status or Instagram story to see who matches your frequency:`;
 
+    // 2. Send 9:16 card image
     if (cardUrl) {
       try {
         const waId = await sendWhatsAppMediaMessage(phone, cardUrl, deliveryCaption);
@@ -413,13 +422,27 @@ async function handleInbound(db: any, m: any, name: string | null) {
       await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'frequency_card', body: deliveryCaption });
     }
 
+    // 3. Post to Status CTA button
     const statusShareUrl = `https://wa.me/?text=${encodeURIComponent(shareCaption)}`;
     try {
-      await sendCtaUrlButton(phone, 'Tap below to share your card to WhatsApp Status:', 'Post to Status 📱', statusShareUrl);
+      await sendCtaUrlButton(phone, 'Tap below to share your card with caption to your WhatsApp Status:', 'Post to Status 📱', statusShareUrl);
     } catch {
       await sendText(phone, `Share to Status: ${statusShareUrl}`);
     }
+
+    // 4. Viral Nurture Bridge -> Free Lesson & Diagnostic
+    const nurtureMsg = `Did you know your vibe word (${word}) reveals how you make money decisions under pressure? 🇿🇲\n\nWe've unlocked your first practical FinLit lesson 100% free — no payment or bank card required. Tap below to see your money archetype and begin:`;
+    const diagnosticUrl = 'https://finlit-zm.org/diagnostic';
+    try {
+      const waId = await sendCtaUrlButton(phone, nurtureMsg, 'Start Free Lesson 🚀', diagnosticUrl);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: nurtureMsg });
+    } catch {
+      const fallback = `${nurtureMsg}\n\n👉 Start Free Lesson: ${diagnosticUrl}`;
+      const waId = await sendText(phone, fallback);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: fallback });
+    }
     return;
+
    } else if (m.type === 'text' && /^start\W*$/i.test(text)) {
     patch = { opted_out_at: null, confirmed_at: now, paused_at: null, remind_learning: true };
     await db.from('whatsapp_contacts').update({ ...patch, updated_at: now }).eq('phone', phone);
