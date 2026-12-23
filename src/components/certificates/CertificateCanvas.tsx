@@ -12,7 +12,7 @@ interface CertificateCanvasProps {
   moduleSlug: string;
   learnerName: string;
   credentialId: string;
-  score?: number;
+  score?: number | null;
   issueDate?: string | Date;
   onLoaded?: () => void;
   className?: string;
@@ -276,7 +276,7 @@ function formatName(raw: string, mode: NameCase): string {
 export interface CertificateTextData {
   learnerName: string;
   credentialId: string;
-  score: number;
+  score?: number | null;
   dateStr: string;
 }
 
@@ -318,20 +318,23 @@ export function drawCertificateText(context: CanvasRenderingContext2D, data: Cer
 
   /* 2 ── Score + date: one quiet capsule, value emphasised, labels receded ─ */
   const cs = L.chipTextSize;
+  const hasScore = typeof data.score === 'number' && Number.isFinite(data.score);
   const label = 'FinLit Score';
-  const value = `${data.score}%`;
+  const value = hasScore ? `${data.score}%` : '';
 
   ctx.font = `500 ${cs}px ${FONT.text}`;
-  const wLabel = ctx.measureText(label).width;
+  const wLabel = hasScore ? ctx.measureText(label).width : 0;
   const wDate = ctx.measureText(data.dateStr).width;
   const chipCap = capHeight(ctx);
   ctx.font = `700 ${cs}px ${FONT.text}`;
-  const wValue = ctx.measureText(value).width;
+  const wValue = hasScore ? ctx.measureText(value).width : 0;
 
   const gap = 14;
   const divGap = 30;
   const divW = 2;
-  const content = wLabel + gap + wValue + divGap + divW + divGap + wDate;
+  const content = hasScore
+    ? wLabel + gap + wValue + divGap + divW + divGap + wDate
+    : wDate;
   const chipW = content + L.chipPadX * 2;
   const chipX = (W - chipW) / 2;
   const chipY = L.chipCenterY - L.chipHeight / 2;
@@ -346,19 +349,21 @@ export function drawCertificateText(context: CanvasRenderingContext2D, data: Cer
   const chipBaseline = L.chipCenterY + chipCap / 2;
   let x = chipX + L.chipPadX;
 
-  ctx.font = `500 ${cs}px ${FONT.text}`;
-  ctx.fillStyle = INK.secondary;
-  ctx.fillText(label, x, chipBaseline);
-  x += wLabel + gap;
+  if (hasScore) {
+    ctx.font = `500 ${cs}px ${FONT.text}`;
+    ctx.fillStyle = INK.secondary;
+    ctx.fillText(label, x, chipBaseline);
+    x += wLabel + gap;
 
-  ctx.font = `700 ${cs}px ${FONT.text}`;
-  ctx.fillStyle = INK.primary;
-  ctx.fillText(value, x, chipBaseline);
-  x += wValue + divGap;
+    ctx.font = `700 ${cs}px ${FONT.text}`;
+    ctx.fillStyle = INK.primary;
+    ctx.fillText(value, x, chipBaseline);
+    x += wValue + divGap;
 
-  ctx.fillStyle = INK.divider;
-  ctx.fillRect(x, L.chipCenterY - 15, divW, 30);
-  x += divW + divGap;
+    ctx.fillStyle = INK.divider;
+    ctx.fillRect(x, L.chipCenterY - 15, divW, 30);
+    x += divW + divGap;
+  }
 
   ctx.font = `500 ${cs}px ${FONT.text}`;
   ctx.fillStyle = INK.secondary;
@@ -426,7 +431,7 @@ export const CertificateCanvas = forwardRef<CertificateCanvasHandle, Certificate
   moduleSlug,
   learnerName,
   credentialId,
-  score = 85,
+  score = null,
   issueDate,
   onLoaded,
   className,
@@ -512,7 +517,7 @@ export const CertificateCanvas = forwardRef<CertificateCanvasHandle, Certificate
             <Loader2 className="w-6 h-6 text-emerald-600 animate-spin" />
           </div>
           <p className="text-xs font-medium text-muted-foreground tracking-wide">
-            Rendering your verified credential...
+            Cooking your Certificate...
           </p>
         </div>
       )}
@@ -526,7 +531,7 @@ export const CertificateCanvas = forwardRef<CertificateCanvasHandle, Certificate
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label={`Certificate for ${learnerName}. FinLit score ${score}%, issued ${dateStr}. Credential ID ${credentialId}.`}
+        aria-label={`Certificate for ${learnerName}.${typeof score === 'number' && Number.isFinite(score) ? ` FinLit score ${score}%,` : ''} issued ${dateStr}. Credential ID ${credentialId}.`}
         className={`w-full h-full block object-contain transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
       />
     </div>
