@@ -36,8 +36,13 @@ const Account = () => {
   });
   const [pw, setPw] = useState({ a: '', b: '' });
   const [busy, setBusy] = useState(false);
-   const [certificates, setCertificates] = useState<Array<{ module_slug: string; completed_at: string; score?: number }>>([]);
-   const [waPhone, setWaPhone] = useState('');
+   const [certificates, setCertificates] = useState<Array<{
+  module_slug: string;
+  completed_at: string;
+  score?: number;
+  credential_id?: string | null;
+}>>([]);
+const [waPhone, setWaPhone] = useState('');
   const [waLoading, setWaLoading] = useState(false);
   const [waSaved, setWaSaved] = useState(false);
   const [isWaLinked, setIsWaLinked] = useState(false);
@@ -117,13 +122,18 @@ const Account = () => {
   }; 
 
 
-   const [activeCert, setActiveCert] = useState<{ slug: string; score?: number; completed_at?: string } | null>(null);
+   const [activeCert, setActiveCert] = useState<{
+  slug: string;
+  score?: number;
+  completed_at?: string;
+  credential_id?: string | null;
+} | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    supabase
+     supabase
       .from('module_progress')
-      .select('module_slug, completed_at, quiz_correct, quiz_total')
+      .select('module_slug, completed_at, quiz_correct, quiz_total, credential_id')
       .eq('user_id', user.id)
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false })
@@ -133,6 +143,7 @@ const Account = () => {
             data.map((d: any) => ({
               module_slug: d.module_slug,
               completed_at: d.completed_at,
+              credential_id: d.credential_id || null,
               score:
                 d.quiz_total && d.quiz_total > 0 && d.quiz_correct !== null
                   ? Math.round((d.quiz_correct / d.quiz_total) * 100)
@@ -375,7 +386,13 @@ const Account = () => {
                                    <Button
                     size="sm"
                     variant="outline"
-                     onClick={() => setActiveCert({ slug: cert.module_slug, score: cert.score, completed_at: cert.completed_at })}
+                     onClick={() => setActiveCert({
+  slug: cert.module_slug,
+  score: cert.score,
+  completed_at: cert.completed_at,
+  credential_id: cert.credential_id,
+})}
+
                     className="rounded-full text-xs shrink-0"
                   >
                     View
@@ -388,13 +405,14 @@ const Account = () => {
         </div>
 
                 {activeCert && (
-        <CertificateDialog
+                <CertificateDialog
           open={!!activeCert}
           onOpenChange={(open) => !open && setActiveCert(null)}
           slug={activeCert.slug}
           learnerName={f.full_name || f.display_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'FinLit Scholar'}
           score={activeCert.score}
           issueDate={activeCert.completed_at}
+          existingCredentialId={activeCert.credential_id || undefined}
         />
       )}
 
