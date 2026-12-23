@@ -123,7 +123,7 @@ const Account = () => {
     if (!user) return;
     supabase
       .from('module_progress')
-      .select('module_slug, completed_at, score, quiz_correct')
+      .select('module_slug, completed_at, quiz_correct, quiz_total')
       .eq('user_id', user.id)
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false })
@@ -133,12 +133,16 @@ const Account = () => {
             data.map((d: any) => ({
               module_slug: d.module_slug,
               completed_at: d.completed_at,
-              score: d.score ?? d.quiz_correct ?? 85,
+              score:
+                d.quiz_total && d.quiz_total > 0 && d.quiz_correct !== null
+                  ? Math.round((d.quiz_correct / d.quiz_total) * 100)
+                  : undefined,
             }))
           );
         }
       });
   }, [user?.id]);
+
 
   useEffect(() => {
     if (!user) return;
