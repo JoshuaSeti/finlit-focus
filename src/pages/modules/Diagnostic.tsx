@@ -946,7 +946,7 @@ const Diagnostic = () => {
                     <div className="font-bold text-sm sm:text-base text-foreground truncate">{start.mod}</div>
                     <div className="text-xs text-primary font-semibold flex items-center gap-1.5 mt-0.5">
                       <span className="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" />
-                      <span>100% Free Starter Lesson — No payment required</span>
+                      <span>Your First Lesson is Free — No payment required</span>
                     </div>
                   </div>
                 </div>
