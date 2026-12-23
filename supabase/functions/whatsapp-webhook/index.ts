@@ -346,9 +346,9 @@ async function handleInbound(db: any, m: any, name: string | null) {
         ? 'https://finlit-zm.org/modules'
         : 'https://finlit-zm.org/diagnostic?resume=1';
 
-      const welcome = hasPlaced
-        ? "Heyyy! 👋 Your WhatsApp is connected and active on FinLit!\n\nWhenever you finish a lesson, I'll send your certificate right here. Jump into your lessons anytime!"
-        : "Heyyy! 👋 Your WhatsApp is connected and active on FinLit!\n\nWhenever you finish a lesson, I'll send your certificate right here. Let's jump back in and finish your 3-minute diagnostic test!";
+          const welcome = hasPlaced
+        ? "Heyyy! 👋 Your WhatsApp is connected and active on FinLit!\n\nWhenever you finish a lesson, I'll send your certificate right here. Jump into your lessons anytime!\n\n⏰ *Want daily study reminders?* Reply *START* anytime to switch them on!"
+        : "Heyyy! 👋 Your WhatsApp is connected and active on FinLit!\n\nWhenever you finish a lesson, I'll send your certificate right here. Let's finish your quick 3-minute diagnostic test!\n\n⏰ *Want daily study reminders?* Reply *START* anytime to switch them on!";
 
       try {
         const waId = await sendCtaUrlButton(phone, welcome, buttonTitle, targetUrl);
@@ -420,9 +420,48 @@ async function handleInbound(db: any, m: any, name: string | null) {
       await sendText(phone, `Share to Status: ${statusShareUrl}`);
     }
     return;
-  } else if (m.type === 'text' && /^start\W*$/i.test(text)) {
+   } else if (m.type === 'text' && /^start\W*$/i.test(text)) {
     patch = { opted_out_at: null, confirmed_at: now, paused_at: null, remind_learning: true };
-    reply = "You're back in. We'll keep your FinLit reminders active. Send STOP any time to pause.";
+    await db.from('whatsapp_contacts').update({ ...patch, updated_at: now }).eq('phone', phone);
+
+    // Check if the learner has already completed their diagnostic placement
+    const { data: contact } = await db
+      .from('whatsapp_contacts')
+      .select('user_id')
+      .eq('phone', phone)
+      .maybeSingle();
+
+    let hasPlaced = false;
+    if (contact?.user_id) {
+      const { data: placement } = await db
+        .from('placement_results')
+        .select('id')
+        .eq('user_id', contact.user_id)
+        .eq('server_scored', true)
+        .limit(1)
+        .maybeSingle();
+      hasPlaced = !!placement?.id;
+    }
+
+    const startReply = hasPlaced
+      ? "You're all set! ⏰ Your daily FinLit learning reminders are active.\n\nI'll check in with you each day around your usual study time to help protect your streak. Send STOP anytime to pause."
+      : "You're all set! ⏰ Your daily FinLit learning reminders are active.\n\nBefore we begin, let's finish your quick 3-minute diagnostic test to unlock your tailored path and free starter lesson! 👇\n\nSend STOP anytime to pause.";
+
+    const buttonTitle = hasPlaced ? 'Go to Lessons 📚' : 'Start Diagnostic 🎯';
+    const targetUrl = hasPlaced
+      ? 'https://finlit-zm.org/modules'
+      : 'https://finlit-zm.org/diagnostic?resume=1';
+
+    try {
+      const waId = await sendCtaUrlButton(phone, startReply, buttonTitle, targetUrl);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: startReply });
+    } catch {
+      const fallback = `${startReply}\n\n👉 ${buttonTitle}: ${targetUrl}`;
+      const waId = await sendText(phone, fallback);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: fallback });
+    }
+    return;
+
   } else if (m.type === 'text' && (isLaughReply(text) || isFriendlyReply(text))) {
     const { data: c } = await db
       .from('whatsapp_contacts')
