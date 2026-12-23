@@ -235,7 +235,7 @@ export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(({
       ctx.font = '400 20px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
       ctx.fillText('Your vibe reflex prioritizes personal sovereignty over social validation.', 134, moneyBoxY + 132);
-      ctx.fillText('First practical real-world lesson unlocked 100% free on FinLit.', 134, moneyBoxY + 162);
+      ctx.fillText('First lesson is free', 134, moneyBoxY + 162);
 
       ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
       ctx.fillStyle = '#10B981';
