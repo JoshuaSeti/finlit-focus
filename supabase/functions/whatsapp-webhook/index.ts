@@ -431,7 +431,13 @@ async function handleInbound(db: any, m: any, name: string | null) {
     }
 
     // 4. Viral Nurture Bridge -> Free Lesson & Diagnostic
-    const nurtureMsg = `Did you know your vibe word (${word}) reveals how you make money decisions under pressure? 🇿🇲\n\nWe've unlocked your first practical FinLit lesson 100% free — no payment or bank card required. Tap below to see your money archetype and begin:`;
+       const nurtureMsg = `Did you know your vibe word (*${word}*) reflects how you make everyday money decisions? 🇿🇲\n\nYour first practical lesson is open on FinLit whenever you want to test your instincts. Tap below to see where you place:\n\n_First lesson is open to everyone, no payment needed._`;
+    try {
+      await sendCtaUrlButton(phone, nurtureMsg, 'Open First Lesson 📚', diagnosticUrl);
+    } catch {
+      await sendText(phone, `${nurtureMsg}\n\n👉 Open Lesson: ${diagnosticUrl}`);
+    }
+
     const diagnosticUrl = 'https://finlit-zm.org/diagnostic';
     try {
       const waId = await sendCtaUrlButton(phone, nurtureMsg, 'Start Free Lesson 🚀', diagnosticUrl);
