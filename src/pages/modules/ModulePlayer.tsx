@@ -243,26 +243,32 @@ if (allMods) {
 
       if (user) {
         await shareSessionWithSimulator();
-        const { data: p } = await supabase
+              const { data: p } = await supabase
           .from('module_progress')
-         .select('progress, completed_at, quiz_correct')
+          .select('progress, completed_at, quiz_correct, quiz_total')
           .eq('user_id', user.id)
           .eq('module_slug', slug)
           .maybeSingle();
 
-            if (p?.completed_at) {
- setExistingProgress({
-  completedAt: p.completed_at,
-  score: p.quiz_correct ?? null,
-});
-if (p.quiz_correct) {
-  setCertScore(p.quiz_correct);
-}
+        if (p?.completed_at) {
+          const pct =
+            p.quiz_total && p.quiz_total > 0 && p.quiz_correct !== null
+              ? Math.round((p.quiz_correct / p.quiz_total) * 100)
+              : null;
 
-  if (profileName) {
-    setCertName(profileName);
-  }
-}
+          setExistingProgress({
+            completedAt: p.completed_at,
+            score: pct,
+          });
+          if (pct !== null) {
+            setCertScore(pct);
+          }
+
+          if (profileName) {
+            setCertName(profileName);
+          }
+        }
+
 
           const savedName =
             profileName ||
@@ -530,13 +536,7 @@ if (p.quiz_correct) {
                         reflection: choice?.feedback || '',
                       });
 
-                      // Verified completion RPC & streak touch
-                      await supabase.rpc('record_verified_lesson_completion' as never, {
-                        p_slug: slug,
-                        p_score: result.alignmentScore,
-                      } as never);
-
-                      const cleanLessonId = slug.replace(/^module-/, '');
+                                         const cleanLessonId = slug.replace(/^module-/, '');
                       await supabase.rpc('story_fire_lesson' as never, {
                         p_lesson: cleanLessonId,
                       } as never);
@@ -544,10 +544,9 @@ if (p.quiz_correct) {
                       await syncOrQueueProgress(uId, slug, { complete: true, lastSection: '#s0' }, {
                         sections_done: 5,
                         sections_total: 5,
-                        quiz_correct: null,
-                        quiz_total: null,
                         complete: true,
                       });
+
                     } catch (err) {
                       console.warn('Hot seat completion error:', err);
                     }
@@ -610,22 +609,19 @@ if (p.quiz_correct) {
                   // Open the dialog instantly so the loading skeleton appears right away
                   setCertOpen(true);
 
-                                    if (user) {
+                                                 if (user) {
                     const cleanSlug = slug.replace(/^module-/, 'module-');
                     const credId = generateCredentialId(cleanSlug, displayName);
-                    const bestScore = existingProgress?.score 
-                      ? Math.max(existingProgress.score, score) 
-                      : score;
 
                     supabase.rpc('claim_module_certificate' as never, {
                       p_slug: slug,
                       p_name: displayName,
                       p_credential_id: credId,
-                      p_score: bestScore,
                     } as never).then(({ error: claimErr }) => {
                       if (claimErr) console.warn('Background cert claim error:', claimErr);
                     });
                   }
+
 
                 }}
                 onContinueNextLesson={() => {
