@@ -60,9 +60,7 @@ export function WhatsAppReminderPopup() {
   if (!visible || !status) return null;
 
   const isPaused = status.paused;
-  const userCode = user?.id ? user.id.slice(0, 8) : '';
-  const messageText = encodeURIComponent(userCode ? `START ${userCode}` : 'START');
-  const waUrl = `https://wa.me/${businessNumber.replace(/\D/g, '')}?text=${messageText}`;
+  const waUrl = `https://wa.me/${businessNumber.replace(/\D/g, '')}?text=START`;
 
   return (
     <AnimatePresence>
