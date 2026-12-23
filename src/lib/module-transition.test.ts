@@ -7,7 +7,7 @@ describe('Module end-of-lesson transition bridge', () => {
   const player = readFileSync('src/pages/modules/ModulePlayer.tsx', 'utf8');
 
   it('hides the Back to path button (#fin-back) inside lesson modules', () => {
-    expect(bridge).toContain('#fin-next,#fin-back{display:none!important}');
+    expect(bridge).toContain('#fin-next, #fin-back, #fin-finish, #fin-bar { display: none !important; }');
   });
 
   it('replaces the end-of-module Back to path bar label with a Protégé handoff', () => {
