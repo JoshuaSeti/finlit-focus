@@ -200,51 +200,25 @@ export function TwinProject() {
     setShowCustomInput(false);
   };
 
-  // Notify Fin on WhatsApp to claim official vibe card with pre-uploaded image
-  const handleNotifyFin = async () => {
+  // Notify Fin on WhatsApp to claim official vibe card
+  const handleNotifyFin = () => {
     haptics.success();
     sounds.confirm();
 
     const nick = nickname.trim() || 'Fellow Learner';
-    let cardUrl = '';
-
-    if (cardRef.current) {
-      try {
-        const dataUrl = cardRef.current.getDataUrl();
-        if (dataUrl) {
-          const res = await fetch(dataUrl);
-          const blob = await res.blob();
-          const cleanNick = nick.replace(/[^a-zA-Z0-9]/g, '') || 'VibeLearner';
-           // Share caption template with unique auto-assigned reference
-  const baseNick = nickname.toLowerCase().replace(/[^a-z0-9]/g, '') || 'friend';
-  const cleanRef = `${baseNick}-${uniqueSuffix}`;
-
-  const shareCaption = `Did you know that today is national twins day? 🇿🇲
-My vibe word is "${matchedWord.word}".
-See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
-
-          const filePath = `frequency-cards/${Date.now()}-${cleanNick}.png`;
-          const { data } = await supabase.storage.from('certificates').upload(filePath, blob, {
-            contentType: 'image/png',
-            upsert: true,
-          });
-          if (data?.path) {
-            const { data: pub } = supabase.storage.from('certificates').getPublicUrl(data.path);
-            cardUrl = pub?.publicUrl || '';
-          }
-        }
-      } catch (err) {
-        console.warn('Card upload fallback to direct link:', err);
-      }
-    }
-
     const text = encodeURIComponent(
-      `Yo Fin! I just completed the Zambia Vibe Match as "${nick}". My Vibe Word is "${matchedWord.word}".${cardUrl ? ` [Card: ${cardUrl}]` : ''} Please send my official 9:16 card and vibe twin status!`
+      `Yo Fin! I just completed the Zambia Vibe Match as "${nick}". My Vibe Word is "${matchedWord.word}". Please send my official 9:16 card and vibe twin status!`
     );
 
-    window.open(`https://wa.me/260958213083?text=${text}`, '_blank');
+    const waUrl = `https://wa.me/260958213083?text=${text}`;
+
+    // Direct navigation is never blocked by mobile pop-up blockers
+    window.location.href = waUrl;
+
+    // Advance to Step 9 so their card and status caption are ready on return
     setStep(9);
   };
+
 
   // Share caption template for WhatsApp Status & Stories
  const baseNick = nickname.toLowerCase().replace(/[^a-z0-9]/g, '') || 'friend';
@@ -831,7 +805,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     </p>
                   </div>
 
-                  <div className="self-start sm:self-auto flex items-center gap-2">
+                                  <div className="self-start sm:self-auto flex items-center gap-2">
                     <div className={`px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 transition-all ${
                       isMinRated 
                         ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300' 
@@ -844,6 +818,27 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     </div>
                   </div>
                 </div>
+
+                {/* Primary Lock-In Button right above the song preview player */}
+                <Button
+                  onClick={() => {
+                    haptics.success();
+                    sounds.confirm();
+                    setStep(8);
+                  }}
+                  disabled={!isMinRated}
+                  className={`w-full h-12 rounded-2xl font-medium transition-all shadow-lg ${
+                    isMinRated
+                      ? 'bg-emerald-500 text-black font-semibold hover:bg-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.3)]'
+                      : 'bg-white/[0.05] text-zinc-400 cursor-not-allowed border border-white/[0.08]'
+                  }`}
+                >
+                  {isMinRated ? (
+                    <>Lock In Vibe Profile ({ratedCount} Rated) <ArrowRight className="w-4 h-4 ml-1.5" /></>
+                  ) : (
+                    `Rate ${3 - ratedCount} more track${3 - ratedCount === 1 ? '' : 's'} to match your vibe`
+                  )}
+                </Button>
 
                 {/* Animated Compact Player Drawer (Smooth Framer-Motion Spring) */}
                 <AnimatePresence mode="wait">
@@ -1081,28 +1076,9 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                   )}
                 </div>
 
-                {/* Back & Unlock Buttons */}
-                <div className="space-y-2 pt-2">
-                  <Button
-                    onClick={() => {
-                      haptics.success();
-                      sounds.confirm();
-                      setStep(8);
-                    }}
-                    disabled={!isMinRated}
-                    className={`w-full h-12 rounded-2xl font-medium transition-all shadow-lg ${
-                      isMinRated
-                        ? 'bg-emerald-500 text-black font-semibold hover:bg-emerald-400'
-                        : 'bg-white/[0.05] text-zinc-400 cursor-not-allowed border border-white/[0.08]'
-                    }`}
-                  >
-                    {isMinRated ? (
-                      <>Lock In Vibe Profile ({ratedCount} Rated) <ArrowRight className="w-4 h-4 ml-1.5" /></>
-                    ) : (
-                      `Rate ${3 - ratedCount} more track${3 - ratedCount === 1 ? '' : 's'} to match your vibe`
-                    )}
-                  </Button>
-
+          
+                {/* Back to Scenarios link */}
+                <div className="pt-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -1114,6 +1090,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     <ArrowLeft className="w-3 h-3" /> Back to Scenarios
                   </button>
                 </div>
+
               </motion.div>
             )}
 
