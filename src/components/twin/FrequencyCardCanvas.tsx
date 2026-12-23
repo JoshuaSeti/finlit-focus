@@ -26,6 +26,8 @@ function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: n
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
+const APPLE_DISPLAY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "DM Sans", system-ui, sans-serif';
+const APPLE_TEXT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "DM Sans", system-ui, sans-serif';
 
 export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(({
   nickname,
@@ -60,6 +62,7 @@ export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(({
     canvas.height = H;
 
     const draw = async () => {
+            await document.fonts?.ready;
       // 1. Deep Obsidian Wrapped Canvas
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
       bgGrad.addColorStop(0, '#070908');
@@ -103,37 +106,37 @@ export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(({
           ctx.drawImage(logoImg, 100, 100, 130, 42);
         }
       } catch {
-        ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        ctx.font = '700 28px ${APPLE_DISPLAY}';
         ctx.fillStyle = '#FFFFFF';
         ctx.fillText('FINLIT', 100, 130);
       }
 
       ctx.textAlign = 'right';
-      ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = `500 18px ${APPLE_TEXT}';
       ctx.fillStyle = '#10B981';
       ctx.fillText('2026 VIBE TWIN PROJECT', W - 100, 124);
-      ctx.font = '500 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '500 18px ${APPLE_TEXT}';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
       ctx.fillText('ZAMBIA NATIONWIDE EDITION', W - 100, 148);
 
       // 5. Learner Identification & City
       ctx.textAlign = 'left';
-      ctx.font = '600 20px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = `500 18px ${APPLE_TEXT}';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
       ctx.fillText(`DECODED FOR: ${(nickname || 'LEARNER').toUpperCase()} • ${(city || 'LUSAKA').toUpperCase()}`, 100, 240);
 
       // 6. The Big Word Hero Display
-      ctx.font = '900 110px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+      ctx.font = `700 28px ${APPLE_DISPLAY}';
       ctx.fillStyle = '#FFFFFF';
       ctx.fillText(word.word.toUpperCase(), 100, 370);
 
       // Phonetic & Part of speech
-      ctx.font = '500 26px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '500 18px ${APPLE_TEXT}';
       ctx.fillStyle = '#10B981';
       ctx.fillText(`${word.phonetic}   •   ${word.partOfSpeech}`, 104, 422);
 
       // Poetic Definition (Multi-line wrap)
-      ctx.font = '400 32px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '500 18px ${APPLE_TEXT}';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
       const defWords = `"${word.definition}"`.split(' ');
       let defLine = '';
@@ -153,7 +156,7 @@ export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(({
       // 7. Trait Pills
       let pillX = 104;
       const pillY = defY + 48;
-      ctx.font = '600 18px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '500 18px ${APPLE_TEXT}';
       for (const trait of (word.traits || [])) {
         const textWidth = ctx.measureText(trait).width;
         const pillWidth = textWidth + 32;
@@ -181,7 +184,7 @@ export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(({
       ctx.stroke();
       ctx.restore();
 
-      ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '500 18px ${APPLE_TEXT}';
       ctx.fillStyle = '#10B981';
       ctx.fillText('[ FREQUENCY DNA MATRIX ]', 134, matrixY + 44);
 
@@ -201,15 +204,15 @@ export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(({
 
       // Top Vibe Right Column
       ctx.textAlign = 'left';
-      ctx.font = '600 15px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '500 18px ${APPLE_TEXT}';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
       ctx.fillText('NATIONWIDE RESONANCE', 440, matrixY + 92);
 
-      ctx.font = '800 32px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+      ctx.font = `700 28px ${APPLE_DISPLAY}';
       ctx.fillStyle = '#FFFFFF';
       ctx.fillText('Top 4.2% Index', 440, matrixY + 130);
 
-      ctx.font = '500 17px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '500 18px ${APPLE_TEXT}';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
       ctx.fillText(`Acoustic Calibration: ${soundSnippet || 'Soul / Acoustic'}`, 440, matrixY + 168);
 
@@ -224,22 +227,22 @@ export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(({
       ctx.stroke();
       ctx.restore();
 
-      ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '500 18px ${APPLE_TEXT}';
       ctx.fillStyle = '#10B981';
       ctx.fillText('[ STREET-SMART MONEY REFLEX ]', 134, moneyBoxY + 44);
 
-      ctx.font = '800 28px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+      ctx.font = `700 28px ${APPLE_DISPLAY}';
       ctx.fillStyle = '#FFFFFF';
       ctx.fillText('Calculative Autonomy • Low Peer Impressionability', 134, moneyBoxY + 90);
 
-      ctx.font = '400 20px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '500 18px ${APPLE_TEXT}';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
       ctx.fillText('Your vibe reflex prioritizes personal sovereignty over social validation.', 134, moneyBoxY + 132);
-      ctx.fillText('First lesson is free', 134, moneyBoxY + 162);
+      ctx.fillText('First Lesson is Free', 134, moneyBoxY + 162);
 
-      ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '500 18px ${APPLE_TEXT}';
       ctx.fillStyle = '#10B981';
-      ctx.fillText('FREE STARTER PASS: GRANTED', 134, moneyBoxY + 204);
+      ctx.fillText('First Lesson is Free', 134, moneyBoxY + 204);
 
       // 10. Curved QR Code Block
       const qrBoxY = moneyBoxY + 280;
@@ -292,21 +295,21 @@ export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(({
       }
 
       ctx.textAlign = 'left';
-      ctx.font = '800 28px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+      ctx.font = `700 28px ${APPLE_DISPLAY}';
       ctx.fillStyle = '#FFFFFF';
       ctx.fillText('Find your vibe twin.', 350, qrBoxY + 86);
 
-      ctx.font = '500 18px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = '500 18px ${APPLE_TEXT}';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
       ctx.fillText('Scan or visit link to test your frequency resonance', 350, qrBoxY + 124);
 
-      ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = `500 18px ${APPLE_TEXT}';
       ctx.fillStyle = '#10B981';
       ctx.fillText(`finlit-zm.org/twin?ref=${(nickname || 'learner').toLowerCase()}`, 350, qrBoxY + 172);
 
       // 11. Footer Watermark
       ctx.textAlign = 'center';
-      ctx.font = '500 15px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.font = `500 18px ${APPLE_TEXT}';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
       ctx.fillText('FinLit • Learn it. Earn it. Lead it. • finlit-zm.org', W / 2, H - 90);
 
