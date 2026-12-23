@@ -200,24 +200,44 @@ export function TwinProject() {
     setShowCustomInput(false);
   };
 
-  // Notify Fin on WhatsApp to claim official vibe card
-  const handleNotifyFin = () => {
+  // Notify Fin on WhatsApp with pre-uploaded card image
+  const handleNotifyFin = async () => {
     haptics.success();
     sounds.confirm();
 
     const nick = nickname.trim() || 'Fellow Learner';
+    let cardUrl = '';
+
+    if (cardRef.current) {
+      try {
+        const dataUrl = cardRef.current.getDataUrl();
+        if (dataUrl) {
+          const res = await fetch(dataUrl);
+          const blob = await res.blob();
+          const cleanNick = nick.replace(/[^a-zA-Z0-9]/g, '') || 'VibeLearner';
+          const filePath = `frequency-cards/${Date.now()}-${cleanNick}.png`;
+          const { data } = await supabase.storage.from('certificates').upload(filePath, blob, {
+            contentType: 'image/png',
+            upsert: true,
+          });
+          if (data?.path) {
+            const { data: pub } = supabase.storage.from('certificates').getPublicUrl(data.path);
+            cardUrl = pub?.publicUrl || '';
+          }
+        }
+      } catch (err) {
+        console.warn('Card upload fallback:', err);
+      }
+    }
+
     const text = encodeURIComponent(
-      `Yo Fin! I just completed the Zambia Vibe Match as "${nick}". My Vibe Word is "${matchedWord.word}". Please send my official 9:16 card and vibe twin status!`
+      `Yo Fin! I just completed the Zambia Vibe Match as "${nick}". My Vibe Word is "${matchedWord.word}".${cardUrl ? ` [Card: ${cardUrl}]` : ''} Please send my official 9:16 card and vibe twin status!`
     );
 
-    const waUrl = `https://wa.me/260958213083?text=${text}`;
-
-    // Direct navigation is never blocked by mobile pop-up blockers
-    window.location.href = waUrl;
-
-    // Advance to Step 9 so their card and status caption are ready on return
+    window.location.href = `https://wa.me/260958213083?text=${text}`;
     setStep(9);
   };
+
 
 
   // Share caption template for WhatsApp Status & Stories
@@ -281,7 +301,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
 
   return (
     <Layout>
-      <div className="relative min-h-[92vh] flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-[#07090D]">
+      <div className="relative min-h-[92vh] flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-[#F8FAF9]">
 
         {/* Ambient PlayStation Flowing Waves (3 Layered SVG Sine Ribbons) */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-40">
@@ -534,7 +554,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xl text-zinc-900"
               >
                 <div className="space-y-2">
                   <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
@@ -581,7 +601,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xl text-zinc-900"
               >
                 <div className="space-y-2">
                   <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
@@ -633,7 +653,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xl text-zinc-900"
               >
                 <div className="space-y-2">
                   <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
@@ -685,7 +705,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xl text-zinc-900"
               >
                 <div className="space-y-2">
                   <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
@@ -737,7 +757,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xl text-zinc-900"
               >
                 <div className="space-y-2">
                   <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
@@ -793,33 +813,26 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
               >
                 {/* Header & Guidance */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div>
-                    <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase flex items-center gap-1.5">
-                      <Music2 className="w-3.5 h-3.5" /> [ 06 // MUSIC & VIBE CHECK ]
-                    </span>
-                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+                                <div className="space-y-2">
+                  <span className="text-[11px] font-bold tracking-wider text-emerald-700 uppercase">
+                    [ 06 // SONIC RADAR ]
+                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
                       Music & Vibe Check
                     </h2>
-                    <p className="text-xs text-zinc-300 mt-0.5">
-                      Tap any song to preview. Rate at least 3 tracks to match your vibe.
-                    </p>
-                  </div>
-
-                                  <div className="self-start sm:self-auto flex items-center gap-2">
-                    <div className={`px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 transition-all ${
+                    <div className={`px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 ${
                       isMinRated 
-                        ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300' 
-                        : 'bg-white/[0.05] border-white/10 text-zinc-300'
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800' 
+                        : 'bg-zinc-100 border-zinc-200 text-zinc-600'
                     }`}>
-                      {isMinRated && (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                      )}
+                      {isMinRated && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
                       <span>{ratedCount} / 3 rated</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Primary Lock-In Button right above the song preview player */}
+                {/* Prominent Lock-In Button on Top of the Player */}
                 <Button
                   onClick={() => {
                     haptics.success();
@@ -827,10 +840,10 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     setStep(8);
                   }}
                   disabled={!isMinRated}
-                  className={`w-full h-12 rounded-2xl font-medium transition-all shadow-lg ${
+                  className={`w-full h-12 rounded-2xl font-semibold transition-all shadow-md ${
                     isMinRated
-                      ? 'bg-emerald-500 text-black font-semibold hover:bg-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.3)]'
-                      : 'bg-white/[0.05] text-zinc-400 cursor-not-allowed border border-white/[0.08]'
+                      ? 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-emerald-600/20'
+                      : 'bg-zinc-100 text-zinc-400 cursor-not-allowed border border-zinc-200'
                   }`}
                 >
                   {isMinRated ? (
@@ -1101,7 +1114,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl"
+                className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xl text-zinc-900"
               >
                 <div className="space-y-2">
                   <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
@@ -1244,43 +1257,46 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                   </Button>
                 </div>
 
-                          {/* FinLit Free Lesson & Subscription Bridge */}
-                <div className="mt-8 p-5 rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-white/[0.02] to-transparent text-left space-y-3 relative overflow-hidden">
+                               {/* FinLit Connection Bridge */}
+                <div className="mt-8 p-5 rounded-2xl border border-emerald-100 bg-emerald-50/50 text-left space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Zap className="w-4 h-4 text-emerald-400" />
-                      <span className="text-xs font-bold text-white uppercase tracking-wider">
+                      <BookOpen className="w-4 h-4 text-emerald-700" />
+                      <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
                         Tailored for {matchedWord.word}
                       </span>
                     </div>
-                    <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                      100% Free Starter
+                    <span className="text-[10px] font-bold text-emerald-800 bg-white border border-emerald-200 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                      Open Starter Lesson
                     </span>
                   </div>
                   <div>
-                    <h3 className="text-sm sm:text-base font-bold text-white">
-                      How does a {matchedWord.word} handle money in Lusaka?
+                    <h3 className="text-sm sm:text-base font-bold text-zinc-900">
+                      How does a {matchedWord.word} handle real money in Lusaka?
                     </h3>
-                    <p className="text-xs text-zinc-300 leading-relaxed pt-1">
-                      Your vibe indicates how you handle peer pressure, negotiations, and cash flow. We've unlocked your tailored diagnostic test and your first practical lesson for free — zero card or payment required.
+                    <p className="text-xs text-zinc-600 leading-relaxed pt-1">
+                      See how your instincts line up in everyday money decisions. Your first practical lesson is open whenever you're ready to explore.
+                    </p>
+                    <p className="text-[11px] text-zinc-500 italic pt-1">
+                      Open to everyone · No account or payment needed to begin.
                     </p>
                   </div>
                   <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
                     <Button
                       onClick={() => navigate('/diagnostic')}
-                      className="h-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold flex-1 shadow-[0_0_20px_rgba(16,185,129,0.25)] flex items-center justify-center gap-1.5"
+                      className="h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex-1 shadow-sm"
                     >
-                      <span>Unlock Free Starter Lesson →</span>
+                      <span>Start First Lesson →</span>
                     </Button>
                     <Button
                       onClick={() => navigate('/skills')}
                       variant="outline"
-                      className="h-11 rounded-xl border-white/15 bg-white/[0.03] text-white hover:bg-white/[0.08] text-xs font-medium flex-1"
+                      className="h-11 rounded-xl border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50 text-xs font-medium flex-1"
                     >
                       Explore Skills Hub
                     </Button>
                   </div>
-                </div>
+                </div>          
               </motion.div>
             )}
           </AnimatePresence>
