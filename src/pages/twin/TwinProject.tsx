@@ -122,6 +122,7 @@ export function TwinProject() {
 
   // Sound & Haptic on Final Reveal Step
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     if (step === 9) {
       haptics.longScoreReveal();
       sounds.victory();
@@ -466,9 +467,6 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
               >
                 <div className="space-y-3">
                   {/* Apple-Style Title Pill */}
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.06] border border-white/[0.12] backdrop-blur-xl text-[11px] font-medium text-zinc-300 shadow-sm">
-                    <span>Who's Your Twin?</span>
-                  </div>
                   <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
                     Let's Find Your Twin🤞🏽
                   </h1>
