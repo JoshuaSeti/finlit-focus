@@ -275,7 +275,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
     credentialId={credentialId}
     score={score}
     issueDate={issueDate}
-    onRendered={() => setImageLoaded(true)}
+    onLoaded={() => setImageLoaded(true)}
   />
 ) : null}
 
