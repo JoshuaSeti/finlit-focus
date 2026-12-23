@@ -14,11 +14,10 @@ interface CertificateDialogProps {
   learnerName: string;
   score?: number;
   issueDate?: string;
+  existingCredentialId?: string;
   nextModule?: { slug: string; title: string } | null;
   onContinue?: () => void;
 }
-
-
 
 export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   open,
@@ -27,9 +26,11 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   learnerName,
   score,
   issueDate,
+  existingCredentialId,
   nextModule,
   onContinue,
 }) => {
+
   const navigate = useNavigate();
   const canvasHandleRef = useRef<CertificateCanvasHandle | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -49,9 +50,16 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   const [waFailReason, setWaFailReason] = useState<string | null>(null);
   const [waFailMessage, setWaFailMessage] = useState<string | null>(null);
 
-  useEffect(() => {
+    useEffect(() => {
     if (!open) return;
     let active = true;
+
+    if (existingCredentialId) {
+      setClaimError(null);
+      setCredentialId(existingCredentialId);
+      setClaimLoading(false);
+      return;
+    }
 
     async function registerCertificate() {
       setClaimLoading(true);
@@ -67,10 +75,11 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
 
       const res = data as { ok?: boolean; credential_id?: string; error?: string } | null;
       if (error || !res?.ok || !res?.credential_id) {
+        const detail = error?.message || res?.error || 'missing_credential_id';
         const reason =
           res?.error === 'lesson_not_completed'
             ? 'Finish the practice activity for this lesson first to register your certificate.'
-            : 'Could not register your certificate in the FinLit registry. Please try again.';
+            : `Could not register your certificate (${detail}).`;
         setClaimError(reason);
         setCredentialId('');
       } else {
@@ -83,7 +92,8 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
     return () => {
       active = false;
     };
-  }, [open, cleanSlug, learnerName]);
+  }, [open, cleanSlug, learnerName, existingCredentialId]);
+
 
 
   const sendToWhatsApp = async () => {
