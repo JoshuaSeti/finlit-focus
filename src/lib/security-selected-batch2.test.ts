@@ -51,7 +51,8 @@ describe('selected security batch 2 rules', () => {
     const src = readFileSync('supabase/functions/admin-whatsapp/index.ts', 'utf8');
     expect(src).toContain("if (!contact) return json({ error: 'No WhatsApp contact record found for this number.' }, 404)");
     expect(src).toContain("if (!contact.confirmed_at) return json({ error: 'This person has not confirmed WhatsApp reminders yet.' }, 403)");
-    expect(src).toContain('waSend({ to: contact.phone, type: \'template\'');
+   expect(src).toContain('waSend({ to: `+${String(contact.phone).replace(/\\D/g, \'\')}`, type: \'template\'');
+
   });
 
   it('restricts admin-send-email custom recipients to known FinLit records', () => {
