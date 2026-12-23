@@ -37,8 +37,10 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
 
   const cleanSlug = slug.replace(/^module-/, 'module-');
-  const credentialId = generateCredentialId(cleanSlug, learnerName);
-  const verifyUrl = `https://finlit-zm.org/verify/${credentialId}`;
+  const [credentialId, setCredentialId] = useState<string>('');
+  const [claimLoading, setClaimLoading] = useState<boolean>(false);
+  const [claimError, setClaimError] = useState<string | null>(null);
+  const verifyUrl = credentialId ? `https://finlit-zm.org/verify/${credentialId}` : '';
 
   const [waSending, setWaSending] = useState(false);
   const [waSent, setWaSent] = useState(false);
@@ -46,6 +48,43 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   const [waPhone, setWaPhone] = useState<string | null>(null);
   const [waFailReason, setWaFailReason] = useState<string | null>(null);
   const [waFailMessage, setWaFailMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+
+    async function registerCertificate() {
+      setClaimLoading(true);
+      setClaimError(null);
+      setImageLoaded(false);
+
+      const { data, error } = await supabase.rpc('claim_module_certificate' as never, {
+        p_slug: cleanSlug,
+        p_name: learnerName || null,
+      } as never);
+
+      if (!active) return;
+
+      const res = data as { ok?: boolean; credential_id?: string; error?: string } | null;
+      if (error || !res?.ok || !res?.credential_id) {
+        const reason =
+          res?.error === 'lesson_not_completed'
+            ? 'Finish the practice activity for this lesson first to register your certificate.'
+            : 'Could not register your certificate in the FinLit registry. Please try again.';
+        setClaimError(reason);
+        setCredentialId('');
+      } else {
+        setCredentialId(res.credential_id);
+      }
+      setClaimLoading(false);
+    }
+
+    registerCertificate();
+    return () => {
+      active = false;
+    };
+  }, [open, cleanSlug, learnerName]);
+
 
   const sendToWhatsApp = async () => {
     if (waSent || waSending) return;
@@ -115,11 +154,12 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
 
 
   // Automatically sends to their WhatsApp when the certificate renders
-  useEffect(() => {
-    if (open && imageLoaded && !waSent && !waSending) {
+    useEffect(() => {
+    if (open && credentialId && imageLoaded && !waSent && !waSending) {
       sendToWhatsApp();
     }
-  }, [open, imageLoaded]);
+  }, [open, credentialId, imageLoaded, waSent, waSending]);
+
 
   // PDF Export using dynamically loaded jsPDF
    const handleDownloadPdf = async () => {
@@ -217,15 +257,27 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
         </DialogHeader>
 
                {/* Shared Certificate Canvas */}
-        <CertificateCanvas
-          ref={canvasHandleRef}
-          moduleSlug={cleanSlug}
-          learnerName={learnerName}
-          credentialId={credentialId}
-          score={score}
-          issueDate={issueDate}
-          onLoaded={() => setImageLoaded(true)}
-        />
+        {claimLoading ? (
+  <div className="py-12 flex flex-col items-center gap-2 text-muted-foreground">
+    <Loader2 className="w-6 h-6 animate-spin text-primary" />
+    <p className="text-xs font-medium">Registering certificate in the FinLit registry...</p>
+  </div>
+) : claimError ? (
+  <div className="p-4 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-start gap-2">
+    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+    <span>{claimError}</span>
+  </div>
+) : credentialId ? (
+  <CertificateCanvas
+    ref={canvasHandleRef}
+    moduleSlug={slug}
+    learnerName={learnerName}
+    credentialId={credentialId}
+    score={score}
+    issueDate={issueDate}
+    onRendered={() => setImageLoaded(true)}
+  />
+) : null}
 
 
 
