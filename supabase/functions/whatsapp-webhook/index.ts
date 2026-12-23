@@ -431,22 +431,17 @@ async function handleInbound(db: any, m: any, name: string | null) {
     }
 
     // 4. Viral Nurture Bridge -> Free Lesson & Diagnostic
-       const nurtureMsg = `Did you know your vibe word (*${word}*) reflects how you make everyday money decisions? 🇿🇲\n\nYour first practical lesson is open on FinLit whenever you want to test your instincts. Tap below to see where you place:\n\n_First lesson is open to everyone, no payment needed._`;
+         const diagnosticUrl = 'https://finlit-zm.org/diagnostic';
+    const nurtureMsg = `Did you know your vibe word (*${word}*) reflects how you make everyday money decisions? 🇿🇲\n\nYour first practical lesson is open on FinLit whenever you want to test your instincts. Tap below to see where you place:\n\n_First lesson is open to everyone, no payment needed._`;
     try {
-      await sendCtaUrlButton(phone, nurtureMsg, 'Open First Lesson 📚', diagnosticUrl);
-    } catch {
-      await sendText(phone, `${nurtureMsg}\n\n👉 Open Lesson: ${diagnosticUrl}`);
-    }
-
-    const diagnosticUrl = 'https://finlit-zm.org/diagnostic';
-    try {
-      const waId = await sendCtaUrlButton(phone, nurtureMsg, 'Start Free Lesson 🚀', diagnosticUrl);
+      const waId = await sendCtaUrlButton(phone, nurtureMsg, 'Open First Lesson 📚', diagnosticUrl);
       await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: nurtureMsg });
     } catch {
-      const fallback = `${nurtureMsg}\n\n👉 Start Free Lesson: ${diagnosticUrl}`;
+      const fallback = `${nurtureMsg}\n\n👉 Open Lesson: ${diagnosticUrl}`;
       const waId = await sendText(phone, fallback);
       await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: fallback });
     }
+
     return;
 
    } else if (m.type === 'text' && /^start\W*$/i.test(text)) {
