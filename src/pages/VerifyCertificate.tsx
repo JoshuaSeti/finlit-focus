@@ -30,7 +30,7 @@ interface VerifiedCertRecord {
   clean_slug: string;
   module_title: string;
   issued_at: string;
-  score: number;
+  score: number | null;
 }
 
 type CertificateDatabase = Database & {
@@ -151,7 +151,7 @@ export const VerifyCertificate: React.FC = () => {
         year: 'numeric',
       })
     : '';
-
+  const hasScore = typeof cert?.score === 'number' && Number.isFinite(cert.score);
   return (
     <Layout>
       <div className="min-h-[85vh] py-12 px-4 sm:px-6 max-w-3xl mx-auto flex flex-col justify-center">
@@ -196,7 +196,7 @@ export const VerifyCertificate: React.FC = () => {
               moduleSlug={cert.module_slug}
               learnerName={cert.recipient_name}
               credentialId={cert.credential_id}
-              score={cert.score}
+              score={hasScore ? cert.score : null}
               issueDate={cert.issued_at}
             />
 
@@ -284,8 +284,8 @@ export const VerifyCertificate: React.FC = () => {
               <p className="text-xs font-semibold text-foreground">Verified Learning Criteria:</p>
               <ul className="text-xs text-muted-foreground space-y-1.5 pl-1">
                 <li>✓ Full completion of interactive curriculum & Zambian financial principles</li>
-                <li>✓ Completed Protégé mentorship guidance & real-world scenario evaluation</li>
-                <li>✓ Server-scored personal hot-seat decision and risk debrief ({cert.score}% score)</li>
+                <li>✓ Completed Simulated mentorship guidance & real-world scenario evaluation</li>
+                              <li>✓ Server-scored personal decision {hasScore ? ` (${cert.score}% score)` : ''} score</li>
               </ul>
             </div>
           </div>
