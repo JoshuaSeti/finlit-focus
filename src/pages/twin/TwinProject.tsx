@@ -24,7 +24,8 @@ import {
   Headphones,
   ChevronLeft,
   ChevronRight,
-  Info
+  Info,
+  Zap
 } from 'lucide-react';
 import { haptics } from '@/lib/haptics';
 import { sounds } from '@/lib/sound';
@@ -1268,55 +1269,65 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                   </Button>
                 </div>
 
-                {/* FinLit Connection Bridge */}
-                <div className="mt-8 pt-6 border-t border-white/10 text-left space-y-3">
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-emerald-400" />
-                    <span className="text-xs font-bold text-white uppercase tracking-wider">
-                      Take Your Vibe to Real Decisions
+                          {/* FinLit Free Lesson & Subscription Bridge */}
+                <div className="mt-8 p-5 rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-white/[0.02] to-transparent text-left space-y-3 relative overflow-hidden">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-emerald-400" />
+                      <span className="text-xs font-bold text-white uppercase tracking-wider">
+                        Tailored for {matchedWord.word}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                      100% Free Starter
                     </span>
                   </div>
-                  <p className="text-xs text-zinc-400 leading-relaxed">
-                    Financial literacy is simply making choices aligned with who you are. Test your instincts in our risk-free simulators.
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                  <div>
+                    <h3 className="text-sm sm:text-base font-bold text-white">
+                      How does a {matchedWord.word} handle money in Lusaka?
+                    </h3>
+                    <p className="text-xs text-zinc-300 leading-relaxed pt-1">
+                      Your vibe indicates how you handle peer pressure, negotiations, and cash flow. We've unlocked your tailored diagnostic test and your first practical lesson for free — zero card or payment required.
+                    </p>
+                  </div>
+                  <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
                     <Button
-                      onClick={() => navigate('/modules')}
-                      size="sm"
-                      className="h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium flex-1"
+                      onClick={() => navigate('/diagnostic')}
+                      className="h-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold flex-1 shadow-[0_0_20px_rgba(16,185,129,0.25)] flex items-center justify-center gap-1.5"
                     >
-                      Start Practical Lessons ›
+                      <span>Unlock Free Starter Lesson →</span>
                     </Button>
                     <Button
                       onClick={() => navigate('/skills')}
-                      size="sm"
-                      variant="ghost"
-                      className="h-9 rounded-xl text-zinc-400 hover:text-white text-xs flex-1"
+                      variant="outline"
+                      className="h-11 rounded-xl border-white/15 bg-white/[0.03] text-white hover:bg-white/[0.08] text-xs font-medium flex-1"
                     >
-                      Explore Skills Lab →
+                      Explore Skills Hub
                     </Button>
                   </div>
                 </div>
-
-                {/* Offscreen High-Res 9:16 Canvas Poster (Pre-rendered for Instant Export) */}
-                <FrequencyCardCanvas
-                  ref={cardRef}
-                  nickname={nickname || 'Learner'}
-                  city={city}
-                  frequencyWord={matchedWord}
-                  topVibe={
-                    Object.entries(ratings).find(([, r]) => r === 'repeat')?.[0] || 'Acoustic / Soul'
-                  }
-                  className="fixed -left-[9999px] -top-[9999px] opacity-0 pointer-events-none"
-                />
               </motion.div>
             )}
           </AnimatePresence>
         )}
+
+        {/* Offscreen High-Res 9:16 Canvas Poster (Pre-mounted for instant export on Step 8 & 9) */}
+        <FrequencyCardCanvas
+          ref={cardRef}
+          nickname={nickname.trim() || 'Learner'}
+          city={city || 'Lusaka'}
+          ageBracket={ageBracket || '21-25'}
+          word={matchedWord}
+          soundSnippet={
+            Object.entries(ratings).find(([, r]) => r === 'repeat')?.[0]?.replace('custom-', '') ||
+            Object.entries(ratings).find(([, r]) => r === 'vibe')?.[0]?.replace('custom-', '') ||
+            'Acoustic / Soul'
+          }
+        />
       </div>
       </div>
     </Layout>
   );
 }
-
+    
 export default TwinProject;
