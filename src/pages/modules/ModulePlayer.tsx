@@ -636,7 +636,7 @@ if (allMods) {
                     navigate('/modules');
                   }
                 }}
-                onReturnToLessons={() => navigate('/modules')}
+        
               />
             </motion.div>
           )}
