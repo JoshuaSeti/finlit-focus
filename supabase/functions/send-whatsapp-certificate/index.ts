@@ -90,8 +90,12 @@ Deno.serve(async (req) => {
     const apiVersion = Deno.env.get('WHATSAPP_API_VERSION') ?? 'v21.0';
     const verifyUrl = `https://finlit-zm.org/verify/${credentialId}`;
 
-    const caption = 
-      `🎓 *Congratulations ${learnerName}!* You have successfully completed *${moduleSlug.toUpperCase()}* with a score of ${score ?? 100}%!\n\n` +
+       const scoreText =
+      typeof score === 'number' && Number.isFinite(score)
+        ? ` with a score of ${score}%`
+        : '';
+    const caption =
+      `🎓 *Congratulations ${learnerName}!* You have successfully completed *${moduleSlug.toUpperCase()}*${scoreText}!\n\n` +
       `Here is your official FinLit Certificate. You can verify this credential anytime at:\n${verifyUrl}\n\n` +
       `Keep up your learning streak at finlit-zm.org/modules! 🇿🇲`;
 
