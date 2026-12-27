@@ -212,19 +212,13 @@ if (allMods) {
       if (d.type === 'progress' && u) {
         const s = summarize(d.progress, d.sections || []);
         await syncOrQueueProgress(u.id, slug, d.progress, s);
-      } else if (d.type === 'certificate' && u) {
-        const { data: claimed } = await supabase.rpc('claim_module_certificate' as never, {
-          p_slug: slug,
-          p_name: d.name || null,
-        } as never);
-        if ((claimed as { ok?: boolean } | null)?.ok) {
-          await supabase.from('module_events').insert({
-            user_id: u.id,
-            module_slug: slug,
-            kind: 'certificate',
-            payload: { name: d.name, score: d.score }
-          });
-        }
+            } else if (d.type === 'certificate' && u) {
+        await supabase.from('module_events').insert({
+          user_id: u.id,
+          module_slug: slug,
+          kind: 'certificate',
+          payload: { name: d.name, score: d.score },
+        });
       } else if (d.type === 'enter-protege') {
         if (u) touchStreak().catch(() => {});
         setSimulationStep('protege');
@@ -433,8 +427,8 @@ if (allMods) {
         quiz_total: null,
         complete: true,
       });
-    } catch {
-      // Silently continue
+      } catch (err) {
+      console.warn('Lesson completion sync error:', err);
     }
   }
 }}
@@ -479,30 +473,14 @@ if (allMods) {
                 protegeName={dilemmaData.protegeName}
                 score={Math.min(100, Math.max(0, Math.round(((mentorshipResult?.totalScore ?? 80) + (personalResult?.alignmentScore ?? 75)) / 2)))}
                 nextModule={nextModule}
-                onEnterSimulator={() => {
-                  window.location.href = '/sim/index.html';
+                              onEnterSimulator={() => {
+                  navigate('/skills');
                 }}
-                                             onClaimCertificate={(score: number) => {
+                onClaimCertificate={(score: number) => {
                   setCertScore(score);
                   const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'FinLit Scholar';
                   setCertName(displayName);
-
-                  // Open the dialog instantly so the loading skeleton appears right away
                   setCertOpen(true);
-
-                  // Run database claim concurrently in the background without blocking the UI
-                  if (user) {
-                    const cleanSlug = slug.replace(/^module-/, 'module-');
-                    const credId = generateCredentialId(cleanSlug, displayName);
-
-                    supabase.rpc('claim_module_certificate' as never, {
-                      p_slug: slug,
-                      p_name: displayName,
-                      p_credential_id: credId,
-                    } as never).then(({ error: claimErr }) => {
-                      if (claimErr) console.warn('Background cert claim error:', claimErr);
-                    });
-                  }
                 }}
 
 
@@ -534,7 +512,7 @@ if (allMods) {
   onOpenChange={setCertOpen}
   slug={slug}
   learnerName={certName}
-  score={certScore ?? (mentorshipResult && personalResult ? Math.round((mentorshipResult.totalScore + personalResult.alignmentScore) / 2) : 85)}
+    score={certScore ?? (mentorshipResult && personalResult ? Math.round((mentorshipResult.totalScore + personalResult.alignmentScore) / 2) : undefined)}
   onContinue={() => {
     setCertOpen(false);
     navigate('/modules');
