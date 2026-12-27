@@ -14,6 +14,19 @@ Deno.serve(async (req) => {
     );
 
     const { userId, credentialId, moduleSlug, learnerName, score, imageUrl } = await req.json();
+    const tokenHeader = authHeader.replace(/^Bearer\s+/i, '');
+    const userClient = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_ANON_KEY')!,
+      { global: { headers: { Authorization: `Bearer ${tokenHeader}` } } }
+    );
+    const { data: { user: caller } } = await userClient.auth.getUser(tokenHeader);
+    if (!caller || caller.id !== userId) {
+      return new Response(JSON.stringify({ ok: false, reason: 'forbidden', message: 'Forbidden' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
        // 1. Look up learner's WhatsApp number and 24-hour inbound timestamp
     const { data: contact } = await db
@@ -51,14 +64,14 @@ Deno.serve(async (req) => {
 
 
     // 2. Check if this certificate was ALREADY successfully delivered
-const { data: existing } = await db
-  .from('whatsapp_outbound')
-  .select('id, wa_message_id, created_at')
-  .eq('user_id', userId)
-  .eq('kind', 'certificate')
-  .eq('status', 'sent')
-  .ilike('body', `%${credentialId}%`)
-  .maybeSingle();
+    const { data: existing } = await db
+      .from('whatsapp_outbound')
+      .select('id, wa_message_id, created_at')
+      .eq('user_id', userId)
+      .eq('kind', 'certificate')
+      .is('error', null)
+      .ilike('body', `%${credentialId}%`)
+      .maybeSingle();
 
 
     if (existing) {
@@ -120,16 +133,15 @@ const { data: existing } = await db
 
 
     // 5. Log to whatsapp_outbound
-    await db.from('whatsapp_outbound').insert({
+       await db.from('whatsapp_outbound').insert({
       phone: cleanPhone,
       user_id: userId,
       kind: 'certificate',
       body: caption,
       wa_message_id: metaData?.messages?.[0]?.id ?? null,
-      status: isOk ? 'sent' : 'failed',
       error: isOk ? null : JSON.stringify(metaData),
-      error_code: isOk ? null : metaErrorCode ?? 500,
     });
+
 
     return new Response(JSON.stringify({
       ok: isOk,
