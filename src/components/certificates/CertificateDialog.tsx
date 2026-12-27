@@ -231,8 +231,11 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             try {
               await navigator.share({
                 title: 'My FinLit Certificate',
-                text: `🎓 I just earned my official FinLit certificate for ${cleanSlug} with a ${score ?? 85}% score!`,
-                files: [file],
+                              text:
+                  typeof score === 'number' && Number.isFinite(score)
+                    ? `🎓 I just earned my official FinLit certificate for ${cleanSlug} with a ${score}% score!`
+                    : `🎓 I just earned my official FinLit certificate for ${cleanSlug}!`,
+              files: [file],
               });
               return;
             } catch {}
@@ -261,8 +264,10 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             <CheckCircle2 className="w-5 h-5 text-primary" />
             <span>Official Certificate Earned</span>
           </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            {score !== undefined ? `Verified Competency Score: ${score}% · FinLit` : 'Verified financial competency · FinLit'}
+                   <DialogDescription className="text-xs text-muted-foreground">
+            {typeof score === 'number' && Number.isFinite(score)
+              ? `Verified Competency Score: ${score}% · FinLit`
+              : 'Verified financial competency · FinLit'}
           </DialogDescription>
         </DialogHeader>
 
@@ -385,7 +390,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
           const prefill = encodeURIComponent(
             `Hi Fin! 👋 I just finished ${cleanSlug.toUpperCase()} and I'm claiming my certificate. [Claim: ${credentialId}]`
           );
-                  window.open(`https://wa.me/260958213083?text=${prefill}`, '_blank');
+                                    window.open(`https://wa.me/260958213083?text=${prefill}`, '_blank');
         }}
         className="w-full rounded-full font-semibold text-xs bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-sm"
       >
