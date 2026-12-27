@@ -441,7 +441,7 @@ export const CertificateCanvas = forwardRef<CertificateCanvasHandle, Certificate
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
 
-  const cleanSlug = moduleSlug.replace(/^module-/, 'module-');
+   const cleanSlug = moduleSlug.startsWith('module-') ? moduleSlug : `module-${moduleSlug}`;
   const templatePath = `/certificates/templates/${cleanSlug}.png`;
 
   const dateObj = issueDate ? new Date(issueDate) : new Date();
