@@ -37,7 +37,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  const cleanSlug = slug.replace(/^module-/, 'module-');
+  const cleanSlug = slug.startsWith('module-') ? slug : `module-${slug}`;
   const [credentialId, setCredentialId] = useState<string>('');
   const [claimLoading, setClaimLoading] = useState<boolean>(false);
   const [claimError, setClaimError] = useState<string | null>(null);
@@ -314,9 +314,10 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
             <span>Image</span>
           </Button>
 
-          {/* LinkedIn Credential */}
+                 {/* LinkedIn Credential */}
           <Button
             variant="outline"
+            disabled={!credentialId}
             onClick={() => {
               const moduleName = `FinLit: ${cleanSlug.replace(/^module-/, 'Module ').toUpperCase()}`;
               window.open(getLinkedInCertUrl({ moduleTitle: moduleName, credentialId }), '_blank');
@@ -330,6 +331,7 @@ export const CertificateDialog: React.FC<CertificateDialogProps> = ({
           {/* Verification Link */}
           <Button
             variant="outline"
+            disabled={!verifyUrl}
             onClick={() => {
               navigator.clipboard.writeText(verifyUrl);
               setCopiedLink(true);
