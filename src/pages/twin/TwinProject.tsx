@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { 
-  ShieldCheck,
   ArrowRight, 
   ArrowLeft,
   Copy, 
@@ -30,6 +29,9 @@ import {
 import { haptics } from '@/lib/haptics';
 import { sounds } from '@/lib/sound';
 import { supabase } from '@/integrations/supabase/client';
+import { encodeAnswers, sharedAnswers, moneyLines } from '@/lib/vibe-match';
+import { track } from '@/lib/funnel';
+import { Waves } from '@/components/twin/Waves';
 import { determineFrequencyWord, type FrequencyWord } from '@/data/frequencyWords';
 import { FrequencyCardCanvas, type FrequencyCardHandle } from '@/components/twin/FrequencyCardCanvas';
 
@@ -65,10 +67,10 @@ const SOUNDCHECK_DECK: SoundcheckTrack[] = [
 ];
 
 const EKSAY_OPTIONS = [
-  { id: 'daily', label: 'Daily with your mates in almost every sentence' },
-  { id: 'ironic', label: 'Only when joking or being sarcastic with close friends' },
-  { id: 'never', label: 'Never — it is not part of my vocabulary' },
-  { id: 'observe', label: 'I hear it around me all the time, but I don’t say it' }
+  { id: 'daily', label: 'Yes, every day' },
+  { id: 'ironic', label: 'Only as a joke' },
+  { id: 'never', label: 'No, never' },
+  { id: 'observe', label: 'I hear it, but I don’t say it' }
 ];
 
 export function TwinProject() {
@@ -76,13 +78,12 @@ export function TwinProject() {
   const { toast } = useToast();
     const [searchParams] = useSearchParams();
   const rawRef = searchParams.get('ref') || '';
-  const isReady = searchParams.get('ready') === '1';
-  const [bypassInvite, setBypassInvite] = useState(false);
+  const friendCode = searchParams.get('a') || '';
 
-  // Extract clean inviter display name (e.g. "mwape-7k2" -> "Mwape")
+  // "mwape-7k2" -> "Mwape"
   const inviterRaw = rawRef.split('-')[0] || '';
   const inviterName = inviterRaw ? inviterRaw.charAt(0).toUpperCase() + inviterRaw.slice(1) : '';
-  const hasInvite = Boolean(rawRef && !isReady && !bypassInvite);
+
 
   // Auto-generate a random 3-char suffix so multiple people with the same name never collide (e.g. mwape-8x4)
   const [uniqueSuffix] = useState(() => Math.random().toString(36).substring(2, 5));
@@ -91,6 +92,8 @@ export function TwinProject() {
 
   // Steps: 1 (Profile), 2 (Eksay), 3 (Friday), 4 (Tuesday), 5 (2 Pin), 6 (Sunday), 7 (Soundcheck), 8 (WhatsApp), 9 (Reveal)
   const [step, setStep] = useState<number>(1);
+  useEffect(() => { track('opened'); }, []);
+  useEffect(() => { if (step === 9) track('finished'); }, [step]);
 
   // User Profile
   const [nickname, setNickname] = useState('');
@@ -108,10 +111,6 @@ export function TwinProject() {
   const [customTrackId, setCustomTrackId] = useState<string | null>(null);
 
   const activeTrack = SOUNDCHECK_DECK.find((t) => t.id === selectedTrackId) || SOUNDCHECK_DECK[0];
-
-  // WhatsApp Handshake
-  const [whatsappPhone, setWhatsappPhone] = useState('');
-  const [allowContact, setAllowContact] = useState(true);
 
   // Locked Result Word
   const [matchedWord, setMatchedWord] = useState<FrequencyWord>(() => determineFrequencyWord({}));
@@ -200,64 +199,39 @@ export function TwinProject() {
     setShowCustomInput(false);
   };
 
-  // Notify Fin on WhatsApp with pre-uploaded card image
-  const handleNotifyFin = async () => {
-    haptics.success();
-    sounds.confirm();
+  let myLink = '';
+  try { myLink = localStorage.getItem('finlit-twin-link') || ''; } catch { /* optional */ }
 
-    const nick = nickname.trim() || 'Fellow Learner';
-    let cardUrl = '';
-
-    if (cardRef.current) {
-      try {
-        const dataUrl = cardRef.current.getDataUrl();
-        if (dataUrl) {
-          const res = await fetch(dataUrl);
-          const blob = await res.blob();
-          const cleanNick = nick.replace(/[^a-zA-Z0-9]/g, '') || 'VibeLearner';
-          const filePath = `frequency-cards/${Date.now()}-${cleanNick}.png`;
-          const { data } = await supabase.storage.from('certificates').upload(filePath, blob, {
-            contentType: 'image/png',
-            upsert: true,
-          });
-          if (data?.path) {
-            const { data: pub } = supabase.storage.from('certificates').getPublicUrl(data.path);
-            cardUrl = pub?.publicUrl || '';
-          }
-        }
-      } catch (err) {
-        console.warn('Card upload fallback:', err);
-      }
-    }
-
-    const text = encodeURIComponent(
-      `Yo Fin! I just completed the Zambia Vibe Match as "${nick}". My Vibe Word is "${matchedWord.word}".${cardUrl ? ` [Card: ${cardUrl}]` : ''} Please send my official 9:16 card and vibe twin status!`
-    );
-
-    window.location.href = `https://wa.me/260958213083?text=${text}`;
-    setStep(9);
+  const findTwins = () => {
+    const name = nickname.trim().slice(0, 40) || 'Friend';
+    try {
+      localStorage.setItem('finlit-twin', JSON.stringify({
+        name, town: city, word: matchedWord.word, category: matchedWord.vibeCategory,
+        invited_by: searchParams.get('f'),
+      }));
+    } catch { /* the connect page sends them back to the test */ }
+    navigate(`/login?next=/twin/connect&name=${encodeURIComponent(name)}`);
   };
 
+  const baseNick = nickname.toLowerCase().replace(/[^a-z0-9]/g, '') || 'friend';
+  const shareUrl = `https://finlit-zm.org/twin?ref=${baseNick}-${uniqueSuffix}&a=${encodeAnswers(answers)}${myLink ? `&f=${myLink}` : ''}`;
+  const shareCaption = `My vibe word is "${matchedWord.word}" 🇿🇲\nAre you my twin? ${shareUrl}`;
+  const matches = sharedAnswers(friendCode, answers);
+  const topId = (
+    Object.entries(ratings).find(([, r]) => r === 'repeat') ||
+    Object.entries(ratings).find(([, r]) => r === 'vibe')
+  )?.[0];
+  const soundSnippet = topId?.startsWith('custom-')
+    ? 'Your own pick'
+    : SOUNDCHECK_DECK.find((t) => t.id === topId)?.track || 'Still exploring';
 
-
-  // Share caption template for WhatsApp Status & Stories
- const baseNick = nickname.toLowerCase().replace(/[^a-z0-9]/g, '') || 'friend';
-const cleanRef = `${baseNick}-${uniqueSuffix}`;
-
-  const shareCaption = `Did you know that today is national twins day? 🇿🇲
-My vibe word is "${matchedWord.word}".
-See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
-
-  const handleCopyCaption = () => {
-    haptics.tap();
-    sounds.confirm();
-    navigator.clipboard.writeText(shareCaption);
-    setCopied(true);
-    toast({
-      title: 'Caption Copied',
-      description: 'Ready to paste into your WhatsApp status or Instagram story.'
-    });
-    setTimeout(() => setCopied(false), 2000);
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+    } catch {
+      toast({ title: 'Could not copy', description: shareUrl });
+    }
   };
 
   const handleDownloadCard = () => {
@@ -281,7 +255,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
 
           if (navigator.canShare({ files: [file] })) {
             await navigator.share({
-              title: 'National Twins Day • Vibe Match',
+              title: 'FinLit Vibe Match',
               text: shareCaption,
               files: [file],
             });
@@ -289,7 +263,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
           }
         }
       } catch (e) {
-        // User cancelled share or browser fallback
+        if ((e as Error).name === 'AbortError') return; // they closed the share sheet
       }
     }
 
@@ -301,153 +275,13 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
 
   return (
     <Layout>
-      <div className="relative min-h-[92vh] flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-[#F8FAF9]">
+      <div className="font-apple [&_*]:![font-family:inherit] relative min-h-[92vh] flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-background">
 
-        {/* Ambient PlayStation Flowing Waves (3 Layered SVG Sine Ribbons) */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-40">
-          <svg className="w-full h-full preserve-3d" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="waveEmerald" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#10B981" stopOpacity="0.8" />
-                <stop offset="50%" stopColor="#059669" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="#047857" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="waveTeal" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.6" />
-                <stop offset="50%" stopColor="#0D9488" stopOpacity="0.3" />
-                <stop offset="100%" stopColor="#115E59" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="waveIndigo" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="#1E3A8A" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-
-            {/* Wave 1 - Flowing Emerald */}
-            <motion.path
-              stroke="url(#waveEmerald)"
-              strokeWidth="2.5"
-              fill="none"
-              initial={{ d: "M-100 450 C 300 250, 700 650, 1100 350 C 1300 200, 1500 500, 1600 450" }}
-              animate={{
-                d: [
-                  "M-100 450 C 300 250, 700 650, 1100 350 C 1300 200, 1500 500, 1600 450",
-                  "M-100 420 C 350 320, 650 580, 1150 400 C 1350 260, 1480 440, 1600 420",
-                  "M-100 480 C 280 200, 720 620, 1080 320 C 1280 180, 1520 520, 1600 480",
-                  "M-100 450 C 300 250, 700 650, 1100 350 C 1300 200, 1500 500, 1600 450"
-                ]
-              }}
-              transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-            />
-
-            {/* Wave 2 - Flowing Teal */}
-            <motion.path
-              stroke="url(#waveTeal)"
-              strokeWidth="1.8"
-              fill="none"
-              initial={{ d: "M-100 520 C 250 620, 750 280, 1150 580 C 1320 700, 1480 320, 1600 520" }}
-              animate={{
-                d: [
-                  "M-100 520 C 250 620, 750 280, 1150 580 C 1320 700, 1480 320, 1600 520",
-                  "M-100 490 C 300 550, 700 340, 1200 520 C 1360 620, 1450 380, 1600 490",
-                  "M-100 550 C 220 660, 780 240, 1120 620 C 1290 740, 1500 280, 1600 550",
-                  "M-100 520 C 250 620, 750 280, 1150 580 C 1320 700, 1480 320, 1600 520"
-                ]
-              }}
-              transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-            />
-
-            {/* Wave 3 - Flowing Deep Blue Accent */}
-            <motion.path
-              stroke="url(#waveIndigo)"
-              strokeWidth="1.2"
-              fill="none"
-              initial={{ d: "M-100 380 C 400 500, 800 200, 1200 480 C 1380 580, 1500 350, 1600 380" }}
-              animate={{
-                d: [
-                  "M-100 380 C 400 500, 800 200, 1200 480 C 1380 580, 1500 350, 1600 380",
-                  "M-100 410 C 360 450, 840 250, 1160 440 C 1340 520, 1520 400, 1600 410",
-                  "M-100 350 C 420 540, 760 160, 1240 510 C 1410 620, 1480 310, 1600 350",
-                  "M-100 380 C 400 500, 800 200, 1200 480 C 1380 580, 1500 350, 1600 380"
-                ]
-              }}
-              transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-            />
-          </svg>
-        </div>
+        <Waves />
 
                   {/* Main Chassis Card */}
         <div className="relative z-10 w-full max-w-xl">
 
-          {/* SAFE WHITE INVITATION LANDING CARD */}
-          {hasInvite ? (
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="w-full max-w-md mx-auto rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-2xl text-left space-y-6 text-zinc-900"
-            >
-              {/* Trust Badge */}
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
-                  Verified FinLit Activity
-                </span>
-              </div>
-
-              {/* Friendly, Clear Headline */}
-              <div className="space-y-2">
-                <h1 className="text-2xl font-bold tracking-tight text-zinc-900 leading-snug">
-                  {inviterName || 'A friend'} invited you to match vibes.
-                </h1>
-                <p className="text-sm text-zinc-600 leading-relaxed">
-                  To get your test link, you'll send a quick message to Fin, our verified AI mentor on WhatsApp.
-                </p>
-              </div>
-
-              {/* Transparent Safety Notice */}
-              <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/70 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800">
-                  <MessageCircle className="w-4 h-4 text-emerald-600" />
-                  <span>How it works:</span>
-                </div>
-                <p className="text-xs text-zinc-600 leading-relaxed">
-                  Tap below to open WhatsApp. <strong>Tap "Send" exactly as it is</strong> so Fin can connect your results and message you when your twin matches your vibe.
-                </p>
-              </div>
-
-              {/* Action Button */}
-              <div className="space-y-3 pt-1">
-                <Button
-                  onClick={() => {
-                    haptics.tap();
-                    sounds.confirm();
-                    const prefilled = encodeURIComponent(
-                      `Hi Fin! I saw ${inviterName || 'my friend'}'s vibe card. Send me the link ASAP! 🇿🇲`
-                    );
-                    window.open(`https://wa.me/260958213083?text=${prefilled}`, '_blank');
-                  }}
-                  className="w-full h-12 rounded-2xl bg-emerald-600 text-white font-semibold hover:bg-emerald-500 shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 text-sm transition-all"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>Message Fin on WhatsApp to Start ›</span>
-                </Button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    haptics.tap();
-                    setBypassInvite(true);
-                  }}
-                  className="w-full text-center text-xs text-zinc-400 hover:text-zinc-600 transition-colors py-1"
-                >
-                  Or take the test directly on this phone →
-                </button>
-              </div>
-            </motion.div>
-          ) : (
-           
           <AnimatePresence mode="wait">
 
             {/* STEP 1: WELCOME & PROFILE */}
@@ -457,34 +291,36 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-white/10 bg-[#0C1017]/95 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl font-sans"
+                className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl font-sans"
               >
                 <div className="space-y-3">
                   {/* Apple-Style Title Pill */}
-                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                    Let's Find Your Twin🤞🏽
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                    Who is your twin? 🤞🏽
                   </h1>
-                  <p className="text-sm text-zinc-300 leading-relaxed">
-                    Six fast Zambian scenarios and a music soundboard. Discover who in Zambia actually matches your vibe.
-                  </p>
+                  {inviterName && (
+                    <p className="text-sm font-semibold text-foreground">
+                      {inviterName} wants to know if you’re twins. Play to find out.
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-5 pt-1">
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-zinc-300 tracking-wider uppercase block">
-                      What should we call you?
+                    <label className="text-xs font-semibold text-muted-foreground tracking-wider uppercase block">
+                      Your first name
                     </label>
                     <Input
                       placeholder="e.g. Mwape, Chanda, Joseph"
                       value={nickname}
                       onChange={(e) => setNickname(e.target.value)}
-                      className="bg-black/50 border-white/15 text-white placeholder:text-zinc-500 h-11 rounded-xl text-sm focus:border-emerald-400"
+                      className="bg-card/90 border-border text-foreground placeholder:text-muted-foreground h-11 rounded-xl text-sm focus:border-primary/40"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-zinc-300 tracking-wider uppercase block">
-                      Town / City   *Don't stress if your town isnt here 😂*
+                    <label className="text-xs font-semibold text-muted-foreground tracking-wider uppercase block">
+                      Town
                     </label>
                     <div className="grid grid-cols-4 gap-2">
                       {CITIES.map((c) => (
@@ -495,10 +331,10 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                             haptics.tap();
                             setCity(c);
                           }}
-                          className={`py-2 px-1 text-xs font-medium rounded-xl border transition-all text-center ${
+                          className={`py-2 px-1 text-xs font-medium rounded-full border transition-all text-center ${
                             city === c
-                              ? 'bg-white/[0.15] border-white/30 text-white font-medium shadow-sm'
-                              : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white hover:bg-white/[0.06]'
+                              ? 'bg-muted border-border text-foreground font-medium shadow-sm'
+                              : 'bg-muted border-white/[0.08] text-muted-foreground hover:text-foreground hover:bg-muted'
                           }`}
                         >
                           {c}
@@ -507,30 +343,6 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <label className="text-xs font-semibold text-zinc-300 tracking-wider uppercase block">
-                      Age Bracket
-                    </label>
-                    <div className="grid grid-cols-4 gap-2">
-                      {AGES.map((a) => (
-                        <button
-                          key={a}
-                          type="button"
-                          onClick={() => {
-                            haptics.tap();
-                            setAgeBracket(a);
-                          }}
-                          className={`py-2 px-1 text-xs font-medium rounded-xl border transition-all text-center ${
-                            ageBracket === a
-                              ? 'bg-white/[0.15] border-white/30 text-white font-medium shadow-sm'
-                              : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white hover:bg-white/[0.06]'
-                          }`}
-                        >
-                          {a}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                 </div>
 
                 <Button
@@ -539,9 +351,9 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     sounds.confirm();
                     setStep(2);
                   }}
-                  className="w-full h-12 rounded-2xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 transition-all shadow-[0_0_20px_rgba(16,185,129,0.25)] flex items-center justify-center gap-2"
+                  className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-semibold hover:brightness-105 transition-all  flex items-center justify-center gap-2"
                 >
-                  <span>Begin Vibe Check</span>
+                  <span>Start</span>
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </motion.div>
@@ -554,17 +366,14 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xl text-zinc-900"
+                className="space-y-6 rounded-3xl border border-border bg-card/90 p-6 sm:p-8 shadow-xl text-foreground"
               >
                 <div className="space-y-2">
-                  <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
-                    [ 01 // SLANG & CODES ]
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Do you use the word "Eksay" in conversation?
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                    Do you say “Eksay”?
                   </h2>
-                  <p className="text-xs text-zinc-300">
-                    Be honest — how naturally does it fit into how you speak daily?
+                  <p className="text-xs text-muted-foreground">
+                    1 of 5
                   </p>
                 </div>
 
@@ -574,7 +383,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectScenario('eksay', opt.id, 3)}
-                      className="w-full p-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-emerald-500/10 hover:border-emerald-500/40 text-left transition-all text-sm text-zinc-200 hover:text-white"
+                      className="w-full p-4 rounded-2xl border border-border bg-muted hover:brightness-105 hover:border-primary/40 text-left transition-all text-sm text-muted-foreground hover:text-foreground"
                     >
                       {opt.label}
                     </button>
@@ -587,7 +396,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     haptics.tap();
                     setStep(1);
                   }}
-                  className="w-full py-2 text-xs text-zinc-400 hover:text-white transition-colors flex items-center justify-center gap-1"
+                  className="w-full py-2 text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center gap-1"
                 >
                   <ArrowLeft className="w-3 h-3" /> Back
                 </button>
@@ -601,32 +410,29 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xl text-zinc-900"
+                className="space-y-6 rounded-3xl border border-border bg-card/90 p-6 sm:p-8 shadow-xl text-foreground"
               >
                 <div className="space-y-2">
-                  <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
-                    [ 02 // SOCIAL VIBE ]
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Friday 21:15 text: "Pull up right now, we're at the spot."
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                    Friday night. A friend texts: “Come out now.” You’re already home.
                   </h2>
-                  <p className="text-xs text-zinc-300">
-                    You're already home in relaxed clothes. What is your actual reaction?
+                  <p className="text-xs text-muted-foreground">
+                    2 of 5
                   </p>
                 </div>
 
                 <div className="space-y-2.5 pt-2">
                   {[
-                    { id: 'outside', label: 'Already putting my shoes on — I cannot miss the moment' },
-                    { id: 'negotiate', label: 'Ask who is there first and decide if the energy is worth it' },
-                    { id: 'excuse', label: 'Draft a polite excuse — peace of mind is already locked in' },
-                    { id: 'ignore', label: 'Leave it on delivered until Saturday morning' }
+                    { id: 'outside', label: 'I’m on my way' },
+                    { id: 'negotiate', label: 'I ask who’s there first' },
+                    { id: 'excuse', label: 'I say no, politely' },
+                    { id: 'ignore', label: 'I reply tomorrow' }
                   ].map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectScenario('friday', opt.id, 4)}
-                      className="w-full p-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-emerald-500/10 hover:border-emerald-500/40 text-left transition-all text-sm text-zinc-200 hover:text-white"
+                      className="w-full p-4 rounded-2xl border border-border bg-muted hover:brightness-105 hover:border-primary/40 text-left transition-all text-sm text-muted-foreground hover:text-foreground"
                     >
                       {opt.label}
                     </button>
@@ -639,7 +445,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     haptics.tap();
                     setStep(2);
                   }}
-                  className="w-full py-2 text-xs text-zinc-400 hover:text-white transition-colors flex items-center justify-center gap-1"
+                  className="w-full py-2 text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center gap-1"
                 >
                   <ArrowLeft className="w-3 h-3" /> Back
                 </button>
@@ -653,32 +459,29 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xl text-zinc-900"
+                className="space-y-6 rounded-3xl border border-border bg-card/90 p-6 sm:p-8 shadow-xl text-foreground"
               >
                 <div className="space-y-2">
-                  <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
-                    [ 03 // MONEY INSTINCT ]
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Tuesday 14:00: "My guy, please toss me a K500, I'll send on Friday."
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                    Someone you know asks: “Lend me K500, I’ll pay Friday.”
                   </h2>
-                  <p className="text-xs text-zinc-300">
-                    An acquaintance you respect asks out of nowhere. How do you move?
+                  <p className="text-xs text-muted-foreground">
+                    3 of 5
                   </p>
                 </div>
 
                 <div className="space-y-2.5 pt-2">
                   {[
-                    { id: 'send_gift', label: 'Send it immediately, and mentally write it off as a gift' },
-                    { id: 'terms', label: 'Send it, but remind them on Friday morning without shame' },
-                    { id: 'excuse', label: 'Say money is tight right now *but you have money 🤦🏽‍♂️*' },
-                    { id: 'never_lend', label: 'Strict policy: I never lend money to friends or acquaintances' }
+                    { id: 'send_gift', label: 'I send it and treat it as a gift' },
+                    { id: 'terms', label: 'I send it and remind them Friday' },
+                    { id: 'excuse', label: 'I say I’m broke, but I’m not 🤦🏽‍♂️' },
+                    { id: 'never_lend', label: 'I never lend money' }
                   ].map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectScenario('loan', opt.id, 5)}
-                      className="w-full p-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-emerald-500/10 hover:border-emerald-500/40 text-left transition-all text-sm text-zinc-200 hover:text-white"
+                      className="w-full p-4 rounded-2xl border border-border bg-muted hover:brightness-105 hover:border-primary/40 text-left transition-all text-sm text-muted-foreground hover:text-foreground"
                     >
                       {opt.label}
                     </button>
@@ -691,7 +494,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     haptics.tap();
                     setStep(3);
                   }}
-                  className="w-full py-2 text-xs text-zinc-400 hover:text-white transition-colors flex items-center justify-center gap-1"
+                  className="w-full py-2 text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center gap-1"
                 >
                   <ArrowLeft className="w-3 h-3" /> Back
                 </button>
@@ -705,32 +508,29 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xl text-zinc-900"
+                className="space-y-6 rounded-3xl border border-border bg-card/90 p-6 sm:p-8 shadow-xl text-foreground"
               >
                 <div className="space-y-2">
-                  <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
-                    [ 04 // REFLEX ]
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Suddenly a 2 Pin lands in your Mobile Money!
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                    Surprise: a 2 Pin lands in your mobile money!
                   </h2>
-                  <p className="text-xs text-zinc-300">
-                    Completely unexpected cash with no obligations attached.
+                  <p className="text-xs text-muted-foreground">
+                    4 of 5
                   </p>
                 </div>
 
                 <div className="space-y-2.5 pt-2">
                   {[
-                    { id: 'hide', label: 'Transfer it into savings immediately before anyone asks' },
-                    { id: 'treat', label: 'Take myself out for a quality dinner or order that pending item' },
-                    { id: 'invest', label: 'Put it toward an asset, skill, or practical project' },
-                    { id: 'share', label: 'Treat my circle or buy drinks for the people around me' }
+                    { id: 'hide', label: 'Save it' },
+                    { id: 'treat', label: 'Treat myself' },
+                    { id: 'invest', label: 'Put it into a skill or project' },
+                    { id: 'share', label: 'Treat my friends' }
                   ].map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectScenario('windfall', opt.id, 6)}
-                      className="w-full p-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-emerald-500/10 hover:border-emerald-500/40 text-left transition-all text-sm text-zinc-200 hover:text-white"
+                      className="w-full p-4 rounded-2xl border border-border bg-muted hover:brightness-105 hover:border-primary/40 text-left transition-all text-sm text-muted-foreground hover:text-foreground"
                     >
                       {opt.label}
                     </button>
@@ -743,7 +543,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     haptics.tap();
                     setStep(4);
                   }}
-                  className="w-full py-2 text-xs text-zinc-400 hover:text-white transition-colors flex items-center justify-center gap-1"
+                  className="w-full py-2 text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center gap-1"
                 >
                   <ArrowLeft className="w-3 h-3" /> Back
                 </button>
@@ -757,32 +557,29 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xl text-zinc-900"
+                className="space-y-6 rounded-3xl border border-border bg-card/90 p-6 sm:p-8 shadow-xl text-foreground"
               >
                 <div className="space-y-2">
-                  <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
-                    [ 05 // ENERGY RECOVERY ]
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Sunday 18:00: What are you doing?
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                    Sunday evening. What are you doing?
                   </h2>
-                  <p className="text-xs text-zinc-300">
-                    The week is restarting tomorrow morning. How do you recharge?
+                  <p className="text-xs text-muted-foreground">
+                    5 of 5
                   </p>
                 </div>
 
                 <div className="space-y-2.5 pt-2">
                   {[
-                    { id: 'solitude', label: 'Complete silence, phone face-down, alone with thoughts' },
-                    { id: 'deep_talk', label: 'A 2-hour phone call with the one person who truly understands me' },
-                    { id: 'planning', label: 'Strict calendar review, setting priorities for Monday morning' },
-                    { id: 'vibes', label: 'Blasting a playlist in my earphones while organizing my space' }
+                    { id: 'solitude', label: 'Quiet time alone' },
+                    { id: 'deep_talk', label: 'A long call with someone close' },
+                    { id: 'planning', label: 'Planning my week' },
+                    { id: 'vibes', label: 'Music on, tidying up' }
                   ].map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectScenario('sunday', opt.id, 7)}
-                      className="w-full p-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-emerald-500/10 hover:border-emerald-500/40 text-left transition-all text-sm text-zinc-200 hover:text-white"
+                      className="w-full p-4 rounded-2xl border border-border bg-muted hover:brightness-105 hover:border-primary/40 text-left transition-all text-sm text-muted-foreground hover:text-foreground"
                     >
                       {opt.label}
                     </button>
@@ -795,7 +592,7 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                     haptics.tap();
                     setStep(5);
                   }}
-                  className="w-full py-2 text-xs text-zinc-400 hover:text-white transition-colors flex items-center justify-center gap-1"
+                  className="w-full py-2 text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center gap-1"
                 >
                   <ArrowLeft className="w-3 h-3" /> Back
                 </button>
@@ -809,24 +606,21 @@ See if our vibes match: https://finlit-zm.org/twin?ref=${cleanRef}`;
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blur-2xl p-5 sm:p-8 shadow-xl"
+className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2xl p-5 sm:p-8 shadow-xl"
 >
                 {/* Header & Guidance */}
                                 <div className="space-y-2">
-                  <span className="text-[11px] font-bold tracking-wider text-emerald-700 uppercase">
-                    [ 06 // SONIC RADAR ]
-                  </span>
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
-                      Music & Vibe Check
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                      Music (optional)
                     </h2>
                     <div className={`px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 ${
                       isMinRated 
-                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800' 
-                        : 'bg-zinc-100 border-zinc-200 text-zinc-600'
+                        ? 'bg-primary/10 border-primary/40 text-foreground' 
+                        : 'bg-muted border-border text-muted-foreground'
                     }`}>
-                      {isMinRated && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
-                      <span>{ratedCount} / 3 rated</span>
+                      {isMinRated && <CheckCircle2 className="w-3.5 h-3.5 text-foreground" />}
+                      <span>{ratedCount} rated</span>
                     </div>
                   </div>
                 </div>
@@ -836,19 +630,18 @@ className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blu
                   onClick={() => {
                     haptics.success();
                     sounds.confirm();
-                    setStep(8);
+                    setStep(9);
                   }}
-                  disabled={!isMinRated}
-                  className={`w-full h-12 rounded-2xl font-semibold transition-all shadow-md ${
+                                    className={`w-full h-12 rounded-2xl font-semibold transition-all shadow-md ${
                     isMinRated
-                      ? 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-emerald-600/20'
-                      : 'bg-zinc-100 text-zinc-400 cursor-not-allowed border border-zinc-200'
+                      ? 'bg-primary text-primary-foreground hover:brightness-105 shadow-primary/20'
+                      : 'bg-primary text-primary-foreground hover:brightness-105'
                   }`}
                 >
                   {isMinRated ? (
-                    <>Lock In Vibe Profile ({ratedCount} Rated) <ArrowRight className="w-4 h-4 ml-1.5" /></>
+                    <>See my word <ArrowRight className="w-4 h-4 ml-1.5" /></>
                   ) : (
-                    `Rate ${3 - ratedCount} more track${3 - ratedCount === 1 ? '' : 's'} to match your vibe`
+                    <>Skip music and see my word</>
                   )}
                 </Button>
 
@@ -861,34 +654,34 @@ className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blu
                       animate={{ opacity: 1, height: 'auto', scale: 1 }}
                       exit={{ opacity: 0, height: 0, scale: 0.98 }}
                       transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                      className="rounded-2xl border border-emerald-500/40 bg-[#0C1017]/95 p-4 sm:p-5 shadow-2xl relative overflow-hidden"
+                      className="rounded-2xl border border-primary/40 bg-card/90 p-4 sm:p-5 shadow-2xl relative overflow-hidden"
                     >
                       <div className="flex items-center justify-between mb-3">
                         <div className="pr-4">
-                          <span className="text-[10px] text-emerald-400 uppercase tracking-wider block mb-0.5">
+                          <span className="text-[10px] text-foreground uppercase tracking-wider block mb-0.5">
                             Now Previewing
                           </span>
-                          <h3 className="text-base font-bold text-white tracking-tight leading-snug">
+                          <h3 className="text-base font-bold text-foreground tracking-tight leading-snug">
                             {activeTrack.track}
                           </h3>
-                          <p className="text-xs text-zinc-300">
-                            {activeTrack.artist} • <span className="text-zinc-400">{activeTrack.genre}</span>
+                          <p className="text-xs text-muted-foreground">
+                            {activeTrack.artist} • <span className="text-muted-foreground">{activeTrack.genre}</span>
                           </p>
                         </div>
 
                         <button
                           type="button"
                           onClick={() => setSelectedTrackId(null)}
-                          className="p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
+                          className="p-1.5 rounded-full bg-muted hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                         >
                           <X className="w-4 h-4" />
                         </button>
                       </div>
 
                       {/* Official Spotify 30-second preview embed */}
-                      <div className="rounded-xl overflow-hidden border border-white/10 bg-black/60 shadow-md">
+                      <div className="rounded-xl overflow-hidden border border-border bg-card/90 shadow-md">
                         <iframe
-                          src={`https://open.spotify.com/embed/track/${activeTrack.spotifyId}?utm_source=generator&theme=0`}
+                          src={`https://open.spotify.com/embed/track/${activeTrack.spotifyId}?utm_source=generator`}
                           width="100%"
                           height="152"
                           frameBorder="0"
@@ -899,20 +692,20 @@ className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blu
                       </div>
 
                       {/* Clean Explicit Note */}
-                      <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-zinc-400 px-1">
-                        <Info className="w-3.5 h-3.5 text-zinc-500 flex-shrink-0" />
-                        <span>Explicit songs (songs with insults) won't be able to play preview, but you can still rate them.</span>
+                      <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-muted-foreground px-1">
+                        <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
+                        <span>Some songs have no preview. You can still rate them.</span>
                       </div>
 
                       {/* Tactical Reaction Segmented Controller */}
-                      <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-white/10">
+                      <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-border">
                         <button
                           type="button"
                           onClick={() => handleRate('pass', activeTrack.id)}
-                          className={`py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all ${
+                          className={`py-2.5 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all ${
                             ratings[activeTrack.id] === 'pass'
-                              ? 'bg-zinc-700/80 border-zinc-500 text-white shadow-inner'
-                              : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:bg-white/[0.08] hover:text-white'
+                              ? 'bg-muted border-border text-foreground shadow-inner'
+                              : 'bg-muted border-border text-muted-foreground hover:bg-muted hover:text-foreground'
                           }`}
                         >
                           <SkipForward className="w-3.5 h-3.5" />
@@ -922,27 +715,27 @@ className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blu
                         <button
                           type="button"
                           onClick={() => handleRate('vibe', activeTrack.id)}
-                          className={`py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all ${
+                          className={`py-2.5 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all ${
                             ratings[activeTrack.id] === 'vibe'
-                              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-inner'
-                              : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:bg-white/[0.08] hover:text-white'
+                              ? 'bg-primary/20 border-primary/40 text-foreground shadow-inner'
+                              : 'bg-muted border-border text-muted-foreground hover:bg-muted hover:text-foreground'
                           }`}
                         >
                           <Headphones className="w-3.5 h-3.5" />
-                          <span>I can vibe to this</span>
+                          <span>I like it</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleRate('repeat', activeTrack.id)}
-                          className={`py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all ${
+                          className={`py-2.5 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all ${
                             ratings[activeTrack.id] === 'repeat'
-                              ? 'bg-emerald-500 border-emerald-400 text-black shadow-lg font-bold'
-                              : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:bg-white/[0.08] hover:text-white'
+                              ? 'bg-primary border-primary/40 text-primary-foreground shadow-lg font-bold'
+                              : 'bg-muted border-border text-muted-foreground hover:bg-muted hover:text-foreground'
                           }`}
                         >
                           <Flame className="w-3.5 h-3.5" />
-                          <span>On Repeat</span>
+                          <span>Love it</span>
                         </button>
                       </div>
                     </motion.div>
@@ -965,20 +758,20 @@ className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blu
                         }}
                         className={`p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 ${
                           isSelected
-                            ? 'border-emerald-400 bg-emerald-500/10 shadow-md ring-1 ring-emerald-400/50'
-                            : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/20'
+                            ? 'border-primary/40 bg-primary/10 shadow-md ring-1 ring-primary/40'
+                            : 'border-border bg-muted hover:bg-muted hover:border-border'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-white truncate block">
+                            <span className="text-xs font-bold text-foreground truncate block">
                               {track.track}
                             </span>
                           </div>
-                          <p className="text-[11px] text-zinc-400 truncate mt-0.5">
+                          <p className="text-[11px] text-muted-foreground truncate mt-0.5">
                             {track.artist}
                           </p>
-                          <span className="inline-block mt-1 text-[9px] px-1.5 py-0.2 rounded-md bg-white/[0.05] text-zinc-300 border border-white/5">
+                          <span className="inline-block mt-1 text-[9px] px-1.5 py-0.2 rounded-md bg-muted text-muted-foreground border border-border">
                             {track.genre}
                           </span>
                         </div>
@@ -986,22 +779,22 @@ className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blu
                         {/* Status / Rating Badge */}
                         <div className="flex-shrink-0">
                           {rating === 'repeat' && (
-                            <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-emerald-500 text-black flex items-center gap-1 shadow-sm">
+                            <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-primary text-primary-foreground flex items-center gap-1 shadow-sm">
                               <Flame className="w-3 h-3" /> Repeat
                             </span>
                           )}
                           {rating === 'vibe' && (
-                            <span className="text-[10px] font-medium px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
+                            <span className="text-[10px] font-medium px-2 py-1 rounded-full bg-primary/20 text-foreground border border-primary/40 flex items-center gap-1">
                               <Headphones className="w-3 h-3" /> Vibe
                             </span>
                           )}
                           {rating === 'pass' && (
-                            <span className="text-[10px] font-medium px-2 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700">
+                            <span className="text-[10px] font-medium px-2 py-1 rounded-full bg-zinc-800 text-muted-foreground border border-border">
                               Passed
                             </span>
                           )}
                           {!rating && (
-                            <span className="text-[10px] font-medium px-2 py-1 rounded-full bg-white/[0.04] text-zinc-400 border border-white/10">
+                            <span className="text-[10px] font-medium px-2 py-1 rounded-full bg-muted text-muted-foreground border border-border">
                               Preview ›
                             </span>
                           )}
@@ -1012,26 +805,26 @@ className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blu
                 </div>
 
                 {/* Collapsible "Paste Your Own Spotify Song" Drawer */}
-                <div className="pt-2 border-t border-white/10">
+                <div className="pt-2 border-t border-border">
                   {!showCustomInput ? (
                     <button
                       type="button"
                       onClick={() => setShowCustomInput(true)}
-                      className="text-xs text-zinc-400 hover:text-emerald-400 transition-colors flex items-center gap-1.5 py-1"
+                      className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5 py-1"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Can't find your sound? Paste a Spotify track link</span>
                     </button>
                   ) : (
-                    <div className="p-3.5 rounded-2xl border border-white/10 bg-[#0C1017] space-y-3">
+                    <div className="p-3.5 rounded-2xl border border-border bg-card/90 space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white">
+                        <span className="text-xs font-semibold text-foreground">
                           Paste Spotify Song Link
                         </span>
                         <button
                           type="button"
                           onClick={() => setShowCustomInput(false)}
-                          className="text-zinc-400 hover:text-white"
+                          className="text-muted-foreground hover:text-foreground"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -1042,12 +835,12 @@ className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blu
                           placeholder="https://open.spotify.com/track/..."
                           value={customLink}
                           onChange={(e) => setCustomLink(e.target.value)}
-                          className="bg-black/50 border-white/15 text-white text-xs h-9 rounded-xl"
+                          className="bg-card/90 border-border text-foreground text-xs h-9 rounded-xl"
                         />
                         <Button
                           onClick={handleParseSpotifyLink}
                           size="sm"
-                          className="h-9 bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-semibold rounded-xl"
+                          className="h-9 bg-primary hover:brightness-105 text-primary-foreground text-xs font-semibold rounded-full"
                         >
                           Load
                         </Button>
@@ -1056,13 +849,13 @@ className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blu
                       {customTrackId && (
                         <div className="space-y-2 pt-1">
                           <iframe
-                            src={`https://open.spotify.com/embed/track/${customTrackId}?utm_source=generator&theme=0`}
+                            src={`https://open.spotify.com/embed/track/${customTrackId}?utm_source=generator`}
                             width="100%"
                             height="80"
                             frameBorder="0"
                             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                             loading="lazy"
-                            className="rounded-xl border border-white/10"
+                            className="rounded-xl border border-border"
                             title="Custom Track"
                           />
                           <div className="flex gap-2 pt-1">
@@ -1070,16 +863,16 @@ className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blu
                               onClick={() => handleAddCustomTrackRating('vibe')}
                               size="sm"
                               variant="outline"
-                              className="flex-1 h-8 text-xs border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10"
+                              className="flex-1 h-8 text-xs border-primary/40 text-foreground hover:brightness-105"
                             >
                               Add as Vibe
                             </Button>
                             <Button
                               onClick={() => handleAddCustomTrackRating('repeat')}
                               size="sm"
-                              className="flex-1 h-8 text-xs bg-emerald-500 hover:bg-emerald-400 text-black font-semibold"
+                              className="flex-1 h-8 text-xs bg-primary hover:brightness-105 text-primary-foreground font-semibold"
                             >
-                              Add as Repeat 🔥
+                              Add as Love it 🔥
                             </Button>
                           </div>
                         </div>
@@ -1097,7 +890,7 @@ className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blu
                       haptics.tap();
                       setStep(6);
                     }}
-                    className="w-full py-2 text-xs text-zinc-400 hover:text-white transition-colors flex items-center justify-center gap-1"
+                    className="w-full py-2 text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center gap-1"
                   >
                     <ArrowLeft className="w-3 h-3" /> Back to Scenarios
                   </button>
@@ -1106,213 +899,39 @@ className="space-y-6 rounded-3xl border border-zinc-200 bg-white/95 backdrop-blu
               </motion.div>
             )}
 
-            {/* STEP 8: WHATSAPP DELIVERY STEP */}
-            {step === 8 && (
-              <motion.div
-                key="step8"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 shadow-xl text-zinc-900"
-              >
-                <div className="space-y-2">
-                  <span className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
-                    [ 07 // DELIVERY & VIBE TWIN RADAR ]
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Where should Fin send your vibe card?
-                  </h2>
-                  <p className="text-sm text-zinc-300 leading-relaxed">
-                    Our WhatsApp mentor (Fin) will send you your official 9:16 card and alert you whenever someone in Zambia matches your vibe.
-                  </p>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs text-zinc-300 uppercase tracking-wider block">
-                      WhatsApp Phone Number
-                    </label>
-                    <Input
-                      placeholder="097... or 096... or 095..."
-                      value={whatsappPhone}
-                      onChange={(e) => setWhatsappPhone(e.target.value)}
-                      className="bg-black/50 border-white/15 text-white placeholder:text-zinc-500 h-11 rounded-xl"
-                    />
-                  </div>
-
-                  <label className="flex items-start gap-3 cursor-pointer p-3 rounded-xl border border-white/10 bg-white/[0.02]">
-                    <input
-                      type="checkbox"
-                      checked={allowContact}
-                      onChange={(e) => setAllowContact(e.target.checked)}
-                      className="mt-1 rounded bg-zinc-800 border-zinc-700 text-emerald-500 focus:ring-emerald-500"
-                    />
-                    <span className="text-xs text-zinc-300 leading-relaxed">
-                      Allow Fin to notify me on WhatsApp when an 85%+ kindred vibe match is found in Zambia.
-                    </span>
-                  </label>
-                </div>
-
-                <div className="space-y-3 pt-2">
-                  <Button
-                    onClick={handleNotifyFin}
-                    className="w-full h-12 rounded-2xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 transition-all shadow-[0_0_20px_rgba(16,185,129,0.25)] flex items-center justify-center gap-2"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Open WhatsApp & Receive Card from Fin ›</span>
-                  </Button>
-
-                  <p className="text-[11px] text-center text-zinc-400">
-                    Takes you to WhatsApp with Fin (+260 958 213 083) to send your result.
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      haptics.tap();
-                      setStep(9);
-                    }}
-                    className="w-full text-center text-xs text-zinc-400 hover:text-white transition-colors py-1"
-                  >
-                    Skip WhatsApp and view my card directly →
-                  </button>
-                </div>
-              </motion.div>
-            )}
-
             {/* STEP 9: REVEAL & SHARE CARD */}
             {step === 9 && (
-              <motion.div
-                key="step9"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="space-y-6 rounded-3xl border border-emerald-500/30 bg-[#0C1017]/95 backdrop-blur-2xl p-6 sm:p-8 shadow-[0_0_30px_rgba(16,185,129,0.1)] text-center"
-              >
-                <div className="space-y-2">
-                  <span className="text-[11px] font-bold tracking-widest text-emerald-400 uppercase">
-                    2026 ZAMBIA VIBE TWIN INDEX
-                  </span>
-                  <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white uppercase">
-                    {matchedWord.word}
-                  </h2>
-                  <p className="text-xs text-zinc-400">
-                    {matchedWord.phonetic} • {matchedWord.partOfSpeech}
+              <motion.div key="step9" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                className="space-y-4 rounded-3xl border border-border bg-card/90 backdrop-blur-xl p-6 sm:p-8 shadow-xl text-center">
+                <h2 className="text-3xl font-semibold text-foreground">{matchedWord.word}</h2>
+                <p className="text-sm text-muted-foreground">{matchedWord.definition}</p>
+                {matches !== null && (
+                  <p className="text-lg font-semibold text-foreground">
+                    You and {inviterName || 'your friend'}: {matches * 20}% match
                   </p>
-                  <p className="text-sm text-zinc-300 italic max-w-md mx-auto pt-1">
-                    "{matchedWord.definition}"
-                  </p>
+                )}
+                <Button onClick={findTwins} className="w-full h-12 rounded-full bg-primary text-primary-foreground hover:brightness-105">
+                  Find your twins
+                </Button>
+                <Button onClick={handleShareStatus} variant="outline" className="w-full h-12 rounded-full border-border bg-card/90 text-foreground">Share to WhatsApp</Button>
+                <div className="flex justify-center gap-6 text-sm text-foreground">
+                  <button type="button" onClick={copyLink}>{copied ? 'Link copied' : 'Copy link'}</button>
+                  <button type="button" onClick={handleDownloadCard}>Save picture</button>
                 </div>
-
-                {/* Trait Tags */}
-                <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
-                  {matchedWord.traits.map((t) => (
-                    <span
-                      key={t}
-                      className="text-[10px] px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-zinc-300"
-                    >
-                      #{t}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Status Rhyme Caption Box */}
-                <div className="rounded-2xl border border-white/10 bg-black/50 p-4 text-left space-y-2 relative group">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-zinc-400 uppercase">
-                      Suggested Status Caption
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleCopyCaption}
-                      className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors"
-                    >
-                      {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copied ? 'Copied' : 'Copy'}</span>
-                    </button>
-                  </div>
-                  <pre className="text-xs text-white/90 whitespace-pre-wrap leading-relaxed select-all">
-                    {shareCaption}
-                  </pre>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="grid grid-cols-2 gap-3 pt-2">
-                  <Button
-                    onClick={handleDownloadCard}
-                    variant="outline"
-                    className="h-11 rounded-xl border-white/15 bg-white/[0.03] text-white hover:bg-white/[0.08] text-xs font-medium flex items-center justify-center gap-1.5"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Save 9:16 Photo</span>
-                  </Button>
-
-                  <Button
-                    onClick={handleShareStatus}
-                    className="h-11 rounded-xl bg-emerald-500 text-black hover:bg-emerald-400 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-lg"
-                  >
-                    <Share2 className="w-3.5 h-3.5" />
-                    <span>Post to Status</span>
-                  </Button>
-                </div>
-
-                               {/* FinLit Connection Bridge */}
-                <div className="mt-8 p-5 rounded-2xl border border-emerald-100 bg-emerald-50/50 text-left space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <BookOpen className="w-4 h-4 text-emerald-700" />
-                      <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
-                        Tailored for {matchedWord.word}
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-bold text-emerald-800 bg-white border border-emerald-200 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                      Open Starter Lesson
-                    </span>
-                  </div>
-                  <div>
-                    <h3 className="text-sm sm:text-base font-bold text-zinc-900">
-                      How does a {matchedWord.word} handle real money in Lusaka?
-                    </h3>
-                    <p className="text-xs text-zinc-600 leading-relaxed pt-1">
-                      See how your instincts line up in everyday money decisions. Your first practical lesson is open whenever you're ready to explore.
-                    </p>
-                    <p className="text-[11px] text-zinc-500 italic pt-1">
-                      Open to everyone · No account or payment needed to begin.
-                    </p>
-                  </div>
-                  <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
-                    <Button
-                      onClick={() => navigate('/diagnostic')}
-                      className="h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex-1 shadow-sm"
-                    >
-                      <span>Start First Lesson →</span>
-                    </Button>
-                    <Button
-                      onClick={() => navigate('/skills')}
-                      variant="outline"
-                      className="h-11 rounded-xl border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50 text-xs font-medium flex-1"
-                    >
-                      Explore Skills Hub
-                    </Button>
-                  </div>
-                </div>          
               </motion.div>
             )}
           </AnimatePresence>
-        )}
 
         {/* Offscreen High-Res 9:16 Canvas Poster (Pre-mounted for instant export on Step 8 & 9) */}
         <FrequencyCardCanvas
           ref={cardRef}
           nickname={nickname.trim() || 'Learner'}
           city={city || 'Lusaka'}
+          shareUrl={shareUrl}
+          moneyLines={moneyLines(answers)}
           ageBracket={ageBracket || '21-25'}
           word={matchedWord}
-          soundSnippet={
-            Object.entries(ratings).find(([, r]) => r === 'repeat')?.[0]?.replace('custom-', '') ||
-            Object.entries(ratings).find(([, r]) => r === 'vibe')?.[0]?.replace('custom-', '') ||
-            'Acoustic / Soul'
-          }
+          soundSnippet={soundSnippet}
         />
       </div>
       </div>

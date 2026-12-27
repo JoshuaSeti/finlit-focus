@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AboutYou } from '@/components/AboutYou';
+import { TwinRequests } from '@/components/twin/TwinRequests';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { WhatsAppReminderPopup } from '@/components/learning/WhatsAppReminderBanner';
@@ -177,6 +179,7 @@ export default function ModulesList() {
   const [scores, setScores] = useState<Scores | null>(null);
   const navigate = useNavigate();
   const [userName, setUserName] = useState<string>('');
+  useEffect(() => { if (user) (supabase as any).rpc('ping_activity').then(() => {}); }, [user]);
   const [gender, setGender] = useState<Gender>(null);
   const [greetingTone, setGreetingTone] = useState<GreetingTone>('friendly');
   const [expandedPhases, setExpandedPhases] = useState<Record<string, boolean>>({});
@@ -369,6 +372,8 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   return (
     <Layout>
+      {user && <TwinRequests />}
+      {user && <AboutYou userId={user.id} />}
       {/* Editorial Header */}
       <section className="border-b border-border bg-gradient-to-b from-card via-background to-background">
         <div className="container mx-auto px-4 pt-10 pb-8 max-w-6xl">

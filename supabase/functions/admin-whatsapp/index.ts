@@ -130,6 +130,8 @@ Deno.serve(async (req) => {
       try {
         const id = await waSend({ to: contact.phone, type: 'text', text: { body: text.data, preview_url: true } });
         await db.from('whatsapp_outbound').insert({ phone: contact.phone, wa_message_id: id ?? null, kind: 'admin_text', body: text.data, sent_by: callerId });
+        // A team reply pauses Fin until the chat goes quiet.
+        if (!raw?.nudge) await db.from('whatsapp_contacts').update({ human_since: new Date().toISOString() }).eq('phone', contact.phone).is('human_since', null);
         return json({ ok: true });
       } catch (e) {
         await db.from('whatsapp_outbound').insert({ phone: contact.phone, kind: 'admin_text', body: text.data, sent_by: callerId, error: (e as Error).message });

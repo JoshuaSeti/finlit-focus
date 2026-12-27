@@ -1,3 +1,4 @@
+import { ShareProfileCard } from './ShareProfileCard';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, MessageCircle, Copy, Check} from 'lucide-react';
@@ -41,7 +42,7 @@ export function FriendsCircle({ userId }: { userId: string }) {
 
   const copyInviteLink = () => {
     if (!me) return;
-    const url = `${window.location.origin}/signup?ref=${me.id}`;
+    const url = `${window.location.origin}/login?ref=${me.id}`;
     navigator.clipboard.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -49,6 +50,7 @@ export function FriendsCircle({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-4">
+      {me && <ShareProfileCard profileId={me.id} />}
       {/* Sleek, Dismissible Showcase Banner if not yet joined */}
       {me && !me.show_publicly && (
         <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-2">

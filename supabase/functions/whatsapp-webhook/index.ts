@@ -137,6 +137,12 @@ const HOLDING_MESSAGES = [
 ];
 
 async function handleFinQuery(db: any, phone: string, question: string) {
+  const { data: consent } = await db.from('whatsapp_contacts').select('privacy_accepted_at').eq('phone', phone).maybeSingle();
+  if (!consent?.privacy_accepted_at) {
+    await sendInteractiveButtons(phone, 'Before we chat: we save your messages to answer you and improve FinLit. Read more: https://finlit-zm.org/privacy',
+      [{ id: 'PRIVACY_YES', title: 'I agree' }, { id: 'TALK_HUMAN', title: 'Talk to a person' }]);
+    return;
+  }
   const { data: contact } = await db
     .from('whatsapp_contacts')
     .select('user_id')
@@ -195,6 +201,7 @@ async function handleFinQuery(db: any, phone: string, question: string) {
       const btns = res.usage?.tier === 'free'
         ? [{ id: 'BTN_UPGRADE', title: 'Unlock Access 🚀' }, { id: 'BTN_LESSONS', title: 'My Lessons 📚' }]
         : [{ id: 'BTN_LESSONS', title: 'My Lessons 📚' }];
+      btns.push({ id: 'TALK_HUMAN', title: 'Talk to a person' });
       await sendWithButtonFallback(db, phone, 'fin_limit', res.reply, btns);
       return;
     }
@@ -212,7 +219,7 @@ async function handleFinQuery(db: any, phone: string, question: string) {
       phone,
       res.ok ? 'fin_reply' : 'fin_error',
       body,
-      [{ id: 'BTN_ASK_MORE', title: 'Ask Another 💬' }, { id: 'BTN_LESSONS', title: 'Go to Lessons 📚' }]
+      [{ id: 'BTN_ASK_MORE', title: 'Ask Another 💬' }, { id: 'BTN_LESSONS', title: 'Go to Lessons 📚' }, { id: 'TALK_HUMAN', title: 'Talk to a person' }]
     );
   } finally {
     finished = true;
@@ -225,6 +232,19 @@ const START_REPLIES = ["Let's go. 💪", 'Good choice. Your lesson is one tap aw
 const UNLOCK_REPLIES = ['Great. Unlocking takes about a minute with mobile money.', 'Here you go. K20 a month opens every lesson.', 'Good call. Tap below to unlock FinLit.'];
 const LATER_REPLIES = ["No stress. I'll check in tomorrow. 👋", 'All good. Tomorrow then.', "Okay. Rest up, and we'll try again tomorrow."];
 const TOMORROW_REPLIES = ['See you tomorrow. 💪', 'Tomorrow it is. 🙌', 'Nice work. Same time tomorrow.'];
+
+async function alertTeam(who: string, phone: string) {
+  const to = Deno.env.get('ADMIN_ALERT_PHONE') ?? '260965098112';
+  try {
+    await sendCtaUrlButton(to, `${who} (+${phone}) wants to speak to a FinLit team member.`, 'Open admin', 'https://finlit-zm.org/admin');
+  } catch (e) {
+    // Outside your own 24-hour window only an approved template gets through.
+    const template = Deno.env.get('WHATSAPP_ALERT_TEMPLATE');
+    if (!template) return console.error('team alert not delivered', e);
+    await waPost({ messaging_product: 'whatsapp', to, type: 'template', template: { name: template, language: { code: 'en' } } })
+      .catch((err: unknown) => console.error('team alert template failed', err));
+  }
+}
 
 async function handleInbound(db: any, m: any, name: string | null) {
   const phone = String(m.from ?? '').replace(/\D/g, '');
@@ -279,6 +299,55 @@ async function handleInbound(db: any, m: any, name: string | null) {
     { phone, ...(name ? { name } : {}), last_inbound_at: now, updated_at: now },
     { onConflict: 'phone', ignoreDuplicates: false }
   );
+
+  // Link this number to the account that created the code (sent from the same number, not expired).
+  const ref = text.match(/\[Ref:\s*(FL-[A-Z0-9]{8})\]/i)?.[1]?.toUpperCase();
+  if (ref) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ref));
+    const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    const { data: token } = await db.from('whatsapp_link_tokens').select('user_id')
+      .eq('token_hash', hash).eq('expected_phone', phone).gt('expires_at', now).maybeSingle();
+    if (token) {
+      await db.from('whatsapp_contacts').update({ user_id: null }).eq('user_id', token.user_id).neq('phone', phone);
+      const { error } = await db.from('whatsapp_contacts').update({ user_id: token.user_id, updated_at: now }).eq('phone', phone);
+      if (!error) await db.from('whatsapp_link_tokens').delete().eq('token_hash', hash);
+    }
+  }
+
+  // Human handoff: while a team member is chatting, Fin stays quiet (STOP still works).
+  const isStop = payload === 'STOP_REMINDERS' || /^(stop|unsubscribe|cancel|end|quit)\W*$/i.test(text);
+  if (!isStop) {
+    const { data: h } = await db.from('whatsapp_contacts').select('human_since').eq('phone', phone).maybeSingle();
+    if (h?.human_since) return;
+    if (payload === 'TALK_HUMAN' || /\b(real person|human|team member|(talk|speak|chat) (to|with) (a person|someone|the team|finlit))\b/i.test(text)) {
+      await db.from('whatsapp_contacts').update({ human_since: now }).eq('phone', phone);
+      const reply = "Got it. I've asked a FinLit team member to join this chat. I'll stay quiet while you talk.";
+      const waId = await sendText(phone, reply);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'handoff', body: reply });
+      await alertTeam(name ?? 'Someone', phone);
+      return;
+    }
+    // A thumbs up or down rates Fin's latest answer to this learner.
+    if (/^(👍|👎)/u.test(text)) {
+      const { data: c } = await db.from('whatsapp_contacts').select('user_id').eq('phone', phone).maybeSingle();
+      const { data: last } = c?.user_id ? await db.from('fin_messages').select('id').eq('user_id', c.user_id).eq('channel', 'whatsapp')
+        .eq('role', 'assistant').order('created_at', { ascending: false }).limit(1).maybeSingle() : { data: null };
+      if (last) {
+        await db.from('fin_messages').update({ rating: text.startsWith('👍') ? 1 : -1 }).eq('id', last.id);
+        await sendText(phone, 'Thanks, that helps me improve.');
+        return;
+      }
+    }
+    if (payload === 'PRIVACY_YES') {
+      await db.from('whatsapp_contacts').update({ privacy_accepted_at: now }).eq('phone', phone);
+      await sendText(phone, 'Thank you. Now send me your question. 💸');
+      return;
+    }
+    if (payload === 'STAY_ACTIVE') {
+      await sendText(phone, "Yum, thank you! 😋 I'm full for another 24 hours.");
+      return;
+    }
+  }
 
   if (payload === 'START_NOW' || payload === 'UNLOCK_NOW') {
     const unlock = payload === 'UNLOCK_NOW';
@@ -367,15 +436,8 @@ async function handleInbound(db: any, m: any, name: string | null) {
     const rawInviter = inviterMatch ? inviterMatch[1].trim() : '';
     const inviterDisplay = rawInviter ? rawInviter.charAt(0).toUpperCase() + rawInviter.slice(1) : 'your friend';
 
-    await db.from('whatsapp_contacts').upsert({
-      phone,
-      opted_out_at: null,
-      confirmed_at: now,
-      remind_learning: true,
-    }, { onConflict: 'phone' });
-
     const testUrl = `https://finlit-zm.org/twin?ref=${encodeURIComponent(rawInviter.toLowerCase())}&ready=1`;
-    const replyBody = `Hi! 👋 Welcome to FinLit.\n\nReady to see if your vibe matches with ${inviterDisplay}? 🇿🇲\n\nTake our quick 60-second test to unlock your vibe word and see your match score. Tap below to start:`;
+    const replyBody = `Hi! 👋 Welcome to FinLit.\n\nReady to see if your vibe matches with ${inviterDisplay}? 🇿🇲\n\nTake our quick 60-second test to unlock your vibe word. Tap below to start:`;
 
     try {
       const waId = await sendCtaUrlButton(phone, replyBody, 'Take Vibe Test 🎯', testUrl);
@@ -394,18 +456,15 @@ async function handleInbound(db: any, m: any, name: string | null) {
     const cardUrlMatch = text.match(/\[Card:\s*(https:\/\/[^\]]+)\]/i);
     const cardUrl = cardUrlMatch ? cardUrlMatch[1].trim() : null;
 
-    // 1. Confirm phone and activate learning reminders
-    await db.from('whatsapp_contacts').upsert({
-      phone,
-      opted_out_at: null,
-      confirmed_at: now,
-      remind_learning: true,
-    }, { onConflict: 'phone' });
-
     const baseNick = nick.toLowerCase().replace(/[^a-z0-9]/g, '') || 'friend';
-    const shareCaption = `Did you know that today is national twins day? 🇿🇲\nMy vibe word is "${word}".\nSee if our vibes match: https://finlit-zm.org/twin?ref=${baseNick}`;
+    // Only accept our own /twin links from the message text.
+    const link = text.match(/\[Link:\s*(https:\/\/finlit-zm\.org\/twin\?[A-Za-z0-9=&_-]+)\]/)?.[1]
+      ?? `https://finlit-zm.org/twin?ref=${baseNick}`;
+    const shareCaption = `My vibe word is "${word}" 🇿🇲\nAre you my twin? ${link}`;
 
-    const deliveryCaption = `⚡ *${word}.*\n\nHere is your official Zambia Vibe Card, ${nick}! Post it to your WhatsApp Status or Instagram story to see who matches your frequency:`;
+    const deliveryCaption = cardUrl
+      ? `⚡ *${word}.*\n\nHere is your Vibe Card, ${nick}! Post it to your Status and see which friends match you.`
+      : `⚡ *${word}.*\n\nNice one, ${nick}! Save your card on the page, then post it to your Status.`;
 
     // 2. Send 9:16 card image
     if (cardUrl) {
@@ -432,7 +491,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
 
     // 4. Viral Nurture Bridge -> Free Lesson & Diagnostic
          const diagnosticUrl = 'https://finlit-zm.org/diagnostic';
-    const nurtureMsg = `Did you know your vibe word (*${word}*) reflects how you make everyday money decisions? 🇿🇲\n\nYour first practical lesson is open on FinLit whenever you want to test your instincts. Tap below to see where you place:\n\n_First lesson is open to everyone, no payment needed._`;
+    const nurtureMsg = `Did you know your vibe word (*${word}*) is just the start? Your money choices say more. 🇿🇲\n\nYour first practical lesson is open on FinLit whenever you want to test your instincts. Tap below to see where you place:\n\n_First lesson is open to everyone, no payment needed._`;
     try {
       const waId = await sendCtaUrlButton(phone, nurtureMsg, 'Open First Lesson 📚', diagnosticUrl);
       await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: nurtureMsg });

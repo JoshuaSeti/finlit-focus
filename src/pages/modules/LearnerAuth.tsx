@@ -16,7 +16,7 @@ const LearnerAuth = () => {
   const next = raw.startsWith('/') && !raw.startsWith('//') ? raw : '/modules';
   const [mode, setMode] = useState<'signin' | 'signup'>(params.get('mode') === 'signin' ? 'signin' : 'signup');
   const [fullName, setFullName] = useState('');
-  const [nickname, setNickname] = useState('');
+  const [nickname, setNickname] = useState(params.get('name') || '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');

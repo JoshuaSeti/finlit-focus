@@ -4,6 +4,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
+import Privacy from '@/pages/Privacy';
+import TwinConnect from '@/pages/twin/TwinConnect';
 import { TwinProject } from '@/pages/twin/TwinProject';
 import AdminSkills from "./pages/admin/AdminSkills";
 import AdminGreetings from './pages/admin/AdminGreetings';
@@ -48,6 +50,9 @@ import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
 import AdminModules from "./pages/admin/AdminModules";
 import AdminFinSources from "./pages/admin/AdminFinSources";
 import AdminLearners from "./pages/admin/AdminLearners";
+import AdminReports from "./pages/admin/AdminReports";
+import AdminGrowth from "./pages/admin/AdminGrowth";
+import AdminFinReview from "./pages/admin/AdminFinReview";
 import AdminSendEmail from "./pages/admin/AdminSendEmail";
 import AdminInbox from "./pages/admin/AdminInbox";
 import AdminWhatsApp from "./pages/admin/AdminWhatsApp";
@@ -107,6 +112,8 @@ const App = () => (
 <Route path="/skills/negotiation" element={<NegotiationSimulator />} />
 <Route path="/sim/*" element={<Navigate to="/skills" replace />} />
             <Route path="/twin" element={<TwinProject />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/twin/connect" element={<TwinConnect />} />
 
 
 
@@ -137,6 +144,9 @@ const App = () => (
 <Route path="greetings" element={<AdminGreetings />} />
               <Route path="fin-sources" element={<AdminFinSources />} />
               <Route path="learners" element={<AdminLearners />} />
+              <Route path="reports" element={<AdminReports />} />
+              <Route path="growth" element={<AdminGrowth />} />
+              <Route path="fin-review" element={<AdminFinReview />} />
               <Route path="send-email" element={<AdminSendEmail />} />
               <Route path="inbox" element={<AdminInbox />} />
               <Route path="whatsapp" element={<AdminWhatsApp />} />

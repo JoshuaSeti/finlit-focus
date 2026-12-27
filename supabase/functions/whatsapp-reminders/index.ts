@@ -131,6 +131,44 @@ const FREE_KEEPALIVE_BUTTONS = [
   { id: 'SEE_TOMORROW', title: 'See you tomorrow 👍' },
 ];
 
+// Every 5 minutes: hand chats back to Fin, and warn people about an hour before their 24-hour window closes.
+async function windowJob(db: any) {
+  const now = Date.now();
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const say = async (phone: string, kind: string, body: string, buttons: Array<{ id: string; title: string }> = []) => {
+    try {
+      const id = await sendFreeWindowMessage(phone, body, buttons);
+      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: id ?? null, kind, body });
+    } catch (e) {
+      console.error(kind, (e as Error).message);
+    }
+  };
+
+  const { data: chats } = await db.from('whatsapp_contacts').select('phone,human_since,last_inbound_at').not('human_since', 'is', null);
+  for (const c of chats ?? []) {
+    const { data: reply } = await db.from('whatsapp_outbound').select('created_at').eq('phone', c.phone).not('sent_by', 'is', null)
+      .is('error', null).gte('created_at', c.human_since).order('created_at', { ascending: false }).limit(1).maybeSingle();
+    // 30 quiet minutes after the team has replied; 12 hours if nobody has replied yet.
+    const done = reply
+      ? now - Math.max(Date.parse(reply.created_at), Date.parse(c.last_inbound_at ?? c.human_since)) > 30 * 60_000
+      : now - Date.parse(c.human_since) > DAY / 2;
+    if (!done) continue;
+    await db.from('whatsapp_contacts').update({ human_since: null }).eq('phone', c.phone);
+    await say(c.phone, 'handback', reply ? "I'm back!! (As Fin the AI💸)" : "Sorry, the team hasn't got to you yet. I'm back (as Fin the AI💸) if I can help meanwhile.");
+  }
+
+  const { data: closing } = await db.from('whatsapp_contacts').select('phone,last_inbound_at,window_warned_at')
+    .is('opted_out_at', null).is('human_since', null)
+    .lte('last_inbound_at', iso(now - 23 * 3600_000)).gt('last_inbound_at', iso(now - 23.8 * 3600_000));
+  for (const c of closing ?? []) {
+    if (c.window_warned_at && c.window_warned_at > c.last_inbound_at) continue;
+    await db.from('whatsapp_contacts').update({ window_warned_at: iso(now) }).eq('phone', c.phone);
+    await say(c.phone, 'window_warning', "Fin's getting hungry 🍽️ Feed me within the hour so I can keep bringing your lessons and reminders. No food, and I go quiet.",
+      [{ id: 'STAY_ACTIVE', title: 'Feed Fin 🍲' }, { id: 'STOP_REMINDERS', title: 'Stop messages' }]);
+  }
+  return { ok: true };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -138,11 +176,14 @@ Deno.serve(async (req) => {
   const { data: ok } = token ? await db.rpc('check_job_token', { p_name: 'whatsapp-reminders', p_token: token }) : { data: false };
   if (!ok) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: cors });
 
+  const job = await req.json().catch(() => ({}));
+  if (job.task === 'window') return new Response(JSON.stringify(await windowJob(db)), { headers: cors });
+
   const { date, hour } = lusakaNow();
   if (hour < 7 || hour > 21) return new Response(JSON.stringify({ sent: 0, note: 'quiet hours' }), { headers: cors });
 
   const { data: contacts } = await db.from('whatsapp_contacts').select('*')
-    .not('confirmed_at', 'is', null).is('opted_out_at', null).is('paused_at', null).not('user_id', 'is', null);
+    .not('confirmed_at', 'is', null).is('opted_out_at', null).is('paused_at', null).is('human_since', null).not('user_id', 'is', null);
   if (!contacts?.length) return new Response(JSON.stringify({ sent: 0 }), { headers: cors });
 
   const ids = contacts.map((c) => c.user_id);

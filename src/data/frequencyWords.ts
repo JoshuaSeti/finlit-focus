@@ -15,7 +15,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Sonder',
     phonetic: '/ˈsɒn.dər/',
     partOfSpeech: 'noun',
-    definition: 'The profound realization that every stranger passing by is living a life as complex and vivid as your own.',
+    definition: 'You remember that everyone has a full life of their own.',
     traits: ['Deep observer', 'Empathetic listener', 'Understated presence'],
     vibeCategory: 'solitary'
   },
@@ -24,7 +24,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Solivagant',
     phonetic: '/səˈlɪv.ə.ɡənt/',
     partOfSpeech: 'adjective',
-    definition: 'Wandering alone; finding clarity, peace, and momentum only when separated from the noise of the crowd.',
+    definition: 'You think best when you go your own way.',
     traits: ['Self-reliant', 'Independent earner', 'Immune to peer pressure'],
     vibeCategory: 'solitary'
   },
@@ -33,7 +33,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Clinomania',
     phonetic: '/ˌklaɪ.nəˈmeɪ.ni.ə/',
     partOfSpeech: 'noun',
-    definition: 'An instinctive craving for sanctuary and stillness away from an overstimulated, demanding world.',
+    definition: 'You love rest and quiet time.',
     traits: ['Guards energy', 'Reflective weekends', 'Selective circle'],
     vibeCategory: 'solitary'
   },
@@ -42,7 +42,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Numinous',
     phonetic: '/ˈnjuː.mɪ.nəs/',
     partOfSpeech: 'adjective',
-    definition: 'Possessing a quiet sensitivity to the unseen depth, weight, and significance hidden in ordinary moments.',
+    definition: 'You notice deep meaning in small moments.',
     traits: ['Philosophical mind', 'Attracted to substance', 'Purpose-driven'],
     vibeCategory: 'solitary'
   },
@@ -51,7 +51,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Chrysalism',
     phonetic: '/ˈkrɪs.ə.lɪ.zəm/',
     partOfSpeech: 'noun',
-    definition: 'The tranquil comfort of being completely secure indoors while an uncontrollable storm rages outside.',
+    definition: 'You feel calm indoors while the world is noisy.',
     traits: ['Defensive planner', 'Emergency fund first', 'Risk conscious'],
     vibeCategory: 'solitary'
   },
@@ -60,7 +60,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Vellichor',
     phonetic: '/ˈvel.ɪ.kɔː/',
     partOfSpeech: 'noun',
-    definition: 'A nostalgic reverence for quiet wisdom, patient foundations, and things built to outlast modern trends.',
+    definition: 'You love old things and the stories in them.',
     traits: ['Long-term thinker', 'Values old principles', 'Patient compounder'],
     vibeCategory: 'solitary'
   },
@@ -69,7 +69,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Kenopsia',
     phonetic: '/kəˈnɒp.si.ə/',
     partOfSpeech: 'noun',
-    definition: 'The solemn beauty of spaces usually filled with crowds, observed in complete, lingering quiet.',
+    definition: 'You notice the quiet in places that are usually busy.',
     traits: ['Nocturnal creator', 'Thinks at night', 'Focuses in silence'],
     vibeCategory: 'solitary'
   },
@@ -78,7 +78,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Altschmerz',
     phonetic: '/ˈɔːlt.ʃmɛərts/',
     partOfSpeech: 'noun',
-    definition: 'Weariness with recurring human mistakes, and the quiet determination to break the cycle permanently.',
+    definition: 'You keep facing the same old problems, and keep thinking.',
     traits: ['Cycle breaker', 'First-generation wealth', 'Refuses old traps'],
     vibeCategory: 'solitary'
   },
@@ -89,7 +89,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Ataraxia',
     phonetic: '/ˌæt.əˈræk.si.ə/',
     partOfSpeech: 'noun',
-    definition: 'A state of untroubled, lucid calm that remains completely unshaken even when chaos surrounds you.',
+    definition: 'You stay calm when others panic.',
     traits: ['Stoic under stress', 'Zero panic spending', 'Quiet composure'],
     vibeCategory: 'disciplined'
   },
@@ -98,7 +98,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Sisu',
     phonetic: '/ˈsi.suː/',
     partOfSpeech: 'noun',
-    definition: 'Extraordinary tenacity and quiet courage displayed when success seems statistically stacked against you.',
+    definition: 'You keep going when it gets hard.',
     traits: ['Relentless grit', 'Unbreakable focus', 'Zambian hustle engine'],
     vibeCategory: 'disciplined'
   },
@@ -107,7 +107,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Aequitas',
     phonetic: '/ˈaɪ.kwɪ.tɑːs/',
     partOfSpeech: 'noun',
-    definition: 'An incorruptible, instinctive sense of fairness and balance in all dealings, contracts, and promises.',
+    definition: 'You care about being fair.',
     traits: ['Straight dealer', 'Honors word', 'Builds trust capital'],
     vibeCategory: 'disciplined'
   },
@@ -116,7 +116,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Phronesis',
     phonetic: '/frəˈniː.sɪs/',
     partOfSpeech: 'noun',
-    definition: 'Practical wisdom forged through real-world trial and error rather than comfortable classroom theory.',
+    definition: 'You make wise, practical choices.',
     traits: ['Street smart', 'Fast learner', 'Tactical negotiator'],
     vibeCategory: 'disciplined'
   },
@@ -125,7 +125,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Meraki',
     phonetic: '/məˈrɑː.ki/',
     partOfSpeech: 'verb',
-    definition: 'Pouring so much soul, intention, and care into your work that it carries a piece of you forever.',
+    definition: 'You put your heart into what you do.',
     traits: ['Craft obsessed', 'Pride in quality', 'High standards'],
     vibeCategory: 'disciplined'
   },
@@ -134,7 +134,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Anchorage',
     phonetic: '/ˈæŋ.kər.ɪdʒ/',
     partOfSpeech: 'noun',
-    definition: 'The rare quality of being the steadfast foundation that others unconsciously lean on in times of instability.',
+    definition: 'You are the steady one people lean on.',
     traits: ['Family pillar', 'Firm boundaries', 'Dependable leader'],
     vibeCategory: 'disciplined'
   },
@@ -145,7 +145,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Sehnsucht',
     phonetic: '/ˈzeːn.zʊxt/',
     partOfSpeech: 'noun',
-    definition: 'An intense, aching yearning for an elevated state of life that you know you are destined to reach.',
+    definition: 'You long for something bigger.',
     traits: ['Hungry for growth', 'Nocturnal ambition', 'Refuses ordinary limits'],
     vibeCategory: 'visionary'
   },
@@ -154,7 +154,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Anemoia',
     phonetic: '/ˌæn.əˈmɔɪ.ə/',
     partOfSpeech: 'noun',
-    definition: 'Nostalgia for a golden era or elevated standard of taste that you never personally lived through.',
+    definition: 'You miss times you never lived in.',
     traits: ['Vintage soul', 'Timeless aesthetic', 'Appreciates classics'],
     vibeCategory: 'visionary'
   },
@@ -163,7 +163,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Novaturient',
     phonetic: '/ˌnoʊ.vəˈtʊr.i.ənt/',
     partOfSpeech: 'adjective',
-    definition: 'A restless inner surge demanding meaningful reinvention and refusing to remain who you were last year.',
+    definition: 'You want change and you act on it.',
     traits: ['Constant reinvention', 'Fast skill builder', 'Bold risk taker'],
     vibeCategory: 'visionary'
   },
@@ -172,7 +172,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Kairós',
     phonetic: '/kaɪˈrɒs/',
     partOfSpeech: 'noun',
-    definition: 'An acute sensitivity to the exact, decisive moment when an opportunity must be seized without hesitation.',
+    definition: 'You know the right moment to move.',
     traits: ['Dealmaker instinct', 'Senses leverage', 'Decisive execution'],
     vibeCategory: 'visionary'
   },
@@ -181,7 +181,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Elysian',
     phonetic: '/ɪˈlɪz.i.ən/',
     partOfSpeech: 'adjective',
-    definition: 'Possessing an instinctive attraction to what is divinely inspired, beautiful, and elevated above the mundane.',
+    definition: 'You bring a sense of peace and joy.',
     traits: ['High aesthetic eye', 'Curated lifestyle', 'Values elegance'],
     vibeCategory: 'visionary'
   },
@@ -192,7 +192,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Ubuntu',
     phonetic: '/uːˈbuːn.tuː/',
     partOfSpeech: 'noun',
-    definition: 'The certainty that personal elevation is meaningless unless the community rises alongside you.',
+    definition: 'You believe we do well when others do well.',
     traits: ['Community anchor', 'Multiplies others', 'Builds ecosystems'],
     vibeCategory: 'empathetic'
   },
@@ -201,7 +201,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Kvell',
     phonetic: '/kvɛl/',
     partOfSpeech: 'verb',
-    definition: 'Feeling immense, unselfish pride solely because someone in your circle succeeded on their own terms.',
+    definition: 'You feel proud when your people win.',
     traits: ['Zero jealousy', 'Pure collaborator', 'Celebrates friends'],
     vibeCategory: 'empathetic'
   },
@@ -210,7 +210,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Philocalist',
     phonetic: '/fɪˈlɒk.ə.lɪst/',
     partOfSpeech: 'noun',
-    definition: 'One who instinctively uncovers warmth, grace, and human dignity in places others overlook.',
+    definition: 'You see beauty in everyday things.',
     traits: ['Patient listener', 'Warm demeanor', 'Deep loyalty'],
     vibeCategory: 'empathetic'
   },
@@ -219,7 +219,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Agape',
     phonetic: '/əˈɡɑː.peɪ/',
     partOfSpeech: 'noun',
-    definition: 'Deliberate, unconditional goodwill that acts in the best interest of others without keeping score.',
+    definition: 'You give without expecting anything back.',
     traits: ['Silent generosity', 'Genuine integrity', 'Pillar of strength'],
     vibeCategory: 'empathetic'
   },
@@ -230,7 +230,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Sophrosyne',
     phonetic: '/səˈfrɒs.ɪ.ni/',
     partOfSpeech: 'noun',
-    definition: 'An enlightened state of healthy self-control, sound judgment, and knowing exactly when enough is enough.',
+    definition: 'You have self-control and balance.',
     traits: ['Flawless impulse control', 'Immune to flex culture', 'Grounded pace'],
     vibeCategory: 'intuitive'
   },
@@ -239,7 +239,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Perspicacity',
     phonetic: '/ˌpɜː.spɪˈkæs.ə.ti/',
     partOfSpeech: 'noun',
-    definition: 'A sharp, instinctive ability to penetrate false appearances and grasp the underlying truth immediately.',
+    definition: 'You see what others miss.',
     traits: ['Human lie detector', 'Spots fake deals', 'Reads between lines'],
     vibeCategory: 'intuitive'
   },
@@ -248,7 +248,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Sagacity',
     phonetic: '/səˈɡæs.ə.ti/',
     partOfSpeech: 'noun',
-    definition: 'The rare combination of deep insight, discernment, and practical wisdom applied to life decisions.',
+    definition: 'People trust your advice.',
     traits: ['Trusted advisor', 'Calculates 3 steps ahead', 'Sound counsel'],
     vibeCategory: 'intuitive'
   },
@@ -257,7 +257,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Lucidity',
     phonetic: '/luːˈsɪd.ə.ti/',
     partOfSpeech: 'noun',
-    definition: 'A crystal-clear understanding of one’s own motives, flaws, and strengths without any self-deception.',
+    definition: 'You know yourself clearly.',
     traits: ['Egoless learner', 'High self-awareness', 'Calm clarity'],
     vibeCategory: 'intuitive'
   },
@@ -268,7 +268,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Autarky',
     phonetic: '/ˈɔː.tɑː.ki/',
     partOfSpeech: 'noun',
-    definition: 'The deliberate, uncompromising pursuit of absolute self-sufficiency and financial independence.',
+    definition: 'You like to stand on your own.',
     traits: ['Hates debt', 'Builds own reserves', 'Independent thinker'],
     vibeCategory: 'catalyst'
   },
@@ -277,7 +277,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Apoleipis',
     phonetic: '/ˌæp.əˈlaɪ.pɪs/',
     partOfSpeech: 'noun',
-    definition: 'The quiet, unannounced departure from environments, habits, or circles that no longer serve your growth.',
+    definition: 'You quietly leave what is bad for you.',
     traits: ['Moves in silence', 'Cuts bad debt', 'Zero drama'],
     vibeCategory: 'catalyst'
   },
@@ -286,7 +286,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Parrhesia',
     phonetic: '/pəˈriː.zi.ə/',
     partOfSpeech: 'noun',
-    definition: 'The courageous impulse to speak the necessary, uncomfortable truth regardless of social cost.',
+    definition: 'You say the truth, even when it is hard.',
     traits: ['Direct communicator', 'Zero flattery', 'Pure honesty'],
     vibeCategory: 'catalyst'
   },
@@ -297,7 +297,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Kintsugi',
     phonetic: '/kɪnˈtsuː.ɡi/',
     partOfSpeech: 'noun',
-    definition: 'The understanding that fractures and scars, once repaired with wisdom, make you far more valuable than before.',
+    definition: 'Hard times made you stronger.',
     traits: ['Rebuilt from zero', 'Resilient earner', 'Grounded survivor'],
     vibeCategory: 'resilient'
   },
@@ -306,7 +306,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Invictus',
     phonetic: '/ɪnˈvɪk.təs/',
     partOfSpeech: 'adjective',
-    definition: 'An unconquerable inner core that bends under immense real-world pressure but fundamentally refuses to break.',
+    definition: 'You bend, but you do not break.',
     traits: ['Tough as nails', 'Provides under stress', 'Never quits'],
     vibeCategory: 'resilient'
   },
@@ -315,7 +315,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Metanoia',
     phonetic: '/ˌmɛt.əˈnɔɪ.ə/',
     partOfSpeech: 'noun',
-    definition: 'A transformative shift in heart and mindset that permanently changes how you navigate reality and money.',
+    definition: 'You have changed how you live, for the better.',
     traits: ['Evolved habits', 'Intentional living', 'Forward focused'],
     vibeCategory: 'resilient'
   },
@@ -326,7 +326,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Eudaimonia',
     phonetic: '/juː.daɪˈmoʊ.ni.ə/',
     partOfSpeech: 'noun',
-    definition: 'A life of deep flourishing, moral purpose, and fulfillment that far surpasses mere transient happiness.',
+    definition: 'You want a life that is good, not just fun.',
     traits: ['Holistic wealth', 'Peace of mind', 'Sustainable pace'],
     vibeCategory: 'balanced'
   },
@@ -335,7 +335,7 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Lagom',
     phonetic: '/ˈlɑː.ɡɔːm/',
     partOfSpeech: 'adverb',
-    definition: 'The quiet art of living with not too little, not too much—finding true elegance in balance.',
+    definition: 'You like just enough, not too much.',
     traits: ['Minimalist spender', 'Rejects flex culture', 'Clean life'],
     vibeCategory: 'balanced'
   },
@@ -344,25 +344,36 @@ export const FREQUENCY_WORDS: FrequencyWord[] = [
     word: 'Equanimity',
     phonetic: '/ˌɛk.wəˈnɪm.ə.ti/',
     partOfSpeech: 'noun',
-    definition: 'Evenness of mind especially under stress; treating unexpected windfall and unexpected loss with identical poise.',
+    definition: 'You stay level in good times and bad.',
     traits: ['Steadfast earner', 'Calm investor', 'Unshakable core'],
     vibeCategory: 'balanced'
   }
 ];
 
-export function determineFrequencyWord(answers: {
-  music: string;
-  binge: string;
-  moneyInstinct: string;
-  socialVibe: string;
-}): FrequencyWord {
-  // Deterministic hash based on choices so matching pairs yield identical frequency words
-  const key = `${answers.music}-${answers.binge}-${answers.moneyInstinct}-${answers.socialVibe}`;
-  let hash = 0;
-  for (let i = 0; i < key.length; i++) {
-    hash = (hash << 5) - hash + key.charCodeAt(i);
-    hash |= 0;
+type Category = FrequencyWord['vibeCategory'];
+
+const WEIGHTS: Record<string, Record<string, Category>> = {
+  eksay: { daily: 'catalyst', ironic: 'intuitive', never: 'disciplined', observe: 'solitary' },
+  friday: { outside: 'catalyst', negotiate: 'intuitive', excuse: 'balanced', ignore: 'solitary' },
+  loan: { send_gift: 'empathetic', terms: 'disciplined', excuse: 'balanced', never_lend: 'resilient' },
+  windfall: { hide: 'disciplined', treat: 'balanced', invest: 'visionary', share: 'empathetic' },
+  sunday: { solitude: 'solitary', deep_talk: 'empathetic', planning: 'visionary', vibes: 'resilient' },
+};
+
+// The most frequent category wins; the same answers always give the same word.
+export function determineFrequencyWord(answers: Record<string, string>): FrequencyWord {
+  const tally = new Map<Category, number>();
+  let key = '';
+  for (const [question, weights] of Object.entries(WEIGHTS)) {
+    key += `${answers[question]}|`;
+    const c = weights[answers[question]];
+    if (c) tally.set(c, (tally.get(c) || 0) + 1);
   }
-  const index = Math.abs(hash) % FREQUENCY_WORDS.length;
-  return FREQUENCY_WORDS[index];
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (Math.imul(hash, 31) + key.charCodeAt(i)) >>> 0;
+  const best = Math.max(0, ...tally.values());
+  const top = [...tally.keys()].filter((c) => tally.get(c) === best);
+  const category = top[hash % top.length] ?? 'balanced';
+  const pool = FREQUENCY_WORDS.filter((w) => w.vibeCategory === category);
+  return pool[(hash >>> 3) % pool.length];
 }

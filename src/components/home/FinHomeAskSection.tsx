@@ -1,3 +1,5 @@
+import { FinRating } from '@/components/FinRating';
+import { ensureConsent } from '@/lib/consent';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Compass, ArrowRight, CheckCircle2, MessageSquare, Lock, ArrowUp } from 'lucide-react';
@@ -81,6 +83,7 @@ export function FinHomeAskSection() {
         localStorage.setItem('finlit:guest_id', guestId);
       }
 
+      await ensureConsent();
       const { data, error } = await supabase.functions.invoke('fin-buddy', {
         body: {
           message: text,
@@ -267,6 +270,7 @@ export function FinHomeAskSection() {
               <div className="text-sm sm:text-base leading-relaxed text-foreground whitespace-pre-wrap">
                 {answer}
               </div>
+              <FinRating key={answer} reply={answer} />
 
               {sources.length > 0 && (
                 <div className="pt-3 border-t border-border/40 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

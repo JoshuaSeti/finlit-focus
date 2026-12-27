@@ -1,3 +1,4 @@
+import { AudienceStats } from '@/components/admin/AudienceStats';
 import { useState, useEffect } from 'react';
 import { 
   Images, FileText, MessageSquare, TrendingUp, Users, BookOpen, 
@@ -104,6 +105,8 @@ const AdminDashboard = () => {
         <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
         <p className="text-muted-foreground">Welcome to the FinLit admin panel.</p>
       </div>
+
+      <AudienceStats />
 
       {/* Communications / Inboxes */}
       <div>

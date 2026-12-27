@@ -1,3 +1,5 @@
+import { FinRating } from '@/components/FinRating';
+import { ensureConsent } from '@/lib/consent';
 import React, { useState, useRef, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -192,6 +194,7 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
     };
 
     try {
+      await ensureConsent();
       const { data, error } = await supabase.functions.invoke('fin-buddy', {
         body: {
           message: text,
@@ -433,6 +436,7 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
                         {isUser ? b.text : <FinMessageText text={b.text} className="space-y-2" />}
                       </div>
                     </div>
+                    {!isUser && b.isLastOfMessage && b.ts && <div className="pl-9"><FinRating reply={b.text} /></div>}
                     {!isUser && titles.length > 0 && b.isLastOfMessage && (
                       <div className="mt-1.5 pl-9 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         {titles.map((s, k) => (

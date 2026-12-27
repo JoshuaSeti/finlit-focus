@@ -37,6 +37,8 @@ export default function AdminLearners() {
   const [rows, setRows] = useState<Learner[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
+  const [genders, setGenders] = useState<Record<string, string>>({});
+  useEffect(() => { (supabase as any).rpc('admin_audience').then(({ data }: any) => setGenders(data?.genders || {})); }, []);
   const [open, setOpen] = useState<Learner | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
     const { toast } = useToast();
@@ -183,7 +185,7 @@ const handleApproveRequest = async (requestId: string, userId: string) => {
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-muted-foreground text-left">
             <tr>
-              <th className="p-3">Learner</th><th className="p-3">Joined</th><th className="p-3">Age</th><th className="p-3">Placement</th>
+              <th className="p-3">Learner</th><th className="p-3">Joined</th><th className="p-3">Gender</th><th className="p-3">Age</th><th className="p-3">Placement</th>
               <th className="p-3">Access</th><th className="p-3">Lessons</th><th className="p-3">Streak</th><th className="p-3">Last active</th>
             </tr>
           </thead>
@@ -202,6 +204,7 @@ const handleApproveRequest = async (requestId: string, userId: string) => {
                   </div>
                 </td>
                 <td className="p-3 whitespace-nowrap">{fmt(r.created_at)}</td>
+                <td className="p-3 capitalize">{genders[r.user_id] ?? <span className="text-muted-foreground">—</span>}</td>
                 <td className="p-3">{r.age ?? <span className="text-muted-foreground">—</span>}</td>
                 <td className="p-3 whitespace-nowrap">{r.placement ? `${r.placement.correct}/${r.placement.total} · ${r.placement.start_group}` : <span className="text-muted-foreground">Not taken</span>}</td>
                 <td className="p-3">{r.paid_at ? <Badge>Paid K20</Badge> : <Badge variant="secondary">Free starter</Badge>}</td>
