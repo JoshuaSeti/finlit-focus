@@ -535,7 +535,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                   Renew early to keep your full access. <strong>30 days will be added on top of whatever days you have left!</strong>
                 </p>
               </div>
-              <Link to="/diagnostic">
+                          <Link to="/pricing">
                 <Button size="sm" className="bg-amber-600 hover:bg-amber-700 text-white shrink-0 rounded-full px-5 shadow-sm">
                   Renew K20 (+30 Days)
                 </Button>
