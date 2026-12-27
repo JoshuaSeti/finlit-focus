@@ -285,7 +285,7 @@ export const VerifyCertificate: React.FC = () => {
               <ul className="text-xs text-muted-foreground space-y-1.5 pl-1">
                 <li>✓ Full completion of interactive curriculum & Zambian financial principles</li>
                 <li>✓ Completed Simulated mentorship guidance & real-world scenario evaluation</li>
-                              <li>✓ Server-scored personal decision {hasScore ? ` (${cert.score}% score)` : ''} score</li>
+                                              <li>✓ Server-scored personal decision{hasScore ? ` (${cert.score}% score)` : ''}</li>
               </ul>
             </div>
           </div>
