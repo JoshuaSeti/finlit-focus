@@ -22,8 +22,8 @@ export function Header() {
   const learner = !!user && !role;
 
   return (
-    <header
-      className="fixed left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/30 shadow-sm"
+       <header
+      className="fixed left-0 right-0 z-50 liquid-glass border-x-0 border-t-0"
       style={{ top: 'var(--announcement-h, 0px)' }}
     >
       <nav className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -51,7 +51,7 @@ export function Header() {
             ))}
             {learner && <Link to="/account" className="text-sm font-semibold uppercase tracking-wide text-foreground/80 hover:text-primary">My account</Link>}
             <Link to="/facilitator/login">
-              <Button variant="outline" size="sm" className="gap-2">
+                           <Button variant="outline" size="sm" className="gap-2 rounded-full liquid-glass-pill border-transparent">
                 <Users size={16} />
                 For Facilitators
               </Button>
