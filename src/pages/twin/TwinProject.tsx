@@ -31,6 +31,7 @@ import { sounds } from '@/lib/sound';
 import { supabase } from '@/integrations/supabase/client';
 import { encodeAnswers, twinMatch, moneyAxes, emojiPortrait, EXTRA_QUESTIONS } from '@/lib/vibe-match';
 import { track } from '@/lib/funnel';
+import { CardEditor } from '@/components/twin/CardEditor';
 import { Waves } from '@/components/twin/Waves';
 import { determineFrequencyWord, type FrequencyWord } from '@/data/frequencyWords';
 import { FrequencyCardCanvas, type FrequencyCardHandle } from '@/components/twin/FrequencyCardCanvas';
@@ -93,6 +94,8 @@ export function TwinProject() {
   // Steps: 1 (Profile), 2 (Eksay), 3 (Friday), 4 (Tuesday), 5 (2 Pin), 6 (Sunday), 7 (Soundcheck), 8 (WhatsApp), 9 (Reveal)
   const [step, setStep] = useState<number>(1);
   const [extra, setExtra] = useState(0);
+  const [signature, setSignature] = useState('');
+  const [nameColor, setNameColor] = useState('#535551');
   useEffect(() => { track('opened'); }, []);
   useEffect(() => { if (step === 9) track('finished'); }, [step]);
 
@@ -204,7 +207,8 @@ export function TwinProject() {
     try {
       localStorage.setItem('finlit-twin', JSON.stringify({
         name, town: city, word: matchedWord.word, category: matchedWord.vibeCategory,
-        invited_by: searchParams.get('f'),
+        invited_by: searchParams.get('f'), signature, nameColor,
+        code: encodeAnswers(answers), save_pct: moneyAxes(answers).save, risk_pct: moneyAxes(answers).risk, share_pct: moneyAxes(answers).share,
       }));
     } catch { /* the connect page sends them back to the test */ }
     navigate(`/login?next=/twin/connect&name=${encodeURIComponent(name)}`);
@@ -212,7 +216,7 @@ export function TwinProject() {
 
   const baseNick = nickname.toLowerCase().replace(/[^a-z0-9]/g, '') || 'friend';
   const shareUrl = `https://finlit-zm.org/twin?ref=${baseNick}-${uniqueSuffix}&a=${encodeAnswers(answers)}${myLink ? `&f=${myLink}` : ''}`;
-  const shareCaption = `My vibe word is "${matchedWord.word}" 🇿🇲\nAre you my twin? ${shareUrl}`;
+  const shareCaption = `It’s my ’26 sign out ✍🏽 Tap the link and get yours: ${shareUrl}`;
   const matches = twinMatch(friendCode, answers);
   const topId = (
     Object.entries(ratings).find(([, r]) => r === 'repeat') ||
@@ -928,7 +932,7 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
                 <p className="text-sm text-muted-foreground">{matchedWord.definition}</p>
                 <ul className="flex flex-wrap justify-center gap-2">
                   {emojiPortrait(answers).map(([emoji, label]) => (
-                    <li key={label} className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-sm font-medium text-foreground">{emoji} {label}</li>
+                    <li key={label} className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-sm font-medium text-foreground" aria-label={label}>{emoji}</li>
                   ))}
                 </ul>
                 {matches !== null && (
@@ -937,8 +941,9 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
                     <p className="text-xs text-muted-foreground">{matches.why}</p>
                   </div>
                 )}
+                <CardEditor name={nickname.trim() || 'Friend'} word={matchedWord} nameColor={nameColor} onNameColor={setNameColor} onSignature={setSignature} />
                 <Button onClick={findTwins} className="w-full h-12 rounded-full bg-primary text-primary-foreground hover:brightness-105">
-                  👯 Find your twins
+                  💾 Save my ’26 sign out
                 </Button>
                 <Button onClick={handleShareStatus} variant="outline" className="w-full h-12 rounded-full border-border bg-card/90 text-foreground">📲 Share to WhatsApp</Button>
                 <div className="flex justify-center gap-6 text-sm text-foreground">
@@ -950,17 +955,12 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
           </AnimatePresence>
 
         {/* Offscreen High-Res 9:16 Canvas Poster (Pre-mounted for instant export on Step 8 & 9) */}
-               <FrequencyCardCanvas
+        <FrequencyCardCanvas
           ref={cardRef}
-          nickname={nickname.trim() || 'Learner'}
-          city={city || 'Lusaka'}
-          shareUrl={shareUrl}
-          axes={moneyAxes(answers)}
-          emojis={emojiPortrait(answers)}
-          ageBracket={ageBracket || '21-25'}
+          nickname={nickname.trim() || 'Friend'}
           word={matchedWord}
-          soundSnippet={soundSnippet}
-          onGenerated={() => {}}
+          signature={signature}
+          nameColor={nameColor}
         />
       </div>
       </div>

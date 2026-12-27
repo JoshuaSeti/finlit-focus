@@ -1,11 +1,9 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { MEANINGS, WORD_EMOJI, type FrequencyWord } from '@/data/frequencyWords';
 import { drawTwinCard } from '@/lib/share-cards';
-import type { FrequencyWord } from '@/data/frequencyWords';
 
 interface Props {
-  nickname: string; city: string; ageBracket: string; word: FrequencyWord; soundSnippet: string;
-  shareUrl: string; axes: { save: number; risk: number; share: number };
-  emojis: [string, string][]; onGenerated: (dataUrl: string) => void;
+  nickname: string; word: FrequencyWord; signature: string; nameColor: string; onGenerated?: (dataUrl: string) => void;
 }
 
 export interface FrequencyCardHandle {
@@ -13,21 +11,19 @@ export interface FrequencyCardHandle {
   downloadImage: (filename?: string) => void;
 }
 
-export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(function FrequencyCardCanvas({ nickname, word, shareUrl, axes, emojis, onGenerated }, ref) {
+export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(function FrequencyCardCanvas({ nickname, word, signature, nameColor, onGenerated }, ref) {
   const png = useRef<string | null>(null);
   useImperativeHandle(ref, () => ({
     getDataUrl: () => png.current,
-    downloadImage: (filename = 'finlit-twin.png') => {
+    downloadImage: (filename = 'finlit-sign-out-2026.png') => {
       if (png.current) Object.assign(document.createElement('a'), { href: png.current, download: filename }).click();
     },
   }), []);
-  const { save, risk, share } = axes;
-  const portrait = JSON.stringify(emojis); // stable value, so the card is not redrawn on every render
   useEffect(() => {
     drawTwinCard({
-      name: nickname || 'My', word: word.word, definition: word.definition, axes: { save, risk, share }, emojis: JSON.parse(portrait),
-      pronunciation: `${word.phonetic} · ${word.partOfSpeech}`, url: shareUrl,
-    }).then((url) => { png.current = url; onGenerated(url); }).catch((e) => console.error('Card not drawn', e));
-  }, [nickname, word, shareUrl, save, risk, share, portrait, onGenerated]);
+      name: nickname || 'Friend', word: word.word, emoji: WORD_EMOJI[word.word], definition: MEANINGS[word.word] ?? word.definition,
+      pronunciation: `${word.phonetic} · ${word.partOfSpeech}`, signature, nameColor,
+    }).then((url) => { png.current = url; onGenerated?.(url); }).catch((e) => console.error('Card not drawn', e));
+  }, [nickname, word, signature, nameColor, onGenerated]);
   return null;
 });

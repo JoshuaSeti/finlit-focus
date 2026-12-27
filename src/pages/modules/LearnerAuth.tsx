@@ -14,6 +14,8 @@ const LearnerAuth = () => {
   const [params] = useSearchParams();
   const raw = params.get('next') || '/modules';
   const next = raw.startsWith('/') && !raw.startsWith('//') ? raw : '/modules';
+  // People arriving from the twin game get the shortest form: name, email, password.
+  const fromTwin = next.startsWith('/twin');
   const [mode, setMode] = useState<'signin' | 'signup'>(params.get('mode') === 'signin' ? 'signin' : 'signup');
   const [fullName, setFullName] = useState('');
   const [nickname, setNickname] = useState(params.get('name') || '');
@@ -120,6 +122,7 @@ const LearnerAuth = () => {
                   </div>
                 </div>
 
+                {!fromTwin && (
                 <div className="space-y-2">
                   <Label htmlFor="nickname">
                     Nickname <span className="text-xs text-muted-foreground font-normal">(what Fin calls you)</span>
@@ -135,6 +138,7 @@ const LearnerAuth = () => {
                     />
                   </div>
                 </div>
+                )}
               </>
             )}
 
@@ -154,6 +158,7 @@ const LearnerAuth = () => {
                 />
               </div>
             </div>
+{mode === 'signup' && !fromTwin && (
 <div className="space-y-2">
   <Label className="text-xs text-muted-foreground">Fin's Greeting Tone</Label>
   <div className="grid grid-cols-2 gap-2">
@@ -181,6 +186,7 @@ const LearnerAuth = () => {
     </button>
   </div>
 </div>
+)}
 
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>

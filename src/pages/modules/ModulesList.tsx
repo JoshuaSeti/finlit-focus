@@ -45,13 +45,7 @@ import { HowItWorks } from '@/components/learning/HowItWorks';
 import { FriendsCircle } from '@/components/community/FriendsCircle';
 
 type ModuleWithCover = LearningModule & { cover_image_url?: string | null };
-type Prog = {
-  module_slug: string;
-  sections_done: number;
-  sections_total: number;
-  completed_at: string | null;
-  certificate_claimed_at?: string | null;
-};
+type Prog = { module_slug: string; sections_done: number; sections_total: number; completed_at: string | null };
 type NodeState = 'done' | 'next' | 'progress' | 'upcoming';
 
 // Thematic color palettes per category as requested:
@@ -473,7 +467,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                       {prog[nextMod.slug]?.sections_done ? `${prog[nextMod.slug].sections_done} sections read` : 'Ready to begin'}
                     </span>
 
-                   <Link to={nextIsLocked ? '/pricing' : `/modules/${nextMod.slug}`} className="w-full sm:w-auto">
+                    <Link to={nextIsLocked ? '/diagnostic' : `/modules/${nextMod.slug}`} className="w-full sm:w-auto">
                       <div className="group/btn relative flex items-center justify-between sm:justify-start gap-3 rounded-full pl-2 pr-5 py-2 text-white shadow-lg shadow-emerald-950/20 hover:shadow-emerald-900/40 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-400 border border-emerald-400/30 transition-all duration-200 active:scale-[0.98]">
                         <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-white/30 shrink-0 bg-slate-900 shadow-xs">
                           {nextMod.cover_image_url ? (
@@ -535,7 +529,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                   Renew early to keep your full access. <strong>30 days will be added on top of whatever days you have left!</strong>
                 </p>
               </div>
-                          <Link to="/pricing">
+              <Link to="/diagnostic">
                 <Button size="sm" className="bg-amber-600 hover:bg-amber-700 text-white shrink-0 rounded-full px-5 shadow-sm">
                   Renew K20 (+30 Days)
                 </Button>
@@ -794,7 +788,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                       </button>
 
                       {hasActiveNext && nextMod && (
-                        <Link to={nextIsLocked ? '/pricing' : `/modules/${nextMod.slug}`}>
+                        <Link to={nextIsLocked ? '/diagnostic' : `/modules/${nextMod.slug}`}>
                           <Button size="sm" className="rounded-full bg-white text-slate-950 hover:bg-white/90 font-bold text-xs shadow-md">
                             Continue <ArrowRight className="w-3.5 h-3.5 ml-1" />
                           </Button>

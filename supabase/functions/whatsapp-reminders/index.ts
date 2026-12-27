@@ -166,7 +166,34 @@ async function windowJob(db: any) {
     await say(c.phone, 'window_warning', "Fin's getting hungry 🍽️ Feed me within the hour so I can keep bringing your lessons and reminders. No food, and I go quiet.",
       [{ id: 'STAY_ACTIVE', title: 'Feed Fin 🍲' }, { id: 'STOP_REMINDERS', title: 'Stop messages' }]);
   }
+  await tellMatches(db, say);
   return { ok: true };
+}
+
+// Tells people about new matches, in daytime only. Outside the 24-hour window an approved template is needed.
+async function tellMatches(db: any, say: (phone: string, kind: string, body: string) => Promise<void>) {
+  const { hour } = lusakaNow();
+  if (hour < 8 || hour >= 20) return;
+  const template = Deno.env.get('WHATSAPP_MATCH_TEMPLATE');
+  const { data: fresh } = await db.from('twin_matches').select('user_id').is('notified_at', null).limit(500);
+  const counts = new Map<string, number>();
+  for (const m of fresh ?? []) counts.set(m.user_id, (counts.get(m.user_id) ?? 0) + 1);
+  for (const [userId, n] of counts) {
+    const { data: c } = await db.from('whatsapp_contacts').select('phone,last_inbound_at')
+      .eq('user_id', userId).is('opted_out_at', null).is('human_since', null).maybeSingle();
+    if (!c) continue;
+    if (c.last_inbound_at && Date.now() - Date.parse(c.last_inbound_at) < 23 * 3600_000) {
+      await say(c.phone, 'twin_match', `👯 You have ${n} new money ${n === 1 ? 'twin' : 'twins'}! See who and connect: https://finlit-zm.org/twin/connect`);
+    } else if (template) {
+      const res = await fetch(`https://graph.facebook.com/${Deno.env.get('WHATSAPP_API_VERSION') ?? 'v25.0'}/${Deno.env.get('WHATSAPP_PHONE_NUMBER_ID')}/messages`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${Deno.env.get('WHATSAPP_ACCESS_TOKEN')}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messaging_product: 'whatsapp', to: c.phone, type: 'template', template: { name: template, language: { code: 'en' } } }),
+      });
+      if (!res.ok) continue;
+    } else continue; // waits until they next message Fin
+    await db.from('twin_matches').update({ notified_at: new Date().toISOString() }).eq('user_id', userId).is('notified_at', null);
+  }
 }
 
 Deno.serve(async (req) => {

@@ -16,7 +16,7 @@ const image = (src: string) => new Promise<HTMLImageElement | null>((resolve) =>
 async function start(background: string) {
   if (!document.getElementById('card-fonts')) {
     const link = Object.assign(document.createElement('link'), { id: 'card-fonts', rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Lilita+One&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap' });
+      href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=DM+Sans:wght@400;700&family=Libre+Franklin:wght@900&family=Lilita+One&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap' });
     await new Promise((done) => { link.onload = link.onerror = done; document.head.appendChild(link); });
   }
   await Promise.all([`700 96px Inter`, `400 36px Inter`, `700 170px "Cormorant Garamond"`, `italic 500 44px "Cormorant Garamond"`, `500 56px "Cormorant Garamond"`]
@@ -62,47 +62,32 @@ async function qr(ctx: CanvasRenderingContext2D, url: string, x: number, y: numb
   if (img) ctx.drawImage(img, x, y, size, size);
 }
 
-/** A dictionary entry, set left. Text below y=990 starts at x=180 to clear the coin. */
-export async function drawTwinCard(c: { name: string; word: string; pronunciation: string; definition: string;
-  axes: { save: number; risk: number; share: number }; emojis: [string, string][]; url: string }) {
-  const { canvas, ctx } = await start('/cards/twin.png');
-  const ink = '#173D12', soft = '#5E7257';
-  ctx.textAlign = 'left';
-  const text = (value: string, x: number, y: number, font: string, color: string, max = 1000 - x) => {
-    ctx.font = font;
-    ctx.fillStyle = color;
-    ctx.fillText(value, x, y, max);
-  };
-  text(`${c.name}’s word`, 100, 470, `italic 500 48px ${SERIF}`, soft);
-  text(c.word, 96, 590, `700 170px ${SERIF}`, ink, 900);
-  text(c.pronunciation, 100, 705, `italic 500 44px ${SERIF}`, soft);
-  ctx.fillStyle = ink;
-  ctx.fillRect(100, 752, 880, 2);
+/** The blank middle of the template, where people sign. */
+export const SIGN_AREA = { x: 120, y: 930, w: 840, h: 560 };
 
-  ctx.font = `500 56px ${SERIF}`;
+/** The 2026 sign-out card: name, word, meaning and signature on the template. */
+export async function drawTwinCard(c: { name: string; word: string; pronunciation: string; definition: string; emoji?: string; signature?: string; nameColor?: string }) {
+  const { canvas, ctx } = await start('/cards/twin.png');
+  const grey = '#535551', DM = '"DM Sans", Inter, sans-serif';
+  await Promise.all([`700 74px ${DM}`, '900 200px "Libre Franklin"'].map((f) => document.fonts.load(f).catch(() => [])));
+  line(ctx, c.name.toUpperCase(), 452, 200, c.nameColor || grey, { weight: 900, font: '"Libre Franklin", Inter, sans-serif', max: 775 });
+
+  ctx.textAlign = 'left';
+  line(ctx, [c.word, c.emoji].filter(Boolean).join(' '), 697, 74, grey, { weight: 700, font: DM, max: 750, x: 167 });
+  line(ctx, c.pronunciation, 761, 34, grey, { weight: 700, font: DM, max: 750, x: 167 });
+  ctx.font = `400 31px ${DM}`;
   const lines = [''];
   for (const word of c.definition.split(' ')) {
     const next = `${lines[lines.length - 1]} ${word}`.trim();
-    if (ctx.measureText(next).width > 800 && lines[lines.length - 1]) lines.push(word);
+    if (ctx.measureText(next).width > 750 && lines[lines.length - 1]) lines.push(word);
     else lines[lines.length - 1] = next;
   }
-  lines.slice(0, 2).forEach((l, i) => text(l, 100, 815 + i * 60, `500 56px ${SERIF}`, '#111111'));
+  ctx.fillStyle = grey;
+  lines.slice(0, 3).forEach((l, i) => ctx.fillText(l, 167, 822 + i * 36));
 
-  const emojiFont = '"Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
-  c.emojis.forEach(([emoji, label], i) => {
-    const x = 100 + i * 230;
-    text(emoji, x, 940, `108px ${emojiFont}`, '#000', 200);
-    text(label, x, 1020, `700 30px ${SANS}`, ink, 200);
-  });
-  ctx.fillStyle = '#D6E3D0';
-  ctx.fillRect(180, 1075, 800, 2);
-  [['saver', c.axes.save], ['risk', c.axes.risk], ['giver', c.axes.share]].forEach(([label, value], n) => {
-    const x = 180 + n * 290;
-    text(`${value}%`, x, 1150, `700 96px ${SERIF}`, ink, 260);
-    text(String(label), x, 1222, `italic 500 40px ${SERIF}`, soft, 260);
-  });
-  // A dictionary cross-reference: it invites without pitching.
-  text('see also:  yours?', 180, 1345, `italic 500 60px ${SERIF}`, ink, 800);
+  // Signed across the middle, over the lettering, like signing a shirt.
+  const signature = c.signature ? await image(c.signature) : null;
+  if (signature) ctx.drawImage(signature, SIGN_AREA.x, SIGN_AREA.y, SIGN_AREA.w, SIGN_AREA.h);
   return canvas.toDataURL('image/png');
 }
 

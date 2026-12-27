@@ -300,6 +300,25 @@ async function handleInbound(db: any, m: any, name: string | null) {
     { onConflict: 'phone', ignoreDuplicates: false }
   );
 
+  // One-tap sign-up from the twin page: link the number, record consent and switch updates on.
+  const twinCode = text.match(/\((TW-[A-F0-9]{10})\)/i)?.[1]?.toUpperCase();
+  if (twinCode) {
+    const { data: row } = await db.from('twin_wa_codes').select('user_id').eq('code', twinCode).gt('expires_at', now).maybeSingle();
+    if (row) {
+      await db.from('whatsapp_contacts').update({ user_id: null }).eq('user_id', row.user_id).neq('phone', phone);
+      const { error } = await db.from('whatsapp_contacts').update({ user_id: row.user_id, confirmed_at: now, remind_learning: true,
+        opted_out_at: null, paused_at: null, privacy_accepted_at: now, updated_at: now }).eq('phone', phone);
+      if (!error) {
+        await db.from('twin_wa_codes').delete().eq('code', twinCode);
+        const hi = "You're in! 🎉 I'll message you about your matches and lessons. Go back to FinLit to see them: https://finlit-zm.org/twin/connect\n\nSend STOP any time.";
+        const waId = await sendText(phone, hi);
+        await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'twin_welcome', body: hi });
+        return;
+      }
+      console.error('twin link failed', error.message);
+    }
+  }
+
   // Link this number to the account that created the code (sent from the same number, not expired).
   const ref = text.match(/\[Ref:\s*(FL-[A-Z0-9]{8})\]/i)?.[1]?.toUpperCase();
   if (ref) {

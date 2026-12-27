@@ -73,7 +73,7 @@ export function People({ requestsOnly = false }: { requestsOnly?: boolean }) {
               <p className="font-semibold">{p.name}</p>
               <p className="text-xs text-muted-foreground">{p.town}{p.invite ? ' · from an invite' : ''}</p>
             </div>
-            {p.word && <span className={pill}>{p.word}</span>}
+            <span className={pill}>{p.score ? `${p.score}% · ` : ''}{p.word}</span>
           </div>
           {p.contact && <p className="text-sm">{p.contact}</p>}
           <div className="flex flex-wrap items-center gap-2">
