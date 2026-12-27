@@ -7,7 +7,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { touchStreak } from '@/lib/streak';
 import Paywall from '@/components/learning/Paywall';
-import { generateCredentialId } from '@/lib/credentials';
 import { getAccess } from '@/lib/access';
 import { FinStudyBuddy } from '@/components/study/FinStudyBuddy';
 import { FinFirstLessonGuide } from '@/components/study/FinFirstLessonGuide';
@@ -84,6 +83,7 @@ const ModulePlayer = () => {
   const [certOpen, setCertOpen] = useState(false);
   const [certName, setCertName] = useState('');
   const [certScore, setCertScore] = useState<number | undefined>(undefined);
+  const [existingCredentialId, setExistingCredentialId] = useState<string | undefined>(undefined);
   const [title, setTitle] = useState('');
   const [nextModule, setNextModule] = useState<{ slug: string; title: string } | null>(null);
   const [error, setError] = useState('');
@@ -115,6 +115,8 @@ const handleLaunchFin = (prompt?: string) => {
   setMentorshipResult(null);
   setPersonalResult(null);
   setSrc(null);
+  setExistingCredentialId(undefined);
+
   window.scrollTo({ top: 0, behavior: 'instant' });
 }, [slug]);
 
@@ -142,7 +144,7 @@ const handleLaunchFin = (prompt?: string) => {
   // Preload certificate template as soon as the learner hits streak or debrief
   useEffect(() => {
     if (simulationStep === 'streak' || simulationStep === 'debrief') {
-      const clean = slug.replace(/^module-/, 'module-');
+      const clean = slug.startsWith('module-') ? slug : `module-${slug}`;
       const img = new Image();
       img.src = `/certificates/templates/${clean}.png`;
     }
@@ -185,10 +187,17 @@ if (allMods) {
 
       if (user) {
         await shareSessionWithSimulator();
-        const { data: p } = await supabase.from('module_progress').select('progress').eq('user_id', user.id).eq('module_slug', slug).maybeSingle();
+               const { data: p } = await supabase
+          .from('module_progress')
+          .select('progress, credential_id')
+          .eq('user_id', user.id)
+          .eq('module_slug', slug)
+          .maybeSingle();
+        if (p?.credential_id) setExistingCredentialId(p.credential_id);
         if (p?.progress && Object.keys(p.progress as object).length) {
           localStorage.setItem(progressKey(slug), JSON.stringify(p.progress));
         }
+
       }
            try {
         const html = prepareModuleHtml(await loadModuleHtml(m as LearningModule), slug, user, m as LearningModule);
@@ -420,13 +429,18 @@ if (allMods) {
 
       // CRITICAL: Record verified completion in module_progress so tracking advances!
            // Record verified completion with #s0 so subsequent visits open at the start
+       const combinedScore = Math.min(
+        100,
+        Math.max(0, Math.round(((mentorshipResult?.totalScore ?? result.alignmentScore) + result.alignmentScore) / 2))
+      );
       await syncOrQueueProgress(uId, slug, { complete: true, lastSection: '#s0' }, {
         sections_done: 5,
         sections_total: 5,
-        quiz_correct: null,
-        quiz_total: null,
+        quiz_correct: combinedScore,
+        quiz_total: 100,
         complete: true,
       });
+
       } catch (err) {
       console.warn('Lesson completion sync error:', err);
     }
@@ -497,6 +511,8 @@ if (allMods) {
                   }
                 }}
                 onReturnToLessons={() => navigate('/modules')}
+                               onAskFin={(prompt) => handleLaunchFin(prompt)}
+ 
               />
             </motion.div>
           )}
@@ -517,6 +533,7 @@ if (allMods) {
     setCertOpen(false);
     navigate('/modules');
   }}
+    existingCredentialId={existingCredentialId}
 />
 
  {/* First-Lesson Interactive Tour Card */}
