@@ -982,24 +982,27 @@ const Diagnostic = () => {
               </div>
             </div>
 
-            {/* 3. 6 Trait Analysis */}
+                     {/* 3. 6 Trait Analysis */}
             <div className="rounded-3xl border border-border/80 bg-card p-6 space-y-4">
               <h3 className="text-base font-bold text-foreground">6-Trait Financial Profile</h3>
               <div className="space-y-3">
-                {Object.entries(characterResult.traits).map(([trait, score]) => (
-                  <div key={trait}>
-                    <div className="flex justify-between text-xs font-semibold mb-1">
-                      <span className="capitalize">{trait}</span>
-                      <span>{score}%</span>
+                {(Object.entries(characterResult.normalizedTraits) as [TraitKey, number][]).map(([trait, score]) => {
+                  const pct = Math.min(100, Math.max(0, score * 10));
+                  return (
+                    <div key={trait}>
+                      <div className="flex justify-between text-xs font-semibold mb-1">
+                        <span>{TRAIT_DEFS[trait].name}</span>
+                        <span>{pct}%</span>
+                      </div>
+                      <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-primary transition-all duration-500 rounded-full"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-primary transition-all duration-500 rounded-full"
-                        style={{ width: `${score}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -1009,23 +1012,22 @@ const Diagnostic = () => {
                 <span className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-wide">
                   Real-World Skills Profile
                 </span>
-                <span className="text-2xl">{characterResult.situation.avatar}</span>
+                <span className="text-2xl">{characterResult.archetype.avatar}</span>
               </div>
               <div>
                 <h3 className="text-lg font-bold text-foreground">{characterResult.situation.title}</h3>
                 <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                  {characterResult.situation.backstory}
+                  {characterResult.situation.subtitle}
                 </p>
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-border/60 text-xs">
                 <span className="text-muted-foreground">Cash Baseline:</span>
                 <span className="font-mono font-bold text-foreground">
-                  K{characterResult.situation.startingCash.toLocaleString()}
+                  K{characterResult.startingCash.toLocaleString()}
                 </span>
               </div>
             </div>
 
-            {/* Secondary navigation buttons */}
             <div className="pt-2 flex flex-col sm:flex-row gap-3">
               <Button
                 variant="outline"
