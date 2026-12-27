@@ -10,7 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 
 const db = supabase as any;
-const KINDS = [['profile', 'Just my FinLit profile'], ['phone', 'My phone number'], ['social', 'A social account']];
+const KINDS = [['profile', '🙂 Just my FinLit profile'], ['phone', '📞 My phone number'], ['social', '📸 A social account']];
 const read = () => { try { return JSON.parse(localStorage.getItem('finlit-twin') || 'null'); } catch { return null; } };
 
 export default function TwinConnect() {
@@ -65,7 +65,7 @@ export default function TwinConnect() {
         <div className="relative mx-auto max-w-md space-y-4 rounded-3xl border border-border bg-card/90 p-6 text-foreground shadow-xl backdrop-blur-xl">
           {!me ? <p>{error || 'Loading…'}</p> : editing ? (
             <>
-              <h1 className="text-2xl font-semibold">What would you like to share?</h1>
+              <h1 className="text-2xl font-semibold">🔐 What would you like to share?</h1>
               {KINDS.map(([id, label]) => (
                 <label key={id} className="flex items-center gap-3 rounded-2xl border border-border bg-card/90 p-4 text-sm">
                   <input type="radio" name="kind" checked={me.share_kind === id} onChange={() => setMe({ ...me, share_kind: id, contact: '' })} />
@@ -85,14 +85,14 @@ export default function TwinConnect() {
             </>
           ) : (
             <>
-              <h1 className="text-2xl font-semibold">Your twins</h1>
+              <h1 className="text-2xl font-semibold">👯 Your twins</h1>
               {!me.visible && <p className="text-sm text-muted-foreground">You’re hidden from new people.</p>}
               <People />
-              <p className="pt-2 text-sm font-semibold">Get updates from Fin on WhatsApp</p>
+              <p className="pt-2 text-sm font-semibold">💬 Get updates from Fin on WhatsApp</p>
               <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="097…" />
               <Button onClick={openFin} className="h-12 w-full rounded-full">Message Fin</Button>
               {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-              <Button onClick={share} variant="outline" className="h-12 w-full rounded-full">Invite a friend</Button>
+              <Button onClick={share} variant="outline" className="h-12 w-full rounded-full">💌 Invite a friend</Button>
               <button className="w-full text-sm text-muted-foreground" onClick={() => setEditing(true)}>Privacy and sharing</button>
             </>
           )}

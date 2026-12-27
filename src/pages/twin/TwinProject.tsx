@@ -29,7 +29,7 @@ import {
 import { haptics } from '@/lib/haptics';
 import { sounds } from '@/lib/sound';
 import { supabase } from '@/integrations/supabase/client';
-import { encodeAnswers, sharedAnswers, moneyLines } from '@/lib/vibe-match';
+import { encodeAnswers, twinMatch, moneyAxes, emojiPortrait, EXTRA_QUESTIONS } from '@/lib/vibe-match';
 import { track } from '@/lib/funnel';
 import { Waves } from '@/components/twin/Waves';
 import { determineFrequencyWord, type FrequencyWord } from '@/data/frequencyWords';
@@ -67,10 +67,10 @@ const SOUNDCHECK_DECK: SoundcheckTrack[] = [
 ];
 
 const EKSAY_OPTIONS = [
-  { id: 'daily', label: 'Yes, every day' },
-  { id: 'ironic', label: 'Only as a joke' },
-  { id: 'never', label: 'No, never' },
-  { id: 'observe', label: 'I hear it, but I don’t say it' }
+  { id: 'daily', label: '🔥 Yes, every day' },
+  { id: 'ironic', label: '😂 Only as a joke' },
+  { id: 'never', label: '🙅🏽 No, never' },
+  { id: 'observe', label: '👂🏽 I hear it, but I don’t say it' }
 ];
 
 export function TwinProject() {
@@ -92,6 +92,7 @@ export function TwinProject() {
 
   // Steps: 1 (Profile), 2 (Eksay), 3 (Friday), 4 (Tuesday), 5 (2 Pin), 6 (Sunday), 7 (Soundcheck), 8 (WhatsApp), 9 (Reveal)
   const [step, setStep] = useState<number>(1);
+  const [extra, setExtra] = useState(0);
   useEffect(() => { track('opened'); }, []);
   useEffect(() => { if (step === 9) track('finished'); }, [step]);
 
@@ -136,10 +137,6 @@ export function TwinProject() {
     const updated = { ...answers, [key]: value };
     setAnswers(updated);
 
-    if (nextStep === 7) {
-      const finalWord = determineFrequencyWord(updated);
-      setMatchedWord(finalWord);
-    }
     setStep(nextStep);
   };
 
@@ -216,7 +213,7 @@ export function TwinProject() {
   const baseNick = nickname.toLowerCase().replace(/[^a-z0-9]/g, '') || 'friend';
   const shareUrl = `https://finlit-zm.org/twin?ref=${baseNick}-${uniqueSuffix}&a=${encodeAnswers(answers)}${myLink ? `&f=${myLink}` : ''}`;
   const shareCaption = `My vibe word is "${matchedWord.word}" 🇿🇲\nAre you my twin? ${shareUrl}`;
-  const matches = sharedAnswers(friendCode, answers);
+  const matches = twinMatch(friendCode, answers);
   const topId = (
     Object.entries(ratings).find(([, r]) => r === 'repeat') ||
     Object.entries(ratings).find(([, r]) => r === 'vibe')
@@ -308,7 +305,7 @@ export function TwinProject() {
                 <div className="space-y-5 pt-1">
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-muted-foreground tracking-wider uppercase block">
-                      Your first name
+                      👋🏽 Your first name
                     </label>
                     <Input
                       placeholder="e.g. Mwape, Chanda, Joseph"
@@ -370,10 +367,10 @@ export function TwinProject() {
               >
                 <div className="space-y-2">
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                    Do you say “Eksay”?
+                    🗣️ Do you say “Eksay”?
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    1 of 5
+                    1 of 10
                   </p>
                 </div>
 
@@ -414,19 +411,19 @@ export function TwinProject() {
               >
                 <div className="space-y-2">
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                    Friday night. A friend texts: “Come out now.” You’re already home.
+                    🌃 Friday night. A friend texts: “Come out now.” You’re already home.
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    2 of 5
+                    2 of 10
                   </p>
                 </div>
 
                 <div className="space-y-2.5 pt-2">
                   {[
-                    { id: 'outside', label: 'I’m on my way' },
-                    { id: 'negotiate', label: 'I ask who’s there first' },
-                    { id: 'excuse', label: 'I say no, politely' },
-                    { id: 'ignore', label: 'I reply tomorrow' }
+                    { id: 'outside', label: '🏃🏽 I’m on my way' },
+                    { id: 'negotiate', label: '👀 I ask who’s there first' },
+                    { id: 'excuse', label: '🙏🏽 I say no, politely' },
+                    { id: 'ignore', label: '😴 I reply tomorrow' }
                   ].map((opt) => (
                     <button
                       key={opt.id}
@@ -463,19 +460,19 @@ export function TwinProject() {
               >
                 <div className="space-y-2">
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                    Someone you know asks: “Lend me K500, I’ll pay Friday.”
+                    💸 Someone you know asks: “Lend me K500, I’ll pay Friday.”
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    3 of 5
+                    3 of 10
                   </p>
                 </div>
 
                 <div className="space-y-2.5 pt-2">
                   {[
-                    { id: 'send_gift', label: 'I send it and treat it as a gift' },
-                    { id: 'terms', label: 'I send it and remind them Friday' },
-                    { id: 'excuse', label: 'I say I’m broke, but I’m not 🤦🏽‍♂️' },
-                    { id: 'never_lend', label: 'I never lend money' }
+                    { id: 'send_gift', label: '🎁 I send it and treat it as a gift' },
+                    { id: 'terms', label: '⏰ I send it and remind them Friday' },
+                    { id: 'excuse', label: '🙈 I say I’m broke, but I’m not' },
+                    { id: 'never_lend', label: '🔒 I never lend money' }
                   ].map((opt) => (
                     <button
                       key={opt.id}
@@ -512,19 +509,19 @@ export function TwinProject() {
               >
                 <div className="space-y-2">
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                    Surprise: a 2 Pin lands in your mobile money!
+                    🤑 Surprise: a 2 Pin lands in your mobile money!
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    4 of 5
+                    4 of 10
                   </p>
                 </div>
 
                 <div className="space-y-2.5 pt-2">
                   {[
-                    { id: 'hide', label: 'Save it' },
-                    { id: 'treat', label: 'Treat myself' },
-                    { id: 'invest', label: 'Put it into a skill or project' },
-                    { id: 'share', label: 'Treat my friends' }
+                    { id: 'hide', label: '🐷 Save it' },
+                    { id: 'treat', label: '🍗 Treat myself' },
+                    { id: 'invest', label: '🛠️ Put it into a skill or project' },
+                    { id: 'share', label: '🥤 Treat my friends' }
                   ].map((opt) => (
                     <button
                       key={opt.id}
@@ -561,24 +558,24 @@ export function TwinProject() {
               >
                 <div className="space-y-2">
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                    Sunday evening. What are you doing?
+                    🌅 Sunday evening. What are you doing?
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    5 of 5
+                    5 of 10
                   </p>
                 </div>
 
                 <div className="space-y-2.5 pt-2">
                   {[
-                    { id: 'solitude', label: 'Quiet time alone' },
-                    { id: 'deep_talk', label: 'A long call with someone close' },
-                    { id: 'planning', label: 'Planning my week' },
-                    { id: 'vibes', label: 'Music on, tidying up' }
+                    { id: 'solitude', label: '🌙 Quiet time alone' },
+                    { id: 'deep_talk', label: '📞 A long call with someone close' },
+                    { id: 'planning', label: '🗓️ Planning my week' },
+                    { id: 'vibes', label: '🎧 Music on, tidying up' }
                   ].map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => handleSelectScenario('sunday', opt.id, 7)}
+                      onClick={() => handleSelectScenario('sunday', opt.id, 8)}
                       className="w-full p-4 rounded-2xl border border-border bg-muted hover:brightness-105 hover:border-primary/40 text-left transition-all text-sm text-muted-foreground hover:text-foreground"
                     >
                       {opt.label}
@@ -600,6 +597,29 @@ export function TwinProject() {
             )}
 
             {/* STEP 7: MUSIC SOUNDBOARD (RATE AT LEAST 3) */}
+            {step === 8 && (
+              <motion.div key={`extra-${extra}`} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }}
+                className="space-y-4 rounded-3xl border border-border bg-card/90 backdrop-blur-xl p-6 sm:p-8 shadow-xl">
+                <p className="text-xs font-semibold text-muted-foreground">{extra + 6} of 10</p>
+                <h2 className="text-2xl font-semibold text-foreground">{EXTRA_QUESTIONS[extra].icon} {EXTRA_QUESTIONS[extra].ask}</h2>
+                {EXTRA_QUESTIONS[extra].options.map(([id, label]) => (
+                  <button key={id} type="button" className="w-full rounded-full border border-border bg-card px-5 py-3.5 text-left text-sm font-medium text-foreground hover:border-primary/40"
+                    onClick={() => {
+                      const updated = { ...answers, [EXTRA_QUESTIONS[extra].key]: id };
+                      setAnswers(updated);
+                      if (extra < EXTRA_QUESTIONS.length - 1) setExtra(extra + 1);
+                      else { setMatchedWord(determineFrequencyWord(updated)); setExtra(0); setStep(7); }
+                    }}>
+                    {label}
+                  </button>
+                ))}
+                <button type="button" className="w-full py-2 text-sm font-semibold text-foreground underline underline-offset-4"
+                  onClick={() => { setMatchedWord(determineFrequencyWord(answers)); setExtra(0); setStep(9); }}>
+                  Skip the rest and see my word ⏭️
+                </button>
+              </motion.div>
+            )}
+
             {step === 7 && (
               <motion.div
                 key="step7"
@@ -612,7 +632,7 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
                                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                      Music (optional)
+                      🎶 Music (optional)
                     </h2>
                     <div className={`px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 ${
                       isMinRated 
@@ -639,9 +659,9 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
                   }`}
                 >
                   {isMinRated ? (
-                    <>See my word <ArrowRight className="w-4 h-4 ml-1.5" /></>
+                    <>✨ See my word <ArrowRight className="w-4 h-4 ml-1.5" /></>
                   ) : (
-                    <>Skip music and see my word</>
+                    <>⏭️ Skip music and see my word</>
                   )}
                 </Button>
 
@@ -722,7 +742,7 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
                           }`}
                         >
                           <Headphones className="w-3.5 h-3.5" />
-                          <span>I like it</span>
+                          <span>👍🏽 I like it</span>
                         </button>
 
                         <button
@@ -888,7 +908,8 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
                     type="button"
                     onClick={() => {
                       haptics.tap();
-                      setStep(6);
+                      setExtra(0);
+                      setStep(8);
                     }}
                     className="w-full py-2 text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center gap-1"
                   >
@@ -903,20 +924,26 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
             {step === 9 && (
               <motion.div key="step9" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                 className="space-y-4 rounded-3xl border border-border bg-card/90 backdrop-blur-xl p-6 sm:p-8 shadow-xl text-center">
-                <h2 className="text-3xl font-semibold text-foreground">{matchedWord.word}</h2>
+                <h2 className="text-3xl font-semibold text-foreground">✨ {matchedWord.word}</h2>
                 <p className="text-sm text-muted-foreground">{matchedWord.definition}</p>
+                <ul className="flex flex-wrap justify-center gap-2">
+                  {emojiPortrait(answers).map(([emoji, label]) => (
+                    <li key={label} className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-sm font-medium text-foreground">{emoji} {label}</li>
+                  ))}
+                </ul>
                 {matches !== null && (
-                  <p className="text-lg font-semibold text-foreground">
-                    You and {inviterName || 'your friend'}: {matches * 20}% match
-                  </p>
+                  <div>
+                    <p className="text-lg font-semibold text-foreground">You and {inviterName || 'your friend'}: {matches.percent}% match</p>
+                    <p className="text-xs text-muted-foreground">{matches.why}</p>
+                  </div>
                 )}
                 <Button onClick={findTwins} className="w-full h-12 rounded-full bg-primary text-primary-foreground hover:brightness-105">
-                  Find your twins
+                  👯 Find your twins
                 </Button>
-                <Button onClick={handleShareStatus} variant="outline" className="w-full h-12 rounded-full border-border bg-card/90 text-foreground">Share to WhatsApp</Button>
+                <Button onClick={handleShareStatus} variant="outline" className="w-full h-12 rounded-full border-border bg-card/90 text-foreground">📲 Share to WhatsApp</Button>
                 <div className="flex justify-center gap-6 text-sm text-foreground">
-                  <button type="button" onClick={copyLink}>{copied ? 'Link copied' : 'Copy link'}</button>
-                  <button type="button" onClick={handleDownloadCard}>Save picture</button>
+                  <button type="button" onClick={copyLink}>{copied ? 'Link copied' : '🔗 Copy link'}</button>
+                  <button type="button" onClick={handleDownloadCard}>🖼️ Save picture</button>
                 </div>
               </motion.div>
             )}
@@ -928,7 +955,8 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
           nickname={nickname.trim() || 'Learner'}
           city={city || 'Lusaka'}
           shareUrl={shareUrl}
-          moneyLines={moneyLines(answers)}
+          axes={moneyAxes(answers)}
+          emojis={emojiPortrait(answers)}
           ageBracket={ageBracket || '21-25'}
           word={matchedWord}
           soundSnippet={soundSnippet}

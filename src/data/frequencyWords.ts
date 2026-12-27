@@ -358,6 +358,11 @@ const WEIGHTS: Record<string, Record<string, Category>> = {
   loan: { send_gift: 'empathetic', terms: 'disciplined', excuse: 'balanced', never_lend: 'resilient' },
   windfall: { hide: 'disciplined', treat: 'balanced', invest: 'visionary', share: 'empathetic' },
   sunday: { solitude: 'solitary', deep_talk: 'empathetic', planning: 'visionary', vibes: 'resilient' },
+  monthend: { bills: 'resilient', vibes: 'catalyst', home: 'empathetic', never: 'disciplined' },
+  hustle: { numbers: 'disciplined', allin: 'catalyst', small: 'balanced', no: 'solitary' },
+  phone: { keep: 'balanced', save: 'disciplined', credit: 'catalyst', now: 'intuitive' },
+  chilimba: { in: 'empathetic', alone: 'solitary', invest: 'visionary', gone: 'intuitive' },
+  family: { some: 'balanced', all: 'empathetic', honest: 'intuitive', budget: 'visionary' },
 };
 
 // The most frequent category wins; the same answers always give the same word.
