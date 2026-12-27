@@ -950,7 +950,7 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
           </AnimatePresence>
 
         {/* Offscreen High-Res 9:16 Canvas Poster (Pre-mounted for instant export on Step 8 & 9) */}
-        <FrequencyCardCanvas
+               <FrequencyCardCanvas
           ref={cardRef}
           nickname={nickname.trim() || 'Learner'}
           city={city || 'Lusaka'}
@@ -960,6 +960,7 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
           ageBracket={ageBracket || '21-25'}
           word={matchedWord}
           soundSnippet={soundSnippet}
+          onGenerated={() => {}}
         />
       </div>
       </div>
