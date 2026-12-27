@@ -78,18 +78,19 @@ export function YungstaCompanion({ signedIn }: { signedIn: boolean }) {
             {tasks > 0 ? (
               <div className="rounded-xl border border-primary/40 bg-accent p-3 text-sm text-accent-foreground flex gap-2">
                 {p?.blunders?.length ? <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" /> : p?.question ? <MessageCircleQuestion className="w-4 h-4 mt-0.5 shrink-0" /> : <Sparkles className="w-4 h-4 mt-0.5 shrink-0" />}
-                <span>{p?.blunders?.length ? 'Your yungsta made mistakes while you were away. Help them learn from it.' : `${tasks} thing${tasks > 1 ? 's' : ''} waiting for your advice.`}</span>
+                             <span>{p?.blunders?.length ? 'Your Protégé made mistakes while you were away. Help them learn from it.' : `${tasks} thing${tasks > 1 ? 's' : ''} waiting for your advice.`}</span>
               </div>
             ) : p?.neglect?.active && !p?.neglect?.guided_today ? (
-              <p className="text-sm text-muted-foreground">Check in today so your yungsta doesn't make costly mistakes alone.</p>
+              <p className="text-sm text-muted-foreground">Check in today so your Protégé doesn't make costly mistakes alone.</p>
             ) : (
               <p className="text-sm text-muted-foreground">All caught up. Finish a lesson to unlock new situations.</p>
             )}
           </>
         )}
-        <a href={signedIn ? '/sim/index.html' : '/login'} onClick={signedIn ? open : undefined} className="block">
-          <Button className="w-full"><Gamepad2 className="w-4 h-4 mr-2" />{!signedIn ? 'Sign in' : !named ? 'Create my yungsta' : tasks ? 'Give advice' : 'Visit my yungsta'}</Button>
+        <a href={signedIn ? '/skills' : '/login'} className="block">
+          <Button className="w-full"><Gamepad2 className="w-4 h-4 mr-2" />{!signedIn ? 'Sign in' : !named ? 'Open Skills Hub' : tasks ? 'Give advice' : 'Practice Skills'}</Button>
         </a>
+
       </div>
     </motion.aside>
   );
