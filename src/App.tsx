@@ -139,9 +139,8 @@ const App = () => (
               <Route path="admins" element={<AdminAccounts />} />
               <Route path="team-members" element={<AdminTeamMembers />} />
               <Route path="modules" element={<AdminModules />} />
-              <Route path="modules" element={<AdminModules />} />
-<Route path="skills" element={<AdminSkills />} />
-<Route path="greetings" element={<AdminGreetings />} />
+              <Route path="skills" element={<AdminSkills />} />
+              <Route path="greetings" element={<AdminGreetings />} />
               <Route path="fin-sources" element={<AdminFinSources />} />
               <Route path="learners" element={<AdminLearners />} />
               <Route path="reports" element={<AdminReports />} />
