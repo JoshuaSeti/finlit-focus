@@ -9,6 +9,17 @@ interface LayoutProps {
 }
 
 export function Layout({ children }: LayoutProps) {
+  // Remember an invite code from the link, and claim it once the person has an account.
+  useEffect(() => {
+    try {
+      const code = new URLSearchParams(window.location.search).get('r');
+      if (code) localStorage.setItem('finlit-ref', code.slice(0, 12));
+      const saved = localStorage.getItem('finlit-ref');
+      if (saved) supabase.auth.getUser().then(({ data }) => {
+        if (data.user) (supabase as any).rpc('claim_referral', { p_code: saved }).then(({ error }: any) => { if (!error) localStorage.removeItem('finlit-ref'); });
+      });
+    } catch { /* storage blocked */ }
+  }, []);
   // Counts an active hour for signed-in learners, on any page. Does nothing for visitors.
   useEffect(() => { (supabase as any).rpc('ping_activity').then(() => {}); }, []);
   return (

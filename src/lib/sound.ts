@@ -6,8 +6,11 @@
 
 let ctx: AudioContext | null = null;
 
+export const isMuted = () => { try { return localStorage.getItem('finlit-muted') === '1'; } catch { return false; } };
+export const setMuted = (muted: boolean) => { try { localStorage.setItem('finlit-muted', muted ? '1' : '0'); } catch { /* not remembered */ } };
+
 function getAudioContext(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === 'undefined' || isMuted()) return null;
   if (!ctx) {
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (AudioCtx) {

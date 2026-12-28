@@ -310,7 +310,9 @@ async function handleInbound(db: any, m: any, name: string | null) {
         opted_out_at: null, paused_at: null, privacy_accepted_at: now, updated_at: now }).eq('phone', phone);
       if (!error) {
         await db.from('twin_wa_codes').delete().eq('code', twinCode);
-        const hi = "You're in! 🎉 I'll message you about your matches and lessons. Go back to FinLit to see them: https://finlit-zm.org/twin/connect\n\nSend STOP any time.";
+        const { data: ref } = await db.rpc('referral_summary', { p_user: row.user_id });
+        const gift = ref?.code && Date.now() < Date.parse('2027-01-06T00:00:00+02:00') ? `\n\n🎁 Get 5 friends on FinLit before the end of 5 January and your first month is free. Your code is ${ref.code}. Share this link: https://finlit-zm.org/twin?r=${ref.code}` : '';
+        const hi = `You're in! 🎉 I'll message you about your matches and lessons: https://finlit-zm.org/twin/connect${gift}\n\nSend STOP any time.`;
         const waId = await sendText(phone, hi);
         await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'twin_welcome', body: hi });
         return;
@@ -355,6 +357,16 @@ async function handleInbound(db: any, m: any, name: string | null) {
         await db.from('fin_messages').update({ rating: text.startsWith('👍') ? 1 : -1 }).eq('id', last.id);
         await sendText(phone, 'Thanks, that helps me improve.');
         return;
+      }
+    }
+    if (/^(my code|refer|invite)\W*$/i.test(text)) {
+      const { data: c } = await db.from('whatsapp_contacts').select('user_id').eq('phone', phone).maybeSingle();
+      if (c?.user_id) {
+        const { data: ref } = await db.rpc('referral_summary', { p_user: c.user_id });
+        if (ref?.code) {
+          await sendText(phone, `Your code is ${ref.code} (${Math.min(ref.count, 5)} of 5 friends). Share: https://finlit-zm.org/twin?r=${ref.code}`);
+          return;
+        }
       }
     }
     if (payload === 'PRIVACY_YES') {

@@ -1,3 +1,4 @@
+import { myCode } from '@/lib/referral';
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -31,7 +32,7 @@ import { sounds } from '@/lib/sound';
 import { supabase } from '@/integrations/supabase/client';
 import { encodeAnswers, twinMatch, moneyAxes, emojiPortrait, EXTRA_QUESTIONS } from '@/lib/vibe-match';
 import { track } from '@/lib/funnel';
-import { CardEditor } from '@/components/twin/CardEditor';
+import { ResultFlow } from '@/components/twin/ResultFlow';
 import { Waves } from '@/components/twin/Waves';
 import { determineFrequencyWord, type FrequencyWord } from '@/data/frequencyWords';
 import { FrequencyCardCanvas, type FrequencyCardHandle } from '@/components/twin/FrequencyCardCanvas';
@@ -96,6 +97,7 @@ export function TwinProject() {
   const [extra, setExtra] = useState(0);
   const [signature, setSignature] = useState('');
   const [nameColor, setNameColor] = useState('#535551');
+  const [nameFont, setNameFont] = useState('bold');
   useEffect(() => { track('opened'); }, []);
   useEffect(() => { if (step === 9) track('finished'); }, [step]);
 
@@ -207,7 +209,7 @@ export function TwinProject() {
     try {
       localStorage.setItem('finlit-twin', JSON.stringify({
         name, town: city, word: matchedWord.word, category: matchedWord.vibeCategory,
-        invited_by: searchParams.get('f'), signature, nameColor,
+        invited_by: searchParams.get('f'), signature, nameColor, nameFont,
         code: encodeAnswers(answers), save_pct: moneyAxes(answers).save, risk_pct: moneyAxes(answers).risk, share_pct: moneyAxes(answers).share,
       }));
     } catch { /* the connect page sends them back to the test */ }
@@ -215,7 +217,7 @@ export function TwinProject() {
   };
 
   const baseNick = nickname.toLowerCase().replace(/[^a-z0-9]/g, '') || 'friend';
-  const shareUrl = `https://finlit-zm.org/twin?ref=${baseNick}-${uniqueSuffix}&a=${encodeAnswers(answers)}${myLink ? `&f=${myLink}` : ''}`;
+  const shareUrl = `https://finlit-zm.org/twin?ref=${baseNick}-${uniqueSuffix}&a=${encodeAnswers(answers)}${myLink ? `&f=${myLink}` : ''}&r=${myCode()}`;
   const shareCaption = `It’s my ’26 sign out ✍🏽 Tap the link and get yours: ${shareUrl}`;
   const matches = twinMatch(friendCode, answers);
   const topId = (
@@ -297,11 +299,20 @@ export function TwinProject() {
                 <div className="space-y-3">
                   {/* Apple-Style Title Pill */}
                   <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-                    Who is your twin? 🤞🏽
+                    Your ’26 Sign Out ✍🏽
                   </h1>
+                  <ul className="space-y-2">
+                    {[['🪞', 'See your money character this year.'], ['✍🏽', 'Sign out of 2026 and look ahead to 2027.'], ['👯', 'Meet people who share your vibe.']].map(([icon, words], i) => (
+                      <motion.li key={words} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 * (i + 1) }}
+                        className="flex items-center gap-3 rounded-2xl bg-muted px-4 py-3 text-sm font-medium text-foreground">
+                        <span className="text-2xl">{icon}</span>{words}
+                      </motion.li>
+                    ))}
+                  </ul>
+                  <p className="text-sm text-muted-foreground">Answer a few quick questions, get your word, then share your card.</p>
                   {inviterName && (
                     <p className="text-sm font-semibold text-foreground">
-                      {inviterName} wants to know if you’re twins. Play to find out.
+                      {inviterName} shared a sign out with you. Make yours and see if you match.
                     </p>
                   )}
                 </div>
@@ -354,7 +365,7 @@ export function TwinProject() {
                   }}
                   className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-semibold hover:brightness-105 transition-all  flex items-center justify-center gap-2"
                 >
-                  <span>Start</span>
+                  <span>Start my sign out</span>
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </motion.div>
@@ -926,30 +937,10 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
 
             {/* STEP 9: REVEAL & SHARE CARD */}
             {step === 9 && (
-              <motion.div key="step9" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                className="space-y-4 rounded-3xl border border-border bg-card/90 backdrop-blur-xl p-6 sm:p-8 shadow-xl text-center">
-                <h2 className="text-3xl font-semibold text-foreground">✨ {matchedWord.word}</h2>
-                <p className="text-sm text-muted-foreground">{matchedWord.definition}</p>
-                <ul className="flex flex-wrap justify-center gap-2">
-                  {emojiPortrait(answers).map(([emoji, label]) => (
-                    <li key={label} className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-sm font-medium text-foreground" aria-label={label}>{emoji}</li>
-                  ))}
-                </ul>
-                {matches !== null && (
-                  <div>
-                    <p className="text-lg font-semibold text-foreground">You and {inviterName || 'your friend'}: {matches.percent}% match</p>
-                    <p className="text-xs text-muted-foreground">{matches.why}</p>
-                  </div>
-                )}
-                <CardEditor name={nickname.trim() || 'Friend'} word={matchedWord} nameColor={nameColor} onNameColor={setNameColor} onSignature={setSignature} />
-                <Button onClick={findTwins} className="w-full h-12 rounded-full bg-primary text-primary-foreground hover:brightness-105">
-                  💾 Save my ’26 sign out
-                </Button>
-                <Button onClick={handleShareStatus} variant="outline" className="w-full h-12 rounded-full border-border bg-card/90 text-foreground">📲 Share to WhatsApp</Button>
-                <div className="flex justify-center gap-6 text-sm text-foreground">
-                  <button type="button" onClick={copyLink}>{copied ? 'Link copied' : '🔗 Copy link'}</button>
-                  <button type="button" onClick={handleDownloadCard}>🖼️ Save picture</button>
-                </div>
+              <motion.div key="step9" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                <ResultFlow name={nickname.trim() || 'Friend'} word={matchedWord} match={matches} inviterName={inviterName}
+                  signature={signature} onSignature={setSignature} nameColor={nameColor} onNameColor={setNameColor} nameFont={nameFont} onNameFont={setNameFont}
+                  copied={copied} onShare={handleShareStatus} onDownload={handleDownloadCard} onCopy={copyLink} onFind={findTwins} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -961,6 +952,7 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
           word={matchedWord}
           signature={signature}
           nameColor={nameColor}
+          nameFont={nameFont}
         />
       </div>
       </div>

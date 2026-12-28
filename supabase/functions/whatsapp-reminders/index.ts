@@ -167,6 +167,13 @@ async function windowJob(db: any) {
       [{ id: 'STAY_ACTIVE', title: 'Feed Fin 🍲' }, { id: 'STOP_REMINDERS', title: 'Stop messages' }]);
   }
   await tellMatches(db, say);
+  const { data: won } = await db.from('referral_codes').select('user_id').not('rewarded_at', 'is', null).is('notified_at', null).limit(50);
+  for (const w of won ?? []) {
+    const { data: c } = await db.from('whatsapp_contacts').select('phone,last_inbound_at').eq('user_id', w.user_id).is('opted_out_at', null).maybeSingle();
+    if (!c?.last_inbound_at || Date.now() - Date.parse(c.last_inbound_at) > 23 * 3600_000) continue;
+    await db.from('referral_codes').update({ notified_at: new Date().toISOString() }).eq('user_id', w.user_id);
+    await say(c.phone, 'referral_reward', '🎉 5 friends joined! Your free month is now active. Enjoy: https://finlit-zm.org/modules');
+  }
   return { ok: true };
 }
 

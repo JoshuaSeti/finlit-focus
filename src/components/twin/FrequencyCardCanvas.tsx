@@ -3,7 +3,7 @@ import { MEANINGS, WORD_EMOJI, type FrequencyWord } from '@/data/frequencyWords'
 import { drawTwinCard } from '@/lib/share-cards';
 
 interface Props {
-  nickname: string; word: FrequencyWord; signature: string; nameColor: string; onGenerated?: (dataUrl: string) => void;
+  nickname: string; word: FrequencyWord; signature: string; nameColor: string; nameFont: string; onGenerated?: (dataUrl: string) => void;
 }
 
 export interface FrequencyCardHandle {
@@ -11,7 +11,7 @@ export interface FrequencyCardHandle {
   downloadImage: (filename?: string) => void;
 }
 
-export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(function FrequencyCardCanvas({ nickname, word, signature, nameColor, onGenerated }, ref) {
+export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(function FrequencyCardCanvas({ nickname, word, signature, nameColor, nameFont, onGenerated }, ref) {
   const png = useRef<string | null>(null);
   useImperativeHandle(ref, () => ({
     getDataUrl: () => png.current,
@@ -22,8 +22,8 @@ export const FrequencyCardCanvas = forwardRef<FrequencyCardHandle, Props>(functi
   useEffect(() => {
     drawTwinCard({
       name: nickname || 'Friend', word: word.word, emoji: WORD_EMOJI[word.word], definition: MEANINGS[word.word] ?? word.definition,
-      pronunciation: `${word.phonetic} · ${word.partOfSpeech}`, signature, nameColor,
+      pronunciation: `${word.phonetic} · ${word.partOfSpeech}`, signature, nameColor, nameFont,
     }).then((url) => { png.current = url; onGenerated?.(url); }).catch((e) => console.error('Card not drawn', e));
-  }, [nickname, word, signature, nameColor, onGenerated]);
+  }, [nickname, word, signature, nameColor, nameFont, onGenerated]);
   return null;
 });

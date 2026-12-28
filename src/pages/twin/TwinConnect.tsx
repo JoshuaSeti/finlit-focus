@@ -1,3 +1,4 @@
+import { myCode } from '@/lib/referral';
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
@@ -71,7 +72,7 @@ export default function TwinConnect() {
   };
 
   const share = () => {
-    const url = `${window.location.origin}/twin?ref=${encodeURIComponent(me.name.toLowerCase().replace(/[^a-z0-9]/g, ''))}&f=${me.link_id}${me.code ? `&a=${me.code}` : ''}`;
+    const url = `${window.location.origin}/twin?ref=${encodeURIComponent(me.name.toLowerCase().replace(/[^a-z0-9]/g, ''))}&f=${me.link_id}${me.code ? `&a=${me.code}` : ''}&r=${myCode()}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(`Are you my twin? ${url}`)}`, '_blank');
   };
 

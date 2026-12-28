@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { addPoint, paint, type Point } from '@/lib/ink';
-import { drawTwinCard, SIGN_AREA } from '@/lib/share-cards';
+import { drawTwinCard, NAME_FONTS, SIGN_AREA } from '@/lib/share-cards';
 import { MEANINGS, WORD_EMOJI, type FrequencyWord } from '@/data/frequencyWords';
 
 const NAME_COLORS = ['#535551', '#173D12', '#2A8A00', '#1D4ED8', '#B91C1C', '#7C3AED'];
@@ -21,11 +21,11 @@ function Swatches({ label, colors, value, onPick }: { label: string; colors: str
 }
 
 interface Props {
-  name: string; word: FrequencyWord; nameColor: string; onNameColor: (c: string) => void; onSignature: (png: string) => void;
+  name: string; word: FrequencyWord; nameColor: string; onNameColor: (c: string) => void; nameFont: string; onNameFont: (f: string) => void; onSignature: (png: string) => void;
 }
 
 /** The card itself, with a signing layer over the blank middle. */
-export function CardEditor({ name, word, nameColor, onNameColor, onSignature }: Props) {
+export function CardEditor({ name, word, nameColor, onNameColor, nameFont, onNameFont, onSignature }: Props) {
   const [base, setBase] = useState('');
   const [ink, setInk] = useState(INKS[0]);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -34,8 +34,8 @@ export function CardEditor({ name, word, nameColor, onNameColor, onSignature }: 
 
   useEffect(() => {
     drawTwinCard({ name, word: word.word, emoji: WORD_EMOJI[word.word], definition: MEANINGS[word.word] ?? word.definition,
-      pronunciation: `${word.phonetic} · ${word.partOfSpeech}`, nameColor }).then(setBase).catch(console.error);
-  }, [name, word, nameColor]);
+      pronunciation: `${word.phonetic} · ${word.partOfSpeech}`, nameColor, nameFont }).then(setBase).catch(console.error);
+  }, [name, word, nameColor, nameFont]);
 
   const redraw = (color = ink) => paint(canvas.current!.getContext('2d')!, strokes.current, color);
   const commit = (color = ink) => onSignature(strokes.current.length ? canvas.current!.toDataURL('image/png') : '');
@@ -65,6 +65,15 @@ export function CardEditor({ name, word, nameColor, onNameColor, onSignature }: 
       <div className="flex justify-center gap-6 text-sm text-foreground underline">
         <button type="button" onClick={() => { strokes.current.pop(); redraw(); commit(); }}>Undo</button>
         <button type="button" onClick={() => { strokes.current = []; redraw(); commit(); }}>Clear</button>
+      </div>
+      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Name font">
+        {Object.entries(NAME_FONTS).map(([id, f]) => (
+          <button key={id} type="button" aria-pressed={id === nameFont} onClick={() => onNameFont(id)}
+            style={{ '--f': f.family, fontWeight: f.weight } as React.CSSProperties}
+            className={`![font-family:var(--f)] rounded-full border px-4 py-2 text-base ${id === nameFont ? 'border-primary bg-primary/15' : 'border-border bg-card'}`}>
+            {f.label}
+          </button>
+        ))}
       </div>
       <Swatches label="Name" colors={NAME_COLORS} value={nameColor} onPick={onNameColor} />
       <Swatches label="Signature" colors={INKS} value={ink} onPick={(c) => { setInk(c); redraw(c); commit(c); }} />

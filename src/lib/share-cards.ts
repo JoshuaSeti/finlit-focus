@@ -16,7 +16,7 @@ const image = (src: string) => new Promise<HTMLImageElement | null>((resolve) =>
 async function start(background: string) {
   if (!document.getElementById('card-fonts')) {
     const link = Object.assign(document.createElement('link'), { id: 'card-fonts', rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=DM+Sans:wght@400;700&family=Libre+Franklin:wght@900&family=Lilita+One&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap' });
+      href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=DM+Sans:wght@400;700&family=Libre+Franklin:wght@900&family=Lilita+One&family=Caveat:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap' });
     await new Promise((done) => { link.onload = link.onerror = done; document.head.appendChild(link); });
   }
   await Promise.all([`700 96px Inter`, `400 36px Inter`, `700 170px "Cormorant Garamond"`, `italic 500 44px "Cormorant Garamond"`, `500 56px "Cormorant Garamond"`]
@@ -62,15 +62,26 @@ async function qr(ctx: CanvasRenderingContext2D, url: string, x: number, y: numb
   if (img) ctx.drawImage(img, x, y, size, size);
 }
 
+/** Fonts people can choose for their name. */
+export const NAME_FONTS: Record<string, { label: string; weight: number; family: string }> = {
+  bold: { label: 'Bold', weight: 900, family: '"Libre Franklin", sans-serif' },
+  classic: { label: 'Classic', weight: 700, family: '"Cormorant Garamond", serif' },
+  script: { label: 'Script', weight: 700, family: 'Caveat, cursive' },
+  bubble: { label: 'Bubble', weight: 400, family: '"Lilita One", sans-serif' },
+  clean: { label: 'Clean', weight: 700, family: '"DM Sans", sans-serif' },
+};
+
 /** The blank middle of the template, where people sign. */
 export const SIGN_AREA = { x: 120, y: 930, w: 840, h: 560 };
 
 /** The 2026 sign-out card: name, word, meaning and signature on the template. */
-export async function drawTwinCard(c: { name: string; word: string; pronunciation: string; definition: string; emoji?: string; signature?: string; nameColor?: string }) {
+export async function drawTwinCard(c: { name: string; word: string; pronunciation: string; definition: string; emoji?: string; signature?: string; nameColor?: string; nameFont?: string }) {
   const { canvas, ctx } = await start('/cards/twin.png');
   const grey = '#535551', DM = '"DM Sans", Inter, sans-serif';
   await Promise.all([`700 74px ${DM}`, '900 200px "Libre Franklin"'].map((f) => document.fonts.load(f).catch(() => [])));
-  line(ctx, c.name.toUpperCase(), 452, 200, c.nameColor || grey, { weight: 900, font: '"Libre Franklin", Inter, sans-serif', max: 775 });
+  const face = NAME_FONTS[c.nameFont || 'bold'] ?? NAME_FONTS.bold;
+  await document.fonts.load(`${face.weight} 200px ${face.family}`).catch(() => []);
+  line(ctx, c.name.toUpperCase(), 452, 200, c.nameColor || grey, { weight: face.weight, font: face.family, max: 775 });
 
   ctx.textAlign = 'left';
   line(ctx, [c.word, c.emoji].filter(Boolean).join(' '), 697, 74, grey, { weight: 700, font: DM, max: 750, x: 167 });
