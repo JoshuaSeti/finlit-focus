@@ -1,7 +1,7 @@
 import { myCode } from '@/lib/referral';
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,6 +33,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { encodeAnswers, twinMatch, moneyAxes, emojiPortrait, EXTRA_QUESTIONS } from '@/lib/vibe-match';
 import { track } from '@/lib/funnel';
 import { ResultFlow } from '@/components/twin/ResultFlow';
+import { pickedAnswers } from '@/components/twin/picks';
+import { FriendSignOut } from '@/components/twin/FriendSignOut';
 import { Waves } from '@/components/twin/Waves';
 import { determineFrequencyWord, type FrequencyWord } from '@/data/frequencyWords';
 import { FrequencyCardCanvas, type FrequencyCardHandle } from '@/components/twin/FrequencyCardCanvas';
@@ -96,6 +98,8 @@ export function TwinProject() {
   const [step, setStep] = useState<number>(1);
   const [extra, setExtra] = useState(0);
   const [signature, setSignature] = useState('');
+  const [playing, setPlaying] = useState(false);
+  const landing = step === 1 && !playing && pickedAnswers(friendCode).length > 0;
   const [nameColor, setNameColor] = useState('#535551');
   const [nameFont, setNameFont] = useState('bold');
   useEffect(() => { track('opened'); }, []);
@@ -285,10 +289,12 @@ export function TwinProject() {
                   {/* Main Chassis Card */}
         <div className="relative z-10 w-full max-w-xl">
 
+          {landing && <FriendSignOut name={inviterName} code={friendCode} link={searchParams.get('f')} onPlay={() => { setPlaying(true); window.scrollTo({ top: 0 }); }} />}
+
           <AnimatePresence mode="wait">
 
             {/* STEP 1: WELCOME & PROFILE */}
-            {step === 1 && (
+            {step === 1 && !landing && (
               <motion.div
                 key="step1"
                 initial={{ opacity: 0, y: 16 }}
@@ -940,10 +946,12 @@ className="space-y-6 rounded-3xl border border-border bg-card/90 backdrop-blur-2
               <motion.div key="step9" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <ResultFlow name={nickname.trim() || 'Friend'} word={matchedWord} match={matches} inviterName={inviterName}
                   signature={signature} onSignature={setSignature} nameColor={nameColor} onNameColor={setNameColor} nameFont={nameFont} onNameFont={setNameFont}
-                  copied={copied} onShare={handleShareStatus} onDownload={handleDownloadCard} onCopy={copyLink} onFind={findTwins} />
+                  copied={copied} onShare={handleShareStatus} onDownload={handleDownloadCard} onCopy={copyLink} onFind={findTwins}
+                  onJoinWall={() => { try { localStorage.setItem('finlit-wall', '1'); } catch { /* optional */ } findTwins(); }} />
               </motion.div>
             )}
           </AnimatePresence>
+          {step === 1 && !landing && <Link to="/signouts" className="mt-6 block text-center text-sm font-semibold text-foreground underline underline-offset-4">See the sign out wall</Link>}
 
         {/* Offscreen High-Res 9:16 Canvas Poster (Pre-mounted for instant export on Step 8 & 9) */}
         <FrequencyCardCanvas

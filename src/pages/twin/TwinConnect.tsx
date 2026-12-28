@@ -1,11 +1,13 @@
 import { myCode } from '@/lib/referral';
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FinConnect } from '@/components/twin/FinConnect';
 import { People } from '@/components/twin/People';
+import { MyVibe } from '@/components/twin/MyVibe';
+import { TheRoom } from '@/components/twin/TheRoom';
 import { track } from '@/lib/funnel';
 import { Waves } from '@/components/twin/Waves';
 import { useAuth } from '@/hooks/useAuth';
@@ -37,6 +39,7 @@ export default function TwinConnect() {
   const [me, setMe] = useState<any>(undefined);
   const [editing, setEditing] = useState(true);
   const [error, setError] = useState('');
+  const [view, setView] = useState('twins');
 
 
   useEffect(() => {
@@ -62,6 +65,7 @@ export default function TwinConnect() {
       invited_by: me.invited_by, code: me.code, save_pct: me.save_pct, risk_pct: me.risk_pct, share_pct: me.share_pct, share_kind: me.share_kind, contact, visible,
     }).select().single();
     if (error) return setError('That didn’t save. Please try again.');
+    try { if (me.nameFont) localStorage.setItem('finlit-font', me.nameFont); } catch { /* optional */ }
     // One sign out per year, kept so people can look back.
     if (me.signature !== undefined) {
       const signout = await db.from('twin_signouts').upsert({ user_id: user!.id, year: 2026, name: me.name, word: me.word, signature: me.signature || null, name_color: me.nameColor || null });
@@ -69,6 +73,12 @@ export default function TwinConnect() {
     }
     try { localStorage.removeItem('finlit-twin'); localStorage.setItem('finlit-twin-link', data.link_id); } catch { /* optional */ }
     setError(''); setMe(data); setEditing(false);
+    try {
+      if (localStorage.getItem('finlit-wall')) {
+        const joined = await db.rpc('wall_join', { p_on: true });
+        if (!joined.error && joined.data) { localStorage.removeItem('finlit-wall'); }
+      }
+    } catch { /* they can join from the wall */ }
   };
 
   const share = () => {
@@ -103,9 +113,15 @@ export default function TwinConnect() {
             <>
               <h1 className="text-2xl font-semibold">👯 Your twins</h1>
               {!me.visible && <p className="text-sm text-muted-foreground">You’re hidden from new people.</p>}
-              <FinConnect />
-              <People />
-              <SignOuts />
+              <div role="tablist" className="flex gap-1 rounded-full bg-muted p-1">
+                {[['twins', '👯 Twins'], ['vibe', '✨ My vibe'], ['room', '🗳️ The Room']].map(([id, label]) => (
+                  <button key={id} role="tab" aria-selected={view === id} onClick={() => setView(id)}
+                    className={`flex-1 rounded-full py-2 text-sm font-semibold ${view === id ? 'bg-card shadow-sm' : 'text-muted-foreground'}`}>{label}</button>
+                ))}
+              </div>
+              {view === 'twins' && <><FinConnect /><People /><SignOuts /><Button asChild variant="secondary" className="h-12 w-full rounded-full"><Link to="/signouts">✍🏽 See the sign out wall</Link></Button></>}
+              {view === 'vibe' && <MyVibe userId={user!.id} code={me.code} />}
+              {view === 'room' && <TheRoom />}
               <Button onClick={share} variant="outline" className="h-12 w-full rounded-full">💌 Invite a friend</Button>
               <button className="w-full text-sm text-muted-foreground" onClick={() => setEditing(true)}>Privacy and sharing</button>
             </>

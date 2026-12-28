@@ -10,7 +10,7 @@ export function GlobalInstallBanner() {
   const { evt, installed, install } = useInstall();
   const [hidden, setHidden] = useState(() => sessionStorage.getItem('finlit-install-hide') === '1');
   if (installed || hidden || window.self !== window.top) return null;
-  if (/^\/(admin|facilitator)/.test(pathname) || pathname === '/modules') return null;
+  if (/^\/(admin|facilitator)/.test(pathname) || pathname === '/modules' || /^\/(twin|signouts)/.test(pathname)) return null;
   const close = () => { sessionStorage.setItem('finlit-install-hide', '1'); setHidden(true); };
   return (
     <div className="fixed inset-x-2 bottom-2 z-50 mx-auto max-w-md rounded-2xl border border-primary/30 bg-card p-3 shadow-lg flex items-center gap-3">

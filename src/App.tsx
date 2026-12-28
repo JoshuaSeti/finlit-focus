@@ -6,6 +6,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import Privacy from '@/pages/Privacy';
 import TwinConnect from '@/pages/twin/TwinConnect';
+import SignOutWall from '@/pages/twin/SignOutWall';
+import SignOutProfile from '@/pages/twin/SignOutProfile';
 import { TwinProject } from '@/pages/twin/TwinProject';
 import AdminSkills from "./pages/admin/AdminSkills";
 import AdminGreetings from './pages/admin/AdminGreetings';
@@ -112,6 +114,8 @@ const App = () => (
             <Route path="/twin" element={<TwinProject />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/twin/connect" element={<TwinConnect />} />
+            <Route path="/signouts" element={<SignOutWall />} />
+            <Route path="/signouts/:id" element={<SignOutProfile />} />
 
 
 

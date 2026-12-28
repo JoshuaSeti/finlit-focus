@@ -1,7 +1,7 @@
 import { Layout } from '@/components/layout/Layout';
 
 const SECTIONS = [
-  ['What we collect', 'Your name, email, town, age and gender if you give them. Your lessons, progress and when you use FinLit. Your twin answers and anything you choose to share. Your questions to Fin, your WhatsApp number and messages. A random ID in your browser.'],
+  ['What we collect', 'Your name, email, town, age and gender if you give them. Your lessons, progress and when you use FinLit. Your twin answers, interests, weekly votes, your sign out card and anything you choose to share. Your questions to Fin, your WhatsApp number and messages. A random ID in your browser.'],
   ['Why we use it', 'To run your account and lessons, answer your questions, send reminders you ask for, connect you with people you choose, and see what to improve.'],
   ['Who sees it', 'The FinLit team. Services that run FinLit for us, such as hosting, WhatsApp and AI providers, which may process data outside Zambia. Other learners see only what you choose to show. We do not sell your data.'],
   ['Your choices', 'You can ask to see, correct or delete your data. Send STOP on WhatsApp to end messages. If you are under 18, ask a parent or guardian before using FinLit.'],

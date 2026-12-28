@@ -315,6 +315,13 @@ async function handleInbound(db: any, m: any, name: string | null) {
         const hi = `You're in! 🎉 I'll message you about your matches and lessons: https://finlit-zm.org/twin/connect${gift}\n\nSend STOP any time.`;
         const waId = await sendText(phone, hi);
         await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'twin_welcome', body: hi });
+        const { data: card } = await db.storage.from('twin-cards').createSignedUrl(`${row.user_id}/card.png`, 3600);
+        if (card?.signedUrl) {
+          const { data: me } = await db.from('twin_profiles').select('name, link_id, code').eq('user_id', row.user_id).maybeSingle();
+          const link = me ? `https://finlit-zm.org/twin?ref=${me.name.toLowerCase().replace(/[^a-z0-9]/g, '')}&f=${me.link_id}${me.code ? `&a=${me.code}` : ''}${ref?.code ? `&r=${ref.code}` : ''}` : 'https://finlit-zm.org/twin';
+          await sendWhatsAppMediaMessage(phone, card.signedUrl, `Your ’26 sign out ✍🏽 Forward it to your friends: ${link}`)
+            .catch((e: unknown) => console.error('twin card send failed', e));
+        }
         return;
       }
       console.error('twin link failed', error.message);

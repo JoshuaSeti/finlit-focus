@@ -1,4 +1,3 @@
-import { Offer } from './Offer';
 import { useEffect, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,13 +7,13 @@ import { drawTwinCard } from '@/lib/share-cards';
 import { haptics } from '@/lib/haptics';
 import { sounds, isMuted, setMuted } from '@/lib/sound';
 
-const STEPS = ['Your word', 'Sign it', 'Share it'];
+const STEPS = ['Your word', 'Sign it', 'Join FinLit'];
 const main = 'h-14 w-full rounded-full text-base';
 
 interface Props {
   name: string; word: FrequencyWord; match: { percent: number; why: string } | null; inviterName: string;
   signature: string; onSignature: (png: string) => void; nameColor: string; onNameColor: (c: string) => void; nameFont: string; onNameFont: (f: string) => void;
-  copied: boolean; onShare: () => void; onDownload: () => void; onCopy: () => void; onFind: () => void;
+  copied: boolean; onShare: () => void; onDownload: () => void; onCopy: () => void; onFind: () => void; onJoinWall: () => void;
 }
 
 /** What happens after the questions: see your word, sign your card, share it. One main button per screen. */
@@ -22,6 +21,7 @@ export function ResultFlow(p: Props) {
   const [step, setStep] = useState(0);
   const [card, setCard] = useState('');
   const [saved, setSaved] = useState(false);
+  const [shared, setShared] = useState(false);
   const [quiet, setQuiet] = useState(isMuted());
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [step]);
@@ -77,6 +77,11 @@ export function ResultFlow(p: Props) {
         <>
           <h2 className="text-2xl font-semibold text-foreground">Your card is ready 🎉</h2>
           {card ? <img src={card} alt="Your finished card" className="mx-auto w-4/5 rounded-3xl border border-border" /> : <p className="py-20 text-sm text-muted-foreground">Making your card…</p>}
+          <Button className={main} onClick={p.onJoinWall}>Join FinLit and sign the wall</Button>
+          <p className="text-sm text-muted-foreground">Then connect WhatsApp, so we can tell you about matches and requests. Your card will be waiting to share.</p>
+          <p className="text-xs text-muted-foreground">On the wall, everyone can see your first name, word, signature and quiz picks.</p>
+          <button type="button" className="block w-full text-xs text-muted-foreground underline" onClick={() => { try { localStorage.removeItem('finlit-wall'); } catch { /* optional */ } p.onFind(); }}>Join without showing on the wall</button>
+          {!shared ? <button type="button" className="block w-full text-xs text-muted-foreground underline" onClick={() => setShared(true)}>Share without joining</button> : <>
           <Button className={main} disabled={!card} onClick={() => { p.onCopy(); p.onShare(); }}>📲 Share my card</Button>
           <p className="text-xs text-muted-foreground">WhatsApp Status or Instagram Story. We also try to copy your link: paste it in the caption or a link sticker.</p>
           <div className="grid grid-cols-2 gap-2">
@@ -84,12 +89,8 @@ export function ResultFlow(p: Props) {
             <Button variant="outline" className="h-12 rounded-full" onClick={() => { haptics.tap(); p.onCopy(); }}>{p.copied ? '✅ Link copied' : '🔗 Copy link'}</Button>
           </div>
           {saved && <p role="status" className="text-xs text-muted-foreground">Check your downloads. If nothing saved, press and hold the card above.</p>}
-          <div className="space-y-2 border-t border-border pt-4">
-            <p className="text-sm font-semibold text-foreground">Next: meet people with your vibe</p>
-            <Offer />
-            <p className="text-xs text-muted-foreground">1. Create your account · 2. Say hi to Fin on WhatsApp · 3. See your matches</p>
-            <Button className={main} variant="secondary" onClick={p.onFind}>👯 Create account and find matches</Button>
-          </div>
+          <p className="text-xs text-muted-foreground">Friends who open your link can see your picks.</p>
+          </>}
         </>
       )}
 
