@@ -319,11 +319,11 @@ export function FinStudyBuddy({ currentModuleSlug, currentModuleName, initialPro
     </span>
   );
 
-  const waitMessage =
+   const waitMessage =
     waitPhase === 1
-      ? 'Checking FinLit guides…'
+      ? 'Checking FinLit guides… Feel free to close this and keep learning while I think.'
       : waitPhase === 2
-        ? 'Thinking deeply on a thorough answer…'
+        ? 'Thinking deeply on a thorough answer… You can keep going with your lesson while I finish.'
         : null;
 
   return (
