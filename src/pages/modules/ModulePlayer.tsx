@@ -9,6 +9,7 @@ import { touchStreak } from '@/lib/streak';
 import Paywall from '@/components/learning/Paywall';
 import { getAccess } from '@/lib/access';
 import { FinStudyBuddy } from '@/components/study/FinStudyBuddy';
+import { FinAskBar } from '@/components/study/FinAskBar';
 import { FinFirstLessonGuide } from '@/components/study/FinFirstLessonGuide';
 import { GraduationCap } from 'lucide-react';
 import { freeSlug } from '@/lib/placement';
@@ -271,11 +272,16 @@ if (allMods) {
   const activeStageId = simulationStep === 'debrief' ? 'hotseat' : simulationStep;
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-background font-apple">
-
+     <div className="fixed inset-0 flex flex-col bg-background font-apple">
+      {/* Apple + Adobe Liquid Glass Ask Fin Bar */}
+      <FinAskBar
+        lessonTitle={title}
+        onOpen={(draft) => handleLaunchFin(draft)}
+      />
 
       {/* Apple-Themed Pill Top Bar */}
-      <div className="flex items-center justify-between gap-2 px-3 sm:px-6 h-14 border-b border-border/60 bg-card/80 backdrop-blur-xl shrink-0 z-20">
+      <div className="flex items-center justify-between gap-2 px-3 sm:px-6 h-14 liquid-glass border-x-0 border-t-0 shrink-0 z-20">
+
         <Link
           to="/modules"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-full hover:bg-muted/70"
@@ -320,15 +326,7 @@ if (allMods) {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-  variant="outline"
-  size="sm"
-  onClick={() => setFinOpen(true)}
-  className="text-xs rounded-full h-8 px-3.5 border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary font-medium flex items-center gap-1.5 transition-all shadow-xs"
->
-  <GraduationCap className="w-3.5 h-3.5 text-primary" />
-  <span>Ask Fin</span>
-</Button>
+      
           {simulationStep === 'reading' && !locked && (
             <Button
               variant="default"
