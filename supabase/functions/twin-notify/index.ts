@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     headers: { Authorization: `Bearer ${Deno.env.get('WHATSAPP_ACCESS_TOKEN')}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ messaging_product: 'whatsapp', to: c.phone, type: 'interactive', interactive: {
       type: 'cta_url', body: { text: body },
-      action: { name: 'cta_url', parameters: { display_text: back ? 'See your twin' : 'View request', url: `https://finlit-zm.org/${back ? 'twin/connect' : 'modules'}` } },
+      action: { name: 'cta_url', parameters: { display_text: back ? 'See your twin' : 'View request', url: `https://finlit-zm.org/twin/connect` } },
     } }),
   });
   if (res.ok) {

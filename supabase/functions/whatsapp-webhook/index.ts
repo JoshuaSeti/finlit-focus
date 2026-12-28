@@ -87,6 +87,26 @@ async function sendWithButtonFallback(
   await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind, body: bodyText });
 }
 
+const SITE = 'https://finlit-zm.org';
+const MENU = `FinLit is a non-profit teaching young Zambians about money, with short lessons and me, Fin, your study buddy. The first lesson is free; full access is K20 a month.
+
+📚 Lessons: ${SITE}/modules
+🎯 Find your level: ${SITE}/diagnostic
+✍🏽 Sign out card: ${SITE}/twin
+🖊️ Sign out wall: ${SITE}/signouts
+👯 My matches and requests: ${SITE}/twin/connect
+
+Ask me any money question, or send:
+MENU for this list
+START or STOP for reminders
+TALK TO A PERSON for our team
+Contact: info@finlit-zm.org`;
+
+async function say(db: any, phone: string, body: string) {
+  const waId = await sendText(phone, body);
+  await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body });
+}
+
 const sendWhatsAppMediaMessage = (to: string, link: string, caption?: string) =>
   waPost({
     messaging_product: 'whatsapp',
@@ -137,6 +157,11 @@ const HOLDING_MESSAGES = [
 ];
 
 async function handleFinQuery(db: any, phone: string, question: string) {
+  const { data: linked } = await db.from('whatsapp_contacts').select('user_id').eq('phone', phone).maybeSingle();
+  if (!linked?.user_id) {
+    await say(db, phone, `Hi! 👋 I'm Fin from FinLit.\n\n${MENU}\n\nTo ask me money questions, first connect this number: ${SITE}/account`);
+    return;
+  }
   const { data: consent } = await db.from('whatsapp_contacts').select('privacy_accepted_at').eq('phone', phone).maybeSingle();
   if (!consent?.privacy_accepted_at) {
     await sendInteractiveButtons(phone, 'Before we chat: we save your messages to answer you and improve FinLit. Read more: https://finlit-zm.org/privacy',
@@ -148,21 +173,6 @@ async function handleFinQuery(db: any, phone: string, question: string) {
     .select('user_id')
     .eq('phone', phone)
     .maybeSingle();
-
-  if (!contact?.user_id) {
-    const msg =
-      `Hi! 👋 I'm Fin, your FinLit study buddy on WhatsApp.\n\n` +
-      `This number isn't linked to a FinLit account yet. Open FinLit below to sign in, enter your number, and confirm in 1 tap:`;
-    try {
-      const waId = await sendCtaUrlButton(phone, msg, 'Get Started 📝', 'https://finlit-zm.org/diagnostic');
-      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: msg });
-    } catch {
-      const fallback = `${msg}\n\n👉 https://finlit-zm.org/diagnostic`;
-      const waId = await sendText(phone, fallback);
-      await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'auto_reply', body: fallback });
-    }
-    return;
-  }
 
   let finished = false;
   const ackTimer = setTimeout(async () => {
@@ -246,6 +256,29 @@ async function alertTeam(who: string, phone: string) {
   }
 }
 
+// Requests that arrived while the 24-hour window was closed were never announced, so say so when the person is back.
+async function tellPending(db: any, m: any, before: { last_inbound_at: string | null } | null) {
+  const phone = String(m.from ?? '').replace(/\D/g, '');
+  const fed = m.interactive?.button_reply?.id === 'STAY_ACTIVE' || m.button?.payload === 'STAY_ACTIVE';
+  const away = !!before?.last_inbound_at && Date.now() - Date.parse(before.last_inbound_at) > 86_000_000;
+  if (!fed && !away) return;
+  const { data: c } = await db.from('whatsapp_contacts').select('user_id, opted_out_at, human_since').eq('phone', phone).maybeSingle();
+  if (!c?.user_id || c.opted_out_at || c.human_since) return;
+  const { data: me } = await db.from('twin_profiles').select('link_id').eq('user_id', c.user_id).maybeSingle();
+  if (!me) return;
+  const [{ data: got }, { data: sent }, { data: blocks }] = await Promise.all([
+    db.from('twin_connects').select('from_user').eq('to_link', me.link_id),
+    db.from('twin_connects').select('to_link').eq('from_user', c.user_id),
+    db.from('twin_blocks').select('blocker, blocked').or(`blocker.eq.${c.user_id},blocked.eq.${c.user_id}`),
+  ]);
+  if (!got?.length) return;
+  const { data: senders } = await db.from('twin_profiles').select('user_id, link_id').in('user_id', got.map((g: any) => g.from_user));
+  const answered = new Set((sent ?? []).map((r: any) => r.to_link));
+  const blocked = new Set((blocks ?? []).flatMap((b: any) => [b.blocker, b.blocked]));
+  const n = (senders ?? []).filter((x: any) => !answered.has(x.link_id) && !blocked.has(x.user_id)).length;
+  if (n) await say(db, phone, `👋 You have ${n} ${n === 1 ? 'request' : 'requests'} waiting. See ${n === 1 ? 'it' : 'them'} here: ${SITE}/twin/connect`);
+}
+
 async function handleInbound(db: any, m: any, name: string | null) {
   const phone = String(m.from ?? '').replace(/\D/g, '');
   if (!phone) return;
@@ -291,6 +324,8 @@ async function handleInbound(db: any, m: any, name: string | null) {
       });
       return;
     }
+    await say(db, phone, `To get your certificate here, first connect this number at ${SITE}/account, then send this message again.\n\nYou can also view it at ${SITE}/verify/${credId}`);
+    return;
   }
 
   const now = new Date().toISOString();
@@ -326,6 +361,11 @@ async function handleInbound(db: any, m: any, name: string | null) {
       }
       console.error('twin link failed', error.message);
     }
+    const { data: c } = await db.from('whatsapp_contacts').select('user_id').eq('phone', phone).maybeSingle();
+    await say(db, phone, c?.user_id
+      ? `You're already connected ✅ See your matches and requests: ${SITE}/twin/connect\n\nSend MENU to see what I can do.`
+      : `That connect link has expired or didn't work. Open ${SITE}/twin/connect, sign in, tap Open WhatsApp again and press send.`);
+    return;
   }
 
   // Link this number to the account that created the code (sent from the same number, not expired).
@@ -339,17 +379,29 @@ async function handleInbound(db: any, m: any, name: string | null) {
       await db.from('whatsapp_contacts').update({ user_id: null }).eq('user_id', token.user_id).neq('phone', phone);
       const { error } = await db.from('whatsapp_contacts').update({ user_id: token.user_id, updated_at: now }).eq('phone', phone);
       if (!error) await db.from('whatsapp_link_tokens').delete().eq('token_hash', hash);
+    } else {
+      await say(db, phone, `That connect code didn't work. It may have expired, or it was made for a different number. Get a new one at ${SITE}/account and send it from the number you entered there.`);
+      return;
     }
   }
+  if (m.type === 'reaction' && !/^(👍|👎)/u.test(m.reaction?.emoji ?? '')) return;
 
   // Human handoff: while a team member is chatting, Fin stays quiet (STOP still works).
   const isStop = payload === 'STOP_REMINDERS' || /^(stop|unsubscribe|cancel|end|quit)\W*$/i.test(text);
   if (!isStop) {
     const { data: h } = await db.from('whatsapp_contacts').select('human_since').eq('phone', phone).maybeSingle();
-    if (h?.human_since) return;
+    if (h?.human_since) {
+      const back = /^(fin|menu)\W*$/i.test(text);
+      if (!back && Date.now() - Date.parse(h.human_since) < 86_400_000) return;
+      await db.from('whatsapp_contacts').update({ human_since: null }).eq('phone', phone);
+    }
+    if (/^(menu|help|about|about finlit|hi|hi fin|hello|hey|hie|fin)\W*$/i.test(text) || /\b(what('s| is)|tell me (more )?about|know (more )?about) finlit\b/i.test(text)) {
+      await say(db, phone, `Hi! 👋 I'm Fin.\n\n${MENU}`);
+      return;
+    }
     if (payload === 'TALK_HUMAN' || /\b(real person|human|team member|(talk|speak|chat) (to|with) (a person|someone|the team|finlit))\b/i.test(text)) {
       await db.from('whatsapp_contacts').update({ human_since: now }).eq('phone', phone);
-      const reply = "Got it. I've asked a FinLit team member to join this chat. I'll stay quiet while you talk.";
+      const reply = "Got it. I've asked a FinLit team member to join this chat. I'll stay quiet while you talk. Send FIN any time to come back to me. You can also email info@finlit-zm.org.";
       const waId = await sendText(phone, reply);
       await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'handoff', body: reply });
       await alertTeam(name ?? 'Someone', phone);
@@ -387,7 +439,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
         return;
       }
     }
-    if (payload === 'PRIVACY_YES') {
+    if (payload === 'PRIVACY_YES' || /^i agree\W*$/i.test(text)) {
       await db.from('whatsapp_contacts').update({ privacy_accepted_at: now }).eq('phone', phone);
       await sendText(phone, 'Thank you. Now send me your question. 💸');
       return;
@@ -603,7 +655,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
     if (c?.paused_at) {
       reply = "Your reminders were paused after a day without a reply. Send START and we'll switch them back on.";
     } else if (c?.remind_learning) {
-      reply = oneOf(isLaughReply(text) ? LAUGH_REPLIES : FRIENDLY_REPLIES);
+      reply = `${oneOf(isLaughReply(text) ? LAUGH_REPLIES : FRIENDLY_REPLIES)}\n\nSend MENU to see what I can do.`;
     } else {
       await handleFinQuery(db, phone, text);
       return;
@@ -612,7 +664,7 @@ async function handleInbound(db: any, m: any, name: string | null) {
     await handleFinQuery(db, phone, text);
     return;
   } else {
-    reply = "I can only read text messages on WhatsApp right now. Type your question and I'll help!";
+    reply = "I can only read text messages on WhatsApp right now. Type your question, or send MENU to see what I can do.";
   }
 
   if (patch) {
@@ -686,7 +738,10 @@ Deno.serve(async (req) => {
           const item = r.kind === 'message' ? inbound.get(r.wa_message_id) : undefined;
           if (!item) continue;
           try {
+            const { data: before } = await db.from('whatsapp_contacts').select('last_inbound_at')
+              .eq('phone', String(item.m?.from ?? '').replace(/\D/g, '')).maybeSingle();
             await handleInbound(db, item.m, item.name);
+            await tellPending(db, item.m, before).catch((e: unknown) => console.error('pending notice failed', e));
           } catch (e) {
             console.error('handleInbound failed:', e);
             const phone = String(item.m?.from ?? '').replace(/\D/g, '');
