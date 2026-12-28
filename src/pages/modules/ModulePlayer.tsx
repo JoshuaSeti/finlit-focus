@@ -95,11 +95,20 @@ const ModulePlayer = () => {
   const [locked, setLocked] = useState(false);
   const [finOpen, setFinOpen] = useState(false);
 const [initialPrompt, setInitialPrompt] = useState<string | undefined>(undefined);
+const [initialDraft, setInitialDraft] = useState<string | undefined>(undefined);
 
 const handleLaunchFin = (prompt?: string) => {
+  setInitialDraft(undefined);
   if (prompt) setInitialPrompt(prompt);
   setFinOpen(true);
 };
+
+const handleOpenFinDraft = (draft?: string) => {
+  setInitialPrompt(undefined);
+  setInitialDraft(draft);
+  setFinOpen(true);
+};
+
 
 
   // Simulation flow: 'reading' | 'protege' | 'hotseat' | 'debrief'
@@ -274,9 +283,9 @@ if (allMods) {
   return (
      <div className="fixed inset-0 flex flex-col bg-background font-apple">
       {/* Apple + Adobe Liquid Glass Ask Fin Bar */}
-      <FinAskBar
+          <FinAskBar
         lessonTitle={title}
-        onOpen={(draft) => handleLaunchFin(draft)}
+        onOpen={(draft) => handleOpenFinDraft(draft)}
       />
 
       {/* Apple-Themed Pill Top Bar */}
@@ -540,15 +549,16 @@ if (allMods) {
   onAskFin={(prompt) => handleLaunchFin(prompt)}
 />
 
-{/* Fin Study Buddy Drawer */}
 <FinStudyBuddy
   currentModuleSlug={slug}
   currentModuleName={title}
   initialPrompt={initialPrompt}
+  initialDraft={initialDraft}
   isOpen={finOpen}
   onClose={() => {
     setFinOpen(false);
     setInitialPrompt(undefined);
+    setInitialDraft(undefined);
   }}
 />
 
