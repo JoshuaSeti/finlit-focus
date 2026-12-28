@@ -369,6 +369,17 @@ async function handleInbound(db: any, m: any, name: string | null) {
         }
       }
     }
+    // "TIME 18" or "time 6pm" moves the daily reminder.
+    const time = text.match(/^time\s+(\d{1,2})(?::00)?\s*(am|pm)?\W*$/i);
+    if (time) {
+      let h = Number(time[1]);
+      if (time[2]) h = (h % 12) + (time[2].toLowerCase() === 'pm' ? 12 : 0);
+      if (h <= 23) {
+        const { error } = await db.from('whatsapp_contacts').update({ send_hour: h }).eq('phone', phone);
+        await sendText(phone, error ? "I couldn't change that just now. Please try again." : `Done ⏰ I'll send your daily reminder at ${String(h).padStart(2, '0')}:00.`);
+        return;
+      }
+    }
     if (payload === 'PRIVACY_YES') {
       await db.from('whatsapp_contacts').update({ privacy_accepted_at: now }).eq('phone', phone);
       await sendText(phone, 'Thank you. Now send me your question. 💸');

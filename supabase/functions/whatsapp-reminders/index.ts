@@ -214,7 +214,7 @@ Deno.serve(async (req) => {
   if (job.task === 'window') return new Response(JSON.stringify(await windowJob(db)), { headers: cors });
 
   const { date, hour } = lusakaNow();
-  if (hour < 7 || hour > 21) return new Response(JSON.stringify({ sent: 0, note: 'quiet hours' }), { headers: cors });
+  // No quiet hours: each person is messaged at their own study hour (the subscribe nudge has a fixed daytime hour).
 
   const { data: contacts } = await db.from('whatsapp_contacts').select('*')
     .not('confirmed_at', 'is', null).is('opted_out_at', null).is('paused_at', null).is('human_since', null).not('user_id', 'is', null);
@@ -274,7 +274,7 @@ Deno.serve(async (req) => {
     if (sent >= MAX_PER_RUN) break;
     const s = streakOf.get(c.user_id);
     const studiedToday = s?.last_active_date === date;
-    const studyHour = s?.usual_hour ?? 18;
+    const studyHour = c.send_hour ?? s?.usual_hour ?? 18; // a chosen time beats the learned one
     const first = c.name || 'there';
     const pv = personalVars(progressOf.get(c.user_id) ?? [], titleOf, s as any, studyHour, date);
 
@@ -372,6 +372,11 @@ Deno.serve(async (req) => {
       }
     }
     if (!plan) continue;
+
+    // Late or very early slots come with an easy way to move them.
+    if (plan.text && (studyHour < 7 || studyHour > 21)) {
+      plan.text += `\n\n🌙 I send this at your usual study time. A daytime slot may suit you better: reply TIME 18 for 6pm.`;
+    }
 
     const windowOpen = !!c.last_inbound_at && Date.now() - Date.parse(c.last_inbound_at) < 24 * 3600_000 - 120_000;
     const useText = windowOpen && !!plan.text;
