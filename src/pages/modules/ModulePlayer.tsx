@@ -501,12 +501,23 @@ if (allMods) {
                               onEnterSimulator={() => {
                   navigate('/skills');
                 }}
-                onClaimCertificate={(score: number) => {
+                               onClaimCertificate={async (score: number) => {
                   setCertScore(score);
-                  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'FinLit Scholar';
-                  setCertName(displayName);
+                  let displayName = (user?.user_metadata?.full_name || '').trim();
+                  if (user) {
+                    const { data: profile } = await supabase
+                      .from('profiles')
+                      .select('full_name')
+                      .eq('user_id', user.id)
+                      .maybeSingle();
+                    if (profile?.full_name?.trim()) {
+                      displayName = profile.full_name.trim();
+                    }
+                  }
+                  setCertName(displayName || user?.email?.split('@')[0] || 'FinLit Scholar');
                   setCertOpen(true);
                 }}
+
 
 
 
