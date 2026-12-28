@@ -8,8 +8,8 @@ interface FinAskBarProps {
 }
 
 /**
- * Sits at the very top of the lesson, above the progress bar (part of the page, not floating over it). It looks like an input,
- * and it quietly cycles through real questions about this lesson, which shows people what to ask.
+ * Sits at the very top of the lesson, above the stage bar (part of the page, not floating over it).
+ * Uses the Apple pill layout with Adobe-style clear liquid glass and cycles through lesson prompts.
  */
 export function FinAskBar({ lessonTitle, onOpen }: FinAskBarProps) {
   const questions = useMemo(() => {
@@ -35,17 +35,24 @@ export function FinAskBar({ lessonTitle, onOpen }: FinAskBarProps) {
   const current = questions[i % questions.length];
 
   return (
-    <div className="shrink-0 bg-background/80 backdrop-blur-xl px-3 sm:px-6 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 z-20">
+    <div className="shrink-0 relative px-3 sm:px-6 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 z-30 border-b border-border/40 bg-gradient-to-b from-background/85 via-background/70 to-background/60 backdrop-blur-xl">
+      {/* Soft ambient sheen behind the clear glass bar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-full bg-[radial-gradient(60%_120%_at_20%_0%,hsl(var(--primary)/0.10),transparent_65%),radial-gradient(50%_120%_at_85%_0%,hsl(var(--copper,var(--primary))/0.08),transparent_65%)]"
+      />
       <button
         type="button"
         onClick={() => onOpen(current)}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         aria-label="Ask Fin a question about this lesson"
-        className="group mx-auto w-full max-w-2xl h-11 flex items-center gap-3 pl-3.5 pr-1.5 rounded-full bg-muted/70 hover:bg-muted border border-border/50 shadow-[0_1px_2px_rgba(0,0,0,0.04)] text-left transition-colors active:scale-[0.995]"
+        className="relative group mx-auto w-full max-w-2xl h-11 flex items-center gap-3 pl-2.5 pr-1.5 rounded-full liquid-glass text-left transition-all duration-200 hover:bg-background/75 active:scale-[0.992]"
       >
-        <img src="/finlit-logo.png" alt="" className="w-6 h-6 object-contain shrink-0" />
-        <span className="flex-1 min-w-0 flex items-baseline gap-2 text-[15px]">
+        <span className="w-7 h-7 rounded-full liquid-glass-pill flex items-center justify-center shrink-0">
+          <img src="/finlit-logo.png" alt="" className="w-4.5 h-4.5 object-contain" />
+        </span>
+        <span className="flex-1 min-w-0 flex items-baseline gap-2 text-[15px] tracking-tight">
           <span className="font-semibold text-foreground shrink-0">Ask Fin</span>
           <span
             key={i}
@@ -54,7 +61,7 @@ export function FinAskBar({ lessonTitle, onOpen }: FinAskBarProps) {
             {current}
           </span>
         </span>
-        <span className="h-8 w-8 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center transition-transform group-hover:scale-105">
+        <span className="h-8 w-8 shrink-0 rounded-full liquid-glass-pill-green text-primary flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
           <ArrowUp className="w-4 h-4" strokeWidth={2.5} />
         </span>
       </button>
