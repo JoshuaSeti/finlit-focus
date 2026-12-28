@@ -418,9 +418,10 @@ if (allMods) {
     const chosenIdx = dilemmaData.hotSeat.choices.findIndex((c) => c.id === result.choiceId);
 
     try {
-      await supabase.from('sim_personal_decisions').insert({
+          const normalizedSlug = slug.startsWith('module-') ? slug : `module-${slug}`;
+      const { error: decisionError } = await supabase.from('sim_personal_decisions').insert({
         profile_id: uId,
-        event_title: slug,
+        event_title: normalizedSlug,
         scenario: dilemmaData.hotSeat.incomingAlert,
         options: dilemmaData.hotSeat.choices.map((c) => c.label),
         chosen_index: Math.max(0, chosenIdx),
@@ -428,6 +429,9 @@ if (allMods) {
         was_wise: result.alignmentScore >= 70,
         reflection: choice?.feedback || '',
       });
+      if (decisionError) {
+        console.warn('Could not save Hot-Seat decision:', decisionError);
+      }
 
       const cleanLessonId = slug.replace(/^module-/, '');
       await supabase.rpc('story_fire_lesson' as never, {
