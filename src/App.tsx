@@ -11,7 +11,6 @@ import AdminSkills from "./pages/admin/AdminSkills";
 import AdminGreetings from './pages/admin/AdminGreetings';
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { GlobalInstallBanner } from "@/components/layout/GlobalInstallBanner";
-import { AppNotifyPrompt } from "@/components/layout/AppNotifyPrompt";
 import { Analytics } from "@vercel/analytics/react";
 import Index from "./pages/Index";
 import About from "./pages/About";
@@ -85,7 +84,6 @@ const App = () => (
         <BrowserRouter>
           <ScrollToTop />
           <GlobalInstallBanner />
-          <AppNotifyPrompt />
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Index />} />
