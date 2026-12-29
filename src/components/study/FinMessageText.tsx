@@ -8,7 +8,8 @@ import React from 'react';
 
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   const out: React.ReactNode[] = [];
-  const re = /(\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*)/g;
+  const re =
+    /(\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<>"')]+)/g;
   let last = 0;
   let i = 0;
   let m: RegExpExecArray | null;
@@ -16,9 +17,58 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
     if (m.index > last) out.push(text.slice(last, m.index));
     const tok = m[0];
     const key = `${keyPrefix}-${i++}`;
-    if (tok.startsWith('**')) out.push(<strong key={key} className="font-semibold text-foreground">{tok.slice(2, -2)}</strong>);
-    else if (tok.startsWith('`')) out.push(<code key={key} className="px-1.5 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-[0.92em] font-mono">{tok.slice(1, -1)}</code>);
-    else out.push(<em key={key}>{tok.slice(1, -1)}</em>);
+
+    if (tok.startsWith('**')) {
+      out.push(
+        <strong key={key} className="font-semibold text-foreground">
+          {tok.slice(2, -2)}
+        </strong>,
+      );
+    } else if (tok.startsWith('`')) {
+      out.push(
+        <code
+          key={key}
+          className="px-1.5 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-[0.92em] font-mono"
+        >
+          {tok.slice(1, -1)}
+        </code>,
+      );
+    } else if (tok.startsWith('[')) {
+      const md = tok.match(/^\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)$/);
+      if (md) {
+        out.push(
+          <a
+            key={key}
+            href={md[2]}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline underline-offset-2 hover:opacity-80 break-all"
+          >
+            {md[1]}
+          </a>,
+        );
+      } else {
+        out.push(tok);
+      }
+    } else if (tok.startsWith('http://') || tok.startsWith('https://')) {
+      const trimmed = tok.replace(/[.,;:!?]+$/, '');
+      const trailing = tok.slice(trimmed.length);
+      out.push(
+        <a
+          key={key}
+          href={trimmed}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary underline underline-offset-2 hover:opacity-80 break-all"
+        >
+          {trimmed}
+        </a>,
+      );
+      if (trailing) out.push(trailing);
+    } else {
+      out.push(<em key={key}>{tok.slice(1, -1)}</em>);
+    }
+
     last = m.index + tok.length;
   }
   if (last < text.length) out.push(text.slice(last));
