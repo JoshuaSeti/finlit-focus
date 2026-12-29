@@ -144,6 +144,17 @@ async function windowJob(db: any) {
     }
   };
 
+  // Check-ins people asked for, sent only while their 24-hour window is open.
+  const { data: due } = await db.from('fin_checkins').select('phone').lte('due_at', iso(now));
+  for (const d of due ?? []) {
+    const { data: c } = await db.from('whatsapp_contacts').select('opted_out_at, human_since, last_inbound_at').eq('phone', d.phone).maybeSingle();
+    if (c?.human_since) continue;
+    await db.from('fin_checkins').delete().eq('phone', d.phone);
+    if (c && !c.opted_out_at && now - Date.parse(c.last_inbound_at ?? '') < DAY - 5 * 60_000) {
+      await say(d.phone, 'checkin', 'Checking in 👋 Did you manage the step we talked about yesterday? Tell me how it went, even if it did not work out.');
+    }
+  }
+
   const { data: chats } = await db.from('whatsapp_contacts').select('phone,human_since,last_inbound_at').not('human_since', 'is', null);
   for (const c of chats ?? []) {
     const { data: reply } = await db.from('whatsapp_outbound').select('created_at').eq('phone', c.phone).not('sent_by', 'is', null)

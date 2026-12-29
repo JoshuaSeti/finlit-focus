@@ -48,7 +48,7 @@ export function FinConnect() {
     </section>
   );
 
-  const text = `Hi Fin! 👋 Send me my matches and reminders. I agree to the privacy policy. (${state.code})`;
+  const text = `Hi Fin! Send me my matches and reminders. I agree to the privacy policy. (${state.code})`;
   return (
     <section className="space-y-2 rounded-3xl border border-primary/30 bg-primary/10 p-5 text-center">
       <p className="text-lg font-semibold">Last step: say hi to Fin 💬</p>

@@ -159,7 +159,14 @@ const HOLDING_MESSAGES = [
 async function handleFinQuery(db: any, phone: string, question: string) {
   const { data: linked } = await db.from('whatsapp_contacts').select('user_id').eq('phone', phone).maybeSingle();
   if (!linked?.user_id) {
-    await say(db, phone, `Hi! 👋 I'm Fin from FinLit.\n\n${MENU}\n\nTo ask me money questions, first connect this number: ${SITE}/account`);
+    await say(db, phone, `Hi! 👋 I'm Fin from FinLit.
+
+You're only seeing this introduction because this WhatsApp number isn't linked to a FinLit account yet, so I can't answer your questions here.
+
+🔗 Link your number: ${SITE}/account
+Sign in or create a free account, add this number under WhatsApp, then send me your question again.
+
+${MENU}`);
     return;
   }
   const { data: consent } = await db.from('whatsapp_contacts').select('privacy_accepted_at').eq('phone', phone).maybeSingle();
@@ -217,6 +224,8 @@ async function handleFinQuery(db: any, phone: string, question: string) {
     }
 
     let body = res.reply;
+    const lesson = res.sources?.find((s: any) => s.slug);
+    if (res.ok && lesson && !body.includes(`${SITE}/modules/${lesson.slug}`)) body += `\n\n📚 Read the lesson: ${SITE}/modules/${lesson.slug}`;
     if (res.ok && res.usage?.tier === 'free' && res.usage.limit) {
       const used = res.usage.used;
       body += used < res.usage.limit
@@ -229,7 +238,7 @@ async function handleFinQuery(db: any, phone: string, question: string) {
       phone,
       res.ok ? 'fin_reply' : 'fin_error',
       body,
-      [{ id: 'BTN_ASK_MORE', title: 'Ask Another 💬' }, { id: 'BTN_LESSONS', title: 'Go to Lessons 📚' }, { id: 'TALK_HUMAN', title: 'Talk to a person' }]
+      [res.checkIn ? { id: 'CHECKIN', title: 'Check on me ✅' } : { id: 'BTN_ASK_MORE', title: 'Ask Another 💬' }, { id: 'BTN_LESSONS', title: 'Go to Lessons 📚' }, { id: 'TALK_HUMAN', title: 'Talk to a person' }]
     );
   } finally {
     finished = true;
@@ -277,6 +286,20 @@ async function tellPending(db: any, m: any, before: { last_inbound_at: string | 
   const blocked = new Set((blocks ?? []).flatMap((b: any) => [b.blocker, b.blocked]));
   const n = (senders ?? []).filter((x: any) => !answered.has(x.link_id) && !blocked.has(x.user_id)).length;
   if (n) await say(db, phone, `👋 You have ${n} ${n === 1 ? 'request' : 'requests'} waiting. See ${n === 1 ? 'it' : 'them'} here: ${SITE}/twin/connect`);
+}
+
+// Asked once, right after Fin's first reply to a linked number that has no study reminder yet.
+async function offerReminders(db: any, m: any) {
+  const phone = String(m.from ?? '').replace(/\D/g, '');
+  const tapped = m.interactive?.button_reply?.id ?? m.button?.payload;
+  if (m.type === 'reaction' || ['REMIND_DAILY', 'NOT_NOW', 'STOP_REMINDERS', 'TALK_HUMAN'].includes(tapped)) return;
+  const { data: c } = await db.from('whatsapp_contacts')
+    .select('user_id, remind_learning, asked_learning_at, opted_out_at, human_since').eq('phone', phone).maybeSingle();
+  if (!c?.user_id || c.remind_learning || c.asked_learning_at || c.opted_out_at || c.human_since) return;
+  const body = 'Can I remind you every day to study? 📚';
+  const waId = await sendInteractiveButtons(phone, body, [{ id: 'REMIND_DAILY', title: 'Yes, remind me' }, { id: 'NOT_NOW', title: 'Not now' }]);
+  await db.from('whatsapp_outbound').insert({ phone, wa_message_id: waId ?? null, kind: 'ask_learning', body });
+  await db.from('whatsapp_contacts').update({ asked_learning_at: new Date().toISOString() }).eq('phone', phone);
 }
 
 async function handleInbound(db: any, m: any, name: string | null) {
@@ -331,17 +354,18 @@ async function handleInbound(db: any, m: any, name: string | null) {
   const now = new Date().toISOString();
 
   await db.from('whatsapp_contacts').upsert(
-    { phone, ...(name ? { name } : {}), last_inbound_at: now, updated_at: now },
+    { phone, ...(name ? { name } : {}), last_inbound_at: now, updated_at: now, paused_at: null },
     { onConflict: 'phone', ignoreDuplicates: false }
   );
 
   // One-tap sign-up from the twin page: link the number, record consent and switch updates on.
   const twinCode = text.match(/\((TW-[A-F0-9]{10})\)/i)?.[1]?.toUpperCase();
   if (twinCode) {
-    const { data: row } = await db.from('twin_wa_codes').select('user_id').eq('code', twinCode).gt('expires_at', now).maybeSingle();
+    const { data: row, error: lookupError } = await db.from('twin_wa_codes').select('user_id').eq('code', twinCode).gt('expires_at', now).maybeSingle();
+    let saveError = lookupError?.message ?? '';
     if (row) {
       await db.from('whatsapp_contacts').update({ user_id: null }).eq('user_id', row.user_id).neq('phone', phone);
-      const { error } = await db.from('whatsapp_contacts').update({ user_id: row.user_id, confirmed_at: now, remind_learning: true,
+      const { error } = await db.from('whatsapp_contacts').update({ user_id: row.user_id, confirmed_at: now,
         opted_out_at: null, paused_at: null, privacy_accepted_at: now, updated_at: now }).eq('phone', phone);
       if (!error) {
         await db.from('twin_wa_codes').delete().eq('code', twinCode);
@@ -359,7 +383,12 @@ async function handleInbound(db: any, m: any, name: string | null) {
         }
         return;
       }
-      console.error('twin link failed', error.message);
+      saveError = error.message;
+    }
+    if (saveError) {
+      console.error('twin link failed', twinCode, saveError);
+      await say(db, phone, `Your link is fine, but I couldn't save the connection. That's on our side. Please try again later, or send TALK TO A PERSON.`);
+      return;
     }
     const { data: c } = await db.from('whatsapp_contacts').select('user_id').eq('phone', phone).maybeSingle();
     await say(db, phone, c?.user_id
@@ -396,7 +425,8 @@ async function handleInbound(db: any, m: any, name: string | null) {
       await db.from('whatsapp_contacts').update({ human_since: null }).eq('phone', phone);
     }
     if (/^(menu|help|about|about finlit|hi|hi fin|hello|hey|hie|fin)\W*$/i.test(text) || /\b(what('s| is)|tell me (more )?about|know (more )?about) finlit\b/i.test(text)) {
-      await say(db, phone, `Hi! 👋 I'm Fin.\n\n${MENU}`);
+      const { data: who } = await db.from('whatsapp_contacts').select('user_id').eq('phone', phone).maybeSingle();
+      await say(db, phone, who?.user_id ? `Hi! 👋 I'm Fin.\n\n${MENU}` : `Hi! 👋 I'm Fin.\n\nThis number isn't linked to a FinLit account yet, so I can't answer money questions here. Link it at ${SITE}/account\n\n${MENU}`);
       return;
     }
     if (payload === 'TALK_HUMAN' || /\b(real person|human|team member|(talk|speak|chat) (to|with) (a person|someone|the team|finlit))\b/i.test(text)) {
@@ -439,7 +469,13 @@ async function handleInbound(db: any, m: any, name: string | null) {
         return;
       }
     }
-    if (payload === 'PRIVACY_YES' || /^i agree\W*$/i.test(text)) {
+    if (payload === 'CHECKIN') {
+    await db.from('fin_checkins').upsert({ phone, due_at: new Date(Date.now() + 20 * 3_600_000).toISOString() });
+    await say(db, phone, "Deal 🤝 I'll check on you tomorrow. Send STOP if you change your mind about messages.");
+    return;
+  }
+
+  if (payload === 'PRIVACY_YES' || /^i agree\W*$/i.test(text)) {
       await db.from('whatsapp_contacts').update({ privacy_accepted_at: now }).eq('phone', phone);
       await sendText(phone, 'Thank you. Now send me your question. 💸');
       return;
@@ -741,6 +777,7 @@ Deno.serve(async (req) => {
             const { data: before } = await db.from('whatsapp_contacts').select('last_inbound_at')
               .eq('phone', String(item.m?.from ?? '').replace(/\D/g, '')).maybeSingle();
             await handleInbound(db, item.m, item.name);
+            await offerReminders(db, item.m).catch((e: unknown) => console.error('reminder offer failed', e));
             await tellPending(db, item.m, before).catch((e: unknown) => console.error('pending notice failed', e));
           } catch (e) {
             console.error('handleInbound failed:', e);

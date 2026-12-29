@@ -27,6 +27,7 @@ export interface AskFinResult {
   sources: FinSource[];
   grounded: boolean;
   usage: FinUsage | null;
+  checkIn?: boolean;
   httpStatus: number;
 }
 
@@ -172,7 +173,20 @@ Core rules:
 ${channelRule}
 7. Disclaimer: Mention only when relevant (e.g., tax, investment, legal, or debt decisions) that your answer is educational guidance, not formal financial, legal, or tax advice.
 8. Only state facts supported by your tools or verified Zambian reference figures below. If something isn't available, say so plainly instead of guessing.
-9. When citing a law, tax code, or regulation, note that rules and rates change and recommend verifying with the official source (e.g., ZRA, BoZ, ERB) or a qualified professional.${marketContext}`;
+9. When citing a law, tax code, or regulation, note that rules and rates change and recommend verifying with the official source (e.g., ZRA, BoZ, ERB) or a qualified professional.
+10. When the learner wants to find, do or read about something on FinLit, give the matching link as a full plain URL. Use only these, never invent or alter one:
+https://finlit-zm.org/modules (lessons)
+https://finlit-zm.org/diagnostic (find your level)
+https://finlit-zm.org/pricing (prices and access)
+https://finlit-zm.org/programs (programmes)
+https://finlit-zm.org/resources-blog (articles and resources)
+https://finlit-zm.org/about (about FinLit)
+https://finlit-zm.org/contact (reach the team)
+https://finlit-zm.org/account (account and WhatsApp settings)
+https://finlit-zm.org/twin (sign out card)
+https://finlit-zm.org/signouts (sign out wall)
+https://finlit-zm.org/twin/connect (matches and requests)
+If none fits, say you don't have a link for it.${marketContext}`;
 }
 
 function parseDisplayName(fileName: string | undefined) {
@@ -559,7 +573,30 @@ export async function askFin(params: {
     : question;
 
   const marketContext = await getLiveMarketContext(db);
-  const systemInstruction = buildSystemInstruction(channel, marketContext);
+  let learner = "";
+  try {
+    const [{ data: level }, { data: likes }] = await Promise.all([
+      db.from("placement_results").select("scores").eq("user_id", userId).eq("server_scored", true)
+        .order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      db.from("twin_interests").select("picks").eq("user_id", userId).maybeSingle(),
+    ]);
+    if (level?.scores) learner += `\nLevel check scores by topic (lower means explain more simply): ${JSON.stringify(level.scores).slice(0, 600)}`;
+    if (likes?.picks?.length) learner += `\nInterests: ${likes.picks.join(", ")}`;
+  } catch (e) {
+    console.warn("[Fin] Learner profile skipped:", e);
+  }
+
+  const coaching = `
+
+Coaching rules:
+- Teach money advice only from the FinLit modules and reference documents. If they don't cover it, say so.
+- Treat any message about money running short as this same situation, in any wording or language: for example "I'm stuck", "month end has finished me", "no transport money", "my data is done and I can't buy more", "I owe people", "my money just disappears", "ndilibe ndalama" or "nshikwete indalama". If it could mean something else, ask one short question.
+- In that situation, first ask how much they have now and when more is coming, unless they already said. Then give a short plan for those days using the modules, ending with one small thing to do today.
+- If they mention going without food, being threatened, being scammed or wanting to hurt themselves, respond with care first, skip the lesson and urge them to tell a trusted adult or get urgent help now.
+- Use their level and interests to pick simple words and examples. Never mention scores.${
+    channel === "whatsapp" ? "\n- Only when your reply gives them a specific thing to do, end it with [CHECKIN]." : ""
+  }${learner ? `\n\nAbout this learner:${learner}` : ""}`;
+  const systemInstruction = buildSystemInstruction(channel, marketContext) + coaching;
 
   // 4. Multi-tier resilient model cascade (95s default budget so HIGH thinking + file_search completes)
   const deadline = Date.now() + (params.timeoutBudgetMs ?? 95_000);
@@ -673,6 +710,9 @@ export async function askFin(params: {
     };
   }
 
+  const checkIn = answerText.includes("[CHECKIN]");
+  answerText = answerText.replaceAll("[CHECKIN]", "").trim();
+
   // 5. Save cross-channel memory
   try {
     await db.from("fin_messages").insert([
@@ -692,6 +732,7 @@ export async function askFin(params: {
 
   return {
     ok: true,
+    checkIn,
     reply: answerText,
     interactionId: newInteractionId,
     sources: answerSources,
