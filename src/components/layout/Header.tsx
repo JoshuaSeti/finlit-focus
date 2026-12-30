@@ -10,7 +10,6 @@ const navLinks = [
   { name: 'Home', href: '/' },
   { name: 'About', href: '/about' },
   { name: 'Programs', href: '/programs' },
-  { name: 'Lessons', href: '/modules' },
   { name: 'Resources & Blog', href: '/resources-blog' },
   { name: 'Contact', href: '/contact' },
 ];
@@ -18,8 +17,7 @@ const navLinks = [
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const { user, role } = useAuth();
-  const learner = !!user && !role;
+  const { user } = useAuth();
 
   return (
        <header
@@ -49,7 +47,9 @@ export function Header() {
                 {link.name}
               </Link>
             ))}
-            {learner && <Link to="/account" className="text-sm font-semibold uppercase tracking-wide text-foreground/80 hover:text-primary">My account</Link>}
+            <Button asChild size="sm" className="rounded-full">
+              <Link to="/modules">{user ? 'Open lessons' : 'Start learning'}</Link>
+            </Button>
             <Link to="/facilitator/login">
                            <Button variant="outline" size="sm" className="gap-2 rounded-full liquid-glass-pill border-transparent">
                 <Users size={16} />
@@ -87,7 +87,9 @@ export function Header() {
                   {link.name}
                 </Link>
               ))}
-              {learner && <Link to="/account" className="text-base font-semibold uppercase tracking-wide py-2 text-foreground/80" onClick={() => setMobileMenuOpen(false)}>My account</Link>}
+              <Button asChild className="rounded-full">
+                <Link to="/modules" onClick={() => setMobileMenuOpen(false)}>{user ? 'Open lessons' : 'Start learning'}</Link>
+              </Button>
               <Link
                 to="/facilitator/login"
                 className="text-base font-semibold uppercase tracking-wide py-2 text-primary"

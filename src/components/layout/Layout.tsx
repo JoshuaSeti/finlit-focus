@@ -1,4 +1,7 @@
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { AppHeader } from './AppHeader';
+import { isAppPath } from './appArea';
 import { supabase } from '@/integrations/supabase/client';
 import { Header } from './Header';
 import { Footer } from './Footer';
@@ -9,6 +12,7 @@ interface LayoutProps {
 }
 
 export function Layout({ children }: LayoutProps) {
+  const inApp = isAppPath(useLocation().pathname);
   // Remember an invite code from the link, and claim it once the person has an account.
   useEffect(() => {
     try {
@@ -25,14 +29,14 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen flex flex-col">
       <AnnouncementBar />
-      <Header />
+      {inApp ? <AppHeader /> : <Header />}
       <main
         className="flex-1"
-        style={{ paddingTop: 'calc(5rem + var(--announcement-h, 0px))' }}
+        style={{ paddingTop: `calc(${inApp ? '4rem' : '5rem'} + var(--announcement-h, 0px))` }}
       >
         {children}
       </main>
-      <Footer />
+      {!inApp && <Footer />}
     </div>
   );
 }
