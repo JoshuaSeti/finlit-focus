@@ -8,10 +8,10 @@ export function AppHeader() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   return (
-    <header className="fixed left-0 right-0 z-50 border-b border-border bg-card" style={{ top: 'var(--announcement-h, 0px)' }}>
-      <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="liquid-glass fixed left-0 right-0 z-50 border-x-0 border-t-0" style={{ top: 'var(--announcement-h, 0px)' }}>
+      <div className="container mx-auto flex h-20 items-center justify-between gap-4 px-4 sm:px-6">
         <Link to="/modules" className="flex items-center">
-          <img src={finlitLogo} alt="FinLit lessons" className="h-12 w-auto" />
+          <img src={finlitLogo} alt="FinLit lessons" className="h-16 w-auto" />
         </Link>
         {user && (
           <nav aria-label="App" className="hidden items-center gap-8 md:flex">

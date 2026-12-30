@@ -32,7 +32,7 @@ export function Layout({ children }: LayoutProps) {
       {inApp ? <AppHeader /> : <Header />}
       <main
         className="flex-1"
-        style={{ paddingTop: `calc(${inApp ? '4rem' : '5rem'} + var(--announcement-h, 0px))` }}
+        style={{ paddingTop: 'calc(5rem + var(--announcement-h, 0px))' }}
       >
         {children}
       </main>

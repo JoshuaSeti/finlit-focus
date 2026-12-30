@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Users } from 'lucide-react';
+import { Menu, X, Users, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import finlitLogo from '@/assets/finlit-logo.png';
 import { cn } from '@/lib/utils';
@@ -47,25 +47,27 @@ export function Header() {
                 {link.name}
               </Link>
             ))}
-            <Button asChild size="sm" className="rounded-full">
-              <Link to="/modules">{user ? 'Open lessons' : 'Start learning'}</Link>
-            </Button>
-            <Link to="/facilitator/login">
-                           <Button variant="outline" size="sm" className="gap-2 rounded-full liquid-glass-pill border-transparent">
-                <Users size={16} />
-                For Facilitators
-              </Button>
+            <Link to="/facilitator/login" className="text-sm font-medium text-muted-foreground hover:text-foreground">
+              For facilitators
             </Link>
+            <Button asChild className="rounded-full px-6">
+              <Link to="/modules"><BookOpen size={16} className="mr-2" />{user ? 'Continue learning' : 'Start learning'}</Link>
+            </Button>
           </div>
 
           {/* Mobile Menu Button */}
-          <button
-            className="md:hidden p-2 text-foreground"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="flex items-center gap-2 md:hidden">
+            <Button asChild size="sm" className="rounded-full px-4">
+              <Link to="/modules" onClick={() => setMobileMenuOpen(false)}><BookOpen size={16} className="mr-1.5" />Lessons</Link>
+            </Button>
+            <button
+              className="md:hidden p-2 text-foreground"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Navigation */}
@@ -87,15 +89,12 @@ export function Header() {
                   {link.name}
                 </Link>
               ))}
-              <Button asChild className="rounded-full">
-                <Link to="/modules" onClick={() => setMobileMenuOpen(false)}>{user ? 'Open lessons' : 'Start learning'}</Link>
-              </Button>
               <Link
                 to="/facilitator/login"
-                className="text-base font-semibold uppercase tracking-wide py-2 text-primary"
+                className="mt-2 flex items-center gap-2 border-t border-border pt-4 text-sm font-medium text-muted-foreground"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                For Facilitators
+                <Users size={16} />For facilitators
               </Link>
             </div>
           </div>
