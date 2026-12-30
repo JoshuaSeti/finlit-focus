@@ -45,6 +45,7 @@ const learningItems = [
   { name: 'Learners', href: '/admin/learners', icon: UserCheck },
   { name: 'Growth', href: '/admin/growth', icon: UserCheck },
   { name: 'Fin Review', href: '/admin/fin-review', icon: UserCheck },
+  { name: 'Article Review', href: '/admin/submissions', icon: UserCheck },
   { name: 'Twin Reports', href: '/admin/reports', icon: UserCheck },
   { name: 'Modules', href: '/admin/modules', icon: GraduationCap },
  { name: 'Skill Videos', href: '/admin/skills', icon: Video },

@@ -178,6 +178,16 @@ async function windowJob(db: any) {
       [{ id: 'STAY_ACTIVE', title: 'Feed Fin 🍲' }, { id: 'STOP_REMINDERS', title: 'Stop messages' }]);
   }
   await tellMatches(db, say);
+  // Account notices: delivered to people inside their 24-hour window; older than 3 days are left alone.
+  const { data: notices } = await db.from('user_notices').select('id,user_id,body').is('sent_at', null)
+    .gte('created_at', iso(now - 3 * DAY)).order('created_at').limit(100);
+  for (const n of notices ?? []) {
+    const { data: c } = await db.from('whatsapp_contacts').select('phone,last_inbound_at').eq('user_id', n.user_id)
+      .is('opted_out_at', null).is('human_since', null).maybeSingle();
+    if (!c?.last_inbound_at || now - Date.parse(c.last_inbound_at) > 23 * 3600_000) continue;
+    await db.from('user_notices').update({ sent_at: iso(now) }).eq('id', n.id);
+    await say(c.phone, 'notice', n.body);
+  }
   const { data: won } = await db.from('referral_codes').select('user_id').not('rewarded_at', 'is', null).is('notified_at', null).limit(50);
   for (const w of won ?? []) {
     const { data: c } = await db.from('whatsapp_contacts').select('phone,last_inbound_at').eq('user_id', w.user_id).is('opted_out_at', null).maybeSingle();

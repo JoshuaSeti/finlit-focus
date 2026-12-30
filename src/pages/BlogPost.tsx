@@ -74,6 +74,7 @@ const BlogPost = () => {
                   className="w-full rounded-2xl mb-8 object-cover max-h-96"
                 />
               )}
+              {post.category === 'Community' && <p role="note" className="mb-6 rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">ℹ️ Written by a FinLit member, not a licensed financial adviser. This is not financial advice.</p>}
               <RichText html={post.content} className="prose-lg text-foreground/90" />
               <div className="mt-12 rounded-2xl border border-border bg-background/70 p-5">
                 <p className="font-semibold text-foreground mb-3">Found this useful? Share it with a friend.</p>

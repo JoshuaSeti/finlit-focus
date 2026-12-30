@@ -9,70 +9,75 @@ import TwinConnect from '@/pages/twin/TwinConnect';
 import SignOutWall from '@/pages/twin/SignOutWall';
 import SignOutProfile from '@/pages/twin/SignOutProfile';
 import { TwinProject } from '@/pages/twin/TwinProject';
-import AdminSkills from "./pages/admin/AdminSkills";
-import AdminGreetings from './pages/admin/AdminGreetings';
+import { lazy, Suspense } from "react";
+const AdminSkills = lazy(() => import("./pages/admin/AdminSkills"));
+const AdminGreetings = lazy(() => import('./pages/admin/AdminGreetings'));
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { GlobalInstallBanner } from "@/components/layout/GlobalInstallBanner";
 import { Analytics } from "@vercel/analytics/react";
 import Index from "./pages/Index";
-import About from "./pages/About";
-import MemberWorld from "./pages/MemberWorld";
-import ResourcesAndBlog from "./pages/ResourcesAndBlog";
+const About = lazy(() => import("./pages/About"));
+const MemberWorld = lazy(() => import("./pages/MemberWorld"));
+const ResourcesAndBlog = lazy(() => import("./pages/ResourcesAndBlog"));
 import { NegotiationSimulator } from '@/pages/simulator/NegotiationSimulator';
-import BlogPost from "./pages/BlogPost";
-import Programs from "./pages/Programs";
-import ProgramApply from "./pages/ProgramApply";
-import Contact from "./pages/Contact";
-import NotFound from "./pages/NotFound";
+const BlogPost = lazy(() => import("./pages/BlogPost"));
+const Programs = lazy(() => import("./pages/Programs"));
+const ProgramApply = lazy(() => import("./pages/ProgramApply"));
+const Contact = lazy(() => import("./pages/Contact"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 import { SkillsHub } from '@/pages/skills/SkillsHub';
 import { VerifyCertificate } from "./pages/VerifyCertificate";
 
 // Auth pages
-import AdminLogin from "./pages/auth/AdminLogin";
-import FacilitatorLogin from "./pages/auth/FacilitatorLogin";
-import ForgotPassword from "./pages/auth/ForgotPassword";
-import ResetPassword from "./pages/auth/ResetPassword";
+const AdminLogin = lazy(() => import("./pages/auth/AdminLogin"));
+const FacilitatorLogin = lazy(() => import("./pages/auth/FacilitatorLogin"));
+const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/auth/ResetPassword"));
 
 // Admin pages
 import { AdminLayout } from "./components/admin/AdminLayout";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminCarousel from "./pages/admin/AdminCarousel";
-import AdminBlogs from "./pages/admin/AdminBlogs";
-import AdminContacts from "./pages/admin/AdminContacts";
-import AdminFacilitators from "./pages/admin/AdminFacilitators";
-import AdminLessons from "./pages/admin/AdminLessons";
-import AdminNotifications from "./pages/admin/AdminNotifications";
-import AdminFacilitatorResources from "./pages/admin/AdminFacilitatorResources";
-import AdminAccounts from "./pages/admin/AdminAccounts";
-import AdminTeamMembers from "./pages/admin/AdminTeamMembers";
-import AdminPrograms from "./pages/admin/AdminPrograms";
-import AdminApplications from "./pages/admin/AdminApplications";
-import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
-import AdminModules from "./pages/admin/AdminModules";
-import AdminFinSources from "./pages/admin/AdminFinSources";
-import AdminLearners from "./pages/admin/AdminLearners";
-import AdminReports from "./pages/admin/AdminReports";
-import AdminGrowth from "./pages/admin/AdminGrowth";
-import AdminFinReview from "./pages/admin/AdminFinReview";
-import AdminSendEmail from "./pages/admin/AdminSendEmail";
-import AdminInbox from "./pages/admin/AdminInbox";
-import AdminWhatsApp from "./pages/admin/AdminWhatsApp";
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminCarousel = lazy(() => import("./pages/admin/AdminCarousel"));
+const AdminBlogs = lazy(() => import("./pages/admin/AdminBlogs"));
+const AdminContacts = lazy(() => import("./pages/admin/AdminContacts"));
+const AdminFacilitators = lazy(() => import("./pages/admin/AdminFacilitators"));
+const AdminLessons = lazy(() => import("./pages/admin/AdminLessons"));
+const AdminNotifications = lazy(() => import("./pages/admin/AdminNotifications"));
+const AdminFacilitatorResources = lazy(() => import("./pages/admin/AdminFacilitatorResources"));
+const AdminAccounts = lazy(() => import("./pages/admin/AdminAccounts"));
+const AdminTeamMembers = lazy(() => import("./pages/admin/AdminTeamMembers"));
+const AdminPrograms = lazy(() => import("./pages/admin/AdminPrograms"));
+const AdminApplications = lazy(() => import("./pages/admin/AdminApplications"));
+const AdminAnnouncements = lazy(() => import("./pages/admin/AdminAnnouncements"));
+const AdminModules = lazy(() => import("./pages/admin/AdminModules"));
+const AdminFinSources = lazy(() => import("./pages/admin/AdminFinSources"));
+const AdminLearners = lazy(() => import("./pages/admin/AdminLearners"));
+const AdminReports = lazy(() => import("./pages/admin/AdminReports"));
+const AdminGrowth = lazy(() => import("./pages/admin/AdminGrowth"));
+const AdminFinReview = lazy(() => import("./pages/admin/AdminFinReview"));
+const AdminSendEmail = lazy(() => import("./pages/admin/AdminSendEmail"));
+const AdminInbox = lazy(() => import("./pages/admin/AdminInbox"));
+const AdminWhatsApp = lazy(() => import("./pages/admin/AdminWhatsApp"));
 
 // Learner pages
-import ModulesList from "./pages/modules/ModulesList";
-import ModulePlayer from "./pages/modules/ModulePlayer";
-import Pricing from "./pages/Pricing";
-import LearnerAuth from "./pages/modules/LearnerAuth";
-import Account from "./pages/Account";
-import LearnerCard from "./pages/LearnerCard";
-import Diagnostic from "./pages/modules/Diagnostic";
+const ModulesList = lazy(() => import("./pages/modules/ModulesList"));
+const ModulePlayer = lazy(() => import("./pages/modules/ModulePlayer"));
+const Pricing = lazy(() => import("./pages/Pricing"));
+const LearnerAuth = lazy(() => import("./pages/modules/LearnerAuth"));
+const Account = lazy(() => import("./pages/Account"));
+const LearnerCard = lazy(() => import("./pages/LearnerCard"));
+const Community = lazy(() => import("./pages/Community"));
+const Write = lazy(() => import("./pages/Write"));
+const AdminSubmissions = lazy(() => import("./pages/admin/AdminSubmissions"));
+import { MemberTabs } from "@/components/layout/MemberTabs";
+const Diagnostic = lazy(() => import("./pages/modules/Diagnostic"));
 
 // Facilitator pages
 import { FacilitatorLayout } from "./components/facilitator/FacilitatorLayout";
-import FacilitatorDashboard from "./pages/facilitator/FacilitatorDashboard";
-import FacilitatorLessons from "./pages/facilitator/FacilitatorLessons";
-import FacilitatorNotifications from "./pages/facilitator/FacilitatorNotifications";
-import FacilitatorResources from "./pages/facilitator/FacilitatorResources";
+const FacilitatorDashboard = lazy(() => import("./pages/facilitator/FacilitatorDashboard"));
+const FacilitatorLessons = lazy(() => import("./pages/facilitator/FacilitatorLessons"));
+const FacilitatorNotifications = lazy(() => import("./pages/facilitator/FacilitatorNotifications"));
+const FacilitatorResources = lazy(() => import("./pages/facilitator/FacilitatorResources"));
 
 const queryClient = new QueryClient();
 
@@ -86,6 +91,7 @@ const App = () => (
         <BrowserRouter>
           <ScrollToTop />
           <GlobalInstallBanner />
+          <Suspense fallback={<div className="p-10 text-center text-sm text-muted-foreground">Loading…</div>}>
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Index />} />
@@ -102,6 +108,8 @@ const App = () => (
             <Route path="/login" element={<LearnerAuth />} />
             <Route path="/account" element={<Account />} />
             <Route path="/u/:id" element={<LearnerCard />} />
+            <Route path="/community" element={<Community />} />
+            <Route path="/write" element={<Write />} />
             <Route path="/sandbox/*" element={<Navigate to="/modules" replace />} />
             <Route path="/learn/*" element={<Navigate to="/modules" replace />} />
             <Route path="/contact" element={<Contact />} />
@@ -148,6 +156,7 @@ const App = () => (
               <Route path="learners" element={<AdminLearners />} />
               <Route path="reports" element={<AdminReports />} />
               <Route path="growth" element={<AdminGrowth />} />
+              <Route path="submissions" element={<AdminSubmissions />} />
               <Route path="fin-review" element={<AdminFinReview />} />
               <Route path="send-email" element={<AdminSendEmail />} />
               <Route path="inbox" element={<AdminInbox />} />
@@ -165,6 +174,8 @@ const App = () => (
             {/* Catch-all */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
+          <MemberTabs />
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>

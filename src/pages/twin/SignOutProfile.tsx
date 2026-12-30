@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ConnectChannels } from '@/components/ConnectChannels';
 import { AboutYou } from '@/components/AboutYou';
 import { Layout } from '@/components/layout/Layout';
 import { SignatureTile } from '@/components/twin/SignatureWall';
@@ -38,6 +39,8 @@ export default function SignOutProfile() {
         {person === undefined ? <p className="text-muted-foreground">Loading…</p> : !person ? <p className="text-muted-foreground">This sign out is no longer on the wall.</p> : <>
           <h1 className="text-4xl font-semibold tracking-tight text-foreground">{person.name}</h1>
           <SignatureTile s={person} large />
+          {!person.mine && <ConnectChannels profileId={id!} />}
+          {person.mine && user && <Button asChild variant="outline" className={main}><Link to={`/u/${user.id}`}>Add my channels</Link></Button>}
           {person.link_id ? <Button className={main} disabled={state === 'sent'} onClick={connect}>{state === 'sent' ? 'Request sent' : 'Connect'}</Button>
             : person.mine ? null
             : !user ? <Button asChild className={main}><Link to={`/login?next=/signouts/${id}`}>Create an account</Link></Button>

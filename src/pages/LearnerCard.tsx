@@ -1,3 +1,5 @@
+import { MyQuiz } from '@/components/twin/MyQuiz';
+import { ConnectChannels } from '@/components/ConnectChannels';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MessageCircle, Copy, MapPin, Sparkles, GraduationCap } from 'lucide-react';
@@ -234,6 +236,8 @@ const LearnerCard = () => {
         title="Friend Added! 🎉"
         subtitle={`You and ${c?.name ?? 'your friend'} are now connected on FinLit.`}
       />
+      <ConnectChannels profileId={id} />
+      <MyQuiz profileId={id} />
     </Layout>
   );
 };
