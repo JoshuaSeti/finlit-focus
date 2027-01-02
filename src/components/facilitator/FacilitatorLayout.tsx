@@ -1,128 +1,28 @@
-import { useState } from 'react';
-import { Link, useLocation, Outlet, Navigate } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  BookOpen, 
-  Bell, 
-  FolderOpen,
-  Menu, 
-  X,
-  Home,
-  LogOut
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Link, Outlet, Navigate, useLocation } from 'react-router-dom';
+import { ArrowLeft, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
 import finlitLogo from '@/assets/finlit-logo.png';
 
-const navItems = [
-  { name: 'Dashboard', href: '/facilitator', icon: LayoutDashboard },
-  { name: 'Lessons', href: '/facilitator/lessons', icon: BookOpen },
-  { name: 'Notifications', href: '/facilitator/notifications', icon: Bell },
-  { name: 'Resources', href: '/facilitator/resources', icon: FolderOpen },
-];
-
 export function FacilitatorLayout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const location = useLocation();
+  const { pathname } = useLocation();
   const { user, isFacilitator, isAdmin, signOut, isLoading } = useAuth();
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-muted/30">
-        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
-      </div>
-    );
-  }
-
-  // Allow admins to also access facilitator portal for testing
-  if (!user || (!isFacilitator && !isAdmin)) {
-    return <Navigate to="/facilitator/login" replace />;
-  }
+  if (isLoading) return <div className="flex min-h-screen items-center justify-center text-muted-foreground">Loading…</div>;
+  // Admins can also open the portal for testing
+  if (!user || (!isFacilitator && !isAdmin)) return <Navigate to="/facilitator/login" replace />;
 
   return (
-    <div className="min-h-screen bg-muted/30 flex">
-      {/* Mobile Overlay */}
-      {sidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-foreground/20 backdrop-blur-sm z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside className={cn(
-        "fixed lg:static inset-y-0 left-0 z-50 w-64 bg-card border-r border-border transform transition-transform duration-300 lg:transform-none",
-        sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-      )}>
-        <div className="flex flex-col h-full">
-          {/* Logo */}
-          <div className="p-4 border-b border-border">
-            <Link to="/facilitator" className="flex items-center gap-2">
-              <img src={finlitLogo} alt="FinLit Logo" className="h-8 w-auto" />
-              <span className="font-semibold text-foreground">Facilitator Portal</span>
-            </Link>
-          </div>
-
-          {/* Navigation */}
-          <nav className="flex-1 p-4 space-y-1">
-            {navItems.map((item) => (
-              <Link
-                key={item.name}
-                to={item.href}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-                  location.pathname === item.href
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-                onClick={() => setSidebarOpen(false)}
-              >
-                <item.icon size={18} />
-                {item.name}
-              </Link>
-            ))}
-          </nav>
-
-          {/* Footer */}
-          <div className="p-4 border-t border-border space-y-1">
-            <Link
-              to="/"
-              className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            >
-              <Home size={18} />
-              Back to Website
-            </Link>
-            <button
-              onClick={() => signOut()}
-              className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            >
-              <LogOut size={18} />
-              Sign Out
-            </button>
-          </div>
+    <div className="min-h-screen bg-muted/30">
+      <header className="liquid-glass sticky top-0 z-40 border-x-0 border-t-0 print:hidden">
+        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
+          {pathname === '/facilitator'
+            ? <Link to="/" aria-label="Website"><img src={finlitLogo} alt="FinLit" className="h-12 w-auto" /></Link>
+            : <Link to="/facilitator" className="flex items-center gap-1 text-sm font-semibold"><ArrowLeft size={16} />Club home</Link>}
+          <Button size="sm" variant="outline" className="rounded-full" onClick={() => signOut()}><LogOut size={14} className="mr-2" />Done, sign me out</Button>
         </div>
-      </aside>
-
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar */}
-        <header className="h-16 bg-card border-b border-border flex items-center justify-between px-4 lg:px-8">
-          <button
-            className="lg:hidden p-2 text-foreground"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            aria-label="Toggle sidebar"
-          >
-            {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-          <div className="flex-1" />
-          <span className="text-sm text-muted-foreground">Welcome, Facilitator</span>
-        </header>
-
-        {/* Page Content */}
-        <main className="flex-1 p-4 lg:p-8 overflow-auto">
-          <Outlet />
-        </main>
-      </div>
+      </header>
+      <main className="p-4 pb-12"><Outlet /></main>
     </div>
   );
 }

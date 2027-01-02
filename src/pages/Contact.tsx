@@ -1,26 +1,30 @@
 import { useState } from 'react';
-import { Mail, Phone, MapPin, Send, CheckCircle } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, CheckCircle, Users, Handshake, BookOpen, Mic, LifeBuoy, MessageCircle } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-const requestTypes = [
-  'Program Inquiry',
-  'Partnership',
-  'Materials Request',
-  'Speaking Engagement',
-  'Other',
-];
+// [label, icon, organisation label, prompt for the message]
+const reasons = [
+  ['Start a club', Users, 'School name', 'Which town is your school in, who would lead the club, and is a matron or patron supporting it?'],
+  ['Partner with us', Handshake, 'Organisation', 'What does your organisation do, and how would you like to work together?'],
+  ['Request materials', BookOpen, 'School or club', 'What do you need, and for how many students?'],
+  ['Invite a speaker', Mic, 'School or organisation', 'When and where is the event, and who will attend?'],
+  ['Lessons or account help', LifeBuoy, 'School (optional)', 'What were you trying to do, and what happened? Never send your password.'],
+  ['Something else', MessageCircle, 'School or organisation (optional)', 'How can we help?'],
+] as const;
 
 const Contact = () => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [reason, setReason] = useState(0);
+  const [topic, , orgLabel, prompt] = reasons[reason];
+  const orgRequired = !orgLabel.includes('optional');
   const [formData, setFormData] = useState({
     school_name: '',
     contact_name: '',
@@ -33,7 +37,9 @@ const Contact = () => {
     e.preventDefault();
     setIsSubmitting(true);
     
-    const { error } = await supabase.functions.invoke('contact-submit', { body: formData });
+    const { error } = await supabase.functions.invoke('contact-submit', {
+      body: { ...formData, school_name: formData.school_name || 'Individual', message: `[${topic}] ${formData.message}` },
+    });
 
     if (error) {
       toast({
@@ -60,9 +66,9 @@ const Contact = () => {
       <section className="pt-24 pb-12 gradient-hero">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto text-center opacity-0 animate-fade-up">
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">Contact Us</h1>
+            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">How can we help?</h1>
             <p className="text-lg text-muted-foreground">
-              Interested in bringing financial literacy education to your school? Get in touch with our team.
+              Pick what you’re writing about and we’ll ask the right questions.
             </p>
           </div>
         </div>
@@ -70,6 +76,15 @@ const Contact = () => {
 
       <section className="py-16 bg-background">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div role="group" aria-label="Reason for writing" className="mx-auto mb-12 grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-3">
+            {reasons.map(([label, Icon], i) => (
+              <button key={label} type="button" aria-pressed={reason === i} onClick={() => { setReason(i); setIsSubmitted(false); }}
+                className={`rounded-3xl border p-5 text-left transition-colors ${reason === i ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-primary/40'}`}>
+                <Icon className="mb-4 h-6 w-6 text-primary" strokeWidth={1.75} />
+                <span className="font-semibold text-foreground">{label}</span>
+              </button>
+            ))}
+          </div>
           <div className="grid lg:grid-cols-3 gap-12">
             <div className="lg:col-span-1 opacity-0 animate-fade-up">
               <h2 className="text-2xl font-bold text-foreground mb-6">Get in Touch</h2>
@@ -119,11 +134,11 @@ const Contact = () => {
                   <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid md:grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <Label htmlFor="school_name">School/Organization Name *</Label>
-                        <Input id="school_name" required value={formData.school_name} onChange={(e) => handleChange('school_name', e.target.value)} placeholder="Enter school or organization name" />
+                        <Label htmlFor="school_name">{orgLabel}{orgRequired && ' *'}</Label>
+                        <Input id="school_name" required={orgRequired} value={formData.school_name} onChange={(e) => handleChange('school_name', e.target.value)} />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="contact_name">Contact Person *</Label>
+                        <Label htmlFor="contact_name">Your name *</Label>
                         <Input id="contact_name" required value={formData.contact_name} onChange={(e) => handleChange('contact_name', e.target.value)} placeholder="Your full name" />
                       </div>
                     </div>
@@ -138,8 +153,8 @@ const Contact = () => {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="message">Message *</Label>
-                      <Textarea id="message" required rows={5} value={formData.message} onChange={(e) => handleChange('message', e.target.value)} placeholder="Tell us about your interest in our financial literacy programs..." />
+                      <Label htmlFor="message">{prompt} *</Label>
+                      <Textarea id="message" required rows={5} value={formData.message} onChange={(e) => handleChange('message', e.target.value)} />
                     </div>
                     <Button type="submit" variant="hero" size="lg" className="w-full" disabled={isSubmitting}>
                       {isSubmitting ? 'Sending...' : <><Send className="mr-2" size={18} />Send Message</>}

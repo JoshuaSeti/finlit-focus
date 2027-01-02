@@ -1,49 +1,43 @@
-import { BookOpen, Bell, FolderOpen } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
 import { Link } from 'react-router-dom';
+import { BookOpen, Bell, FolderOpen, ClipboardCheck, CalendarDays, UserPlus, NotebookPen } from 'lucide-react';
+import { db, useClub } from './useClub';
 
-const FacilitatorDashboard = () => {
+const more = [
+  ['/facilitator/club/plan', 'Term planner', CalendarDays],
+  ['/facilitator/club/members', 'New members', UserPlus],
+  ['/facilitator/club/handover', 'Handover notes', NotebookPen],
+  ['/facilitator/lessons', 'Lessons', BookOpen],
+  ['/facilitator/resources', 'Resources', FolderOpen],
+  ['/facilitator/notifications', 'Announcements', Bell],
+] as const;
+
+export default function FacilitatorDashboard() {
+  const club = useClub();
+  const { user } = useAuth();
+  const [name, setName] = useState('');
+  useEffect(() => {
+    if (user) db.from('profiles').select('full_name').eq('user_id', user.id).maybeSingle()
+      .then(({ data }: any) => setName(data?.full_name || user.user_metadata?.full_name || ''));
+  }, [user]);
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Welcome to the Facilitator Portal</h1>
-        <p className="text-muted-foreground">Access your lessons, notifications, and resources.</p>
-      </div>
-
-      {/* Quick Access Cards */}
-      <div className="grid sm:grid-cols-3 gap-6">
-        <Link to="/facilitator/lessons" className="bg-card rounded-xl p-6 shadow-soft hover-lift">
-          <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-4">
-            <BookOpen className="w-6 h-6 text-primary" />
-          </div>
-          <h3 className="font-semibold text-foreground mb-1">Lessons</h3>
-          <p className="text-sm text-muted-foreground">
-            Access curriculum materials and lesson plans
-          </p>
+    <div className="mx-auto max-w-3xl space-y-5">
+      <section className="rounded-3xl bg-primary p-6 text-primary-foreground">
+        <p className="text-sm opacity-80">{name ? `Welcome, ${name}` : 'Welcome'}</p>
+        <h1 className="text-3xl font-bold">{club || 'FinLit Club'}</h1>
+        <Link to="/facilitator/club/sessions" className="mt-5 inline-flex items-center gap-2 rounded-full bg-card px-5 py-3 font-semibold text-foreground">
+          <ClipboardCheck size={18} />Report a session
         </Link>
-
-        <Link to="/facilitator/notifications" className="bg-card rounded-xl p-6 shadow-soft hover-lift">
-          <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-4">
-            <Bell className="w-6 h-6 text-primary" />
-          </div>
-          <h3 className="font-semibold text-foreground mb-1">Notifications</h3>
-          <p className="text-sm text-muted-foreground">
-            Stay updated with announcements and news
-          </p>
-        </Link>
-
-        <Link to="/facilitator/resources" className="bg-card rounded-xl p-6 shadow-soft hover-lift">
-          <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-4">
-            <FolderOpen className="w-6 h-6 text-primary" />
-          </div>
-          <h3 className="font-semibold text-foreground mb-1">Resources</h3>
-          <p className="text-sm text-muted-foreground">
-            Download materials and guides
-          </p>
-        </Link>
+      </section>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {more.map(([to, label, Icon]) => (
+          <Link key={to} to={to} className="rounded-3xl bg-card p-5 shadow-soft hover-lift">
+            <Icon className="mb-6 h-6 w-6 text-primary" strokeWidth={1.75} />
+            <span className="font-semibold">{label}</span>
+          </Link>
+        ))}
       </div>
     </div>
   );
-};
-
-export default FacilitatorDashboard;
+}

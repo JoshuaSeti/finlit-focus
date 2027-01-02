@@ -1,3 +1,6 @@
+import { PeopleTab } from '@/components/community/PeopleTab';
+import { FriendsCircle } from '@/components/community/FriendsCircle';
+import { TwinRequests } from '@/components/twin/TwinRequests';
 import { myCode } from '@/lib/referral';
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
@@ -55,7 +58,20 @@ export default function TwinConnect() {
   }, [user]);
 
   if (!isLoading && !user) return <Navigate to="/login?next=/twin/connect" replace />;
-  if (me === null) return <Navigate to="/twin" replace />;
+  if (me === null) return (
+    <Layout>
+      <div className="container mx-auto max-w-2xl space-y-4 px-4 py-6">
+        <h1 className="text-2xl font-semibold">Connect</h1>
+        <TwinRequests />
+        <div className="rounded-3xl bg-primary/10 p-4 text-sm">
+          <p className="mb-3">Want matches? Take the short quiz. You choose what others see.</p>
+          <Button asChild size="sm" className="rounded-full"><Link to="/twin">Start</Link></Button>
+        </div>
+        <FriendsCircle userId={user!.id} />
+        <PeopleTab userId={user!.id} />
+      </div>
+    </Layout>
+  );
 
   const save = async (visible: boolean) => {
     const contact = me.share_kind === 'profile' ? null : (me.contact || '').trim();
@@ -119,7 +135,7 @@ export default function TwinConnect() {
                     className={`flex-1 rounded-full py-2 text-sm font-semibold ${view === id ? 'bg-card shadow-sm' : 'text-muted-foreground'}`}>{label}</button>
                 ))}
               </div>
-              {view === 'twins' && <><FinConnect /><People /><SignOuts /><Button asChild variant="secondary" className="h-12 w-full rounded-full"><Link to="/signouts">✍🏽 See the sign out wall</Link></Button></>}
+              {view === 'twins' && <><TwinRequests /><FriendsCircle userId={user!.id} /><PeopleTab userId={user!.id} /><FinConnect /><People /><SignOuts /><Button asChild variant="secondary" className="h-12 w-full rounded-full"><Link to="/signouts">✍🏽 See the sign out wall</Link></Button></>}
               {view === 'vibe' && <MyVibe userId={user!.id} code={me.code} />}
               {view === 'room' && <TheRoom />}
               <Button onClick={share} variant="outline" className="h-12 w-full rounded-full">💌 Invite a friend</Button>

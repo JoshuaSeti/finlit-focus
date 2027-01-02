@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { TheRoom } from '@/components/twin/TheRoom';
-import { PeopleTab } from '@/components/community/PeopleTab';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 
 const db = supabase as any;
-const TABS = [['wins', 'Wins 🏆'], ['ask', 'Ask 💬'], ['people', 'People 👥'], ['week', 'This week']];
+const TABS = [['wins', 'Wins 🏆'], ['ask', 'Ask 💬'], ['week', 'This week']];
 const ago = (t: string) => {
   const m = Math.floor((Date.now() - Date.parse(t)) / 60000);
   return m < 1 ? 'now' : m < 60 ? `${m}m` : m < 1440 ? `${Math.floor(m / 60)}h` : `${Math.floor(m / 1440)}d`;
@@ -72,7 +71,6 @@ export default function Community() {
           {TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`flex-1 rounded-full py-2 text-sm font-semibold ${tab === id ? 'bg-card shadow-sm' : 'text-muted-foreground'}`}>{label}</button>)}
         </div>
         {tab === 'week' && <TheRoom />}
-        {tab === 'people' && <PeopleTab userId={user.id} />}
         {isWall && (
           <>
             {box(tab, null, tab === 'wins' ? 'Share a win, big or small' : 'Ask anything about money')}

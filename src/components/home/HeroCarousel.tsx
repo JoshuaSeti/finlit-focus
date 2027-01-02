@@ -84,8 +84,8 @@ export function HeroCarousel() {
         <div className="text-center text-white">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Welcome to FinLit</h1>
           <p className="text-lg text-white/80">Empowering Youth Through Financial Education</p>
-          <Link to="/contact" className="mt-6 inline-block">
-            <Button variant="hero" size="lg">Get in Touch</Button>
+          <Link to="/modules" className="mt-6 inline-block">
+            <Button variant="hero" size="lg">Start learning</Button>
           </Link>
         </div>
       </section>
@@ -135,22 +135,14 @@ export function HeroCarousel() {
                 {slide.title}
               </h1>
               <div className="flex flex-wrap gap-4 pt-4">
-                {slide.cta_text && slide.cta_link && (
+                <Button asChild variant="hero" size="lg" className="text-base px-8"><Link to="/modules">Start learning</Link></Button>
+                {slide.cta_text && slide.cta_link && slide.cta_link !== '/modules' && (
                   <Link to={slide.cta_link}>
-                    <Button variant="hero" size="lg" className="text-base px-8">
+                    <Button variant="outline" size="lg" className="text-base px-8 bg-transparent border-2 border-white text-white">
                       {slide.cta_text}
                     </Button>
                   </Link>
                 )}
-                <Link to="/contact">
-                  <Button 
-                    variant="outline" 
-                    size="lg" 
-                    className="text-base px-8 bg-transparent border-2 border-white text-white hover:bg-white hover:text-foreground"
-                  >
-                    Get in Touch
-                  </Button>
-                </Link>
               </div>
             </div>
           </div>

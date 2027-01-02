@@ -1,5 +1,8 @@
+import { AboutYou } from '@/components/AboutYou';
+import { useAuth } from '@/hooks/useAuth';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { Birthday } from '@/components/care/Birthday';
 import { AppHeader } from './AppHeader';
 import { isAppPath } from './appArea';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,6 +15,7 @@ interface LayoutProps {
 }
 
 export function Layout({ children }: LayoutProps) {
+  const { user } = useAuth();
   const inApp = isAppPath(useLocation().pathname);
   // Remember an invite code from the link, and claim it once the person has an account.
   useEffect(() => {
@@ -34,6 +38,8 @@ export function Layout({ children }: LayoutProps) {
         className="flex-1"
         style={{ paddingTop: 'calc(5rem + var(--announcement-h, 0px))' }}
       >
+        {inApp && user && <AboutYou userId={user.id} />}
+        {inApp && <Birthday />}
         {children}
       </main>
       {!inApp && <Footer />}

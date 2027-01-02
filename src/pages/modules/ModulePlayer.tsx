@@ -78,7 +78,7 @@ function resolveModuleScenario(slug: string, situation: string = 'employee', def
 const ModulePlayer = () => {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
-  const { user, isAdmin, isLoading } = useAuth();
+  const { user, isAdmin, isFacilitator, isLoading } = useAuth();
   const { isOnline, pendingCount } = useNetworkStatus();
   const [src, setSrc] = useState<string | null>(null);
   const [certOpen, setCertOpen] = useState(false);
@@ -163,7 +163,7 @@ const handleOpenFinDraft = (draft?: string) => {
   // Load module, restore saved progress, build the page
   useEffect(() => {
     if (isLoading) return;
-    const key = `${slug}:${userId ?? 'guest'}:${isAdmin ? 'admin' : 'std'}`;
+    const key = `${slug}:${userId ?? 'guest'}:${isAdmin || isFacilitator ? 'full' : 'std'}`;
     if (loadedKey.current === key) return;
     loadedKey.current = key;
     (async () => {
@@ -190,7 +190,7 @@ if (allMods) {
       setTitle((m as LearningModule).title);
 
       const acc = await getAccess(user?.id ?? null);
-      if (!isAdmin && !acc.paid && (!acc.scores || slug !== freeSlug(acc.scores))) { 
+      if (!isAdmin && !isFacilitator && !acc.paid && (!acc.scores || slug !== freeSlug(acc.scores))) { 
         setLocked(true); 
         return; 
       }
@@ -217,7 +217,7 @@ if (allMods) {
         setError(e.message || 'Could not load this lesson.');
       }
     })();
-  }, [slug, userId, isAdmin, isLoading]);
+  }, [slug, userId, isAdmin, isFacilitator, isLoading]);
 
   // Handle messages from the lesson bridge
   useEffect(() => {

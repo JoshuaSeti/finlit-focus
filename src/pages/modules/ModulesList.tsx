@@ -1,6 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AboutYou } from '@/components/AboutYou';
-import { TwinRequests } from '@/components/twin/TwinRequests';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { WhatsAppReminderPopup } from '@/components/learning/WhatsAppReminderBanner';
@@ -41,8 +39,6 @@ import { getAccess } from '@/lib/access';
 import { CoinStreak } from '@/components/learning/CoinStreak';
 import { SkillsDrawer } from '@/components/simulator/SkillsDrawer';
 import { InstallPrompt } from '@/components/learning/InstallPrompt';
-import { HowItWorks } from '@/components/learning/HowItWorks';
-import { FriendsCircle } from '@/components/community/FriendsCircle';
 
 type ModuleWithCover = LearningModule & { cover_image_url?: string | null };
 type Prog = { module_slug: string; sections_done: number; sections_total: number; completed_at: string | null };
@@ -170,7 +166,7 @@ const getEstimatedMinutes = (slug: string): number => {
 };
 
 export default function ModulesList() {
-  const { user, isAdmin, isLoading: authLoading } = useAuth();
+  const { user, isAdmin, isFacilitator, isLoading: authLoading } = useAuth();
   const [mods, setMods] = useState<ModuleWithCover[]>([]);
   const [prog, setProg] = useState<Record<string, Prog>>({});
   const [loading, setLoading] = useState(true);
@@ -343,7 +339,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   }, [rawGroups, prog]);
 
   const free = scores ? freeSlug(scores) : '';
-  const isLocked = (slug: string) => !isAdmin && !paid && slug !== free;
+  const isLocked = (slug: string) => !isAdmin && !isFacilitator && !paid && slug !== free;
   const total = mods.length;
   const done = mods.filter((m) => isModuleDone(m.slug)).length;
   const pctAll = total ? Math.round((done / total) * 100) : 0;
@@ -372,8 +368,6 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   return (
     <Layout>
-      {user && <TwinRequests />}
-      {user && <AboutYou userId={user.id} />}
       {/* Editorial Header */}
       <section className="border-b border-border bg-gradient-to-b from-card via-background to-background">
         <div className="container mx-auto px-4 pt-10 pb-8 max-w-6xl">
@@ -856,55 +850,9 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
               </Link>
             </div>
 
-            {/* How FinLit Works */}
-            <HowItWorks />
           </div>
 
-          {/* Collapsible Study Circle */}
-          {user && (
-            <div className="rounded-3xl border border-border/80 bg-card/60 backdrop-blur-xl overflow-hidden shadow-sm transition-all duration-200">
-              <button
-                type="button"
-                onClick={() => setStudyCircleOpen(!studyCircleOpen)}
-                className="w-full flex items-center justify-between p-4 text-left hover:bg-muted/30 transition-colors focus-visible:outline-none select-none"
-                aria-expanded={studyCircleOpen}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
-                    <Users className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-foreground leading-tight">Study Circle</p>
-                    <p className="text-[11px] text-muted-foreground">Buddies & study group</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-medium text-muted-foreground bg-muted/60 px-2.5 py-0.5 rounded-full border border-border/40">
-                    {studyCircleOpen ? 'Collapse' : 'Expand'}
-                  </span>
-                  {studyCircleOpen ? (
-                    <ChevronUp className="w-4 h-4 text-muted-foreground" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-muted-foreground" />
-                  )}
-                </div>
-              </button>
 
-              <AnimatePresence>
-                {studyCircleOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.25, ease: 'easeInOut' }}
-                    className="border-t border-border/60 p-4 bg-background/30"
-                  >
-                    <FriendsCircle userId={user.id} />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
 
          {/* Daily Momentum */}
 <CoinStreak signedIn={!!user} />
@@ -978,20 +926,10 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
                 </div>
               </div>
 
-              {/* Study Circle in Drawer */}
-              {user && (
-                <div className="rounded-3xl border border-border/80 bg-background/60 p-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Users className="w-4 h-4 text-primary" />
-                    <p className="text-xs font-bold text-foreground">Study Circle</p>
-                  </div>
-                  <FriendsCircle userId={user.id} />
-                </div>
-              )}
+
 
    {/* Momentum widgets */}
 <CoinStreak signedIn={!!user} />
-<HowItWorks />
 <InstallPrompt />
 
             </div>
@@ -1000,7 +938,7 @@ const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
       </div>
 
       {/* Apple-styled Floating Reminder Popup */}
-      <WhatsAppReminderPopup />
+      {user && localStorage.getItem(`finlit-tour:${user.id}`) && <WhatsAppReminderPopup />}
 
     </Layout>
   );

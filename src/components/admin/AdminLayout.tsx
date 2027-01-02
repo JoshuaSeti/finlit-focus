@@ -32,7 +32,6 @@ const navItems = [
   { name: 'Blog Posts', href: '/admin/blogs', icon: FileText },
   { name: 'Contact Forms', href: '/admin/contacts', icon: MessageSquare },
   { name: 'Facilitators', href: '/admin/facilitators', icon: Users },
-  { name: 'Lessons', href: '/admin/lessons', icon: BookOpen },
   { name: 'Notifications', href: '/admin/notifications', icon: Bell },
   { name: 'Inbox', href: '/admin/inbox', icon: Inbox },
   { name: 'WhatsApp', href: '/admin/whatsapp', icon: MessageCircle },

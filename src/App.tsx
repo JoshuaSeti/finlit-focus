@@ -1,3 +1,5 @@
+import { Tour } from "@/components/care/Tour";
+import { IdleSignOut } from "@/components/facilitator/IdleSignOut";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -75,6 +77,8 @@ const Diagnostic = lazy(() => import("./pages/modules/Diagnostic"));
 // Facilitator pages
 import { FacilitatorLayout } from "./components/facilitator/FacilitatorLayout";
 const FacilitatorDashboard = lazy(() => import("./pages/facilitator/FacilitatorDashboard"));
+const Tools = lazy(() => import("./pages/Tools"));
+const ClubRecords = lazy(() => import("./pages/facilitator/ClubRecords"));
 const FacilitatorLessons = lazy(() => import("./pages/facilitator/FacilitatorLessons"));
 const FacilitatorNotifications = lazy(() => import("./pages/facilitator/FacilitatorNotifications"));
 const FacilitatorResources = lazy(() => import("./pages/facilitator/FacilitatorResources"));
@@ -112,7 +116,8 @@ const App = () => (
             <Route path="/write" element={<Write />} />
             <Route path="/sandbox/*" element={<Navigate to="/modules" replace />} />
             <Route path="/learn/*" element={<Navigate to="/modules" replace />} />
-            <Route path="/contact" element={<Contact />} />
+            <Route path="/tools/:tool?" element={<Tools />} />
+              <Route path="/contact" element={<Contact />} />
         <Route path="/verify/:id" element={<VerifyCertificate />} />
 <Route path="/simulator" element={<NegotiationSimulator />} />
 <Route path="/skills" element={<SkillsHub />} />
@@ -149,7 +154,6 @@ const App = () => (
               <Route path="admins" element={<AdminAccounts />} />
               <Route path="team-members" element={<AdminTeamMembers />} />
               <Route path="modules" element={<AdminModules />} />
-              <Route path="modules" element={<AdminModules />} />
 <Route path="skills" element={<AdminSkills />} />
 <Route path="greetings" element={<AdminGreetings />} />
               <Route path="fin-sources" element={<AdminFinSources />} />
@@ -169,6 +173,7 @@ const App = () => (
               <Route path="lessons" element={<FacilitatorLessons />} />
               <Route path="notifications" element={<FacilitatorNotifications />} />
               <Route path="resources" element={<FacilitatorResources />} />
+              <Route path="club/:kind" element={<ClubRecords />} />
             </Route>
             
             {/* Catch-all */}
@@ -176,6 +181,8 @@ const App = () => (
           </Routes>
           </Suspense>
           <MemberTabs />
+            <IdleSignOut />
+            <Tour />
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>
