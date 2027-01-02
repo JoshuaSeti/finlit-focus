@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { LearningModule, loadModuleHtml } from '@/lib/modules';
+import { downloadAllModules } from '@/lib/bulk-download';
 
 type Stats = Record<string, { learners: number; completed: number; certs: number }>;
 const empty = { slug: '', title: '', description: '', category: 'Core', sort_order: 100, cover_image_url: '', theme_color: '' };
@@ -35,6 +36,23 @@ const AdminModules = () => {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [showApi, setShowApi] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState<string | null>(null);
+
+  const handleBulkDownload = async () => {
+    setBulkBusy(`0/${mods.length}`);
+    try {
+      const { saved, failed } = await downloadAllModules(mods, (d, n) => setBulkBusy(`${d}/${n}`));
+      toast({
+        title: `Downloaded ${saved} of ${mods.length} modules`,
+        description: failed.length ? `Missing: ${failed.join(', ')}` : undefined,
+        variant: failed.length ? 'destructive' : undefined,
+      });
+    } catch (err: any) {
+      toast({ title: 'Download failed', description: err.message, variant: 'destructive' });
+    } finally {
+      setBulkBusy(null);
+    }
+  };
 
   const load = async () => {
     const { data } = await supabase.from('learning_modules').select('*').order('sort_order');
@@ -235,6 +253,9 @@ const AdminModules = () => {
             {syncingFin ? 'Syncing guides…' : 'Sync to Fin'}
           </Button>
 
+          <Button variant="outline" onClick={handleBulkDownload} disabled={!!bulkBusy || mods.length === 0}>
+            {bulkBusy ? `Downloading ${bulkBusy}` : 'Download all modules'}
+          </Button>
           <Button variant="outline" onClick={() => setShowApi(true)}>
             <Code2 className="w-4 h-4 mr-2" />Module API
           </Button>
